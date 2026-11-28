@@ -4,7 +4,7 @@ module: framework-design
 order: 3
 level: core
 summary: A fixture gives a test a resource it needs and can clean it up afterwards. Choose how long each resource should live.
-minutes: 3
+minutes: 4
 prerequisites: [automation-fundamentals/test-independence]
 outcomes:
   - Pair setup with cleanup in Playwright Test, pytest or JUnit 5 and later.
@@ -17,6 +17,26 @@ avoidWhen:
   - A short setup step used by just one case is easier to read in place.
 practiceTopics: [test-code-review, test-isolation]
 questionTopics: [framework-design, playwright]
+diagrams:
+  - id: fixture-lifetimes
+    type: timeline
+    title: Scope sets how long a fixture lives
+    note: Each bar is one copy, from setup to teardown. The Playwright worker bars show what happens when no test fails.
+    description: A gap separates the two workers' columns.
+    ticks: { name: Test, labels: ['1', '2', '3', '4'] }
+    groups:
+      - { label: Worker 1, from: 0, to: 2 }
+      - { label: Worker 2, from: 2, to: 4 }
+    parallel: true
+    lanes:
+      - name: Playwright
+        entries:
+          - { name: Test, spans: [{ from: 0, to: 1 }, { from: 1, to: 2 }, { from: 2, to: 3 }, { from: 3, to: 4 }] }
+          - { name: Worker, spans: [{ from: 0, to: 2 }, { from: 2, to: 4 }] }
+      - name: pytest-xdist
+        entries:
+          - { name: Function, spans: [{ from: 0, to: 1 }, { from: 1, to: 2 }, { from: 2, to: 3 }, { from: 3, to: 4 }] }
+          - { name: Session, spans: [{ from: 0, to: 2 }, { from: 2, to: 4 }] }
 examples:
   - title: Open a fresh browser resource and close it after the test
     variants:
@@ -94,8 +114,12 @@ examples:
           }
 sources:
   - { label: "Playwright: Fixtures", url: "https://playwright.dev/docs/test-fixtures", type: primary }
+  - { label: "Playwright: Fixture scope types", url: "https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright/types/test.d.ts#L7256-L7264", type: primary }
+  - { label: "Playwright: Parallelism", url: "https://playwright.dev/docs/test-parallel", type: primary }
+  - { label: "Playwright: Test retries", url: "https://playwright.dev/docs/test-retries", type: primary }
   - { label: "Playwright: Global setup and teardown", url: "https://playwright.dev/docs/test-global-setup-teardown", type: primary }
   - { label: "pytest: How to use fixtures", url: "https://docs.pytest.org/en/stable/how-to/fixtures.html", type: primary }
+  - { label: "pytest-xdist: Session fixtures across workers", url: "https://pytest-xdist.readthedocs.io/en/stable/how-to.html#making-session-scoped-fixtures-execute-only-once", type: primary }
   - { label: "JUnit: Annotations", url: "https://docs.junit.org/current/writing-tests/annotations.html", type: primary }
 ---
 ## What it is
@@ -112,13 +136,23 @@ In JUnit 5 and later, mark the setup and cleanup methods with `@BeforeEach` and 
 
 ## Why it helps
 
-Playwright fixtures keep setup and teardown together. You can reuse them across files or build one fixture on top of another. Ordinary fixtures run on demand, so each test can request the combination it needs. That lets you group tests by behaviour instead of grouping them by their setup.
+Playwright fixtures keep setup and teardown together. You can reuse them across files or build one fixture on another. Ordinary fixtures run on demand, so each test requests what it needs. You can group tests by behaviour rather than setup.
 
 ## When not to use it
 
-Keep one-off setup in the test when it explains the case. Scope means how long a fixture lives. A Playwright test-scoped fixture or a pytest function-scoped fixture gives each test a fresh resource.
+Keep one-off setup in the test when it explains the case.
 
-In Playwright, `{ scope: 'worker' }` sets up the fixture once in each worker process that uses it. In pytest, define a fixture in `conftest.py` to make it available to nearby test files. Set `scope="session"` to keep it until the test session ends.
+Scope means how long a fixture lives. The default scopes, test in Playwright and function in pytest, give each test a fresh copy. A worker is a process that runs tests. In Playwright, `{ scope: 'worker' }` sets up one copy in each worker that uses it.
+
+In pytest, define a fixture in `conftest.py` to share it with nearby test files. Set `scope="session"` to keep it until the test run ends. Without workers, pytest usually creates it once, when a test first requests it.
+
+The pytest-xdist plugin adds workers, and each sets up its own session copy. Here, two workers run at the same time. Every test requests a fixture of each scope shown.
+
+```diagram
+fixture-lifetimes
+```
+
+Playwright has no session scope. If a test fails, Playwright discards its worker and starts a new one. Playwright sets up a worker fixture again if the new worker needs it.
 
 Sharing an expensive resource across tests can save time, but a change to shared state can affect the next test. For example, give each test its own cart if it adds or removes items.
 

@@ -15,6 +15,19 @@ avoidWhen:
   - The goal is to see whether two actual systems work together.
 practiceTopics: [test-isolation]
 questionTopics: [framework-design, api]
+diagrams:
+  - id: double-roles
+    type: matrix
+    kind: answers
+    title: What each test double does
+    note: Can marks what Meszaros's table calls optional. Fowler treats a spy as a kind of stub, so his answer for a spy would be Yes.
+    columns: [Returns prepared answers, Stores calls for the test, Checks expected calls, Is a simpler working version]
+    entries:
+      - { head: Dummy, cells: [No, No, No, No] }
+      - { head: Stub, cells: [Yes, No, No, No] }
+      - { head: Spy, cells: [Can, Yes, No, No] }
+      - { head: Mock, cells: [Can, No, Yes, No] }
+      - { head: Fake, cells: [No, No, No, Yes] }
 examples:
   - title: Show a message when the shipping service is down
     variants:
@@ -40,6 +53,8 @@ examples:
             await expect(page.getByRole('status')).toHaveText('Shipping quote unavailable');
           });
 sources:
+  - { label: "Gerard Meszaros: Mocks, Fakes, Stubs and Dummies (archived)", url: "https://web.archive.org/web/20261116003915/http://xunitpatterns.com/Mocks,%20Fakes,%20Stubs%20and%20Dummies.html", type: primary }
+  - { label: "Gerard Meszaros: Test Double (archived)", url: "https://web.archive.org/web/20261103091028/http://xunitpatterns.com/Test%20Double.html", type: primary }
   - { label: "Playwright: Mock APIs", url: "https://playwright.dev/docs/mock", type: primary }
   - { label: "Playwright: Best practices", url: "https://playwright.dev/docs/best-practices", type: primary }
   - { label: "Martin Fowler: Test Double", url: "https://martinfowler.com/bliki/TestDouble.html", type: practitioner }
@@ -61,17 +76,21 @@ expertsDisagree:
 ---
 ## What it is
 
-A dependency is something the code uses to do its work, such as a rate service that supplies shipping prices. A test double replaces that dependency during a test. People often call all replacements mocks. In the stricter naming below, a mock checks that specific calls happen.
+A dependency is something the code uses to do its work, such as a rate service that supplies shipping prices. A test double replaces that dependency during a test. People often call all replacements mocks, but the names below are stricter.
 
 ## How it works
 
-Pass the replacement where the code would normally get the real dependency. Gerard Meszaros names five types. Pick the type based on what the test needs.
+Pass the replacement where the code would normally get the real dependency. Gerard Meszaros names five kinds of test double. He says the dummy is not really one, while Martin Fowler counts it. Pick the replacement based on what the test needs.
 
-- A dummy fills a required argument that this test never uses.
-- A stub returns a prepared answer, such as a shipping price of five dollars.
-- A spy stores calls so the test can inspect them afterwards.
-- A mock gets expectations up front, such as which postcode the code must send.
-- A fake works like the real thing in a simpler way. An example is a rate store kept in memory.
+- Dummy: fill a required argument that the code never uses in this test.
+- Stub: have it return a prepared answer, such as a shipping price of five dollars.
+- Spy: have it store calls to the rate service, then inspect them after checkout.
+- Mock: have it check expected calls. Before checkout, tell it which postcode the code must send.
+- Fake: use a simpler working version of the rate store that keeps prices in memory.
+
+```diagram
+double-roles
+```
 
 You can also replace a network response. In Playwright, register the route before the browser sends the request. The browser gets the reply you supply instead of hitting the real service. Playwright calls this network mocking. If all the route does is return a fixed reply, it serves as a stub.
 
