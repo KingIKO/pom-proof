@@ -20,8 +20,8 @@ diagrams:
     type: matrix
     kind: answers
     title: What each test double does
-    note: In Meszaros's table, Can means the behaviour is optional. Fowler treats a spy as a kind of stub, so his answer to Returns prepared answers is Yes.
-    columns: [Returns prepared answers, Stores calls for the test, Checks expected calls, Has a simpler working version]
+    note: Can marks what Meszaros's table calls optional. Fowler treats a spy as a kind of stub, so his answer for a spy would be Yes.
+    columns: [Returns prepared answers, Stores calls for the test, Checks expected calls, Is a simpler working version]
     entries:
       - { head: Dummy, cells: [No, No, No, No] }
       - { head: Stub, cells: [Yes, No, No, No] }
@@ -76,16 +76,16 @@ expertsDisagree:
 ---
 ## What it is
 
-A dependency is something the code uses to do its work, such as a rate service that supplies shipping prices. A test double replaces that dependency during a test. People often call all replacements mocks.
+A dependency is something the code uses to do its work, such as a rate service that supplies shipping prices. A test double replaces that dependency during a test. People often call all replacements mocks, but the names below are stricter.
 
 ## How it works
 
-Pass the replacement where the code would normally get the real dependency. Martin Fowler lists the dummy as one of five test doubles. Gerard Meszaros describes all five but does not count the dummy as a true test double. Pick the replacement based on what the test needs.
+Pass the replacement where the code would normally get the real dependency. Gerard Meszaros names five kinds of test double. He says the dummy is not really one, while Martin Fowler counts it. Pick the replacement based on what the test needs.
 
 - Dummy: fill a required argument that the code never uses in this test.
-- Stub: prepare a shipping price of five dollars as the answer.
-- Spy: inspect the calls to the rate service after checkout.
-- Mock: tell it which postcode to expect before checkout.
+- Stub: have it return a prepared answer, such as a shipping price of five dollars.
+- Spy: have it store calls to the rate service, then inspect them after checkout.
+- Mock: have it check expected calls. Before checkout, tell it which postcode the code must send.
 - Fake: use a simpler working version of the rate store that keeps prices in memory.
 
 ```diagram

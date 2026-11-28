@@ -230,6 +230,7 @@
       "prerequisites": ["m3-c2"],
       "sources": [
         {"url": "https://playwright.dev/docs/browser-contexts", "type": "primary"},
+        {"url": "https://playwright.dev/docs/auth", "type": "primary"},
         {"url": "https://playwright.dev/docs/best-practices", "type": "primary", "note": "Make tests as isolated as possible"},
         {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/avoid_sharing_state/", "type": "primary"},
         {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/fresh_browser_per_test/", "type": "primary"},
@@ -355,7 +356,7 @@
       "prerequisites": ["m3-c3"],
       "sources": [
         {"url": "https://playwright.dev/docs/test-fixtures", "type": "primary"},
-        {"url": "https://raw.githubusercontent.com/microsoft/playwright/v1.65.1/packages/playwright/types/test.d.ts", "type": "primary"},
+        {"url": "https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright/types/test.d.ts#L7256-L7264", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-parallel", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-retries", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-global-setup-teardown", "type": "primary"},

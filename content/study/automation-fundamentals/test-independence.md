@@ -47,6 +47,7 @@ examples:
           });
 sources:
   - { label: "Playwright: Browser contexts and test isolation", url: "https://playwright.dev/docs/browser-contexts", type: primary }
+  - { label: "Playwright: Authentication and saved state", url: "https://playwright.dev/docs/auth", type: primary }
   - { label: "Playwright: Best practices", url: "https://playwright.dev/docs/best-practices", type: primary }
   - { label: "Selenium: Avoid sharing state", url: "https://www.selenium.dev/documentation/test_practices/encouraged/avoid_sharing_state/", type: primary }
   - { label: "Selenium: Fresh browser per test", url: "https://www.selenium.dev/documentation/test_practices/encouraged/fresh_browser_per_test/", type: primary }
@@ -59,9 +60,9 @@ Test independence means a test gives the same result whether it runs alone, afte
 
 ## How it works
 
-Start from a known browser state. Playwright Test gives each test a fresh browser context, a separate browser session. The code example writes a cookie, a small piece of site data, in one test and starts the next without it. Selenium recommends starting a new browser through WebDriver, its browser control interface, for each test.
+Start from a known browser state. Playwright Test gives each test a fresh browser context, with its own cookies and storage. The code example writes a cookie, a small piece of site data, in one test and starts the next without it. Selenium recommends starting a new browser through WebDriver, its browser control interface, for each test.
 
-A fresh context starts without cookies or data in browser storage. Suppose Test A and Test B refund different orders in the same server database.
+By default, a fresh context starts without cookies or data in browser storage. Suppose Test A and Test B refund different orders saved in the same server database. Those orders are saved outside the browser.
 
 ```diagram
 shared-database
