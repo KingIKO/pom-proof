@@ -15,6 +15,16 @@ avoidWhen:
   - Two tests would update the same order or use a record that only one of them creates.
 practiceTopics: [test-isolation]
 questionTopics: [playwright, framework-design]
+diagrams:
+  - id: shared-database
+    type: blocks
+    title: Separate contexts, one server database
+    note: A fresh browser context leaves both orders in place.
+    description: The database box sits below both test boxes.
+    tiers:
+      - - { title: Test A, parts: [{ name: Browser context, items: [Cookies, Storage] }], linkTo: { label: uses, target: server-database } }
+        - { title: Test B, parts: [{ name: Browser context, items: [Cookies, Storage] }], linkTo: { label: uses, target: server-database } }
+      - - { id: server-database, title: Server database, strong: true, parts: [{ name: Order for Test A }, { name: Order for Test B }] }
 examples:
   - title: A cookie stays inside one test
     variants:
@@ -49,9 +59,13 @@ Test independence means a test gives the same result whether it runs alone, afte
 
 ## How it works
 
-Start from a known browser state. Playwright Test gives each test a fresh browser context, a separate store for browser data such as cookies. The example writes a cookie in one test and starts the next without it. Selenium recommends starting a new browser through WebDriver, its browser control interface, for each test.
+Start from a known browser state. Playwright Test gives each test a fresh browser context, a separate browser session. The code example writes a cookie, a small piece of site data, in one test and starts the next without it. Selenium recommends starting a new browser through WebDriver, its browser control interface, for each test.
 
-A fresh context clears cookies and storage. It does not touch orders saved on the server.
+A fresh context starts without cookies or data in browser storage. Suppose Test A and Test B refund different orders in the same server database.
+
+```diagram
+shared-database
+```
 
 Set up server data separately. If you are testing refunds, give each test its own paid order. Create it through an API, a way for code to call the service directly, if placing the order is outside the check. Remove the records the test owns when it ends. Cypress also recommends setting up state through code where possible.
 

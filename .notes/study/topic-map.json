@@ -306,7 +306,8 @@
       "prerequisites": ["m1-c2"],
       "disputed": "d3",
       "sources": [
-        {"url": "http://xunitpatterns.com/Test%20Double.html", "type": "primary", "note": "Originator's description"},
+        {"url": "https://web.archive.org/web/20261103091028/http://xunitpatterns.com/Test%20Double.html", "type": "primary", "note": "Archived copy of the originator's description"},
+        {"url": "https://web.archive.org/web/20261116003915/http://xunitpatterns.com/Mocks,%20Fakes,%20Stubs%20and%20Dummies.html", "type": "primary", "note": "Archived copy of the role table"},
         {"url": "https://playwright.dev/docs/mock", "type": "primary"},
         {"url": "https://playwright.dev/docs/best-practices", "type": "primary", "note": "Avoid testing third-party dependencies"},
         {"url": "https://martinfowler.com/bliki/TestDouble.html", "type": "practitioner"},
@@ -354,8 +355,12 @@
       "prerequisites": ["m3-c3"],
       "sources": [
         {"url": "https://playwright.dev/docs/test-fixtures", "type": "primary"},
+        {"url": "https://raw.githubusercontent.com/microsoft/playwright/v1.65.1/packages/playwright/types/test.d.ts", "type": "primary"},
+        {"url": "https://playwright.dev/docs/test-parallel", "type": "primary"},
+        {"url": "https://playwright.dev/docs/test-retries", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-global-setup-teardown", "type": "primary"},
         {"url": "https://docs.pytest.org/en/stable/how-to/fixtures.html", "type": "primary"},
+        {"url": "https://pytest-xdist.readthedocs.io/en/stable/how-to.html#making-session-scoped-fixtures-execute-only-once", "type": "primary"},
         {"url": "https://docs.junit.org/current/writing-tests/annotations.html", "type": "primary"}
       ]
     },
