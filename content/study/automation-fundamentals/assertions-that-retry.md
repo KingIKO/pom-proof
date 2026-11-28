@@ -41,6 +41,17 @@ examples:
             const status = page.getByRole('status');
             await expect(status, 'Order status after saving').toHaveText('Order saved');
           });
+diagrams:
+  - id: retry
+    type: timeline
+    title: Reading again sees the change
+    note: Both check for Order saved. The top row is what the page shows.
+    description: The retrying assertion starts at the same point as the one-time assertion. It ends after the status text changes to Order saved.
+    states: { name: Status text, labels: [Draft, Saving, Order saved] }
+    lanes:
+      - entries:
+          - { name: One-time assertion, spans: [{ from: 1, to: 2 }], words: 'Reads once, during Saving', outcome: No match, result: fails }
+          - { name: Retrying assertion, spans: [{ from: 1, to: 3 }], strong: true, words: Reads again and again, outcome: Match, result: passes }
 sources:
   - { label: "Playwright: Assertions", url: "https://playwright.dev/docs/test-assertions", type: primary }
   - { label: "Playwright: Best practices", url: "https://playwright.dev/docs/best-practices", type: primary }
@@ -54,7 +65,11 @@ An assertion compares an actual result with an expected one. A retrying assertio
 
 Choose the result a user can observe, such as the text that confirms an order was saved. In Playwright, pass a locator, which tells the tool how to find an element, to `expect`. The `toHaveText` check reads the element again if the text does not match. Playwright calls this a web-first assertion.
 
-If you read the text first and pass that string to a one-time assertion, it can only compare the value you already read. Adding `await` to the read does not turn it into a retrying check. The example passes the locator itself, so the assertion can see the change from Saving to Order saved.
+If you read the text first and pass that string to a one-time assertion, it can only compare the value you already read. Adding `await` to the read does not turn it into a retrying check. The example passes the locator itself, so the assertion can see the status text change from Saving to Order saved.
+
+```diagram
+retry
+```
 
 Playwright gives web-first assertions five seconds by default. For a value outside the page, use `expect.poll` to call a function again and check what it returns. For example, the function can read the latest status from an API.
 

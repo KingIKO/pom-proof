@@ -23,6 +23,10 @@ const pages = [
   { name: 'study parameterised tests page', url: 'study/framework-design/parameterised-tests/' },
   // The timeline; the page object page above has the blocks. Both are checked at 320px below.
   { name: 'study waiting page', url: 'study/automation-fundamentals/waiting-and-synchronisation/' },
+  // The timeline with states, the risk matrix and the test levels. study-diagrams.spec.ts scans each figure at 320px.
+  { name: 'study retrying assertions page', url: 'study/automation-fundamentals/assertions-that-retry/' },
+  { name: 'study risk page', url: 'study/testing-foundations/risk-based-testing/' },
+  { name: 'study test levels page', url: 'study/testing-foundations/test-levels-and-types/' },
   // The first concept diagram; the 320px check is below.
   { name: 'study test shapes page', url: 'study/testing-foundations/test-shapes/' },
   // The number line; its narrow layout is checked below.

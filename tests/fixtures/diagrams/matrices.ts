@@ -1,15 +1,16 @@
 /**
- * Data for the matrix kind in the shape of the approved mockups (docs/design/study-diagrams/option-b2.html
- * and b2-yes-no-matrix.html). The test double answers follow Meszaros's table and Fowler (TestDouble). ISTQB
- * publishes no risk mapping, so the levels and ratings are examples. A writer gives the sources when a
- * Study page uses either one.
+ * Data for the matrix kind in the shape of the approved mockups (docs/design/study-diagrams/option-b2.html,
+ * risk-axis-side.html and b2-yes-no-matrix.html). The test double answers follow Meszaros's table and
+ * Fowler (TestDouble). `risk` is the figure on the Risk-based testing page, word for word: ISTQB publishes
+ * no risk mapping, so the levels and ratings are examples, and the page says so. A writer gives the
+ * sources when a Study page uses the test doubles.
  */
 export const risk = {
   id: 'risk',
   type: 'matrix',
   kind: 'levels',
   title: 'Likelihood and impact set the risk level',
-  note: 'An example mapping and example ratings. Each team sets its own.',
+  note: 'Example ratings and mapping. Each team sets its own.',
   columnAxis: 'Impact',
   rowAxis: 'Likelihood',
   columns: ['Low', 'Medium', 'High'],

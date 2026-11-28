@@ -71,8 +71,11 @@ const unequal = (figures: Figures, gap: number) => figures.flatMap(({ bars }) =>
   return spread > gap ? [`width ${data} draws ${spread}px apart: ${same.map(({ name, drawn }) => `${name} ${tenth(drawn)}`).join(', ')}`] : [];
 }));
 
-/** Kinds whose words may use the card padding with the text-spacing overrides: a bar grows to its longest word, and a matrix scrolls. */
-const roomy = new Set(['layer-stack', 'matrix']);
+/**
+ * Kinds whose parts may use the card padding with the text-spacing overrides: a bar grows to its longest
+ * word, a matrix scrolls, and the other system of a levels figure takes 6px at 360px (spec, Test levels).
+ */
+const roomy = new Set(['layer-stack', 'matrix', 'levels']);
 
 for (const study of withDiagrams) {
   const listed = study.frontmatter.diagrams as FigureData[];

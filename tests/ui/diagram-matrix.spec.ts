@@ -1,10 +1,11 @@
 import { expect, type Page } from '@playwright/test';
 import { doubles, risk } from '../fixtures/diagrams/matrices';
+import { drawingProblems } from '../support/diagram-drawing';
 import { expectNoViolations, figureOverflow, fitStates, overlappingHeads, sidewaysScroll, stateLabel, withScrollbars, type FitState } from '../support/diagrams';
 import { fixtureSite } from '../support/fixture-site';
 
-// The matrix kind (diagram spec, Matrix and Yes/no matrix) on a fixture page, because no Study page has
-// one until its facts are sourced.
+// The matrix kind (diagram spec, Matrix and Yes/no matrix) on a fixture page that shows a risk matrix and
+// an answers matrix together. The risk matrix is the one on the Risk-based testing page.
 
 const test = fixtureSite('diagrams');
 test.use(withScrollbars);
@@ -33,9 +34,13 @@ for (const width of [1280, 360, 320]) {
     await expect(table).toHaveCount(1);
     await expect(figure.getByRole('table', { name: risk.title, exact: true })).toBeVisible();
     await expect(figure.locator('[role="img"], svg, img')).toHaveCount(0);
-    await expect(table.getByRole('columnheader')).toHaveText([risk.columnAxis, risk.rowAxis, ...risk.columns]);
+    // Each axis name heads its own heads, so the line of column names holds column names only.
+    await expect(table.getByRole('columnheader')).toHaveText([risk.columnAxis, ...risk.columns]);
+    await expect(table.getByRole('rowheader')).toHaveText([risk.rowAxis, ...risk.entries.map(({ head }) => head)]);
     await expect(table.locator('th[scope="colgroup"]')).toHaveText(risk.columnAxis);
-    await expect(table.getByRole('rowheader')).toHaveText(risk.entries.map(({ head }) => head));
+    await expect(table.locator('th[scope="rowgroup"]')).toHaveText(risk.rowAxis);
+    expect(await table.locator('th[scope="rowgroup"]').evaluate((head: HTMLTableCellElement) => head.rowSpan)).toBe(risk.entries.length);
+    expect(await table.locator('thead td').evaluateAll((cells) => cells.map((cell) => [(cell as HTMLTableCellElement).colSpan, cell.textContent]))).toEqual([[2, ''], [2, '']]);
     for (const { head, cells } of risk.entries) {
       const row = table.getByRole('row').filter({ has: page.getByRole('rowheader', { name: head, exact: true }) });
       expect(tidy(await row.getByRole('cell').allInnerTexts()), head).toEqual(cells.map((word, index) =>
@@ -84,6 +89,7 @@ for (const state of fitStates) {
     // At the default text size nothing may even use the card padding; larger text may, up to the edge.
     expect(await page.evaluate(figureOverflow, plain), 'nothing crosses the card edge').toEqual([]);
     expect(await page.evaluate(overlappingHeads)).toEqual([]);
+    expect(await drawingProblems(page, risk)).toEqual([]);
     expect(await page.evaluate(scrolled), 'boxes that scroll').toEqual(mayScroll(state));
     if (!state.spacing) await expectNoViolations(page, 'main', stateLabel(state));
     for (const id of mayScroll(state)) {
@@ -106,9 +112,26 @@ test('the fit and overlap checks report planted faults', async ({ page, open }) 
   expect(found.filter((problem) => /^(?:tr|tbody|table|div|figure)\b/.test(problem))).toEqual([]);
   await open(320);
   expect(await page.evaluate(overlappingHeads)).toEqual([]);
-  await page.addStyleTag({ content: '.dg-axis-side > span { inset-inline-start: 30px !important; }' });
-  expect((await page.evaluate(overlappingHeads)).join('\n')).toContain('"Likelihood" overlaps "Low"');
+  await page.addStyleTag({ content: '.dg-axis-side > span { left: 40px !important; }' });
+  expect((await page.evaluate(overlappingHeads)).join('\n')).toContain('"Likelihood" overlaps "Medium"');
 });
+
+for (const [name, width, css, message] of [
+  // What the build's minifier makes of a `translate` before a `transform`: the name loses half its own size.
+  ['that loses its centring', 1280, '.dg-axis-side > span { transform: rotate(180deg) !important; }', /the side name stands \d+px off the middle of its rows[\s\S]*the side name stands \d+px off the middle of its column/],
+  ['that reads top to bottom', 1280, '.dg-axis-side > span { transform: translate(-50%, -50%) !important; }', /the side name does not read bottom to top/],
+  ['that is not turned', 1280, '.dg-axis-side > span { writing-mode: horizontal-tb !important; }', /the side name does not read bottom to top/],
+  ['in flow, which widens its column', 360, '.dg-axis-side > span { position: static !important; transform: none !important; }', /the column of the side name is [\d.]+rem wide/],
+  ['in a column of the desktop width on a phone', 360, '.dg-matrix-axis { inline-size: 1.75rem !important; }', /the column of the side name is 1\.75rem wide/],
+  ['longer than its rows', 1280, '.dg-axis-side > span { letter-spacing: 2rem !important; }', /the side name is longer than its rows/],
+] as const) {
+  test(`the drawing check reports a side name ${name}`, async ({ page, open }) => {
+    await open(width);
+    expect(await drawingProblems(page, risk)).toEqual([]);
+    await page.addStyleTag({ content: css });
+    expect((await drawingProblems(page, risk)).join('\n')).toMatch(message);
+  });
+}
 
 test('a question stays in view while its answers scroll', async ({ page, open }) => {
   await open(360, { text: 200 });

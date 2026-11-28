@@ -16,6 +16,22 @@ avoidWhen:
   - You would call an area low risk only because nobody has assessed it.
 practiceTopics: [release-risk]
 questionTopics: [fundamentals, test-design]
+diagrams:
+  - id: risk
+    type: matrix
+    kind: levels
+    title: Likelihood and impact set the risk level
+    note: Example ratings and mapping. Each team sets its own.
+    columnAxis: Impact
+    rowAxis: Likelihood
+    columns: [Low, Medium, High]
+    entries:
+      - { head: High, cells: [Medium, High, High] }
+      - { head: Medium, cells: [Low, Medium, High] }
+      - { head: Low, cells: [Low, Low, Medium] }
+    placed:
+      - { label: Receipt layout, row: Medium, column: Low }
+      - { label: Double charge, row: Medium, column: High }
 sources:
   - { label: "ISTQB: Foundation Level syllabus, sections 5.1.5 and 5.2", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
   - { label: "Software Engineering at Google: The Beyoncé rule", url: "https://abseil.io/resources/swe-book/html/ch11.html", type: practitioner }
@@ -28,7 +44,11 @@ Risk-based testing uses risks, events that could cause harm, to decide what to c
 
 Start with what changed. Ask the team how it could fail and who would be affected. Estimate each risk using what you know, such as past incidents and how often users take that path. Simple ratings can be enough if you write down the reasons.
 
-Combine the ratings in a matrix, a grid with likelihood on one side and impact on the other. The cell where the ratings meet gives the risk level. Run checks for the highest risks first.
+Combine the ratings in a matrix, the grid below. The cell where the ratings meet gives the risk level. Run checks for the highest risks first. As example ratings, a double charge has medium likelihood and high impact, and a wrong receipt layout has medium likelihood and low impact.
+
+```diagram
+risk
+```
 
 For example, suppose a checkout release changes how it handles a slow payment response. If retries are plausible, send the same payment request twice and check that the customer is charged just once. Run that before checking a minor receipt layout change. For a behaviour that must keep working, add an automated check. Google calls this testing habit the Beyoncé rule.
 

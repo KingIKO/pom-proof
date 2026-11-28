@@ -633,6 +633,8 @@ describe('the Study checks catch planted mistakes', () => {
 
     it.each([
       ['a duration in a timeline', 'automation-fundamentals/waiting-and-synchronisation', '"Wastes time"', '"Wastes 500 ms"', 'diagrams[0] "Wastes 500 ms" gives a duration'],
+      ['a duration in a timeline with states', 'automation-fundamentals/assertions-that-retry', '"No match"', '"After 150 ms"', 'diagrams[0] "After 150 ms" gives a duration'],
+      ['a level the body does not name', 'testing-foundations/test-levels-and-types', '"Acceptance"', '"Sign-off"', 'diagrams[0] level "Sign-off" is not in the body'],
       ['a four-word result', 'framework-design/page-object-model', '"1 edit"', '"Only one edit needed"', 'diagrams[0] result "Only one edit needed" has 4 words'],
     ])('reports %s in the page file', (_name, id, written, planted, message) => {
       const page = pages.find((candidate) => candidate.id === id);

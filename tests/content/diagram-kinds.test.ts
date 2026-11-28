@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { stringify } from 'yaml';
 import { doubles, risk } from '../fixtures/diagrams/matrices';
-import { database, pipeline, scope, states } from '../fixtures/timeline-blocks/figures';
+import { database, match, pipeline, scope, states } from '../fixtures/timeline-blocks/figures';
 import { kindProblems } from '../support/diagram-rules';
 import { scanProse } from '../support/plain-language';
 import { discoverStudyPages } from '../support/study';
@@ -17,6 +17,8 @@ const figureOf = (figureId: string) => pages.flatMap(({ frontmatter }) => (Array
   .find(({ id }) => id === figureId) ?? {};
 const line = figureOf('boundary-values');
 const waits = figureOf('pause-and-condition');
+const retry = figureOf('retry');
+const levels = figureOf('levels');
 const locators = figureOf('locator-change');
 const problems = (figure: Data, body = page?.body ?? '') => kindProblems(figure, body).join('\n');
 
@@ -48,6 +50,10 @@ describe('the matrix authoring rules', () => {
     expect(problems(doubles)).toBe('');
   });
 
+  it('cover the risk matrix on the Risk-based testing page, which the fixture repeats', () => {
+    expect(risk).toEqual(figureOf('risk'));
+  });
+
   it.each([
     ['a six-word question', doubles, { columns: ['Returns the answers you prepared earlier'] }, 'question "Returns the answers you prepared earlier" has 6 words; write at most 5'],
     ['a four-word level column', risk, { columns: ['Low to medium impact'] }, 'column "Low to medium impact" has 4 words; write at most 3'],
@@ -63,10 +69,12 @@ describe('the timeline authoring rules', () => {
   const lane = { name: 'Fast run', mark: { label: 'App ready', at: 3 }, entries: [{ name: 'Fixed pause', spans: [{ from: 0, to: 5 }], outcome: 'Wastes time' }] };
   const lanes = (changes: Data) => ({ lanes: [{ ...lane, ...changes }] });
   const row = (changes: Data) => lanes({ entries: [{ ...lane.entries[0], ...changes }] });
+  const readRow = (changes: Data) => ({ lanes: [{ entries: [{ name: 'One-time assertion', spans: [{ from: 1, to: 2 }], words: 'Reads once, during Saving', outcome: 'No match', result: 'fails', ...changes }] }] });
 
-  it('accept the figure on the waiting page and both fixtures', () => {
+  it('accept the figures on the waiting and retry pages and every fixture', () => {
     expect(waits.type, 'the timeline on the waiting page').toBe('timeline');
-    for (const figure of [waits, scope, states]) expect(problems(figure)).toBe('');
+    expect(retry.type, 'the timeline on the retry page').toBe('timeline');
+    for (const figure of [waits, retry, scope, match, states]) expect(problems(figure)).toBe('');
   });
 
   it.each([
@@ -84,6 +92,20 @@ describe('the timeline authoring rules', () => {
   ])('report %s', (_name, changes, message) => {
     expect(problems(waits)).toBe('');
     expect(problems({ ...waits, ...changes })).toContain(message);
+  });
+
+  it.each([
+    ['a four-word state', { states: { name: 'Status text', labels: ['The page shows draft', 'Saving', 'Order saved'] } }, 'state "The page shows draft" has 4 words; write at most 3'],
+    ['a four-word name for its states', { states: { name: 'Text of the status', labels: ['Draft', 'Saving', 'Order saved'] } }, 'name of the states "Text of the status" has 4 words; write at most 3'],
+    ['five words in a bar', readRow({ words: 'Reads the text once only' }), 'words "Reads the text once only" has 5 words; write at most 4'],
+    ['a result of two words', readRow({ result: 'fails early' }), 'result "fails early" has 2 words; write at most 1'],
+    ['a four-word outcome', readRow({ outcome: 'No match was found' }), 'outcome "No match was found" has 4 words; write at most 3'],
+    ['a duration in a bar', readRow({ words: 'Reads for 5 s' }), '"Reads for 5 s" gives a duration'],
+    ['a duration in a state', { states: { name: 'Status text', labels: ['Draft', 'Saving 150 ms', 'Order saved'] } }, '"Saving 150 ms" gives a duration'],
+    ['a duration in the note', { note: 'The status text changes after 150 ms.' }, 'gives a duration'],
+  ])('report %s of a timeline with states', (_name, changes, message) => {
+    expect(problems(retry)).toBe('');
+    expect(problems({ ...retry, ...changes })).toContain(message);
   });
 
   it('allow numbers that are not durations', () => {
@@ -117,6 +139,36 @@ describe('the blocks authoring rules', () => {
   });
 });
 
+describe('the levels authoring rules', () => {
+  const { body } = pages.find(({ id }) => id === 'testing-foundations/test-levels-and-types') ?? { body: '' };
+  const [first, ...others] = (levels.entries ?? []) as Data[];
+  const level = (changes: Data) => ({ entries: [{ ...first, ...changes }, ...others] });
+
+  it('accept the figure on the test levels page', () => {
+    expect(levels.type, 'the levels figure on the test levels page').toBe('levels');
+    expect(problems(levels, body)).toBe('');
+  });
+
+  it.each([
+    ['a four-word level', level({ name: 'Component or unit level' }), 'level "Component or unit level" has 4 words; write at most 3'],
+    ['a level the page does not name', level({ name: 'Module' }), 'level "Module" is not in the body'],
+    ['six words for what a level tests', level({ words: 'one part all on its own' }), 'what a level tests "one part all on its own" has 6 words; write at most 5'],
+    ['six words for the level apart', { apart: { ...levels.apart as Data, words: 'whether it meets all user needs' } }, 'what a level tests "whether it meets all user needs" has 6 words; write at most 5'],
+    ['a four-word part', { app: { ...levels.app as Data, button: 'Book this visit now' } }, 'part "Book this visit now" has 4 words; write at most 3'],
+    ['a four-word field label', { app: { ...levels.app as Data, second: { label: 'Price of the visit', value: '$40' } } }, 'part "Price of the visit" has 4 words; write at most 3'],
+    ['a four-word message', { other: { ...levels.other as Data, message: 'Your visit is booked' } }, 'part "Your visit is booked" has 4 words; write at most 3'],
+  ])('report %s', (_name, changes, message) => {
+    expect(problems(levels, body)).toBe('');
+    expect(problems({ ...levels, ...changes }, body)).toContain(message);
+  });
+
+  it('report a level the list on the page drops', () => {
+    const cut = body.replace(/^5\. Acceptance: .*$/m, '');
+    expect(cut, 'the item was cut').not.toBe(body);
+    expect(problems(levels, cut)).toContain('level "Acceptance" is not in the body');
+  });
+});
+
 describe('the plain-language scan', () => {
   /** Where each text of a figure sits; ids, link targets and the type and kind switches are not text. */
   const textPaths = (value: unknown, path: Array<string | number> = []): Array<Array<string | number>> => {
@@ -139,7 +191,7 @@ describe('the plain-language scan', () => {
 
   it.each([
     ['number line', line], ['levels matrix', risk], ['answers matrix', doubles],
-    ['timeline', waits], ['timeline with ticks', scope], ['timeline with groups', states],
+    ['timeline', waits], ['timeline with ticks and groups', scope], ['timeline with states', states], ['levels figure', levels],
     ['before and after pair of blocks', locators], ['blocks drawing', database], ['row of linked blocks', pipeline],
   ] as Array<[string, Data]>)('reads every text of a %s', (_name, figure) => {
     const paths = textPaths(figure);

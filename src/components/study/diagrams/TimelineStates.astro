@@ -1,0 +1,47 @@
+---
+import type { Diagram } from '../../../lib/diagram-schema';
+import { isShort } from '../../../lib/diagram-timeline';
+import { label } from './label';
+import '../../../styles/diagram-timeline-states.css';
+
+interface Props {
+  diagram: Extract<Diagram, { type: 'timeline' }>;
+  /** The caption id, which prefixes the id of the states' name. */
+  idPrefix: string;
+  /** The title id, which names the list of rows. The note is not repeated with it. */
+  titleId: string;
+}
+
+// A timeline with states: the states of the page as one strip, in order, over a list of rows that read
+// them. The strip is a list named by its row, so a screen reader gets the order the lines between the
+// states draw. The lines and the axis name are drawn for the eye only. A short bar has no room for its
+// words, so a screen reader gets them from hidden text until the rows stack and the words show.
+const { diagram, idPrefix, titleId } = Astro.props;
+const { name: statesName, labels } = diagram.states!;
+const statesId = `${idPrefix}-states`;
+const [{ entries }] = diagram.lanes;
+---
+<div class="dg-states">
+  <div class="dg-states-drawing">
+    <div class="dg-state-name" id={statesId} set:html={label(statesName)} />
+    <ol class="dg-state-track dg-state-strip" role="list" aria-labelledby={statesId}>
+      {labels.map((text) => <li set:html={label(text)} />)}
+    </ol>
+    <ol class="dg-state-rows" role="list" aria-labelledby={titleId}>
+      {entries.map(({ name, spans: [span], strong, words, outcome, result }) => (
+        <li class="dg-state-row" data-strong={strong ? '' : undefined}>
+          <div class="dg-state-name" set:html={label(name)} />
+          <div class="dg-state-track">
+            <span class="dg-read" data-length={isShort(span) ? 'short' : 'long'}>
+              {isShort(span) && <span class="visually-hidden dg-read-said" set:html={`${label(words!)}.`} />}
+              <span class="dg-read-words" set:html={label(words!)} />
+            </span>
+            <span class="dg-read-outcome"><span set:html={label(outcome!)} />, <b set:html={label(result!)} /></span>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="dg-state-lines" aria-hidden="true"><span></span><span></span></div>
+  </div>
+  <div class="section-label dg-state-axis" aria-hidden="true">Time →</div>
+</div>

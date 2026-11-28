@@ -1,10 +1,10 @@
 /**
  * Timeline and blocks data for the tests, in the shape of the approved mockups
- * (docs/design/study-diagrams/b2-timeline.html and b2-blocks.html) for `scope` and `database`. `states`
- * and `pipeline` cover what no mockup draws: heads that follow each other in time, a moment at the end of
- * the scale, and the arrow between boxes in one row. `scope` follows the Playwright, pytest and
- * pytest-xdist docs, and holds only while no test fails, because a failure ends the Playwright worker. The
- * rest is made up. A writer gives the sources when a Study page uses any of it.
+ * (docs/design/study-diagrams/b2-timeline.html and b2-blocks.html) for `scope` and `database`. `match`,
+ * `states` and `pipeline` cover what no mockup draws: a moment at the end of the scale, states over three
+ * rows with the strong one first, and the arrow between boxes in one row. `scope` follows the Playwright,
+ * pytest and pytest-xdist docs, and holds only while no test fails, because a failure ends the Playwright
+ * worker. The rest is made up. A writer gives the sources when a Study page uses any of it.
  */
 export const scope = {
   id: 'scope',
@@ -24,17 +24,31 @@ export const scope = {
   }],
 };
 
+export const match = {
+  id: 'match',
+  type: 'timeline',
+  title: 'Repeated reads end at a match',
+  description: 'Both rows start at the same point.',
+  steps: 12,
+  lanes: [{
+    mark: { label: 'Match', at: 12 },
+    entries: [{ name: 'One read', spans: [{ from: 5, to: 6 }], outcome: 'Too early' }, { name: 'Repeated reads', spans: [{ from: 5, to: 12 }], strong: true }],
+  }],
+};
+
 export const states = {
   id: 'states',
   type: 'timeline',
-  title: 'One read against repeated reads',
-  description: 'The page shows Draft, then Saving, then Saved.',
-  steps: 12,
-  groups: [{ label: 'Draft', from: 0, to: 4 }, { label: 'Saving', from: 4, to: 8 }, { label: 'Saved', from: 8, to: 12 }],
-  lanes: [
-    { name: 'One read', entries: [{ name: 'Read', spans: [{ from: 5, to: 6 }], outcome: 'Too early' }] },
-    { name: 'Repeated reads', mark: { label: 'Match', at: 12 }, entries: [{ name: 'Reads', spans: [{ from: 5, to: 12 }], strong: true }] },
-  ],
+  title: 'Three ways to read a loading page',
+  description: 'All three rows start at the same point, while the page shows Loading.',
+  states: { name: 'Page text', labels: ['Empty', 'Loading', 'Ready'] },
+  lanes: [{
+    entries: [
+      { name: 'Repeated reads', spans: [{ from: 1, to: 3 }], strong: true, words: 'Reads until Ready shows', outcome: 'Match', result: 'passes' },
+      { name: 'Wait, then read', spans: [{ from: 1, to: 3 }], words: 'Pauses, then reads once', outcome: 'Match', result: 'passes' },
+      { name: 'One read', spans: [{ from: 1, to: 2 }], words: 'Reads once', outcome: 'No match', result: 'fails' },
+    ],
+  }],
 };
 
 export const database = {
@@ -67,4 +81,4 @@ export const pipeline = {
   ],
 };
 
-export const figures = [scope, states, database, pipeline];
+export const figures = [scope, match, states, database, pipeline];

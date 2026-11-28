@@ -1,6 +1,6 @@
 # Visual spec: Study diagrams (B2, tinted and calm)
 
-Decided on 2026-11-28. Kingsley picked option B (tinted) over the recommended option A, said B felt too busy, and allowed inline SVG inside Study diagrams only. B2 is B with fewer lines, colours and labels, and more space. Built: the layer stack is live on the test shapes page. The number line, matrix, timeline and blocks are built. Approved and not built: the test levels growing pictures (A), the timeline with states (A) and the risk matrix axis names (B).
+Decided on 2026-11-28. Kingsley picked option B (tinted) over the recommended option A, said B felt too busy, and allowed inline SVG inside Study diagrams only. B2 is B with fewer lines, colours and labels, and more space. Built: the layer stack, number line, matrix, timeline and blocks, and the three drawings approved after them: the test levels growing pictures (A), the timeline with states (A) and the risk matrix axis names (B).
 
 Reference files in this folder: `option-b2.html` (the three figures in real page context), `compare-b-vs-b2.html`, `diagrams.css` (the `[data-style="b2"]` block and the `.dg2-*` rules are B2), and the PNGs `option-b2-desktop.png`, `option-b2-360.png` and `compare-b-vs-b2.png`. The class names in `diagrams.css` are for the mockup only; iko-flow names its own, but uses the token and the values below.
 
@@ -29,10 +29,10 @@ Added later on 2026-11-28, after Kingsley approved B2: the timeline, blocks and 
 </figure>
 ```
 
-- `data-diagram` names the kind: `layer-stack`, `number-line`, `matrix` (risk levels or yes/no answers), `timeline` and `blocks`, and later kinds as they are specified. (The first B2 mockup used older names, `test-shapes` and `risk-matrix`; these names replace them.) The diagram tokens are scoped to `figure[data-diagram]`.
+- `data-diagram` names the kind: `layer-stack`, `number-line`, `matrix` (risk levels or yes/no answers), `timeline` (with or without states), `blocks` and `levels`, and later kinds as they are specified. (The first B2 mockup used older names, `test-shapes` and `risk-matrix`; these names replace them.) The diagram tokens are scoped to `figure[data-diagram]`.
 - Every kind except the matrix carries a visually hidden description after the figcaption. It says only what the drawing's own words leave to the eye, such as position, length, width or what lines up, and does not repeat the title, the note or a label. A matrix needs none: the table is the structured version.
 - The figure is a card (`data-card`: white surface, 1px `borderCard`, 10px radius). It is the only rounded thing in a diagram.
-- Narrow layouts switch on the figure's own width (a container query at 34rem, 544px), not the viewport, so a figure in a narrower column behaves the same. Further switches at 40.75rem (paired blocks), 14.5rem (timeline, blocks), 12rem (layer stack), 10rem (number line) and 8.5rem (timeline group heads).
+- Narrow layouts switch on the figure's own width (a container query at 34rem, 544px), not the viewport, so a figure in a narrower column behaves the same. Further switches at 40.75rem (paired blocks), 14.5rem (timeline, blocks), 12rem (layer stack), 10rem (number line) and 8.5rem (timeline group heads). The levels kind has its own five (42.5, 35, 24, 17 and 14rem), and the risk matrix has one more at 16rem.
 - Everything a sighted reader learns from the picture must be in the figure's text for a screen reader. Filled and hollow boxes are visual only, so each boxed value has a visually hidden label: "9, 2-value BVA" and "8, added by 3-value BVA". iko-flow owns that markup.
 
 ## Tokens
@@ -139,7 +139,7 @@ Samples: a fixed pause against a condition wait (waiting and synchronisation), a
 - Bar: `--dg-part` fill, 1px `--dg-part-edge` (its length carries meaning), 0 radius, at least 32px tall, 2px clear at each end, no text inside (the one exception is the long bar in "Timeline with states"). The one recommended or emphasised row gets `--dg-part-strong` and a bold row name.
 - A lane groups rows under a 14px medium heading ("Fast run"). Lanes sit 24px apart, rows 8px apart.
 - A moment is a 2px `--dg-edge` line through all of its lane's rows, labelled at the top in 13px medium `--text2` ("App ready"). The label sits on the side of the line with more room: after it, or before it when the line is past the middle.
-- Optional header rows: group heads over a range of columns ("Worker 1"), tick heads under them (1, 2, 3, 4), and the tick axis name in small caps in the name column ("Test"). Groups that run at the same time are separated by a 16px gap column, so their bars never touch. Group heads that follow one another in time have no approved drawing, because states that change over time are drawn as "Timeline with states" below. The schema accepts them until the state strip is built, and no page uses them.
+- Optional header rows: group heads over a range of columns ("Worker 1"), tick heads under them (1, 2, 3, 4), and the tick axis name in small caps in the name column ("Test"). Groups that run at the same time are separated by a 16px gap column, so their bars never touch. Groups always run at the same time, so they stand over ticks only. States that follow one another in time are drawn as "Timeline with states" below, and the schema rejects groups on a time scale.
 - When the scale is time, one axis name "Time →" in small caps sits under the last lane, right aligned. No durations, no tick values in milliseconds, no grid lines.
 
 ### Blocks
@@ -179,11 +179,11 @@ Limits that stay, accepted: between UI and Integrated 7.0 px at 641 px, 6.1 at 9
 
 Contrast: label on white 17.24, thin bar edge on white 3.26. Guard: 0 violations at 1280, 360 and 320 px.
 
-### Timeline with states (approved 2026-11-28, version A, not built)
+### Timeline with states (approved 2026-11-28, version A)
 
 Kingsley picked A, "bars over time", with no changes. B, "what each read sees", was the designer's pick, was shown beside it and is not used.
 
-For the Assertions that retry page, after the second paragraph of How it works ("If you read the text first"). It replaces the built test drawing, where nothing marked where each state begins and ends, the names sat too close to the first lane name, and a stacked outcome was not under its bar. Files: `retry-timeline.css` (the `.rt-a` and shared rules; `.rt-b` is B), `retry-timeline-bars.html` (A) and `retry-timeline-reads.html` (B) in the real page, their `retry-timeline-{bars,reads}-*.png` files, and `compare-retry-timeline.png`. The mockups sit on the built page and CSS at 4c1092b. The class names are for the mockup only. Nothing else in the Timeline rules above changes, so the waiting and fixtures figures stay as they are.
+For the Assertions that retry page, after the second paragraph of How it works ("If you read the text first"). It replaced the first test drawing, where nothing marked where each state begins and ends, the names sat too close to the first lane name, and a stacked outcome was not under its bar. Files: `retry-timeline.css` (the `.rt-a` and shared rules; `.rt-b` is B), `retry-timeline-bars.html` (A) and `retry-timeline-reads.html` (B) in the real page, their `retry-timeline-{bars,reads}-*.png` files, and `compare-retry-timeline.png`. The mockups sit on the built page and CSS at 4c1092b. The class names are for the mockup only. Nothing else in the Timeline rules above changes, so the waiting and fixtures figures stay as they are.
 
 Caption: title "Reading again sees the change", note "Both check for Order saved. The top row is what the page shows."
 
@@ -215,9 +215,9 @@ From 14.5rem up the drawing never turns: time runs left to right.
 
 Hidden text, so a screen reader gets what the picture shows:
 
-- After the figcaption: "The status text is Draft, then Saving, then Order saved. The one-time assertion reads once, during Saving, and fails. The retrying assertion reads from Saving on, and passes when it reads Order saved."
+- After the figcaption: "The retrying assertion starts at the same point as the one-time assertion. It ends after the status text changes to Order saved." The mockup's longer text also said the states in order, what each row reads and how it ends. Those are real text in the drawing, so as built it would have been heard twice.
 - Inside the short bar: "Reads once, during Saving." It is visually hidden from 14.5rem up. Below that the visible words replace it, so it is never read twice.
-- The state lines and "Time →" are `aria-hidden`. The two assertion rows are an ordered list (`role="list"`). The state names, bar words and outcomes are real text.
+- The state lines and "Time →" are `aria-hidden`. The states are an ordered list named Status text, and the two assertion rows are an ordered list named by the figure's title (both `role="list"`). The state names, bar words and outcomes are real text.
 
 Measured on 2026-11-28 (figure border box, default text):
 
@@ -229,13 +229,15 @@ Measured on 2026-11-28 (figure border box, default text):
 
 The built drawing is shorter because it has no note and no words for its outcomes. Contrast, A: state 16.09, bar words 13.44, outcome 17.24, time axis 5.54; state line 6.28 on white, 5.86 on the strip, 4.89 on the strong bar; bar and strip edges 3.26. Guard: 0 violations at 1280, 360 and 320 px. Reflow: no state, bar word or outcome leaves its part, crosses a state line or passes the card, at 1280, 1024, 768, 641, 480, 360 and 320 px, with or without the text-spacing overrides, with 200% text at 1280, 768, 360 and 320 px, with 150% at 360 and 320 px, and with 200% text and the overrides together at 320 px. In the built page the figure adds no sideways scroll (that page already scrolls 34 px at 320 px with 200% text and 50 px at 600 px with the overrides).
 
+As built: the heights and the contrast above, measured again on the page. At 1280 px a pixel comparison with the approved PNG found no difference above 24 of 255 levels per channel. The lines stand in grid rows of their own in place of the mockup's fixed insets, so they hold at any text size. In the data the states are a third scale of the timeline kind (plan section 2).
+
 B, for the record: one box per state read, in that state's column, with what it read and the result in bold ("Reads Saving", Keeps reading, then "Reads Order saved", Passes).
 
-### Risk matrix axis names (approved 2026-11-28, version B, not built)
+### Risk matrix axis names (approved 2026-11-28, version B)
 
 Kingsley picked B, "likelihood up the side", with no changes. A, "both on the top line" ("Likelihood ↓" and "Impact →" above the column names), was the designer's pick, was shown beside it and is not used.
 
-On the built matrix one line reads "LIKELIHOOD Low Medium High", so likelihood looks like the name of the columns, most of all on a phone. Only the row axis name and the note change. Files: `risk-axis.css` (the `.rx-b` rules; `.rx-a` is A), `risk-axis-arrows.html` (A) and `risk-axis-side.html` (B) in the real page, their `risk-axis-{arrows,side}-*.png` files, and `compare-risk-axis.png` (the picture Kingsley chose from, with B's side name as it was before the fix below).
+On the matrix as first built one line read "LIKELIHOOD Low Medium High", so likelihood looked like the name of the columns, most of all on a phone. Only the row axis name and the note changed. Files: `risk-axis.css` (the `.rx-b` rules; `.rx-a` is A), `risk-axis-arrows.html` (A) and `risk-axis-side.html` (B) in the real page, their `risk-axis-{arrows,side}-*.png` files, and `compare-risk-axis.png` (the picture Kingsley chose from, with B's side name as it was before the fix below).
 
 Note: "Example ratings and mapping. Each team sets its own." No source gives a 3 by 3 mapping, so the cells are an example. The old "Test the high cells first" goes, because the paragraph above the figure already says to run the highest risks first.
 
@@ -245,7 +247,7 @@ Parts and markup:
 - Row axis name: "Likelihood" in the axis name style (small caps, 13px bold, `--text3`), turned to read bottom to top, on one line, centred on the three rows and on its column. No arrow, no line, no fill.
 - Column axis name: "Impact", where it is now, above the three column names. The line of column names holds Low, Medium and High only.
 - The corner above the row heads is empty in both head rows.
-- Markup: the name is `th scope="rowgroup" rowspan="3"`, the first cell of the first body row. Impact stays `th scope="colgroup" colspan="3"`. The empty corner cells are `td colspan="2"`. The name is written as Likelihood and turned with CSS (`writing-mode: vertical-rl` and `rotate(180deg)`).
+- Markup: the name is `th scope="rowgroup" rowspan="3"`, the first cell of the first body row. Impact stays `th scope="colgroup" colspan="3"`. The empty corner cells are `td colspan="2"`. The name is written as Likelihood and turned with CSS (`writing-mode: vertical-rl` and `transform: translate(-50%, -50%) rotate(180deg)`, in one declaration: the build's minifier drops a separate `translate` before a `transform`).
 - No hidden text: the table and its headers are the structured version, as for every matrix.
 - Colours, cells, gaps, level words and items are the approved ones.
 
@@ -272,9 +274,11 @@ Measured on 2026-11-28: 449 px tall at 1280, 410 px at 360 and 320 px, the same 
 
 Accepted: the 28 px at 320 px with the overrides and the scroll with enlarged text, all inside the table's own box. A .5rem column was tried: it saves 4 px more at 320 px with the overrides, and the name then crowds the row heads with enlarged text. Nothing scrolls with the overrides at 1280, 1024, 768, 641, 600, 480 or 360 px, or with 200% text at 1280 and 768 px. The figure adds no sideways scroll to its page. Contrast: axis names 5.54, heads 6.28, level words 13.76 to 16.09, items 5.01 (High), 5.35 (Medium) and 5.86 (Low). Guard: 0 violations at 1280, 360 and 320 px.
 
+As built: the same heights, contrast and scroll as the "Now" column, measured again on the Risk-based testing page. That page states the two ratings as example ratings, right before the figure. Every matrix of risk levels has the side name.
+
 ### Test levels, growing pictures (approved 2026-11-28, version A)
 
-Kingsley picked A, "says what it tests", with no changes. B was shown beside it and is not used. The three earlier drawings he rejected stay recorded below with his words. iko-flow builds A once the current branch lands.
+Kingsley picked A, "says what it tests", with no changes. B was shown beside it and is not used. The three earlier drawings he rejected stay recorded below with his words.
 
 The third drawing, after Kingsley's answer on the rows version below: "Still not clear", because "Too abstract overall: It doesn't feel like a picture of anything". He asked for "Boxes growing in size: One part, then joined parts, then the whole app, then the app plus another system, with Acceptance separate". Files: `test-levels-growing.css`, `test-levels-growing-words.html` (variant A) and `test-levels-growing-questions.html` (variant B), their `test-levels-growing-{words,questions}-*.png` files, and `compare-test-levels-growing.png`.
 
@@ -318,7 +322,9 @@ Measured on 2026-11-28 (figure border box, default text, variant A; B is the sam
 
 Contrast: level name 17.24, words 6.28, field text 17.24, field label 6.28, window title and button text 13.44, email title 5.86, reception staff 17.24, question 15.11, arrow 5.28, every edge and the link block 3.26. Guard: 0 violations at 1280, 360 and 320 px. Reflow: no text leaves its box, no two steps overlap and nothing passes the card at 1280, 1024, 768, 600, 480, 412, 360 or 320 px, with or without the text-spacing overrides, or with 200% text at 1280, 768, 360 or 320 px. With the overrides at 360 px the email box runs 5.2 px into the card padding. With 200% text and the overrides together at 320 px, the question runs 7.6 px out of its tint and stays inside the card. Injected into the live page, the figure adds no sideways scroll at 1280, 600, 360 or 320 px, with the overrides or with 200% text.
 
-For iko-flow: this is a new kind, `levels`. It does not fit `blocks`. The form, its fields and the email are drawn parts of this one figure and not inputs, so they carry no control roles and take no focus.
+This is a kind of its own, `levels`. It does not fit `blocks`. The form, its fields and the email are drawn parts of this one figure and not inputs, so they carry no control roles and take no focus.
+
+As built: the heights and the contrast above, measured again on the page with the scrollbar shown. The hidden sentences are "The price field.", "The date field joined to the price field.", "The Book a visit form, with the date field, the price field and the Book button." and "The Book a visit form joined to an email that says Visit booked." After the figcaption: "Each of the first four drawings is bigger than the one before. Acceptance stands apart, under a line." The email box grows to its longest word, so with the overrides at 360 px the box and not just its words runs 6.2 px into the card padding. With 200% text and the overrides together at 320 px, level names run up to 11.3 px into it and stay inside the card. In a high-contrast theme the connections lose their fill and keep their arrows.
 
 ### Test levels, rows over one picture (not approved)
 
@@ -509,11 +515,9 @@ These rules follow the approach the request named from the Kubernetes documentat
 
 - Built, nothing open: the three fixes from the 2026-11-28 review. Paired blocks switch paddings at 40.75rem, stacked timeline rows sit 12px apart with names and outcomes 4px from their bars, and group heads share a line down to 8.5rem.
 - Tests (owner to be assigned): the SVG allowance and its plants.
-- Sourced (plan section 2): ISTQB publishes no 3 by 3 mapping, so the mapping and the two placements (a double charge rated medium likelihood and high impact, the receipt layout medium likelihood and low impact) are examples, and the note says so. The Risk-based testing page does not state them.
+- Sourced (plan section 2): ISTQB publishes no 3 by 3 mapping, so the mapping and the two placements (a double charge rated medium likelihood and high impact, the receipt layout medium likelihood and low impact) are examples. The note says so, and the Risk-based testing page states both as example ratings.
 - Sourced (plan section 2): the test-doubles cells follow Meszaros. A spy and a mock are Can under "Returns prepared answers", and a mock is No under "Stores calls for the test". Fowler differs on the spy, which the note says. The two also differ on whether a dummy is a test double: the page does not say so yet, and the writer adds it with the figure.
 - Sourced (plan section 2): under pytest-xdist a session-scoped fixture runs once per worker, so the "pytest with xdist" lane stays. The worker bars hold only while no test fails, and the note says none fails.
-- iko-flow: build "Timeline with states" (A) as a timeline with a state strip in place of the group heads, and "Risk matrix axis names" (B) on the levels matrix. Both sections hold the parts, gaps, narrow layouts and hidden text.
-- Writer: confirm the test levels price example, the words under each level, the intro and the trimmed list against the page's source. iko-flow builds the growing pictures (A) as a new kind once the current branch lands.
-- Writer: the words in "Timeline with states", hidden text included, come from the Assertions that retry page and its example code. Confirm them against that page.
-- Writer: the Why we test page also uses booking cutoffs. The price example changes only the Test levels page, so decide whether the two pages should share one example.
+- Built, nothing open: "Timeline with states" (A), "Risk matrix axis names" (B) and the test levels growing pictures (A), each on its page with the page text that goes with it.
+- Decided: the Why we test page keeps its booking cutoff and the Test levels page uses the price. Neither page refers to the other's example, and each example stands alone.
 - Not yet tested with real learners.

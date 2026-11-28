@@ -56,19 +56,26 @@ function texts(value: unknown): string[] {
 /** A length of time with its unit, such as 500 ms, 2s or 30-second. */
 const duration = /\d[\s-]?(?:ms|milliseconds?|s|secs?|seconds?|mins?|minutes?|hours?)\b/i;
 
-/** A time scale is relative, so a written duration would read as a measured one. A row's `detail` line is not a label. */
+/**
+ * A time scale and a row of states are relative, so a written duration would read as a measured one. A
+ * row's `detail` line is not a label. The words of a row under states may take four words (spec, Timeline
+ * with states), and its result is one.
+ */
 const timeline: Rule = (figure) => {
   const ticks = (figure.ticks ?? {}) as Data;
+  const states = (figure.states ?? {}) as Data;
   return [
     ...tooLong(ticks.name, 'tick name'),
     ...list<string>(ticks.labels).flatMap((label) => tooLong(label, 'tick')),
+    ...tooLong(states.name, 'name of the states'),
+    ...list<string>(states.labels).flatMap((label) => tooLong(label, 'state')),
     ...list<Data>(figure.groups).flatMap(({ label }) => tooLong(label, 'group')),
     ...list<Data>(figure.lanes).flatMap(({ name, mark, entries }) => [
       ...tooLong(name, 'lane'),
       ...tooLong((mark as Data | undefined)?.label, 'mark'),
-      ...list<Data>(entries).flatMap((entry) => [...tooLong(entry.name, 'row'), ...tooLong(entry.outcome, 'outcome')]),
+      ...list<Data>(entries).flatMap((entry) => [...tooLong(entry.name, 'row'), ...tooLong(entry.outcome, 'outcome'), ...tooLong(entry.words, 'words', 4), ...tooLong(entry.result, 'result', 1)]),
     ]),
-    ...(figure.steps === undefined ? [] : texts(figure).filter((text) => duration.test(text)).map((text) => `"${text}" gives a duration; a time scale is relative`)),
+    ...(figure.ticks === undefined ? texts(figure).filter((text) => duration.test(text)).map((text) => `"${text}" gives a duration; a time scale is relative`) : []),
   ];
 };
 
@@ -82,7 +89,23 @@ const blocks: Rule = ({ tiers, panels }) => [
   ]),
 ];
 
-const rules: Record<string, Rule> = { 'number-line': numberLine, matrix, timeline, blocks };
+/** The list after the figure names every level, so each name is in the body. What a level tests may take five words, and the question is a sentence. */
+const levels: Rule = ({ app, other, entries, apart }, body) => {
+  const { title, first, second, button } = (app ?? {}) as Data;
+  const { label, value } = (second ?? {}) as Data;
+  const system = (other ?? {}) as Data;
+  const last = (apart ?? {}) as Data;
+  return [
+    ...[...list<Data>(entries), last].flatMap(({ name, words }) => [
+      ...tooLong(name, 'level'),
+      ...tooLong(words, 'what a level tests', 5),
+      ...(body.includes(String(name)) ? [] : [`level "${String(name)}" is not in the body`]),
+    ]),
+    ...[title, first, label, value, button, system.title, system.message, last.person].flatMap((text) => tooLong(text, 'part')),
+  ];
+};
+
+const rules: Record<string, Rule> = { 'number-line': numberLine, matrix, timeline, blocks, levels };
 
 /** Problems with one diagram's own words. `body` is the page body without its code fences. */
 export const kindProblems = (diagram: Data, body: string) => rules[String(diagram.type)]?.(diagram, body) ?? [];

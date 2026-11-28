@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Page } from '@playwright/test';
-import { figures, scope } from '../fixtures/timeline-blocks/figures';
+import { figures, scope, states } from '../fixtures/timeline-blocks/figures';
 import { drawingProblems } from '../support/diagram-drawing';
 import { expectNoViolations, figureOverflow, fitStates, sidewaysScroll, stateLabel, withScrollbars } from '../support/diagrams';
 import { fixtureSite } from '../support/fixture-site';
@@ -54,10 +54,22 @@ test('the fixture scopes say the worker and tests of every bar', async ({ page, 
   await expect(figure.getByText('Time →')).toHaveCount(0);
 });
 
-test('a time scale with groups says the group of every bar', async ({ page, open }) => {
+test('a moment at the end of the scale is said as the end of the bar that reaches it', async ({ page, open }) => {
   await open(1280);
-  const rows = figureOf(page, 'states').getByRole('listitem');
-  expect(tidy(await rows.allTextContents())).toEqual(['Read, during Saving, Too early', 'Reads, from Saving to Saved, ends at Match']);
+  const rows = figureOf(page, 'match').getByRole('listitem');
+  expect(tidy(await rows.allTextContents())).toEqual(['One read, starts and ends before Match, Too early', 'Repeated reads, starts before Match, ends at Match']);
+});
+
+test('a timeline with states says its states in order and what each row reads', async ({ page, open }) => {
+  for (const text of [100, 200] as const) {
+    await open(320, { text });
+    const figure = figureOf(page, 'states');
+    await expect(figure.getByRole('list', { name: 'Page text', exact: true }).getByRole('listitem')).toHaveText(['Empty', 'Loading', 'Ready']);
+    // Each row's words once, whether the bar shows them or a screen reader hears them in its place.
+    const rows = figure.getByRole('list', { name: states.title, exact: true }).getByRole('listitem');
+    expect(await rows.evaluateAll((items) => items.map((item) => [...item.querySelectorAll('.dg-read > *')]
+      .filter((part) => getComputedStyle(part).display !== 'none').map((part) => part.textContent)))).toEqual([['Reads until Ready shows'], ['Pauses, then reads once'], [text === 100 ? 'Reads once.' : 'Reads once']]);
+  }
 });
 
 test('the shared database says each box, its parts and its link', async ({ page, open }) => {
@@ -112,8 +124,8 @@ test('the checks report planted faults', async ({ page, open }) => {
   }
   await open(320, { text: 200 });
   expect(await allProblems(page)).toEqual([]);
-  await page.addStyleTag({ content: '.dg-time-grid > .dg-time-group { grid-row: 1; }' });
-  expect((await allProblems(page)).join('\n')).toMatch(/states: the group heads share one line only from 8.5rem[\s\S]*"Saving" overlaps "Saved"/);
+  await page.addStyleTag({ content: '.dg-time-grid > .dg-time-group { grid-area: 1 / 1 !important; }' });
+  expect((await allProblems(page)).join('\n')).toMatch(/scope: the group heads share one line only from 8.5rem[\s\S]*"Worker 1" overlaps "Worker 2"/);
   await open(320, { text: 200 });
   await page.addStyleTag({ content: '.dg-arrow-across > :first-child { display: inline !important; } .dg-arrow-across > :last-child { display: none !important; }' });
   expect((await allProblems(page)).join('\n')).toContain('pipeline: the arrow from "Build" points the wrong way');

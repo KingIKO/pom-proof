@@ -13,6 +13,7 @@ const figures = discoverStudyPages().flatMap(({ path, frontmatter }) =>
   (Array.isArray(frontmatter.diagrams) ? frontmatter.diagrams as Array<TimelineData | BlocksData> : []).map((figure) => ({ path, figure })));
 const drawn = figures.filter(({ figure }) => figure.type === 'timeline' || figure.type === 'blocks');
 const waiting = 'study/automation-fundamentals/waiting-and-synchronisation/';
+const retrying = 'study/automation-fundamentals/assertions-that-retry/';
 const pageObjects = 'study/framework-design/page-object-model/';
 
 const tidy = (texts: string[]) => texts.map((text) => text.replace(/\s+/g, ' ').replace(/ ,/g, ',').trim());
@@ -35,6 +36,26 @@ for (const width of [1280, 320]) {
     await expect(figure.locator('svg, img, [role="img"]')).toHaveCount(0);
     await expect(figure.getByText('Time →')).toHaveAttribute('aria-hidden', 'true');
     expect(await figure.textContent(), 'no duration').not.toMatch(/\d\s*(?:ms|s|seconds?)\b/);
+  });
+
+  test(`the retry page timeline says its states in order and what each assertion reads at ${width}px`, async ({ page }) => {
+    for (const text of [100, 200] as const) {
+      await openAt(page, retrying, { width, text });
+      const figure = page.locator('figure[data-diagram="timeline"]');
+      await expect(figure.getByRole('list')).toHaveCount(2);
+      const items = (name: string) => figure.getByRole('list', { name, exact: true }).getByRole('listitem');
+      const read = async (name: string) => items(name).evaluateAll((parts) => parts.map((part) => (part as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
+      expect(await read('Status text')).toEqual(['Draft', 'Saving', 'Order saved']);
+      // Read once at each size. Only where the rows stack do the words of the short bar show.
+      const stop = width === 320 && text === 200 ? '' : '.';
+      expect(await read('Reading again sees the change')).toEqual([
+        `One-time assertion Reads once, during Saving${stop} No match, fails`,
+        'Retrying assertion Reads again and again Match, passes',
+      ]);
+      await expect(figure.locator('svg, img, [role="img"], [tabindex], a, button')).toHaveCount(0);
+      await expect(figure.getByText('Time →')).toHaveAttribute('aria-hidden', 'true');
+      expect(await figure.textContent(), 'no duration').not.toMatch(/\d/);
+    }
   });
 
   test(`the page object blocks say each panel, box and link at ${width}px`, async ({ page }) => {
@@ -68,6 +89,21 @@ test.describe('the drawing checks', () => {
     ['a row name across its bars', waiting, 320, '.dg-row-name { white-space: nowrap; }', /"Condition wait" runs into its bars/],
     ['a strong row told apart by nothing but its fill', waiting, 1280, '.dg-row-name > span { font-weight: 400 !important; }', /"Condition wait" has the wrong weight/],
     ['bars under 32px', waiting, 1280, '.dg-span { min-block-size: 12px !important; block-size: 12px; align-self: center !important; }', /a bar of "Fixed pause" is 12px tall/],
+    ['a state line off its place', retrying, 1280, '.dg-state-lines > span { translate: 6px; }', /the line before Saving stands 6px off its place/],
+    ['a state line that stops after one row', retrying, 1280, '.dg-state-lines { block-size: 90px; }', /the line before Order saved does not run through the strip and its rows/],
+    ['a 1px state line', retrying, 360, '.dg-state-lines > span { border-inline-start-width: 1px !important; }', /the line before Saving is not a 2px line/],
+    ['states that do not meet', retrying, 1280, '.dg-state-strip { column-gap: 4px; }', /the states are not one strip/],
+    ['a short bar that starts too late', retrying, 1280, '.dg-read[data-length="short"] { margin-inline-start: 12% !important; }', /the bar of "One-time assertion" starts \d+px off its place/],
+    ['a long bar that stops before the change', retrying, 360, '.dg-read[data-length="long"] { margin-inline-end: 52% !important; }', /the bar of "Retrying assertion" ends -\d+px off its place/],
+    ['words across a state line', retrying, 320, '.dg-read[data-length="long"] { padding-inline-end: 0 !important; } .dg-read-words { white-space: nowrap; }', /the words of "Retrying assertion" leave the second state[\s\S]*a line runs through "Reads again and again"/],
+    ['words drawn in the short bar', retrying, 1280, '.dg-read-words { display: inline !important; }', /the words of "One-time assertion" are drawn in a short bar/],
+    ['an outcome past its state', retrying, 320, '.dg-read-outcome { white-space: nowrap; } .dg-read-outcome > b { display: inline !important; }', /"No match" runs \d+px past its state/],
+    ['an outcome under its bar on a time scale', retrying, 1280, '.dg-read-outcome { translate: 0 60px; }', /"No match" is not right after its bar/],
+    ['a name under a state line', retrying, 360, '.dg-state-name { background: none !important; }', /a line runs through "One-time assertion"/],
+    ['a name that runs into its bar', retrying, 360, '.dg-state-row > .dg-state-name { translate: 0 24px; }', /"One-time assertion" runs into its bar/],
+    ['bars under 40px', retrying, 1280, '.dg-read { min-block-size: 1rem !important; align-self: center; }', /the bar of "One-time assertion" is \d+px tall/],
+    ['a strong assertion told apart by nothing but its fill', retrying, 1280, '.dg-state-row > .dg-state-name { font-weight: 500 !important; }', /"Retrying assertion" has the wrong weight/],
+    ['a result told apart by nothing', retrying, 1280, '.dg-read-outcome > b { font-weight: 400 !important; }', /"fails" is not bold/],
     ['a box wider than its neighbours', pageObjects, 1280, '.dg-box:first-child { margin-inline-end: 12px !important; }', /row 1 has uneven boxes/],
     ['a part outside its box', pageObjects, 1280, '.dg-part { translate: 0 60px; }', /"Button locator" is not inside "Test 1"/],
     ['a word past its part, with the wide paddings in the tightest wide layout', pageObjects, tightestWide.width, '.dg-box { padding: 12px !important; } .dg-part { padding: 8px 12px !important; }', /"Button locator" runs out of its part in "Test 1"/],
@@ -79,7 +115,7 @@ test.describe('the drawing checks', () => {
     ['a strong part told apart by nothing but its fill', pageObjects, 1280, '.dg-part, .dg-part * { font-weight: 400 !important; }', /"Button locator" in "Test 1" has the wrong emphasis/],
   ] as const) {
     test(`report ${name}`, async ({ page }) => {
-      const type = path === waiting ? 'timeline' : 'blocks';
+      const type = path === pageObjects ? 'blocks' : 'timeline';
       const { figure } = drawn.find((entry) => entry.path === path && entry.figure.type === type)!;
       await open(page, path, width);
       expect(await drawingProblems(page, figure)).toEqual([]);
@@ -94,16 +130,30 @@ test.describe('the drawing checks', () => {
     timeline.lanes[0].mark!.at = 4;
     timeline.lanes[1].entries[0].spans[0].to = 6;
     expect((await drawingProblems(page, timeline)).join('\n')).toMatch(/a bar of "Fixed pause" ends -\d+px off the scale[\s\S]*"App ready" stands -\d+px off its place/);
+    await open(page, retrying, 1280);
+    const reads = structuredClone(drawn.find(({ path }) => path === retrying)!.figure) as TimelineData;
+    reads.lanes[0].entries[0].spans[0].to = 3;
+    reads.lanes[0].entries[1].result = 'fails';
+    expect((await drawingProblems(page, reads)).join('\n')).toMatch(/the bar of "One-time assertion" ends -\d+px off its place[\s\S]*"Retrying assertion" ends with "Match, passes"/);
     await open(page, pageObjects, 1280);
     const blocks = structuredClone(drawn.find(({ path }) => path === pageObjects)!.figure) as BlocksData;
     blocks.panels![0].tiers[0][0].linkTo = { label: 'calls', target: 'none' };
     expect((await drawingProblems(page, blocks)).join('\n')).toContain('0 arrows for 1 links');
   });
+
+  test('report words said twice and a time scale left in the stacked layout', async ({ page }) => {
+    const { figure } = drawn.find(({ path }) => path === retrying)!;
+    await openAt(page, retrying, { width: 320, text: 200 });
+    expect(await drawingProblems(page, figure)).toEqual([]);
+    await page.addStyleTag({ content: '.dg-read > .dg-read-said { display: inline !important; } .dg-state-axis { display: block !important; } .dg-read[data-length="short"] { inline-size: 50% !important; }' });
+    expect((await drawingProblems(page, figure)).join('\n'))
+      .toMatch(/the stacked layout draws a time scale[\s\S]*"One-time assertion" says its words twice[\s\S]*the bar of "One-time assertion" is not as wide as the drawing/);
+  });
 });
 
-test('both figures keep their edges and bars in a high-contrast theme', async ({ page }) => {
+test('the figures keep their edges, bars and lines in a high-contrast theme', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
-  for (const [path, part] of [[waiting, '.dg-span'], [waiting, '.dg-moment-line'], [pageObjects, '.dg-box']] as const) {
+  for (const [path, part] of [[waiting, '.dg-span'], [waiting, '.dg-moment-line'], [retrying, '.dg-read'], [retrying, '.dg-state-lines > span'], [pageObjects, '.dg-box']] as const) {
     await page.goto(path);
     const edge = await page.locator(part).first().evaluate((element) => {
       const style = getComputedStyle(element);

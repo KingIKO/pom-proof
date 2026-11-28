@@ -1,0 +1,122 @@
+/* Test levels (diagram spec, Test levels, growing pictures): one booking form, drawn at the same scale at
+   every step, so a bigger drawing has more under test. It is a picture of an app, so its fields and its
+   button are plain boxes. Lines are 1px in the part edge. */
+
+/* The sizes of a phone, and of four steps across until there is room. */
+.dg-levels {
+  --dg-field-height: 1.25rem;
+  --dg-field-width: 4.875rem;
+  --dg-form-width: 5.75rem;
+  --dg-join-width: 1.125rem;
+  --dg-join-height: .875rem;
+  --dg-other-width: 3.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The drawings stand on one line at the foot of their row, and each label sits right above its own. */
+.dg-step { display: flex; flex-direction: column; justify-content: flex-end; min-inline-size: 0; margin: 0; }
+.dg-step-picture { display: flex; align-items: flex-end; padding-block-start: 6px; }
+.dg-step-label { display: grid; line-height: 1.2; }
+.dg-step-name { color: var(--text); font-size: var(--type-14); font-weight: var(--weight-medium); }
+.dg-step-words { color: var(--text2); font-size: var(--type-13); }
+
+.dg-field, .dg-form-button, .dg-form, .dg-other, .dg-person { border: 1px solid var(--dg-part-edge); background: var(--surface); }
+.dg-field, .dg-form-button, .dg-form-title, .dg-other-message, .dg-person, .dg-asks {
+  color: var(--text);
+  font-size: var(--type-13);
+  font-weight: var(--weight-medium);
+  line-height: 1.25;
+}
+.dg-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  inline-size: var(--dg-field-width);
+  min-block-size: var(--dg-field-height);
+  padding: 1px var(--space-4) 1px 6px;
+}
+.dg-field > span { color: var(--text2); font-weight: var(--weight-regular); }
+.dg-form { display: grid; inline-size: var(--dg-form-width); }
+.dg-form-title { padding: 1px 6px; border-block-end: 1px solid var(--dg-part-edge); background: var(--dg-part-strong); }
+.dg-form-body { display: grid; gap: var(--space-4); padding: 5px; }
+.dg-form-body > .dg-field { inline-size: auto; }
+.dg-form-button { display: grid; place-items: center; min-block-size: var(--dg-field-height); background: var(--dg-part-strong); font-weight: var(--weight-bold); }
+.dg-other { display: grid; flex: none; align-self: center; inline-size: var(--dg-other-width); min-inline-size: min-content; }
+.dg-other > .dg-form-title { background: var(--dg-low); color: var(--text2); font-weight: var(--weight-regular); }
+.dg-other-message { padding: var(--space-4) 6px; }
+
+/* The connection: a solid block, drawn only at the two steps that test one. */
+.dg-join { display: grid; place-items: center; background: var(--dg-part-edge); color: var(--text); font-size: var(--type-13); line-height: 1; }
+.dg-joined-parts { display: grid; justify-items: start; }
+.dg-joined-parts > .dg-join { justify-self: center; inline-size: 1.375rem; block-size: var(--dg-join-height); }
+.dg-joined-systems { display: flex; align-items: center; }
+.dg-joined-systems > .dg-join { flex: none; inline-size: var(--dg-join-width); block-size: 1.375rem; }
+.dg-joined-systems > .dg-join > :last-child { display: none; }
+
+/* The last level stands apart, under a line: a person, and not a bigger piece of the app. */
+.dg-step[data-apart] { flex: 1 0 100%; margin-block-start: -4px; padding-block-start: var(--space-8); border-block-start: 1px solid var(--dg-part-edge); }
+.dg-step[data-apart] > .dg-step-picture { align-items: stretch; }
+.dg-step[data-apart] .dg-step-name { margin-inline-end: var(--space-12); }
+.dg-person { flex: none; display: grid; place-items: center; padding: var(--space-4) var(--space-8); }
+.dg-asks { display: grid; flex: 1; align-items: center; min-inline-size: 0; padding: var(--space-4) var(--space-12); background: var(--dg-part); }
+
+/* Two by two, and four across from 35rem. */
+.dg-step[data-step="1"] { flex: 0 0 7rem; }
+.dg-step[data-step="2"] { flex: 1 1 9.5rem; }
+.dg-step[data-step="3"] { flex: 0 0 6rem; }
+.dg-step[data-step="4"] { flex: 1 0 10.625rem; }
+.dg-step[data-apart] > .dg-step-label { display: block; }
+@container (width < 35rem) {
+  .dg-step[data-apart] .dg-step-words { display: inline-block; }
+}
+@container (24rem <= width < 35rem) {
+  .dg-step[data-step] { flex: 1 1 40%; }
+}
+@container (width >= 35rem) {
+  .dg-levels { column-gap: var(--space-8); }
+  .dg-step[data-step] { flex: 1 1 auto; }
+  .dg-step[data-apart] { flex: 0 0 100%; }
+}
+@container (width >= 42.5rem) {
+  .dg-levels {
+    --dg-field-height: 1.75rem;
+    --dg-field-width: 6.5rem;
+    --dg-form-width: 8.25rem;
+    --dg-join-width: 1.75rem;
+    --dg-join-height: 1.25rem;
+    --dg-other-width: 6rem;
+  }
+  .dg-form-body { gap: var(--space-8); padding: var(--space-8); }
+  .dg-step[data-step="1"] { flex: 0 0 7rem; }
+  .dg-step[data-step="2"] { flex: 0 0 9.625rem; }
+  .dg-step[data-step="3"] { flex: 0 0 8.25rem; }
+  .dg-step[data-step="4"] { flex: 0 0 16rem; }
+}
+
+/* A 320px phone: the two small steps stay side by side. The other two take a row each, and the third one's
+   words sit beside its window. */
+@container (width < 17rem) {
+  .dg-step:is([data-step="1"], [data-step="2"]) { flex: 1 1 45%; }
+  .dg-step:is([data-step="3"], [data-step="4"]) { flex: 1 1 100%; }
+  .dg-step[data-step="3"] { flex-direction: row-reverse; align-items: center; gap: var(--space-12); }
+  .dg-step[data-step="3"] > .dg-step-picture { padding: 0; }
+}
+/* Large text on a phone: one drawing to a row, as wide as the figure, and the other system under the form. */
+@container (width < 14rem) {
+  .dg-levels { --dg-field-width: 100%; --dg-form-width: 100%; --dg-other-width: 100%; }
+  .dg-step[data-step] { flex: 1 1 100%; }
+  .dg-step[data-step="3"] { flex-direction: column; align-items: stretch; gap: 0; }
+  .dg-step[data-step="3"] > .dg-step-picture { padding-block-start: 6px; }
+  .dg-joined-parts { justify-items: stretch; inline-size: 100%; }
+  .dg-joined-systems { flex-direction: column; align-items: stretch; inline-size: 100%; }
+  .dg-joined-systems > .dg-join { align-self: center; inline-size: 1.375rem; block-size: var(--dg-join-height); }
+  .dg-joined-systems > .dg-join > :first-child { display: none; }
+  .dg-joined-systems > .dg-join > :last-child { display: inline; }
+  .dg-other { align-self: stretch; }
+  .dg-step[data-apart] > .dg-step-picture { flex-direction: column; }
+}
