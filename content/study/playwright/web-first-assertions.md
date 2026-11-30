@@ -16,7 +16,7 @@ useWhen:
 avoidWhen:
   - A soft check would let the test continue on the wrong screen.
   - A block retried with `toPass` could submit the same request twice.
-practiceTopics: [playwright]
+practiceTopics: [assertions, test-code-review]
 questionTopics: [playwright, framework-design]
 examples:
   - title: Check a finished import
@@ -31,6 +31,7 @@ examples:
             await page.getByRole('button', { name: 'Import' }).click();
             const done = page.getByRole('heading', {
               name: 'Import complete',
+              exact: true,
             });
 
             // Wrong: reads once.
@@ -55,32 +56,29 @@ examples:
             await page.goto('/import-history');
             const record = page.getByRole('row', {
               name: 'June import Complete',
+              exact: true,
             });
 
             await expect(async () => {
               await page.reload();
-              await expect(record).toBeVisible({ timeout: 300 });
-            }).toPass({ timeout: 3_000 });
+              await expect(record).toBeVisible({ timeout: 2_000 });
+            }).toPass({ timeout: 20_000 });
           });
 sources:
   - { label: "Playwright: Assertions", url: "https://playwright.dev/docs/test-assertions", type: primary }
   - { label: "Playwright: Timeouts", url: "https://playwright.dev/docs/test-timeouts", type: primary }
   - { label: "Playwright: Best practices", url: "https://playwright.dev/docs/best-practices", type: primary }
-whatChanged:
-  checked: 2026-11-30
-  items:
-    - The examples and timeout behaviour were checked with Playwright 1.65.1.
 ---
 ## What it is
 
-A web-first assertion is Playwright's check for a browser state that may take time to appear. Pass `expect` a locator, which describes how to find an element. Then `await` the check so the test waits for the result before moving on.
+A web-first assertion is Playwright's check for a browser state that may take time to appear. Pass `expect` a locator, which describes how to find an element. It checks again until the state matches or its timeout, the longest it may wait, ends. Then `await` the check so the test waits for the result before moving on.
 
 ## How it works
 
 1. The import example clicks Import once. The commented check calls `isVisible()` once, which can return `false` before the import ends. Putting `await` inside that check only waits for the one read.
 2. `await expect(done).toBeVisible()` lets Playwright find the heading and check its visibility again if needed. It never clicks Import again.
 3. Once the heading is visible, check both counts with `expect.soft`. A soft assertion records the failure and lets the test continue. The test still fails if either count is wrong.
-4. In the history example, the app only fetches fresh results on reload. `toPass` retries the whole block when a check inside it fails, so each attempt reloads before checking for the row.
+4. In the history example, the app only fetches fresh results on reload. `toPass` retries the whole block when a check inside it fails, so each attempt reloads before checking for the row. Each attempt gives the row two seconds to appear.
 
 ## Why it helps
 
@@ -88,7 +86,9 @@ Both import checks can report bad counts from one run. If the heading never appe
 
 Playwright Test allows 30 seconds per test by default, including setup for that test. A retrying locator assertion has its own 5-second default. A longer assertion timeout does not extend the test's limit.
 
-Find out why a result is slow or missing before raising a timeout. If the result needs longer, pass a `timeout` in milliseconds to that check. Playwright recommends the `@typescript-eslint/no-floating-promises` lint rule, which flags calls whose results you forgot to wait for.
+Find out why a result is slow or missing before raising a timeout. If the result needs longer, pass a `timeout` in milliseconds to that check.
+
+Playwright recommends the ESLint rule `@typescript-eslint/no-floating-promises`. ESLint checks code without running it, and this rule flags a missing `await`.
 
 ## When not to use it
 

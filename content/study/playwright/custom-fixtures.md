@@ -60,7 +60,7 @@ sources:
 ---
 ## What it is
 
-A custom fixture is a resource you teach Playwright Test to supply by name. The resource can be a draft ID or a page object, which groups actions for one part of the app.
+A custom fixture is a resource you teach Playwright Test to supply by name. It can supply a draft ID or a page object. A page object groups locators, which find elements, and actions for one part of the app.
 
 ## How it works
 
@@ -69,11 +69,13 @@ A custom fixture is a resource you teach Playwright Test to supply by name. The 
 3. The test lists `{ page, draftId }`. Playwright prepares `request` before `draftId`, which creates the draft. `await use(id)` hands the ID to the test and lets it run.
 4. After the test ends, Playwright resumes the fixture after `use`. The fixture deletes the exact draft it created, even if the test's status check failed.
 
+If a page object needs no cleanup, the fixture body can be one line: `await use(new DraftPage(page))`.
+
 ## Why it helps
 
-The test shows what it needs and what it checks. Move the extended `test` into a shared file so other tests can request the same setup. If different files already export separate versions of `test`, `mergeTests` combines their fixtures into one `test` to import.
+The test shows what it needs and what it checks. Export the extended `test` from a shared file and import it in other test files to give them the same setup. If different files already export separate versions of `test`, `mergeTests` combines their fixtures into one `test` to import.
 
-Playwright normally sets up a fixture only when something asks for it. Mark it automatic with `{ auto: true }` when it should run without being requested, for example to collect logs for every test.
+Playwright normally sets up a fixture only when something asks for it. Mark it automatic with `{ auto: true }` when it should run without being requested, for example to collect logs for every test. Options go in an array after the fixture function, as in `[collectLogs, { auto: true }]`.
 
 ## When not to use it
 
