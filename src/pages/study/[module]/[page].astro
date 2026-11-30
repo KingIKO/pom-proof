@@ -174,9 +174,10 @@ const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
 
 <script>
   import { setupCodeExamples } from '../../../components/questions/code-examples';
-  import { setupReadMarks, setupReadToggle } from '../../../components/study/study-client';
+  import { setupReadMarks, setupReadToggle, setupTables } from '../../../components/study/study-client';
 
   setupCodeExamples();
   setupReadMarks();
   setupReadToggle();
+  setupTables();
 </script>

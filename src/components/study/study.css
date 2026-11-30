@@ -147,6 +147,9 @@
 .study-body > blockquote li > p + p { margin-block-start: var(--space-4); }
 /* Lists in the text, never the lists figures are built from. */
 :is(.study-body, .study-body > blockquote) > :is(ul, ol) > li + li { margin-block-start: var(--space-8); }
+/* A table wider than the text scrolls in its own box, so the text's word breaking never splits a cell's words. */
+.study-table { overflow: auto hidden; }
+.study-table > table { overflow-wrap: normal; }
 .study-examples { display: grid; gap: var(--space-24); }
 /* The question bank pulls code into its card padding; a Study page has no card, so the box keeps to
    the column. A rare long line scrolls inside the box instead of wrapping mid-statement. */

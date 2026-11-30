@@ -44,6 +44,19 @@ const unavailable = {
   newer: 'A newer version of this site saved your read marks. Reload the page to change them.',
 } as const;
 
+/** Makes a table's box a focus stop only while the table is wider than it, so Tab skips tables that fit. */
+export function setupTables() {
+  const observer = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const box = target.closest<HTMLElement>('[data-study-table]');
+      if (!box) continue;
+      if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+      else box.removeAttribute('tabindex');
+    }
+  });
+  for (const part of document.querySelectorAll('[data-study-table], [data-study-table] > table')) observer.observe(part);
+}
+
 /** The page's Mark as read control: the one filled button, then "Read on <day>" with Mark as unread. */
 export function setupReadToggle() {
   const control = document.querySelector<HTMLElement>('[data-study-read-control]');
