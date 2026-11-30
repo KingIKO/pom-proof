@@ -27,16 +27,23 @@ Localisation adapts a product to a locale, a target language or region with its 
 
 ## How it works
 
-Suppose an account page stores one address and shows when it was last saved. Make two sets of checks:
+An account page saves an address and shows when it was last saved. Here is what to test once and what to repeat:
 
-1. Check the shared rule once if it works the same across locales. Save a valid address and reload to confirm the new address remains. Run a separate case if an address rule changes in another market.
-2. For each locale, check that the Save button and error messages use the right language. On a narrow screen, check that the full button label fits. Compare the saved date and any displayed numbers with the agreed formats for that locale.
+| Check | Run it |
+| --- | --- |
+| Save a valid address and reload | Once if the rule is shared |
+| Read the Save label and errors | Each locale |
+| Check the full label on a narrow screen | Each locale |
+| Compare date and number formats | Each locale |
+| Test an address rule that differs | Each market with that rule |
+
+After reloading, the new address should still be there. In each locale, expect the right language on the button and in errors. Use the agreed date and number formats as your reference.
 
 Before real translations arrive, try pseudolocalisation, which simulates translated text. For example, pad the Save label so it takes more space. If the longer label gets cut off, fix the layout before checking the real translated label.
 
 ## Why it helps
 
-The W3C notes that short strings can grow by a larger proportion in translation. A one-word button can lose text even when the rest of the page looks fine.
+The W3C notes that shorter text tends to grow by a greater proportion in translation. In its example, “views” becomes “visualizzazioni” in Italian, three times as long. A one-word button can get cut off even when the rest of the page looks fine.
 
 ## When not to use it
 

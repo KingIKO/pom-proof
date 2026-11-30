@@ -27,20 +27,26 @@ A build is a version of the software you can run. Smoke testing checks its basic
 
 ## How it works
 
-Suppose a store fixed a coupon that took £10 off a basket below the agreed £50 minimum. The fix changes how the shared pricing code decides when a discount applies. Here's how to test the build:
+A £10 coupon wrongly worked below its £50 minimum. The fix changes the shared pricing code that decides when discounts apply.
 
-1. **Smoke.** Open the store and place an ordinary order without a coupon. If checkout fails, report it before spending time on detailed pricing cases. You need a build where basic checkout works to run those cases.
-2. **Confirmation.** Repeat the failed case: apply the coupon to a £49 basket. Check that the discount is refused and the total stays at £49. If the fix adds a new branch in the pricing code, add checks for that change as needed.
-3. **Regression.** Check the same coupon at £50, where it should still give £10 off. Check another discount that uses the same pricing code. If the receipt takes totals from that code, check that it shows the same total as checkout.
+| Check | What should happen |
+| --- | --- |
+| Smoke: place an order without a coupon | Checkout works |
+| Confirmation: try the coupon at £49 | No discount, total stays £49 |
+| Regression: try the coupon at £50 | The coupon still takes £10 off |
 
-Picking regression cases starts with impact analysis, which means finding what the change could affect. Look beyond the changed screen. A fault can appear in the same component, elsewhere in the app or in a connected system.
+If the smoke check fails, report it before spending time on pricing. To confirm the fix, start with the case that failed and add checks for the changed code if the risk warrants it.
+
+For regression, also try another discount that uses the same pricing code. If the receipt uses that code too, check that its total matches checkout.
+
+Start regression selection with impact analysis: find what the change could affect. Look beyond the changed screen. A fault can show up in that part of the app, elsewhere in the app or in a connected system.
 
 ## Why it helps
 
-Each result answers a different question. A passing smoke check lets you proceed with planned checks. A passing confirmation check tells you the observed failure did not happen again. The regression results tell you whether the behaviour you rechecked still works.
+Each result answers a different question, so one pass cannot stand in for another.
 
 ISTQB calls regression a strong candidate for automation because the same checks run often. For this store, a coupon total that must stay correct across releases is a useful check to repeat automatically.
 
 ## When not to use it
 
-Avoid running the full suite by default if you know what the change can affect. Broaden the run if the impact is unclear or the shared code affects more parts of the system. A smoke pass alone gives too little evidence to say the fix works.
+If the full suite is slow or run by hand, choose cases by impact and risk. Broaden the run if the impact is unclear or the shared code affects more parts of the system. A smoke pass alone gives too little evidence to say the fix works.

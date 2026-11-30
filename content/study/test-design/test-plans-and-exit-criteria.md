@@ -4,7 +4,7 @@ module: test-design
 order: 7
 level: extended
 summary: Apply a test strategy to one release and agree what evidence you need before testing starts or ends.
-minutes: 2
+minutes: 3
 prerequisites: [testing-foundations/risk-based-testing]
 outcomes:
   - Explain how a test plan applies an existing test strategy.
@@ -14,7 +14,7 @@ useWhen:
   - People working on a release need to agree on the checks and how to judge the results.
 avoidWhen:
   - A longer planning document would add no useful detail for a small change.
-questionTopics: [fundamentals, test-design]
+questionTopics: [fundamentals, agile]
 sources:
   - { label: "ISTQB Foundation Level syllabus: Test planning and reporting, sections 5.1 and 5.3.2", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
   - { label: "ISTQB glossary: Test strategy", url: "https://glossary.istqb.org/en_US/term/test-strategy", type: primary }
@@ -22,13 +22,19 @@ sources:
 ---
 ## What it is
 
-A test strategy describes how to test to reach a set of goals. A test plan applies that approach to a particular release or project. It records what you will test, what risks guide the work, who will do it and when it will happen. If the plan departs from the strategy, explain why.
+A test strategy sets out how to reach your test goals under the conditions you face. A test plan applies it to a release or project. It records the checks, the risks behind them, who does the work and when. If the plan departs from the strategy, explain why.
 
 ## How it works
 
-Suppose the team adds partial refunds. Its strategy calls for checking money rules directly and exercising a typical refund through the full product. A plan for this release puts that into practice:
+Suppose the team adds partial refunds. Here's how its strategy shapes the release plan:
 
-1. **Scope the work.** Cover the refund amount and whether customers can receive the same refund twice. Name who sets up test orders and when the team will run the checks.
+| Strategy | Plan for this release |
+| --- | --- |
+| How to reach the test goals | What to check, who will do it, and when |
+| Check money rules on their own | Test refund amounts and repeat requests |
+| Run a typical refund through the whole app | Name owners and dates for the release checks |
+
+1. **Scope the work.** Include a typical refund through the app as well as the checks for wrong amounts and duplicate payouts. Name who sets up orders and when the team will run the tests.
 2. **Set entry criteria.** These are conditions for starting the planned run. For this release, the test site needs working payments, refundable test orders and a passing smoke check of basic checkout.
 3. **Set exit criteria.** These are conditions for calling the testing complete. In this example, run the planned money checks and require no unresolved bug that can pay out the wrong amount or pay it twice.
 4. **Report against the criteria.** Say which tests ran, which could not run and which bugs are still open. For example, the ordinary refund works, but the duplicate refund check is blocked. Say what uncertainty remains and let the people responsible for the release decide whether to ship.
@@ -41,6 +47,6 @@ Agreeing the criteria early makes gaps visible. A high pass rate tells you littl
 
 ## When not to use it
 
-For a small change, capture the decisions without writing a long document. In teams delivering in short cycles, testers can contribute the release plan and refine the checks during each cycle's planning.
+For a small change, write down the decisions in a short plan. Testers on teams that deliver in short cycles can help plan the release and refine the checks for each cycle.
 
 If time or budget runs out with criteria unmet, ending the run may be acceptable if the release decision-makers review and accept the remaining risk. Keep the unmet conditions visible in the report.

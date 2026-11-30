@@ -4,7 +4,7 @@ module: test-design
 order: 4
 level: extended
 summary: Turn an agreed feature rule into examples the team can test before the feature is built.
-minutes: 2
+minutes: 3
 prerequisites: [testing-foundations/shift-left-and-reviews]
 outcomes:
   - Use the story and design to ask a question that changes the expected result.
@@ -28,12 +28,18 @@ In acceptance test-driven development (ATDD), the team agrees on examples and tu
 
 ## How it works
 
-Suppose a shopper wants to book a pickup time so they know when to collect an order. The screen design has a button to reserve the selected slot. Ask what happens if another shopper takes that slot before the button is pressed.
+Take a story in the usual format. “As a shopper, I want to book a pickup time so that I know when to collect my order.” The screen shows a Reserve button. What if someone takes the slot before the shopper clicks it?
 
-1. Agree on the rule with people who understand the business, build the feature and test it. For this story, the first confirmed reservation gets the slot.
-2. Write a positive case. Given the selected slot is open, when the shopper reserves it, then the order shows a confirmed pickup time.
-3. Write a negative case. Given the selected slot has since been taken, when the shopper tries to reserve it, then no reservation is made. The page asks them to select another time.
-4. Prepare the test inputs and expected results before the interface is ready. If the Playwright tests need a test ID, agree on it with developers first. A test ID is a named attribute the team adds so a test can identify a specific element.
+| Positive case | Negative case |
+| --- | --- |
+| Given the slot is open | Given someone took the slot |
+| When the shopper reserves it | When the shopper tries to reserve it |
+| Then the order shows the confirmed time | Then no booking is made, and the page asks for another time |
+
+1. Agree on the rule with people who understand the business, build the feature and test it. Here, the first confirmed reservation gets the slot.
+2. Agree on the positive and negative cases before coding. Prepare the inputs and expected results while the team works on the screen.
+3. If a Playwright test needs a test ID, agree on it with developers first. A test ID is a named attribute that lets a test find a particular element.
+4. Where the cases can run, automate them before the screen is finished. A test should fail because the rule is missing, then pass when the behaviour matches.
 
 Given describes the starting state, When the action, and Then the result. A short list of clear rules also works for acceptance criteria. Cucumber's guidance for behaviour-driven development (BDD) similarly starts by discussing examples before writing them down and automating them.
 

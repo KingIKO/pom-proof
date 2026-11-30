@@ -20,6 +20,8 @@ practiceTopics: [authentication]
 sources:
   - { label: "ISTQB Foundation Level syllabus: Test analysis, section 1.4.1", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
   - { label: "OWASP: Authentication", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html", type: primary }
+  - { label: "OWASP: SQL injection prevention", url: "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html", type: primary }
+  - { label: "OWASP: Error handling", url: "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html", type: primary }
   - { label: "OWASP: Forgot password", url: "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html", type: primary }
   - { label: "OWASP: Testing Remember me", url: "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/04-Authentication_Testing/05-Testing_for_Vulnerable_Remember_Password/", type: primary }
   - { label: "OWASP: Session management", url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html", type: primary }
@@ -27,28 +29,46 @@ sources:
 ---
 ## What it is
 
-A login test checks who can access an account and what happens when access is refused. Before choosing inputs, ask which fields are required and which values they accept. Ask how repeated failures are handled, whether reset and Remember me are offered, and how long each lasts.
+A login test checks account access and how sign-in fails. Ask which fields are required and what lengths and characters they accept. Ask about repeated failures, Remember me and password reset. Find out when each feature applies and how long it lasts.
 
 ## How it works
 
 ### Sign in with email and password
 
-1. Start signed out in a test environment. Enter the correct details for a known test account and check that its own protected page opens.
-2. Start signed out again for each negative test, a check that tries one mistake. Leave a required field empty, use an invalid email format or enter the wrong password. Change only one thing per case. Expect refusal and check that the protected page stays closed.
-3. Compare a known email with a wrong password against an unknown email. Following OWASP security guidance, expect the same generic failure in the page and in the server response. For example, both can say “Email or password is wrong.”
-4. Check throttling, which restricts repeated attempts. If the rules specify lockout, check just before the threshold and at it. Then verify the agreed way to regain access.
-5. Try a long password allowed by the rules. NIST guidance recommends permitting a maximum of at least 64 characters. Change only its last character and expect refusal. If that attempt succeeds, the app may be cutting off the end.
+On a test site, start each case signed out. The happy path uses valid details. In a negative test, change one thing the app should refuse.
+
+| Try | Expect |
+| --- | --- |
+| Enter valid details | The right account opens |
+| Enter a wrong password | Sign-in fails |
+| Use an email with no account | Same page error, server error and status as a wrong password |
+| Leave one required field blank | Sign-in fails |
+| Enter an email without `@` | Sign-in fails |
+| Use the shortest allowed password | Sign-in works |
+| Use the longest allowed password | Sign-in works |
+| Change the last character of that password | Sign-in fails |
+| If allowed, try a password with a space | Sign-in works |
+| Try `'` alone in each field, in turn | Sign-in fails with no database details |
+| Try the right password just below lockout | Sign-in works |
+| Try the right password once locked out | Sign-in fails until recovery |
+
+After each refusal, try opening a protected page. Access should stay blocked. OWASP recommends a generic error, such as “Email or password is wrong.” Weigh how sensitive the app is.
+
+Set each test password first. NIST recommends a maximum of 64 characters or more.
+
+Throttling limits repeat attempts. Lockout blocks sign-in after repeated failures. Use separate accounts for those cases. Check that recovery restores access.
 
 ### Remember me and password reset
 
-1. If Remember me promises to keep a user signed in after a browser restart, check that with the option selected. Check that the browser stores no password. A session is the signed-in state. Check that it ends on sign-out and at the server's time limit, even during use.
-2. For password reset, compare a known email with an unknown one. Expect the same reply and no account change just for asking.
-3. Complete a reset with a fresh link. Try the used link again and expect refusal. Test a separate, unused link after its agreed expiry time. Expect refusal again and verify that the password has not changed.
+1. If Remember me promises sign-in across restarts, restart the browser with it on. Check that you stay signed in. Repeat with it off and compare with the rules. Check that the app stores no password in cookies or browser storage.
+2. A session is the signed-in state. Sign out and check that the server rejects your test account's old session cookie. At the server's time limit, expect a new sign-in even during use.
+3. Request a reset for a known and an unknown email. Expect the same reply and no account change just for asking.
+4. Reset with a fresh link. Check that the new password works and the old one fails. Try the used link and a separate unused link past its set expiry. Both should fail and leave the password unchanged.
 
 ## Why it helps
 
-Changing one input at a time makes it clear which rule a test checks. Comparing both failure responses checks that they give away no account details. Separate reset tests show that the link stops working for two different reasons.
+One mistake per test shows which rule failed. Matching errors hide whether the account exists. OWASP warns that response times can give it away.
 
 ## When not to use it
 
-Avoid guessing expected results from what the current page does. If nobody knows when a reset link expires, record that gap and agree the rule before you call the case passed.
+If nobody knows when a reset link expires, record the gap. Agree on the rule before using it to judge the result.

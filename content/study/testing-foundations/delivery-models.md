@@ -8,7 +8,7 @@ minutes: 2
 prerequisites: [testing-foundations/test-process]
 outcomes:
   - Compare when you can review and run tests in sequential and iterative delivery.
-  - Explain what Scrum timeboxes and what Kanban controls.
+  - Explain how Scrum uses sprints and what Kanban controls.
   - Compare delivery choices by the cost of change and how soon the team needs feedback.
 useWhen:
   - You need to decide where a review or a test run belongs in the team's work.
@@ -25,18 +25,25 @@ sources:
 ---
 ## What it is
 
-A delivery model describes how a team organises the work of building software. A sequential model such as waterfall does the work in successive phases. Teams following agile principles deliver working software frequently and adapt when requirements change.
+A delivery model describes how a team builds and delivers software. A sequential model such as waterfall has phases that follow one another without overlap. Teams following agile principles deliver working software frequently and adapt as requirements change.
 
 ## How it works
 
-Suppose a library wants an export of overdue loans. The team needs to agree whether a loan due today belongs in the file.
+Suppose a library wants an export of overdue loans. When would you test whether the file includes a loan due today?
 
-1. **In a sequential model**, review the requirement and design before the software runs. Write cases for a loan due today and one due yesterday. Run them later when the export is available. Reviews can find a missing rule early even if running the software comes late.
-2. **In a Scrum sprint**, agree the same rule while preparing the work, then run the cases as soon as the export works during that sprint. Use the finished export to get feedback. If library staff need a new column, the team can consider it for a later sprint.
+| Model | When to run the export tests |
+| --- | --- |
+| Sequential phases | Usually late, once the export runs |
+| Scrum sprints | In the sprint that builds the export |
+| Kanban flow | When the export is ready and testing has room |
 
-Scrum uses fixed-length cycles called sprints. Each lasts one month or less. The Definition of Done sets the quality measures for a usable piece of completed product work. The Scrum Guide says work that misses those measures cannot be released or presented at the Sprint Review.
+In a sequential model, review the requirement and design early. Write cases for a loan due today and one due yesterday. Run them later when the export is ready. A review can find a missing rule before you have working code.
 
-Kanban is a way to manage how work moves from start to finish. The team shows the workflow on a board and controls work in progress, the items started but unfinished. Kanban does not require sprints. If testing has reached its agreed capacity, help finish work already there before taking on another item.
+In Scrum, agree on the rule early and run the cases in the sprint that builds the export. A sprint is a fixed cycle of one month or less. If staff ask for a new column after trying the export, consider it for a later sprint.
+
+In Scrum, the Definition of Done sets the quality measures the finished work must meet. Work that misses them cannot be released or shown at the Sprint Review.
+
+Kanban tracks the work on a Kanban board. The team controls work in progress, the items started but unfinished. There is no required sprint. If testing has reached its agreed capacity, help finish an item already there before taking another.
 
 ## Why it helps
 
@@ -44,4 +51,6 @@ The model changes when you can get feedback on a working feature. Running tests 
 
 ## When not to use it
 
-Avoid picking a model by sector. The GOV.UK Service Manual contrasts building something costly to change, such as a bridge, with running a service where technology changes quickly. Ask when changes become expensive and how soon users can give useful feedback. Never assume that a late test run means requirements and designs must go unchecked until then.
+Avoid picking a model by sector. The GOV.UK Service Manual calls a sequential approach necessary for things like bridges. For services where technology changes quickly, it says the approach works less well. In its waterfall example, user feedback comes only at the end.
+
+Ask when changes become expensive and how soon users can give useful feedback. Never assume that a late test run means requirements and designs must go unchecked until then.

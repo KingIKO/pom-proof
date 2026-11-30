@@ -4,7 +4,7 @@ module: framework-design
 order: 8
 level: extended
 summary: Follow one automated check to see where its setup, data, screen actions and settings live.
-minutes: 2
+minutes: 3
 prerequisites: [framework-design/page-object-model, framework-design/fixtures-and-setup]
 outcomes:
   - Explain what each shared part of a test suite does.
@@ -23,9 +23,63 @@ diagrams:
     tiers:
       - - { title: Test, strong: true, parts: [{ name: Expected result }] }
       - - { title: Fixture, parts: [{ name: Setup and cleanup }] }
-        - { title: Page object, parts: [{ name: Screen actions }] }
+        - { title: Page object, parts: [{ name: Locators }, { name: Screen actions }] }
       - - { title: Data helper, parts: [{ name: Booking details }] }
         - { title: Settings, parts: [{ name: Base URL }] }
+examples:
+  - title: One test and the parts it uses
+    variants:
+      - lang: ts
+        label: Playwright Test
+        code: |
+          import { test as base, expect, type Page } from '@playwright/test';
+
+          type Booking = { id: string; slot: string };
+
+          // Data helper
+          function bookingDetails() {
+            return { slot: `Room ${crypto.randomUUID()}` };
+          }
+
+          // Page object
+          class BookingsPage {
+            constructor(private readonly page: Page) {}
+
+            async open() {
+              // baseURL in playwright.config.ts supplies the host.
+              await this.page.goto('/bookings');
+            }
+
+            slot(name: string) {
+              return this.page.getByRole('listitem').filter({ hasText: name });
+            }
+
+            async cancel(name: string) {
+              await this.slot(name).getByRole('button', { name: 'Cancel' }).click();
+            }
+          }
+
+          // Fixture
+          const test = base.extend<{ booking: Booking }>({
+            booking: async ({ request }, use) => {
+              const created = await request.post('/api/bookings', {
+                data: bookingDetails(),
+              });
+              await expect(created).toBeOK();
+              const booking: Booking = await created.json();
+              await use(booking);
+              const removed = await request.delete(`/api/bookings/${booking.id}`);
+              await expect(removed).toBeOK();
+            },
+          });
+
+          test('cancelling a booking frees its slot', async ({ page, booking }) => {
+            const bookings = new BookingsPage(page);
+            await bookings.open();
+            await expect(bookings.slot(booking.slot)).toContainText('Booked');
+            await bookings.cancel(booking.slot);
+            await expect(bookings.slot(booking.slot)).toContainText('Free');
+          });
 sources:
   - { label: "Playwright: Fixtures", url: "https://playwright.dev/docs/test-fixtures", type: primary }
   - { label: "Playwright: Page object models", url: "https://playwright.dev/docs/pom", type: primary }
@@ -38,17 +92,17 @@ A test framework is the shared code and settings a team uses to write and run it
 
 ## How it works
 
-Suppose a Playwright test checks that cancelling a booking frees its slot. Use that test to explain what goes where. It gets setup from a fixture, booking details from a data helper and screen actions from a page object. Configuration gives it the site address.
+Follow a Playwright test that checks whether cancelling a booking frees its slot. The fixture handles setup. The data helper makes the booking details. The page object handles the screen, and the settings give the test the site address.
 
 ```diagram
 test-parts
 ```
 
 1. Set the base URL, the starting address for relative links, in the runner configuration. The test can open `/bookings` without naming the host.
-2. Use a data helper, a function that prepares test inputs, to make the booking details. For this case it supplies a slot reserved for the test. Another case can ask for different details without changing how it opens the screen.
-3. Use a fixture, code that sets up what a test needs and cleans up afterward. Let the fixture create the booking using those details and remove any leftover record after the test. The test then has its own booking.
+2. Use a data helper, a function that prepares test inputs, to make a slot for this test alone. Another test can ask for different details without changing how it opens the screen.
+3. A fixture sets up what the test needs and cleans up afterward. This fixture creates the booking for that slot. It removes the test record when the test ends and checks that cleanup worked.
 4. Put the locator for the Cancel button and the action that clicks it in the page object. A locator tells Playwright how to find an element. The page object gives several booking tests one place to look if the button changes.
-5. In the test, call the cancellation action and assert that the calendar shows the slot as free. An assertion compares the observed result with what you expect. In this suite, the test owns that expectation so a reader can see it next to the action.
+5. Call the cancellation action and check that the calendar shows the slot as free. An assertion compares the observed result with what you expect. Here it stays in the test so you can read it next to the action.
 
 ## Why it helps
 
