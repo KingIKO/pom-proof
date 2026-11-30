@@ -80,11 +80,15 @@ A web-first assertion is Playwright's check for a browser state that may take ti
 3. Once the heading is visible, check both counts with `expect.soft`. A soft assertion records the failure and lets the test continue. The test still fails if either count is wrong.
 4. In the history example, the app only fetches fresh results on reload. `toPass` retries the whole block when a check inside it fails, so each attempt reloads before checking for the row. Each attempt gives the row two seconds to appear.
 
+Playwright Test's default timeouts:
+
+- Test: 30 seconds, including setup for that test.
+- Retrying locator assertion: 5 seconds. A longer assertion timeout does not extend the test's limit.
+- `toPass`: 0, meaning no limit of its own. It ignores the regular assertion timeout.
+
 ## Why it helps
 
 Both import checks can report bad counts from one run. If the heading never appears, the test fails there, before either count check runs.
-
-Playwright Test allows 30 seconds per test by default, including setup for that test. A retrying locator assertion has its own 5-second default. A longer assertion timeout does not extend the test's limit.
 
 Find out why a result is slow or missing before raising a timeout. If the result needs longer, pass a `timeout` in milliseconds to that check.
 
@@ -94,4 +98,4 @@ Playwright recommends the ESLint rule `@typescript-eslint/no-floating-promises`.
 
 Use a normal assertion for the heading because the count checks need a completed import. Soft checks can keep running and spend time checking the wrong screen if a prerequisite fails.
 
-Keep actions that change data, such as starting an import, out of `toPass`. Every failed attempt can repeat them. Give `toPass` its own limit. Its default is 0, meaning no timeout of its own, and it ignores the regular assertion timeout.
+Keep actions that change data, such as starting an import, out of `toPass`. Every failed attempt can repeat them. Give `toPass` its own limit.

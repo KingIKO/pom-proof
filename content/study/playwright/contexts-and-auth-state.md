@@ -73,22 +73,26 @@ Authentication state is the browser data that keeps a user signed in. By default
 
 ## How it works
 
-1. Put sign-in in a setup project, a named group that runs before the projects that depend on it. The example reads test credentials from environment variables, which are values supplied when the test runs. Check that sign-in reached a page only a signed-in user can see before saving the state.
+1. Put `auth.setup.ts` in a setup project, a named group that runs before its dependent projects. Read test credentials from environment variables, which supply values at run time. Before saving state, check that the test reached a page only signed-in users can see.
 2. Save the state under `playwright/.auth` and add the folder to `.gitignore`, which tells Git to leave it untracked. Treat the file as a secret. A copy may let someone use the test account.
-3. Set the `storageState` option to the saved file in each project that needs it. List the setup project as a dependency so it runs first. In the example, each test in `orders.spec.ts` can open Orders directly in its own context.
+3. In `playwright.config.ts`, set `storageState` to the saved file for each project that needs it. List the setup project as a dependency so it runs first. Tests in `orders.spec.ts` can then open Orders directly in their own contexts.
 
 If signing in through the app's API is easier or faster, send that request in setup. An API is an interface other programs can call. If the response sets the sign-in cookie, call `request.storageState` with `path` set to the same file.
 
 ## Why it helps
 
-Order history tests that only read records can share one sign-in if they can run together without affecting each other. Changes to browser data stay in each test's context. Skipping the sign-in form in every test speeds up the run.
+Changes to browser data stay in each test's context. Skipping the sign-in form in every test speeds up the run. Different contexts can still point to the same account on the server.
 
-Different contexts can still point to the same account on the server. If one test changes the time zone, another test that checks the default could fail even with separate cookies.
+A worker is a process that runs tests. Choose a starting state:
 
-If parallel tests can affect each other by changing server data, use one account per worker. A worker is a process that runs tests. A worker-scoped fixture runs setup once per worker. Use `parallelIndex`, the worker's number among workers running at the same time, to choose the account. Give each worker its own saved state.
+- Tests only read: Share one sign-in if the tests can run together without affecting each other. Order history tests are one example.
+- Parallel tests change server data: Use one account per worker if tests can affect each other. For example, a time zone change can break a test that checks the default, even with separate cookies.
+- Testing sign-in: Start with empty state. Keep at least one test that starts signed out, submits the form in the browser and checks the signed-in result.
+
+A worker-scoped fixture runs setup once per worker. Use `parallelIndex`, the worker's number among workers running at the same time, to choose the account. Give each worker its own saved state.
 
 ## When not to use it
 
-Keep at least one test that starts signed out, submits the form in the browser and checks the signed-in result. Keep it in a project without saved state or call `test.use` with `storageState: { cookies: [], origins: [] }` in that file.
+Keep the sign-in test in a project without saved state. Or call `test.use` with `storageState: { cookies: [], origins: [] }` in that file.
 
 A worker can run more than one test. If another test in that worker can change the account's data, set up the data each test needs.
