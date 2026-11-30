@@ -1037,14 +1037,15 @@
       "id": "m10-c2", "slug": "browser-control-through-mcp", "module": "AI-assisted testing", "order": 2, "level": "extended",
       "concept": "Browser control through MCP",
       "definition": "The Playwright MCP server lets an LLM drive a browser through the Model Context Protocol.",
-      "practice": "Know how it works: the model receives structured accessibility snapshots of the page, not screenshots, so it needs no vision model. This is the same accessibility tree that role locators and ARIA snapshots use, so accessible markup helps both people and agents.",
-      "tradeoffs": {"use_when": "Exploration, reproducing a bug from a description, drafting tests with an assistant.", "avoid_when": "Using a live agent session as the regression suite. It is slower, costs tokens and is not deterministic."},
+      "practice": "Know how it works: the model receives structured accessibility snapshots of the page, so it needs no vision model. Screenshots come from a separate tool. This is the same accessibility tree that role locators and ARIA snapshots use, so accessible markup helps both people and agents.",
+      "tradeoffs": {"use_when": "Exploration, reproducing a bug from a description, drafting tests with an assistant.", "avoid_when": "Using a live agent session as the regression suite. It costs tokens, and the model chooses the steps on each run."},
       "prerequisites": ["m5-c1"],
       "sources": [
         {"url": "https://github.com/microsoft/playwright-mcp", "type": "primary"},
         {"url": "https://playwright.dev/docs/aria-snapshots", "type": "primary"},
         {"url": "https://playwright.dev/mcp/introduction", "type": "primary", "note": "Accessibility snapshots"},
-        {"url": "https://playwright.dev/agent-cli/introduction", "type": "primary", "note": "CLI compared with MCP"}
+        {"url": "https://playwright.dev/agent-cli/introduction", "type": "primary", "note": "CLI compared with MCP"},
+        {"url": "https://github.com/microsoft/playwright-cli/releases/tag/v0.1.0", "type": "primary", "note": "Separate agent CLI release in February 2026"}
       ]
     },
     {
@@ -1063,24 +1064,24 @@
       ]
     },
     {
-      "id": "m10-c4", "slug": "testing-llm-features", "module": "AI-assisted testing", "order": 4, "level": "extended",
+      "id": "m10-c4", "slug": "testing-llm-features", "module": "AI-assisted testing", "order": 7, "level": "extended",
       "concept": "Testing LLM features",
       "definition": "Testing a product feature built on a large language model, where output varies and new risks apply.",
-      "practice": "Use the OWASP Top 10 for LLM Applications (2025) as the risk list: LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM06 Excessive Agency, LLM07 System Prompt Leakage and others. Test with hostile inputs, check what the feature is allowed to do, and assert on properties of the output instead of exact text.",
+      "practice": "Use the OWASP Top 10 for LLM Applications (2026) as the risk list: LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM03 Excessive Agency, LLM08 Hidden Context Exposure and others. Test with hostile inputs, check what the feature is allowed to do, and assert on properties of the output instead of exact text.",
       "tradeoffs": {"use_when": "Any feature that sends user input to a model or lets a model call tools.", "avoid_when": "Exact-string assertions on model output, which fail for harmless variation."},
       "prerequisites": ["m9-c4"],
       "sources": [
-        {"url": "https://genai.owasp.org/llm-top-10/", "type": "primary"},
+        {"url": "https://genai.owasp.org/top-10-for-llm-applications-2026/", "type": "primary"}, {"url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/", "type": "primary", "note": "Definition"}, {"url": "https://genai.owasp.org/llm2026/llm032026-excessive-agency/", "type": "primary", "note": "Definition"},
         {"url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents", "type": "primary", "note": "Tasks, repeated trials, graders, outcome and transcript"},
         {"url": "https://developers.openai.com/api/docs/guides/agent-evals", "type": "primary", "note": "Trace grading only. The separate hosted evals product closes on 30 November 2026, so do not cite its page."},
         {"url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/", "type": "primary", "note": "Measure 1.3, independent assessors"}
       ]
     },
     {
-      "id": "m10-c5", "slug": "agent-instructions-and-skills", "module": "AI-assisted testing", "order": 5, "level": "extended",
+      "id": "m10-c5", "slug": "agent-instructions-and-skills", "module": "AI-assisted testing", "order": 4, "level": "extended",
       "concept": "Agent instructions and skills",
       "definition": "An instruction file gives the agent context at the start of a session. A skill supplies a procedure on demand. Use separate controls to enforce rules.",
-      "practice": "Put short rules that can be checked in the instruction file, such as role locators only. Put long procedures in skills, because the file is loaded every session and costs tokens. Put any rule that must always hold in a hook, a permission rule or a scanner. An agent definition is a set of instructions plus the tools it may use.",
+      "practice": "Put short rules that can be checked in the instruction file, such as role locators only. Put long procedures in skills, because the file is loaded every session and costs tokens. Put any rule that must always hold outside the model, in a hook, a permission rule or a scanner. An edit hook does not cover shell commands, so check the final change too. An agent definition is a set of instructions plus the tools it may use.",
       "tradeoffs": {"use_when": "A team uses a coding agent on its tests and repeats the same corrections.", "avoid_when": "Trusting the file to stop a secret or a bad locator. Enforce those outside the model."},
       "outcomes": ["Tell an instruction file, a skill and an agent definition apart.", "Write a rule concrete enough to check.", "Choose where to enforce a rule that must always hold."],
       "prerequisites": ["m10-c1"],
@@ -1091,11 +1092,11 @@
         {"url": "https://code.claude.com/docs/en/hooks-guide", "type": "primary", "note": "Rules that always run"},
         {"url": "https://agents.md/", "type": "primary", "note": "The open instruction file format"},
         {"url": "https://playwright.dev/docs/test-agents", "type": "primary", "note": "What an agent definition is"},
-        {"url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection", "type": "primary", "note": "A scanner that blocks a push"}
+        {"url": "https://docs.github.com/en/code-security/concepts/secret-security/push-protection", "type": "primary", "note": "A scanner that blocks a push"}
       ]
     },
     {
-      "id": "m10-c6", "slug": "workflows-agents-and-guardrails", "module": "AI-assisted testing", "order": 6, "level": "extended",
+      "id": "m10-c6", "slug": "workflows-agents-and-guardrails", "module": "AI-assisted testing", "order": 5, "level": "extended",
       "concept": "Workflows, agents and guardrails",
       "definition": "In a workflow the code sets the steps, in an agent the model sets them, and guardrails are limits set outside the model.",
       "practice": "Start with the simplest design, which may be no agent. Use a workflow when the path is known, such as fetch a ticket, draft a test, run it and report. Use an agent when the path cannot be written down, such as investigating an unknown failure. Limit the tools, the permissions, the approvals and the number of loops. Tokens grow with context, so load only what the task needs and cap usage.",
@@ -1104,19 +1105,19 @@
       "prerequisites": ["m10-c1"],
       "sources": [
         {"url": "https://www.anthropic.com/research/building-effective-agents", "type": "primary", "note": "Workflows and agents, stopping conditions"},
-        {"url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/", "type": "primary", "note": "Too much functionality, permission or autonomy"},
-        {"url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/", "type": "primary", "note": "Rate limits and quotas"},
+        {"url": "https://genai.owasp.org/llm2026/llm032026-excessive-agency/", "type": "primary", "note": "Too much functionality, permission or autonomy"},
+        {"url": "https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/", "type": "primary", "note": "Rate limits and quotas"},
         {"url": "https://code.claude.com/docs/en/permissions", "type": "primary", "note": "Deny rules are checked first"},
         {"url": "https://code.claude.com/docs/en/costs", "type": "primary", "note": "Cost grows with context"}
       ]
     },
     {
-      "id": "m10-c7", "slug": "tracker-api-helpers", "module": "AI-assisted testing", "order": 7, "level": "extended",
+      "id": "m10-c7", "slug": "tracker-api-helpers", "module": "AI-assisted testing", "order": 6, "level": "extended",
       "concept": "API helpers for issue and test trackers",
       "definition": "A tracker helper is one module that wraps a tracker's API, so sign-in, logging and error handling sit in one place.",
-      "practice": "Give the helper four jobs: connect, read, act and update. In Jira Cloud, edit fields and change status with separate calls. The allowed status changes depend on the current status. TestRail uses `POST` for writes and `GET` for reads, and Azure DevOps expects `api-version` on each request. For simple Jira scripts that use basic authentication, plan to replace the API token before it expires.",
+      "practice": "Split the work into four jobs: connect, read, act and update. The test runner does the act, and the helper does the rest. In Jira Cloud, edit fields and change status with separate calls. The allowed status changes depend on the current status. TestRail uses `POST` for writes and `GET` for reads. Microsoft says every Azure DevOps request should include `api-version`. For simple Jira scripts that use basic authentication, plan to replace the API token before it expires.",
       "tradeoffs": {"use_when": "A script or agent reads tickets and writes results back.", "avoid_when": "Treating trackers as interchangeable. Their request rules differ."},
-      "outcomes": ["Describe the four jobs of a tracker helper.", "Explain why a status change is a separate call in Jira.", "Plan for a token that expires and an update that fails."],
+      "outcomes": ["Describe the four jobs of a tracker update.", "Explain why a status change is a separate call in Jira.", "Plan for a token that expires and an update that fails."],
       "prerequisites": ["m4-c6", "m7-c1"],
       "sources": [
         {"url": "https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/", "type": "primary", "note": "Edit and transition are separate operations"},
@@ -1124,7 +1125,7 @@
         {"url": "https://developer.atlassian.com/cloud/jira/platform/basic-auth-for-rest-apis/", "type": "primary", "note": "Basic authentication with a token"},
         {"url": "https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/", "type": "primary", "note": "API token expiry"},
         {"url": "https://support.testrail.com/hc/en-us/articles/7077039051284-Accessing-the-TestRail-API", "type": "primary", "note": "POST for writes, GET for reads"},
-        {"url": "https://learn.microsoft.com/en-us/rest/api/azure/devops/?view=azure-devops-rest-7.2", "type": "primary", "note": "api-version on every request"}
+        {"url": "https://learn.microsoft.com/en-us/rest/api/azure/devops/?view=azure-devops-rest-7.2", "type": "primary", "note": "api-version should be on every request"}
       ]
     },
 
@@ -1369,7 +1370,7 @@
     {"area": "Playwright Test Agents", "what": "Planner, generator and healer agents; npx playwright init-agents.", "when": "v1.56, released 2025-10-06", "sources": ["https://playwright.dev/docs/release-notes", "https://playwright.dev/docs/test-agents"], "status": "verified"},
     {"area": "Selenium and WebDriver BiDi", "what": "BiDi is the W3C cross-browser replacement for CDP; Selenium says CDP support is temporary and it is moving from Classic to BiDi. Firefox deprecated CDP from version 129. The spec remains an Editor's Draft.", "when": "Mozilla post 2024-05-28; Selenium page modified 2026-08-15; W3C draft 2026-11-26", "sources": ["https://www.selenium.dev/documentation/webdriver/bidi/", "https://fxdx.dev/deprecating-cdp-support-in-firefox-embracing-the-future-with-webdriver-bidi/", "https://w3c.github.io/webdriver-bidi/"], "status": "verified"},
     {"area": "Test shapes", "what": "Pyramid challenged by the trophy and honeycomb in 2018; Fowler reframed the debate as definitional in 2021; Google proposed SMURF trade-offs in 2024.", "when": "2018-01 (Spotify), 2018-02-06 (Dodds tweet), 2021-06-02 (Fowler), 2021-06-03 (Dodds article), 2024-10-15 (Google)", "sources": ["https://engineering.atspotify.com/2018/01/testing-of-microservices", "https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications", "https://martinfowler.com/articles/2021-test-shapes.html", "https://testing.googleblog.com/2024/10/smurf-beyond-test-pyramid.html"], "status": "verified"},
-    {"area": "AI-assisted testing", "what": "Playwright MCP server drives browsers from accessibility snapshots; Playwright agents shipped October 2025; OWASP publishes a 2025 LLM Top 10.", "when": "2025; MCP repo first-release date not captured", "sources": ["https://github.com/microsoft/playwright-mcp", "https://playwright.dev/docs/test-agents", "https://genai.owasp.org/llm-top-10/"], "status": "verified, except the MCP release date"},
+    {"area": "AI-assisted testing", "what": "Playwright MCP drives browsers from accessibility snapshots. Playwright agents shipped in October 2025. OWASP published its 2026 LLM Top 10.", "when": "2025 to 2026; MCP repo first-release date not captured", "sources": ["https://github.com/microsoft/playwright-mcp", "https://playwright.dev/docs/test-agents", "https://genai.owasp.org/top-10-for-llm-applications-2026/"], "status": "verified, except the MCP release date"},
     {"area": "Standards and tool versions", "what": "ISTQB CTFL v4.0 (2023) and v4.0.1 (2024-09-15) include shift left, DevOps, the test pyramid and testing quadrants. OWASP Top 10:2025 is current. OWASP API Security Top 10 is the 2023 edition. ASVS is 5.0.0. WCAG 2.2 edition dated 2024-12-12. OpenAPI 3.2.1 dated 2026-09-10. RFC 9110 dated June 2022. REST Assured docs moved to rest-assured.io (v7.0.0). JUnit @ParameterizedClass is experimental.", "when": "as listed", "sources": ["https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "https://owasp.org/projects/top-ten", "https://api-security.owasp.org/editions/2023/en/0x11-t10/", "https://asvs.owasp.org/", "https://www.w3.org/TR/WCAG22/", "https://spec.openapis.org/oas/latest.html", "https://www.rfc-editor.org/rfc/rfc9110.html", "https://rest-assured.io/", "https://docs.junit.org/current/writing-tests/parameterized-classes-and-tests.html"], "status": "verified"}
   ],
   "existing_guides": [
