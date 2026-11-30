@@ -19,8 +19,8 @@ const preview = `npx astro preview --port ${port} --ignore-lock`;
 // Always build fresh: five parts share this checkout, so a running preview may be stale.
 // Default 60 s start timeout kept: the build measured 3.5 s on 2026-11-26 (16-core desktop, other agents active).
 const server = (command: string, url: string) => ({ command, url, reuseExistingServer: false });
-// Windows holds the local port of a closed connection for two minutes, and a run holds thousands. Now and
-// then it gives a new connection one that is still held (error 10048). Chrome then tries the other address
+// Now and then Windows refuses a new connection with error 10048 (address in use), probably because a run
+// leaves thousands of closed connections holding their local ports. Chrome then tries the other address
 // of localhost, and preview answers on one only, so the page loaded without that file: 3 of 4,693 loads on
 // 2026-11-30, and 0 of 20,017 with both addresses served. Playwright starts these in order, so the second
 // uses the first one's build, and the first finds a run that already holds the port before it builds.
