@@ -22,6 +22,7 @@ const live = ':is(input, select, textarea, button):enabled:visible';
 const loading = (page: Page) => workspace(page).getByText('Loading. Reload if stuck.', { exact: true });
 const table = (page: Page) => workspace(page).getByRole('table', { name: 'Test rows' });
 const editor = (page: Page) => workspace(page).locator('.cm-content');
+const headingRow = (page: Page) => workspace(page).locator('.workspace-head').evaluate((row) => row.getBoundingClientRect().height);
 const radio = (page: Page, name: string) => workspace(page).getByRole('radio', { name, exact: true });
 
 /** Opens a page whose scripts are held. The whole page is there and nothing has run. */
@@ -36,19 +37,20 @@ async function openHeld(page: Page, path: string) {
 const ready = (page: Page) => expect(page.locator('astro-island[ssr]')).toHaveCount(0);
 
 for (const problem of picks) {
-  test(`${problem.kind}: no workspace control takes an action before the script runs, and the page says so`, async ({ page }) => {
+  test(`${problem.kind}: no control takes an action before the script runs, and the page says so beside the heading`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
     const scripts = await openHeld(page, problem.path);
     expect(await controls(page).count(), 'controls in the built page').toBeGreaterThan(0);
-    await expect(workspace(page).locator(live)).toHaveCount(0);
+    await expect(page.locator(live)).toHaveCount(0);
     await expect(loading(page)).toBeVisible();
-    const heading = await workspace(page).getByRole('heading', { name: 'Workspace' }).boundingBox();
+    await page.evaluate(() => document.fonts.ready);
+    const held = await headingRow(page);
 
     scripts.release();
     await ready(page);
     await expect(workspace(page).locator(live).first()).toBeVisible();
     await expect(loading(page)).toBeHidden();
-    expect(await workspace(page).getByRole('heading', { name: 'Workspace' }).evaluate((h2) => h2.getBoundingClientRect().height),
-      'the heading row keeps its height').toBe(heading!.height);
+    expect(await headingRow(page), 'the line moved nothing').toBe(held);
   });
 }
 
@@ -115,15 +117,28 @@ test('an early language choice and Run leave the first language, its hint and it
   await expect(workspace(page).locator('.engine-hint')).toContainText('Define the function');
 });
 
+/**
+ * Leaves the page and goes back to it. The browser puts old values in the controls once the page has its own scripts,
+ * so those wait until the workspace runs. Otherwise the workspace sometimes came last and hid the fault.
+ */
+async function leaveAndGoBack(page: Page) {
+  const own = new Set(await page.locator('script[type="module"][src]').evaluateAll((scripts) => scripts.map((script) => (script as HTMLScriptElement).src)));
+  expect(own.size, 'scripts the page names').toBeGreaterThan(0);
+  await page.goto('tracks/');
+  const scripts = await holdScripts(page, ({ href }) => own.has(href));
+  await page.goBack({ waitUntil: 'commit' });
+  await expect(page.locator('astro-island:not([ssr])')).toHaveCount(1);
+  scripts.release();
+  await page.waitForFunction(() => document.readyState === 'complete');
+}
+
 test.describe('going back to a workspace', () => {
   test('the answer format shown is the one checked', async ({ page }) => {
     await page.goto(mutation);
     await ready(page);
     await radio(page, 'Code').check();
     await expect(editor(page)).toBeEditable();
-    await page.goto('tracks/');
-    await page.goBack();
-    await ready(page);
+    await leaveAndGoBack(page);
     await expect(radio(page, 'Table')).toBeChecked();
     await expect(table(page)).toBeVisible();
   });
@@ -133,9 +148,7 @@ test.describe('going back to a workspace', () => {
     await ready(page);
     const language = workspace(page).getByRole('combobox', { name: 'Language' });
     await language.selectOption('python');
-    await page.goto('tracks/');
-    await page.goBack();
-    await ready(page);
+    await leaveAndGoBack(page);
     await expect(workspace(page).locator('.engine-hint')).toContainText('Export the function');
     await expect(language).toHaveValue('js');
   });
@@ -148,9 +161,8 @@ test.describe('going back to a workspace', () => {
       await ready(page);
       await field.fill('12');
       if (path !== mutation) await option.check();
-      await page.goto('tracks/');
-      await page.goBack();
-      await ready(page);
+      await leaveAndGoBack(page);
+      await page.unrouteAll();
       await expect(field, path).toHaveValue('');
       if (path !== mutation) await expect(option).not.toBeChecked();
     }
@@ -213,7 +225,8 @@ test.describe('without JavaScript', () => {
   test('a workspace says what it needs instead of that it is loading', async ({ page }) => {
     await page.goto(mutation);
     await expect(workspace(page).getByText('The workspace needs JavaScript.', { exact: true })).toBeVisible();
-    await expect(loading(page)).toBeHidden();
+    // Hidden for good. The line is out of sight for its first second in any case.
+    await expect(loading(page)).toHaveCSS('display', 'none');
     await expect(workspace(page).locator(live)).toHaveCount(0);
   });
 });
