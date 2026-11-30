@@ -380,6 +380,81 @@ Why version 1: each level is its own box, as in the source, and the two interfac
 
 Measured on 2026-11-28: contrast passes in both (lowest text: part item, 5.51; lowest line: box edge, 3.26; box note 6.28; arrow 6.28). Nothing spills at 1280, 1024, 768, 600, 360 or 320 px, with or without the text-spacing overrides. At 320 px with 200% text, version 1 fits and one title in version 2 runs 6.9 px into the card padding. With 200% text and the overrides together at 320 px, version 1 stays inside the card and version 2 passes its edge. Guard: 0 violations at 1280, 360 and 320 px.
 
+### Second batch (proposed 2026-11-30, not approved yet)
+
+Nine ideas were mocked or judged. Five became figures, one is a plain table and three are dropped. The mockups sit on the built pages and CSS of `study-live` at 4cd2fef. Files: `batch2.css`, `batch2-<page>.html` (each figure in its real page), and `compare-batch2-<page>.html` and `.png` (738 px desktop and 313 px phone figures side by side), with all of them on `compare-batch2-all.png`. Class names are for the mockup only.
+
+| Page | Result | Why |
+|---|---|---|
+| Why we test | Figure, `blocks` with the new `steps` | The prose names the root cause last. The chain puts it first and shows what each step looks like: a rule, a thought, a line of code, a screen. |
+| Defect reports | Figure, `matrix` with the new kind `examples` | Two crossed axes, with the page's defects in their cells. It replaces the two bullets. |
+| Locator strategy | Figure, `matrix` `answers`, as built | Sixteen facts to compare, which the page has for a few pairs only. |
+| Test data | Figure, `blocks` with the new `steps` | One ID through three actions, which the long example hides between its cleanup lines. It replaces one sentence. |
+| Parameterised tests | Figure, `blocks` panels with the new `report` | The difference is what a report shows, so the figure shows the two reports. |
+| Test anatomy | Plain Markdown table, no figure | Three lists of names that line up. A table is exactly that, and a drawing would add only tint. |
+| Test levels | Dropped | The page has two examples for a 5 by 3 grid. Both lie on its diagonal, so it would suggest that a higher level means a bigger size, the opposite of the point. |
+| Test shapes | Dropped | The sourced ranking (unit best on four and worst on fidelity, end-to-end the reverse, integration between) is one sentence, not 15 cells. The page's own two checks have no sourced ratings. |
+| Fixtures | Dropped | Three paragraphs and three code tabs already pair setup with teardown, one tool each. The table repeats them, and the page has a figure. |
+
+Steps (Why we test, Test data):
+
+- Data, in `blocks`, instead of `tiers` or `panels`: `steps`, 3 or 4 in order, each with a `name`, a `where` (one word: where the step lives or who does it), `shows` (at most 4 words, what you would see there) and `words` (at most 5). Optional `mark`: a text that every step holds.
+- One box per step, 1px `--dg-part-edge`, 0 radius. Its head is white: name 14px bold ink, where 13px `--text2` under it. Its body is `--dg-part`: shows 14px medium ink, words 13px `--text2`.
+- A mark is the number line's filled box (`--dg-mark`, white bold tabular numerals, 4px side padding, 1px outside). It is the same text in every step, and no other mark appears.
+- From 34rem: equal columns 32px apart, one → (16px, `--text2`) in each gap, head over body, paddings 12px by 8px.
+- Below 34rem: one step per row, head in a 5.5rem column on the left, body on the right, 8px paddings, rows 22px apart with ↓ between. Below 14.5rem the body goes under the head with 4px side padding.
+- A path may break after a slash (`wbr`), so it never spills.
+- Markup: an `ol` named by the title, arrows `aria-hidden`. Description: "Each step leads to the next one." Test data adds "All three hold the same ID."
+- Why we test: title "From root cause to failure", note "The team meant 12:00 to count. A defect does not always cause a failure." Root cause, Rules, “Slots until 12:00”, Unclear cutoff. Error, Developer, “12:00 is too late”, Misread rule. Defect, Code, slot < 12:00, Wrong comparison. Failure, User, “12:00 unavailable”, Turned away. The terms and the second lines are the page's. The 12:00 is added so the page's cutoff can be seen, and the page needs it in its first sentence: 'Suppose the booking rules say "slots until 12:00" and a developer misreads them.' ISTQB CTFL 4.0.1 section 1.2.3 supports the chain for one example and the note (some defects never result in a failure).
+- Test data: title "One ID from setup to cleanup", note "42 is an example ID.", mark 42. Create, API, POST /api/reports, Returns ID 42. Check, Browser, Open /reports/42, Shows Archived. Delete, API, DELETE /api/reports/42, Even if the check fails. Every step is the example code's, and the last line is its `finally`. It replaces "The test uses that ID to open the report and delete only that record afterwards."
+
+Examples matrix (Defect reports):
+
+- Data, in `matrix`: `kind: examples`, `columnAxis`, `rowAxis`, `columns`, `entries`. A cell is a `name` (at most 5 words) and `words` (at most 9), with `strong: true` on the cells the idea is about. Every cell is filled.
+- The risk matrix's table: Severity up the side, Priority above, 4px between cells (2px below 34rem). Cells `--dg-low`, strong cells `--dg-part-strong` with a bold name, at least 72px tall. Name 14px medium ink, words 13px `--text2`, lines balanced.
+- Below 34rem both columns are half of what is left and grow to their longest word. With enlarged text the table scrolls in its own box, like the risk matrix.
+- Title "Severity and priority can differ", note "Example defects and ratings." High severity, low priority (strong): Annual export fails, For every account, but needed only at year-end. High and high: Booking missing after reload, Fix before launch. Low and low: Typo on a help page, Few people see it. Low severity, high priority (strong): Old logo at sign-in, Launch day, but sign-in works.
+- Three cells are the page's defects. The report says "Fix before the new calendar goes live", which the figure reads as high priority. The typo is not on the page: only its low severity has a source (Mozilla's S4, "cosmetic issues, low or no impact to users"). No source says the two ratings are independent, so no word in the figure does.
+- It replaces the two bullets, and the line before it ends "The two can point in opposite directions."
+
+Locators (Locator strategy), no new field:
+
+- Title "Which locators still find delivery Save", note "A No is useful when the test should notice the change." At the end of When not to use it. Rows Role and name, Test ID, Page structure, Position. Columns The label changes, The groups swap places, The button gets a wrapper, The button becomes a link. Cells in that order: No Yes Yes No; Yes Yes Yes Yes; Yes No No No; Yes No Yes No.
+- Every cell was run in Chromium through Playwright on 2026-11-30 on the page's own HTML: `getByRole('group', { name: 'Delivery address' }).getByRole('button', { name: 'Save', exact: true })`; `[data-cy="save-delivery"]`; `fieldset:nth-of-type(2) > button` and `//fieldset[2]/button` (the same answers); `getByRole('button').nth(1)`. Yes means it finds that one button.
+- Reasons. Role and name depends on the name and the role, so the new label and the link break it. A test ID depends only on its attribute, which the app keeps. A structure path counts fieldsets and expects the button straight inside one, so the swap, the wrapper and the link break it. A position depends on the order of the buttons, so the swap and the link break it.
+- After the swap, structure and position find the billing Save instead of nothing. The page should say so before the figure: "After the two groups swap places, a structure or position locator clicks the billing Save."
+
+Reports (Parameterised tests):
+
+- Data, in `blocks`: a panel has `report` in place of `tiers`: lines with a `name` (the test's title, at most 7 words) and a `result` (Passed or Failed).
+- One box per report, 1px `--dg-part-edge`, 4px padding, lines 2px apart, at least 44px tall, the name 13px ink and the result at the end of the line. Failed: `--dg-part-strong`, bold. Passed: `--dg-low`, `--text2`. No pass or fail colour, because those stay with accept and reject. Below 14.5rem the result goes under the name.
+- Title "A loop stops at the failing row", note "In both, the first of two rows fails." A loop inside one test: delivery fee, Failed; 1 row ran. One test per row: delivery fee: just under the free limit, Failed; delivery fee: exactly at the free limit, Passed; 2 rows ran. The rows and titles are the example's. Description: "The first report has one line. The second has one line for each row."
+- The built blocks draw this data too, but with a report's lines side by side, so it no longer looks like a report.
+
+Plain table (Test anatomy), after the Given, When and Then paragraph:
+
+| Arrange, Act, Assert | Given, When, Then | Four-Phase Test |
+|---|---|---|
+| Arrange | Given | Setup |
+| Act | When | Exercise |
+| Assert | Then | Verify |
+| None | None | Teardown |
+
+Meszaros names the four phases and Fowler pairs Given, When and Then with the first three (xunitpatterns.com Four Phase Test, martinfowler.com GivenWhenThen). Wake leaves teardown out (xp123.com). Pairing Arrange, Act and Assert with them is an inference the page already makes ("the same parts"). A fourth column with the example breaks words at 360 px, so it stays out.
+
+Measured on 2026-11-30 (figure border box, default text, scrollbar shown):
+
+| Figure | 1280 | 360 | 320 |
+|---|---|---|---|
+| Why we test | 231 px | 394 px | 414 px |
+| Defect reports | 325 px | 357 px | 374 px |
+| Locator strategy | 386 px | 449 px | 470 px |
+| Test data | 231 px | 298 px | 317 px |
+| Parameterised tests | 282 px | 399 px | 399 px |
+| Test anatomy table | 213 px | 237 px | not measured |
+
+The live figures run from 281 to 634 px at 360 px. Contrast: step name 17.24, where 6.28, shows 15.11, words 5.51, mark 17.24, arrow 6.28; example name 16.09 (strong 13.44), its words 5.86 (strong 4.89), heads 6.28, axis names 5.54; report name 16.09 (failed 13.44), Passed 5.86, Failed 13.44; every edge 3.26. Guard (`installGuard` at e5a7af1, proven by a plant): 0 violations on the five pages at 1280, 360 and 320 px and on the seven compare pages. Reflow: no word leaves its part, no arrow touches a box and no page gains sideways scroll at 1280, 1024, 768, 641, 600, 480, 360 and 320 px, with or without the text-spacing overrides, with 200% text at 1280, 768, 360 and 320 px, and with 150% at 360 and 320 px. Both matrices scroll in their own box with enlarged text: Defect reports 32 and 72 px with 150% at 360 and 320 px, 154 and 194 px with 200%; Locator strategy 16, 56, 127 and 167 px. With 200% text and the overrides together at 320 px, words in Why we test run up to 25.5 px out of their part and stay inside the card.
+
 ## Typography
 
 Figtree only; no JetBrains Mono in a diagram (numerals use `tabular-nums` instead). Sizes come from the site scale.
@@ -521,4 +596,6 @@ These rules follow the approach the request named from the Kubernetes documentat
 - Sourced (plan section 2): under pytest-xdist a session-scoped fixture runs once per worker, so the "pytest-xdist" row stays. The worker bars hold only while no test fails, and the note says none fails.
 - Built, nothing open: "Timeline with states" (A), "Risk matrix axis names" (B) and the test levels growing pictures (A), each on its page with the page text that goes with it.
 - Decided: the Why we test page keeps its booking cutoff and the Test levels page uses the price. Neither page refers to the other's example, and each example stands alone.
+- Kingsley: approve or refuse the five figures of "Second batch".
+- Writer, if approved: the page sentences the second batch names, and the low severity, low priority example, which the Defect reports page does not have.
 - Not yet tested with real learners.
