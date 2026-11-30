@@ -16,6 +16,8 @@ export interface FitState {
   text: 100 | 150 | 200;
   /** With the SC 1.4.12 text-spacing overrides. */
   spacing?: boolean;
+  /** The window's height, 900px unless the page is too short to scroll at that. */
+  height?: number;
 }
 
 /** The tightest wide layout: at 641px, 15px of it the scrollbar, a figure is 34rem wide inside its padding. */
@@ -45,8 +47,8 @@ export const stateLabel = ({ width, text, spacing }: FitState) => `${width}px${t
 const textSpacing = '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-block-end: 2em !important; }';
 
 /** Opens a page in a state: the browser's default font size first, so the page loads with it. */
-export async function openAt(page: Page, url: string, { width, text, spacing }: FitState) {
-  await page.setViewportSize({ width, height: 900 });
+export async function openAt(page: Page, url: string, { width, text, spacing, height = 900 }: FitState) {
+  await page.setViewportSize({ width, height });
   const cdp = await page.context().newCDPSession(page);
   // Whole pixels only: CDP refuses 19.5. The fixed size sets code text, which no diagram uses.
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: 16 * text / 100, fixed: Math.round(13 * text / 100) } });
