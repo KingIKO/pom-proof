@@ -12,7 +12,7 @@ outcomes:
 useWhen:
   - The app may finish its work after the command returns.
 avoidWhen:
-  - The driver already has a nonzero implicit wait.
+  - If the driver already has a nonzero implicit wait, avoid adding an explicit wait.
 practiceTopics: [selenium]
 questionTopics: [locators-waits]
 examples:
@@ -45,7 +45,10 @@ examples:
               wait = WebDriverWait(
                   driver, 5, ignored_exceptions=(StaleElementReferenceException,)
               )
-              wait.until(lambda browser: browser.find_element(By.ID, "status").text == "Saved")
+              wait.until(
+                  lambda browser: browser.find_element(By.ID, "status").text
+                  == "Saved"
+              )
 sources:
   - { label: "Selenium: Waiting strategies", url: "https://www.selenium.dev/documentation/webdriver/waits/", type: primary }
   - { label: "Selenium: Stale element errors", url: "https://www.selenium.dev/documentation/webdriver/troubleshooting/errors/", type: primary }
@@ -58,11 +61,12 @@ An implicit wait applies to every element lookup in the browser session. Its def
 
 ## How it works
 
-Start with an implicit wait of zero. Click Save once, then use `WebDriverWait` to check whether the status text equals Saved.
+1. Leave the implicit wait at zero.
+2. Click Save once.
+3. Use `WebDriverWait` to check whether the status text equals Saved.
+4. Look up the current element inside each check. Keep its locator, which tells Selenium how to find it. If the page replaces the element, the old reference becomes stale, so Selenium can no longer read it.
 
-The page might replace the status element as it updates. A reference to the old element then becomes stale, meaning that Selenium can no longer read it. Keep the locator, which tells Selenium how to find the element. Look up the current element inside each check and read its text there.
-
-The page can replace the element between the lookup and the text read. The examples let the wait try the lookup again after that stale element error.
+The page can also replace the element between the lookup and the text read. The examples let the wait try the lookup again after that stale element error.
 
 Selenium also has ready-made conditions, such as an element being visible or clickable. A fluent wait is an explicit wait you customise. You can set its polling interval, time limit, timeout message and the errors it ignores.
 

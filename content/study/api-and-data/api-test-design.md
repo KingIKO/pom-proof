@@ -12,7 +12,7 @@ outcomes:
   - Explain why an order can match the schema but still have the wrong total.
   - Verify what a write changed by reading the saved record.
 useWhen:
-  - Check service rules, rejected input or changes that can be read back from the API.
+  - You need to check service rules, rejected input or changes the API lets you read back.
 avoidWhen:
   - A saved copy of the entire response would fail on changes the contract allows.
   - The result you need to prove is in the browser, such as an error message a user can see.
@@ -62,15 +62,23 @@ Start with a valid request, then test invalid inputs and denied access separatel
 3. **Body.** Check the data or error details the caller needs. An order of three 500-cent notebooks must return `totalCents` equal to `1500`.
 4. **Schema.** Validate the body against rules for its fields, types and allowed values. For example, a JSON Schema can require `totalCents` to be a whole number of zero or more.
 
-Authentication checks identity. Authorisation checks permission to take an action or see a record. For an API that requires a sign-in token, make one request without it. Then send a valid token for an account that lacks permission. In both cases, check that the denial matches the contract, exposes no protected data and changes nothing.
+Authentication checks identity. Authorisation checks permission to take an action or see a record. For an API that requires a sign-in token, try these requests.
 
-HTTP's code for missing or invalid credentials is `401`. For valid credentials that do not give access, it is `403`. A server that hides the record can send `404` instead.
+| Request | Expected reply |
+| --- | --- |
+| No token or an invalid token | `401` |
+| Valid token without permission | `403`, or `404` if the record is hidden. |
+| Read another user's order | Denied, using the code the contract sets. |
 
-Check record-level permission too. In a test environment, give two test accounts an order each. Confirm that each account can read its own order and not the other's. OWASP lists broken object-level authorisation first in its 2023 API risks.
+Check that each denial exposes no protected data and changes nothing.
+
+In a test environment, give two accounts an order each. Confirm that each can read its own order and not the other's. OWASP lists broken object-level authorisation first in its 2023 API risks.
 
 ## Why it helps
 
-Reading back catches a success reply that did not save the expected data. The example creates an order, then reads it by its returned `id`. Its paths use the `baseURL` setting, the test server's address. Each reply is final, so the test checks it once. Browser checks can retry because the page can still change.
+Reading back catches a success reply that did not save the expected data. The example creates an order and reads it by its returned `id`. It shows no schema check or denial case.
+
+The `baseURL` setting gives the test server's address. Each reply is final, so the test checks it once. Browser checks can retry because the page can still change.
 
 The [test data lesson](../../framework-design/test-data/) shows how to remove the order.
 

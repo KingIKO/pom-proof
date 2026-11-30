@@ -12,8 +12,8 @@ outcomes:
   - Tell a request's URL apart from its body.
   - Explain why sensitive data should stay out of the URL even over HTTPS.
 useWhen:
-  - Design a test that repeats a request and checks the final state.
-  - Choose what to do if the reply never arrives and the request may have worked.
+  - You need to design a repeat test that checks the final state.
+  - You need to decide whether to retry when a reply never arrives.
 avoidWhen:
   - The method name is the only evidence that a particular API handles repeats correctly.
 questionTopics: [api]
@@ -39,21 +39,35 @@ A safe method asks for no change, though the server can still log the request. A
 
 ## How it works
 
-`GET` reads. `PUT` asks to create or replace the whole resource at the given URL, such as an order with all its fields. `PATCH` sends instructions for changing part of it, such as its address and delivery note. `POST` asks the target to process the supplied data, for example to create an order. `DELETE` asks to remove the resource from its URL.
+- `GET` reads.
+- `PUT` asks to create or replace the whole resource at the given URL, such as an order with all its fields.
+- `PATCH` sends instructions for changing part of a resource, such as an order's address and delivery note.
+- `POST` asks the target to process the supplied data, for example to create an order.
+- `DELETE` asks to remove the resource from its URL.
 
 ```diagram
 http-method-properties
 ```
 
+Suppose the connection breaks before the reply to `PUT /orders/42` arrives. If the first call saved the order, an identical retry asks for the same saved state. Two calls to `POST /orders` might create two orders.
+
 The URL can include a query, the part after `?`, such as `status=open` in an order filter. The body is content sent separately from the URL. HTTP gives a `GET` body no general meaning, and some servers may reject it. Omit it unless you are talking directly to a server that has said it supports it for that request.
 
-The status code describes how the server handled the request. Its first digit gives the group: `1xx` for information, `2xx` for success and `3xx` for redirection. `4xx` means the client's request has bad syntax or cannot be fulfilled, and `5xx` means the server failed on one that seemed valid. `401` means the request lacks valid credentials, or proof of identity. `403` means the server understood the request and refuses it, for example because the account lacks permission.
+The status code describes how the server handled the request. Its first digit gives the group.
+
+- `1xx`: Information.
+- `2xx`: Success.
+- `3xx`: Redirection.
+- `4xx`: The client's request has bad syntax or cannot be fulfilled.
+- `5xx`: The server failed on a request that seemed valid.
+
+`401` means the request lacks valid credentials, or proof of identity. `403` means the server understood the request and refuses it, for example because the account lacks permission.
 
 A header is a named field in the message. For example, a response's `Content-Type` names the format of its body.
 
 ## Why it helps
 
-Suppose the connection breaks before the reply to `PUT /orders/42` arrives. If the first call saved the order, an identical retry asks for the same saved state. Two calls to `POST /orders` might create two orders. To test idempotence, repeat a `PUT` on test data and read the saved order after each call. The first reply could be `201` for creation and the second `204` after replacement.
+To test idempotence, repeat a `PUT` on test data and read the saved order after each call. The first reply could be `201` for creation and the second `204` after replacement.
 
 ## When not to use it
 

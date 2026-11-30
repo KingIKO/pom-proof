@@ -13,34 +13,12 @@ outcomes:
 useWhen:
   - A browser suite needs repeatable setup or several examples of the same rule.
 avoidWhen:
-  - Several tests would use one browser session.
+  - A shared driver would let one test affect another.
 practiceTopics: [selenium]
-questionTopics: [python, framework-design]
+questionTopics: [python, java, framework-design]
 examples:
   - title: Check two page titles in separate browser sessions
     variants:
-      - lang: python
-        label: Selenium with pytest
-        code: |
-          import pytest
-          from selenium import webdriver
-
-          @pytest.fixture
-          def driver():
-              options = webdriver.ChromeOptions()
-              options.add_argument("--headless")
-              browser = webdriver.Chrome(options=options)
-              yield browser
-              browser.quit()
-
-          @pytest.mark.smoke
-          @pytest.mark.parametrize("html, expected", [
-              pytest.param("<title>Cart</title>", "Cart", id="cart"),
-              pytest.param("<title>Checkout</title>", "Checkout", id="checkout"),
-          ])
-          def test_page_title(driver, html, expected):
-              driver.get("data:text/html," + html)
-              assert driver.title == expected
       - lang: java
         label: Selenium with JUnit 5 and later
         code: |
@@ -79,6 +57,28 @@ examples:
               assertEquals(expected, driver.getTitle());
             }
           }
+      - lang: python
+        label: Selenium with pytest
+        code: |
+          import pytest
+          from selenium import webdriver
+
+          @pytest.fixture
+          def driver():
+              options = webdriver.ChromeOptions()
+              options.add_argument("--headless")
+              browser = webdriver.Chrome(options=options)
+              yield browser
+              browser.quit()
+
+          @pytest.mark.smoke
+          @pytest.mark.parametrize("html, expected", [
+              pytest.param("<title>Cart</title>", "Cart", id="cart"),
+              pytest.param("<title>Checkout</title>", "Checkout", id="checkout"),
+          ])
+          def test_page_title(driver, html, expected):
+              driver.get("data:text/html," + html)
+              assert driver.title == expected
 sources:
   - { label: "pytest: How to use fixtures", url: "https://docs.pytest.org/en/stable/how-to/fixtures.html", type: primary }
   - { label: "pytest: How to parametrize", url: "https://docs.pytest.org/en/stable/how-to/parametrize.html", type: primary }
@@ -93,13 +93,20 @@ Selenium sends commands to the browser. A test runner executes your test code an
 
 ## How it works
 
-An assertion checks whether the actual value matches the expected one. Use plain Python `assert` with pytest, or JUnit’s `assertEquals` with the expected value first. When an error is the expected result, use `pytest.raises`.
+An assertion checks an actual value against what you expect. A parameterised test runs the same code with different inputs. A fixture supplies something the test needs, such as a browser driver.
 
-A parameterised test runs the same code with different inputs. In pytest, `@pytest.mark.parametrize` supplies those inputs. In JUnit, `@ParameterizedTest` declares the test and `@CsvSource` supplies comma-separated values. Each example runs two cases, one for Cart and one for Checkout.
+| Job | pytest | JUnit |
+| --- | --- | --- |
+| Check | Use plain `assert`. | Use `assertEquals` with the expected value first. |
+| Cases | Use `parametrize`. | Use `@CsvSource` for inputs. |
+| Browser | Open and quit in a fixture with `yield`. | Open with `@BeforeEach`. Quit with `@AfterEach`. |
+| Group | Mark tests. Filter with `pytest -m smoke`. | Tag tests or classes. Filter by tag. |
 
-A fixture supplies something a test needs, such as a browser driver. The pytest test asks for `driver` by name. Its fixture creates the browser, passes it to the test with `yield` and quits it afterwards. A fixture runs for each test unless you give it a wider scope, such as `session` for one copy per run. JUnit uses `@BeforeEach` to open the browser and `@AfterEach` to quit it after each case.
+Use `pytest.raises` when a test expects an error. The examples run Cart and Checkout as separate cases. In pytest, `@pytest.mark.parametrize` provides the inputs. In JUnit, `@ParameterizedTest` declares the test and `@CsvSource` provides comma-separated inputs.
 
-A pytest mark labels a test. For example, put `@pytest.mark.smoke` on quick checks you want to select together. Register `smoke` in the `markers` setting in `pytest.ini`, then run `pytest -m smoke` to select those tests. In JUnit, `@Tag("smoke")` labels a test or a class, and you can filter a run by that tag.
+The pytest test asks for `driver` by name. The fixture opens the browser, passes it to the test with `yield` and quits it afterwards. Each test gets its own fixture unless you widen its scope, such as `session` for one copy per run.
+
+For quick checks grouped with `@pytest.mark.smoke`, register `smoke` under `markers` in `pytest.ini`. In JUnit, use `@Tag("smoke")`.
 
 ## Why it helps
 

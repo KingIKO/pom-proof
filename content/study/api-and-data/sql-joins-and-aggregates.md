@@ -26,14 +26,14 @@ A join pairs rows from two tables using a rule. An aggregate, such as `COUNT`, t
 
 ## How it works
 
-Start with `customers`. Each customer has an `id`.
+Input: `customers`. Each customer has an `id`.
 
 | id | name |
 | --- | --- |
 | 1 | Ada |
 | 2 | Bo |
 
-Each row in `orders` has an order `id`, a `customer_id` and a receipt reference, `ref`. Here a `NULL` reference means no value was recorded.
+Input: `orders`. Each row has an order `id`, a `customer_id` and a receipt reference, `ref`. Here a `NULL` reference means no value was recorded.
 
 | id | customer_id | ref |
 | --- | --- | --- |
@@ -51,6 +51,8 @@ INNER JOIN orders o ON c.id = o.customer_id
 ORDER BY c.id, o.id;
 ```
 
+Result:
+
 | name | id |
 | --- | --- |
 | Ada | 10 |
@@ -65,6 +67,8 @@ FROM customers c
 LEFT JOIN orders o ON c.id = o.customer_id
 ORDER BY c.id, o.id;
 ```
+
+Result:
 
 | name | id |
 | --- | --- |
@@ -82,13 +86,13 @@ LEFT JOIN orders o ON c.id = o.customer_id
 WHERE o.id IS NULL;
 ```
 
+Result:
+
 | name |
 | --- |
 | Bo |
 
 To find orders with no customer, such as order 13, start from `orders`, left join `customers` and check for `NULL` in `customers.id`.
-
-## Why it helps
 
 `GROUP BY` combines rows that share a value. `COUNT(*)` counts every joined row in each customer group, including Bo’s row with a `NULL` order ID. `COUNT(o.id)` counts only the rows where the order ID is not `NULL`, so Bo gets 0.
 
@@ -99,6 +103,8 @@ LEFT JOIN orders o ON c.id = o.customer_id
 GROUP BY c.id, c.name
 ORDER BY c.id;
 ```
+
+Result:
 
 | name | joined_rows | orders |
 | --- | --- | --- |
@@ -115,9 +121,15 @@ GROUP BY ref
 HAVING COUNT(*) > 1;
 ```
 
+Result:
+
 | ref | copies |
 | --- | --- |
 | A7 | 2 |
+
+## Why it helps
+
+Joins and counts help you spot missing links and duplicate values in saved data.
 
 ## When not to use it
 
