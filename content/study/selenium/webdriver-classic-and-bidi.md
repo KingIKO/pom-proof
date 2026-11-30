@@ -1,0 +1,82 @@
+---
+title: WebDriver Classic and BiDi
+module: selenium
+order: 1
+level: core
+summary: Classic sends commands and gets replies. BiDi also lets the browser send events as they happen.
+minutes: 3
+prerequisites: [automation-fundamentals/waiting-and-synchronisation]
+outcomes:
+  - Explain when a browser event tells you something a command reply cannot.
+  - Request a BiDi connection when starting a Selenium session.
+useWhen:
+  - You need evidence from the browser console or from a network request.
+avoidWhen:
+  - A standard browser command and a check of the page give you all the evidence you need.
+questionTopics: [selenium]
+examples:
+  - title: Request a BiDi connection
+    variants:
+      - lang: java
+        label: Selenium with Java
+        code: |
+          import org.openqa.selenium.chrome.ChromeDriver;
+          import org.openqa.selenium.chrome.ChromeOptions;
+
+          class BidiSession {
+            public static void main(String[] args) {
+              var options = new ChromeOptions();
+              options.addArguments("--headless");
+              options.setCapability("webSocketUrl", true);
+
+              var driver = new ChromeDriver(options);
+              try {
+                var url = driver.getCapabilities()
+                    .getCapability("webSocketUrl");
+                // Prints true when the session returns a URL.
+                System.out.println(url != null);
+              } finally {
+                driver.quit();
+              }
+            }
+          }
+      - lang: python
+        label: Selenium with Python
+        code: |
+          from selenium import webdriver
+
+          options = webdriver.ChromeOptions()
+          options.add_argument("--headless")
+          options.enable_bidi = True
+
+          with webdriver.Chrome(options=options) as driver:
+              url = driver.capabilities.get("webSocketUrl")
+              # Prints True when the session returns a URL.
+              print(url is not None)
+sources:
+  - { label: "Selenium: WebDriver BiDi", url: "https://www.selenium.dev/documentation/webdriver/bidi/", type: primary }
+  - { label: "W3C: WebDriver BiDi Editor’s Draft", url: "https://w3c.github.io/webdriver-bidi/", type: primary }
+  - { label: "Mozilla: Deprecating CDP support in Firefox", url: "https://fxdx.dev/deprecating-cdp-support-in-firefox-embracing-the-future-with-webdriver-bidi/", type: primary }
+whatChanged:
+  checked: 2026-11-30
+  items:
+    - The W3C specification is an Editor’s Draft dated 26 November 2026. Selenium says it is moving its implementation from Classic towards BiDi.
+    - Mozilla announced in May 2024 that Firefox would stop enabling CDP by default from version 129.
+---
+## What it is
+
+A protocol sets the rules for how programs send messages. With WebDriver Classic, a Selenium test sends a command, such as a click, and waits for its reply. WebDriver BiDi adds a two-way connection. An event, such as a console message, can reach the test when it happens.
+
+## How it works
+
+When starting the browser session, request the `webSocketUrl` capability, a setting the driver receives at startup. In Python, the `enable_bidi` option sets it for you. A session that accepts the request returns an address for its WebSocket, a connection that stays open for messages in both directions.
+
+Suppose a checkout preview fails to display. Subscribe to console messages before opening the preview. A subscription asks the browser to send events of a chosen kind. Keep the check that the preview appears, and use the console messages to investigate if it fails.
+
+## Why it helps
+
+A reply to a click tells you how that command ended. With BiDi, your test can also hear about a request the page starts after the click. Selenium documents BiDi for logs, network events and network interception, which lets a test pause and control a matching request.
+
+## When not to use it
+
+If the test only needs to click a button and read the page, Classic can do that. For new cross-browser event code, Selenium points to BiDi. It describes its support for Chrome DevTools Protocol (CDP), the protocol for Chrome’s developer tools, as temporary.
