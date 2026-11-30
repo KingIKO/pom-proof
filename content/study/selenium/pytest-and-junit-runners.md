@@ -13,7 +13,7 @@ outcomes:
 useWhen:
   - A browser suite needs repeatable setup or several examples of the same rule.
 avoidWhen:
-  - Parallel cases would use a shared browser session.
+  - Several tests would use one browser session.
 practiceTopics: [selenium]
 questionTopics: [python, framework-design]
 examples:
@@ -107,4 +107,4 @@ If only Cart fails, the runner reports that case separately from Checkout. Pytes
 
 ## When not to use it
 
-Avoid reusing a session-scoped pytest browser across parallel tests. Avoid a `static` JUnit driver too, because every test in the class would share it. With a shared browser, one test can change the page another test is reading. Give each case its own driver.
+Avoid a browser that several tests share, such as a session-scoped pytest fixture or a `static` JUnit driver. One test can change the page another test reads. Give each case its own driver.

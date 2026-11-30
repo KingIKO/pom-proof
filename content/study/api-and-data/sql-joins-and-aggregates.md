@@ -73,7 +73,7 @@ ORDER BY c.id, o.id;
 | Ada | 12 |
 | Bo | `NULL` |
 
-To find only customers with no orders, put `WHERE` after the join and look for a missing order ID. Every real order has an ID in this example. To find orders with no customer, such as order 13, start from `orders` and check for `NULL` in the joined `customers.id` column.
+To find only customers with no orders, put `WHERE` after the join and look for a missing order ID. Every real order has an ID in this example.
 
 ```sql
 SELECT c.name
@@ -85,6 +85,8 @@ WHERE o.id IS NULL;
 | name |
 | --- |
 | Bo |
+
+To find orders with no customer, such as order 13, start from `orders`, left join `customers` and check for `NULL` in `customers.id`.
 
 ## Why it helps
 
