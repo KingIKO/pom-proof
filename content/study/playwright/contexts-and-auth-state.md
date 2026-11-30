@@ -67,9 +67,9 @@ sources:
 ---
 ## What it is
 
-A browser context is a separate browser profile with its own cookies and storage. Playwright Test normally starts each test in a fresh context.
+A browser context is a separate browser profile with its own cookies and storage, where sites keep data. Playwright Test normally starts each test in a fresh context.
 
-Authentication state is the browser data that keeps a user signed in. By default, `storageState` saves cookies and local storage, which a new context can load. To include IndexedDB, a database in the browser, set `indexedDB: true`. Session storage holds data for a browser tab. `storageState` does not save it.
+Authentication state is the browser data that keeps a user signed in. By default, `storageState` saves cookies and local storage, which a new context can load. To include IndexedDB, a database in the browser, set `indexedDB: true`. `storageState` does not save session storage, which holds data for one site.
 
 ## How it works
 
@@ -77,7 +77,7 @@ Authentication state is the browser data that keeps a user signed in. By default
 2. Save the state under `playwright/.auth` and add the folder to `.gitignore`, which tells Git to leave it untracked. Treat the file as a secret. A copy may let someone use the test account.
 3. Set the `storageState` option to the saved file in each project that needs it. List the setup project as a dependency so it runs first. In the example, each test in `orders.spec.ts` can open Orders directly in its own context.
 
-If signing in through the app's API is easier or faster, send that request in setup. An API is an interface other programs can call. If the response sets the sign-in cookie, save it with `request.storageState()`.
+If signing in through the app's API is easier or faster, send that request in setup. An API is an interface other programs can call. If the response sets the sign-in cookie, call `request.storageState` with `path` set to the same file.
 
 ## Why it helps
 

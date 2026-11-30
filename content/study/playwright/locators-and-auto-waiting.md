@@ -62,7 +62,7 @@ A locator describes how to find an element, such as a button named Save. Playwri
 
 In the delivery example, loading rates replaces a disabled Choose button with an enabled one. `click()` uses the same locator to find the replacement, check that it is ready and click it. Even a check just before the click leaves time for the app to replace the button between the two calls.
 
-Selenium calls a saved reference stale when it can no longer reach the original element. A refresh or background update can leave a matching element on the page even though the old reference no longer works. Selenium does not look up the new element for you. Find it again before using it. Playwright looks for a match again when you use the locator.
+Selenium calls a saved reference stale when it can no longer reach the original element. A refresh or another change to the page can leave a matching element on it even though the old reference no longer works. Selenium does not look up the new element for you. Find it again before using it. Playwright looks for a match again when you use the locator.
 
 ## When not to use it
 
