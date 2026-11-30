@@ -15,8 +15,11 @@ const parameterised = 'study/framework-design/parameterised-tests/';
 /** Written pages in reading order: module order, then page order. */
 const reading = modules.flatMap(({ id }) => pages.filter(({ folder }) => folder === id)
   .sort((a, b) => Number(a.frontmatter.order) - Number(b.frontmatter.order)));
+/** Written stage E pages. The index links to the stage once there is one. */
+const interviewPages = pages.filter(({ folder }) => modules.some(({ id, data }) => id === folder && data.stage === 'E'));
 
 const header = (page: Page) => page.getByRole('navigation', { name: 'Main' });
+const interviewLink = (page: Page) => page.getByRole('link', { name: 'Go to stage E, The interview' });
 
 /** The header Study link: present and current while the switch is on, absent while it is off. */
 async function expectHeaderStudy(page: Page, current: 'page' | 'location') {
@@ -52,20 +55,43 @@ test('the landing lists five stages and every module, with Coming soon for modul
 });
 
 for (const width of [1280, 320]) {
-  test(`the link under the intro goes to stage E, clear of the header, at ${width}px`, async ({ page }) => {
+  test(`at ${width}px the link to stage E is ${interviewPages.length ? 'shown and goes there' : 'hidden while stage E has no page'}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('study/');
-    const link = page.getByRole('link', { name: 'Go to stage E, The interview' });
-    if (width === 320) expect((await link.boundingBox())!.height, 'a 44px tall target').toBeGreaterThanOrEqual(44);
-    await link.focus();
-    await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(`${prefix}study/#study-stage-E`);
     const heading = page.getByRole('heading', { level: 2, name: 'E. The interview' });
-    await expect(heading).toBeInViewport({ ratio: 1 });
-    const headerBottom = await page.getByRole('banner').evaluate((element) => element.getBoundingClientRect().bottom);
-    expect((await heading.boundingBox())!.y, 'the sticky header does not cover the heading').toBeGreaterThanOrEqual(headerBottom);
+    await expect(heading).toBeVisible();
+    if (interviewPages.length) {
+      const link = interviewLink(page);
+      await expect(link).toBeVisible();
+      await link.focus();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(`${prefix}study/#study-stage-E`);
+      await expect(heading).toBeInViewport({ ratio: 1 });
+    } else {
+      await expect(interviewLink(page)).toHaveCount(0);
+      await expect(page.getByText('Interview soon?')).toHaveCount(0);
+    }
   });
 }
+
+test('a link to a stage lands with its heading below the sticky header', async ({ page }) => {
+  // Stage B has more than a screen below it here, so the browser can scroll its heading up to the header.
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('study/#study-stage-B');
+  const heading = page.getByRole('heading', { level: 2, name: 'B. Automation craft' });
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  const place = () => heading.evaluate((element) => ({
+    gap: element.getBoundingClientRect().top - document.querySelector('.site-header')!.getBoundingClientRect().bottom,
+    room: document.documentElement.scrollHeight - innerHeight - scrollY,
+  }));
+  const landed = await place();
+  expect(landed.room, 'the page can still scroll, so the heading is where the browser put it').toBeGreaterThan(0);
+  expect(landed.gap, 'the header does not cover the heading').toBeGreaterThanOrEqual(0);
+  // Without the scroll padding, the same jump puts the heading under the header.
+  await page.addStyleTag({ content: 'html { scroll-padding: 0 !important; }' });
+  await heading.evaluate((element) => element.scrollIntoView());
+  expect((await place()).gap, 'the check can fail').toBeLessThan(0);
+});
 
 test('the module page lists its pages in order and the left nav opens only the current module', async ({ page }) => {
   await page.goto('study/framework-design/');
@@ -373,6 +399,10 @@ test.describe('at 320px', () => {
   test('the landing and the open module list fit without sideways scroll', async ({ page }) => {
     await page.goto('study/');
     await expect(page.locator('[data-study-module]')).toHaveCount(modules.length);
+    await expect(interviewLink(page)).toHaveCount(interviewPages.length ? 1 : 0);
+    for (const link of await interviewLink(page).all()) {
+      expect((await link.boundingBox())!.height, 'the link to stage E is a 44px tall target').toBeGreaterThanOrEqual(44);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth), 'the landing').toBe(320);
     await page.goto(pageObjects);
     await page.locator('details[data-study-nav] > summary').click();

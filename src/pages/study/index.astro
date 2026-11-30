@@ -21,7 +21,9 @@ const first = pages[0];
     )}
   </TitleBand>
   <p class="study-intro-text prose">Read the stages in order, or open the module you need. Each page explains one idea, shows an example, and says when to use it and when not to.</p>
-  <p class="study-intro-text study-jump prose">Interview soon? <a href="#study-stage-E">Go to stage E, The interview</a></p>
+  {modules.some((module) => module.stage === 'E' && module.pages.length > 0) && (
+    <p class="study-intro-text study-jump prose">Interview soon? <a href="#study-stage-E">Go to stage E, The interview</a></p>
+  )}
   {stages.map(({ id: stage, label }) => (
     <section class="study-stage" aria-labelledby={`study-stage-${stage}`}>
       <h2 id={`study-stage-${stage}`}>{label}</h2>
