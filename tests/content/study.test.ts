@@ -22,6 +22,8 @@ const headings = ['What it is', 'How it works', 'Why it helps', 'When not to use
 const required = ['title', 'module', 'order', 'level', 'summary', 'minutes', 'outcomes', 'useWhen', 'avoidWhen', 'sources'];
 const allowed = new Set([...required, 'prerequisites', 'practiceTopics', 'questionTopics', 'examples', 'diagrams', 'whatChanged', 'expertsDisagree']);
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const levels = ['core', 'extended'];
+const sourceTypes = ['primary', 'practitioner'];
 const pageId = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** A recap item may share at most this many words in a row with the body. */
 const sharedLimit = 4;
@@ -178,7 +180,7 @@ function pageProblems(page: DiscoveredStudyPage, context: Context): string[] {
 
   if (!isText(data.title)) add('title must be text');
   if (!Number.isInteger(data.order) || (data.order as number) < 1) add('order must be a whole number from 1');
-  if (data.level !== 'core' && data.level !== 'extended') add(`level "${String(data.level)}" must be core or extended`);
+  if (!levels.includes(data.level as string)) add(`level "${String(data.level)}" must be core or extended`);
   // The file name is the concept's slug. `order` only sorts pages, so it is not compared.
   const concept = context.planned.get(page.id);
   if (!concept) {
@@ -254,7 +256,7 @@ function pageProblems(page: DiscoveredStudyPage, context: Context): string[] {
   if (!sources.length) add('sources needs at least one source');
   const listedUrls = new Set<string>();
   sources.forEach((source, index) => {
-    if (!isRecord(source) || !isText(source.label) || !isText(source.url) || !['primary', 'practitioner'].includes(source.type as string)) {
+    if (!isRecord(source) || !isText(source.label) || !isText(source.url) || !sourceTypes.includes(source.type as string)) {
       add(`sources[${index}] needs a label, a url and a type of primary or practitioner`);
       return;
     }
@@ -321,8 +323,15 @@ function cycleProblems(nodes: Array<{ id: string; prerequisites: unknown }>): st
 }
 
 /**
- * Problems with the map itself: counts, stages that hold every module once, slugs, outcomes,
- * prerequisites that exist and do not loop, a primary source per concept, one type per source.
+ * The concepts researched on 2026-11-27 list no outcomes: the first ones of each module, counted here by
+ * the number in their id. Every concept added after them must list its outcomes.
+ */
+const withoutOutcomes: Record<string, number> = { m1: 6, m2: 7, m3: 8, m4: 7, m5: 8, m6: 6, m7: 8, m8: 5, m9: 5, m10: 4 };
+
+/**
+ * Problems with the map itself: counts, stages that hold every module once, ids, slugs, order and level
+ * per concept, outcomes, prerequisites that exist and do not loop, a primary source per concept, one
+ * known type per source.
  */
 function mapProblems(map: TopicMap): string[] {
   const found: string[] = [];
@@ -347,15 +356,31 @@ function mapProblems(map: TopicMap): string[] {
   const pageIds = new Set<string>();
   for (const page of plannedPages(map).keys()) pageIds.add(page);
   if (pageIds.size !== map.concepts.length) found.push(`${map.concepts.length} concepts give only ${pageIds.size} distinct pages; a slug repeats within a module`);
-  for (const { id, slug: name, module, outcomes, prerequisites, sources } of map.concepts) {
-    if (!slug.test(name ?? '')) found.push(`concept ${id} needs a slug of lowercase words joined by hyphens`);
-    // A page needs a primary source and may cite only the map, so a concept without one could not be written.
-    if (!sources.some(({ type }) => type === 'primary')) found.push(`concept ${id} has no primary source`);
-    if (outcomes && (outcomes.length < 2 || outcomes.length > 4 || !outcomes.every(isSentence))) {
-      found.push(`concept ${id} outcomes must be 2 to 4 items of one sentence each`);
+  const moduleIds = new Map(map.modules.map(({ id, module }) => [module, id]));
+  const seen = new Set<string>();
+  const orders = new Map<string, string>();
+  for (const { id, slug: name, module, order, level, outcomes, prerequisites, sources } of map.concepts) {
+    const add = (message: string) => found.push(`concept ${id} ${message}`);
+    if (seen.has(id)) add('is listed twice');
+    seen.add(id);
+    if (!slug.test(name ?? '')) add('needs a slug of lowercase words joined by hyphens');
+    const [, owner = '', number] = /^(m\d+)-c(\d+)$/.exec(id) ?? [];
+    if (!moduleIds.has(module)) add(`names module "${module}", which the map does not list`);
+    else if (owner !== moduleIds.get(module)) add(`is in module "${module}", where ids start with ${moduleIds.get(module)}-c`);
+    if (!Number.isInteger(order) || order < 1) add(`has order ${String(order)}; write a whole number from 1`);
+    const place = `${module} ${order}`;
+    if (orders.has(place)) add(`has order ${order}, which ${orders.get(place)} has too`);
+    orders.set(place, id);
+    if (!levels.includes(level)) add(`has level "${level}"; write ${levels.join(' or ')}`);
+    // An older concept may list outcomes too, and then they follow the same rule.
+    const older = Number(number) <= (withoutOutcomes[owner] ?? 0);
+    if (!(older && outcomes === undefined) && !(textList(outcomes) && outcomes.length >= 2 && outcomes.length <= 4 && outcomes.every(isSentence))) {
+      add('needs 2 to 4 outcomes of one sentence each');
     }
-    if (!map.modules.some((candidate) => candidate.module === module)) found.push(`concept ${id} names module "${module}", which the map does not list`);
-    for (const needed of prerequisites) if (!ids.has(needed)) found.push(`concept ${id} needs ${needed}, which the map does not list`);
+    for (const needed of prerequisites) if (!ids.has(needed)) add(`needs ${needed}, which the map does not list`);
+    for (const { url, type } of sources) if (!sourceTypes.includes(type)) add(`calls ${url} "${type}"; write ${sourceTypes.join(' or ')}`);
+    // A page needs a primary source and may cite only the map, so a concept without one could not be written.
+    if (!sources.some(({ type }) => type === 'primary')) add('has no primary source');
   }
   found.push(...cycleProblems(map.concepts));
   for (const [url, types] of topicMapUrls(map)) if (types.size > 1) found.push(`${url} is both ${[...types].join(' and ')}`);
@@ -407,7 +432,7 @@ const context: Context = {
 };
 
 describe('the Study topic map', () => {
-  it('gives every module and concept a slug, with prerequisites that exist and do not loop', () => {
+  it('agrees with itself: counts, stages, ids, orders, levels, outcomes, prerequisites and sources', () => {
     expect(map.concepts.length, 'concepts in the map').toBeGreaterThan(0);
     expect(mapProblems(map)).toEqual([]);
   });
@@ -577,27 +602,56 @@ describe('the Study checks catch planted mistakes', () => {
     expect(found).toContain(`${second.sources[0].url} is both`);
   });
 
-  it('reports wrong counts, a module outside every stage, a stage out of order, and a concept without a primary source or with loose outcomes', () => {
+  describe('in the topic map', () => {
     const last = map.concepts.at(-1)!;
-    const planted: TopicMap = {
-      ...map,
-      meta: {
-        counts: { ...map.meta.counts, concepts: 1 },
-        stages: map.meta.stages.map((entry, index) => index === map.meta.stages.length - 1
-          ? { stage: `A. ${entry.stage.slice(3)}`, modules: entry.modules.slice(1) } : entry),
-      },
-      concepts: [...map.concepts.slice(0, -1), {
-        ...last,
-        outcomes: ['Only one outcome.'],
-        sources: last.sources.filter(({ type }) => type !== 'primary'),
-      }],
+    const sibling = map.concepts.find(({ id, module }) => module === last.module && id !== last.id)!;
+    const finalStage = map.meta.stages.at(-1)!;
+    const loose = `concept ${last.id} needs 2 to 4 outcomes of one sentence each`;
+    /** The problems of a copy of the map after an edit to it, or to its last concept, which lists outcomes. */
+    const problemsAfter = (edit: (planted: TopicMap, concept: TopicMapConcept) => void) => {
+      const planted = structuredClone(map);
+      edit(planted, planted.concepts.at(-1)!);
+      return mapProblems(planted);
     };
-    const found = mapProblems(planted).join('\n');
-    expect(found).toContain(`meta.counts.concepts is 1; the map has ${map.concepts.length}`);
-    expect(found).toContain(`must start with "${map.meta.stages.at(-1)!.stage.slice(0, 2)} "`);
-    expect(found).toContain('the modules in order are');
-    expect(found).toContain(`concept ${last.id} has no primary source`);
-    expect(found).toContain(`concept ${last.id} outcomes must be 2 to 4 items`);
+
+    it.each<[string, Parameters<typeof problemsAfter>[0], string]>([
+      ['a wrong module count', ({ meta }) => { meta.counts.modules = 1; }, `meta.counts.modules is 1; the map has ${map.modules.length}`],
+      ['a wrong concept count', ({ meta }) => { meta.counts.concepts = 1; }, `meta.counts.concepts is 1; the map has ${map.concepts.length}`],
+      ['a wrong core count', ({ meta }) => { meta.counts.core = 1; }, `meta.counts.core is 1; the map has ${map.concepts.filter(({ level }) => level === 'core').length}`],
+      ['a stage out of order', ({ meta }) => { meta.stages.at(-1)!.stage = `A. ${finalStage.stage.slice(3)}`; },
+        `stage ${map.meta.stages.length} is "A. ${finalStage.stage.slice(3)}"; it must start with "${finalStage.stage.slice(0, 2)} "`],
+      ['a module outside every stage', ({ meta }) => { meta.stages.at(-1)!.modules.pop(); },
+        `the stages list ${map.modules.slice(0, -1).map(({ id }) => id).join(', ')}; the modules in order are ${map.modules.map(({ id }) => id).join(', ')}`],
+      ['a concept id used twice', ({ concepts }) => { concepts.at(-2)!.id = last.id; }, `concept ${last.id} is listed twice`],
+      ['two concepts of a module with one order', (_map, concept) => { concept.order = sibling.order; }, `concept ${last.id} has order ${sibling.order}, which ${sibling.id} has too`],
+      ['an order that is not a whole number', (_map, concept) => { concept.order = 1.5; }, `concept ${last.id} has order 1.5; write a whole number from 1`],
+      ['a concept in the wrong module', (_map, concept) => { concept.module = map.modules[0].module; },
+        `concept ${last.id} is in module "${map.modules[0].module}", where ids start with ${map.modules[0].id}-c`],
+      ['a module the map does not list', (_map, concept) => { concept.module = 'Knitting'; }, `concept ${last.id} names module "Knitting", which the map does not list`],
+      ['a level typo', (_map, concept) => { concept.level = 'extnded'; }, `concept ${last.id} has level "extnded"; write core or extended`],
+      ['a source type typo', (_map, concept) => { concept.sources.at(-1)!.type = 'practicioner'; },
+        `concept ${last.id} calls ${last.sources.at(-1)!.url} "practicioner"; write primary or practitioner`],
+      ['no primary source', (_map, concept) => { concept.sources = concept.sources.filter(({ type }) => type !== 'primary'); }, `concept ${last.id} has no primary source`],
+      ['a concept that lost its outcomes', (_map, concept) => { delete concept.outcomes; }, loose],
+      ['one outcome', (_map, concept) => { concept.outcomes = ['Answer it.']; }, loose],
+      ['five outcomes', (_map, concept) => { concept.outcomes = Array<string>(5).fill('Answer it.'); }, loose],
+      ['an outcome that is not a sentence', (_map, concept) => { concept.outcomes![0] = 'answering it'; }, loose],
+      ['an outcome of two sentences', (_map, concept) => { concept.outcomes![0] = 'Read it. Answer it.'; }, loose],
+      ['one outcome on an older concept', ({ concepts }) => { concepts[0].outcomes = ['Answer it.']; }, `concept ${map.concepts[0].id} needs 2 to 4 outcomes of one sentence each`],
+      ['a later concept without outcomes', ({ concepts }) => { concepts.push({ ...last, id: `${sibling.id}99`, slug: 'later', order: 99, outcomes: undefined }); },
+        `concept ${sibling.id}99 needs 2 to 4 outcomes of one sentence each`],
+    ])('reports %s', (_name, edit, message) => {
+      expect(problemsAfter(edit)).toContain(message);
+    });
+
+    it('reports every concept added after the first research when they all lose their outcomes', () => {
+      // The first research gave 64 concepts. The list that excuses them must not grow to cover a later one.
+      const older = Object.values(withoutOutcomes).reduce((sum, count) => sum + count, 0);
+      expect(older, 'concepts excused from listing outcomes').toBe(64);
+      const found = problemsAfter(({ concepts }) => { for (const concept of concepts) delete concept.outcomes; });
+      expect(found.length, 'concepts reported').toBeGreaterThan(0);
+      expect(found).toEqual(Array(map.concepts.length - older).fill(expect.stringMatching(/^concept \S+ needs 2 to 4 outcomes of one sentence each$/)));
+    });
   });
 
   describe('diagrams', () => {

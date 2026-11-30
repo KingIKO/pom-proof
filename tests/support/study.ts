@@ -88,7 +88,7 @@ export interface TopicMapConcept {
   order: number;
   level: string;
   concept: string;
-  /** What the page lets a reader do. Concepts added from 2026-11-29 list these. */
+  /** What the page lets a reader do. Every concept added after the first research lists these. */
   outcomes?: string[];
   prerequisites: string[];
   sources: Array<{ url: string; type: string }>;
