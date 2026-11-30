@@ -199,9 +199,15 @@ function timelineDrawing({ id, steps, ticks, groups = [], lanes }: TimelineData)
     } else if (stacked ? !near(text.left, x(start, 'start')) : !near((text.left + text.right) / 2, (x(start, 'start') + x(end, 'end')) / 2)) found.push(`"${label}" is not over its columns`);
   });
   if (groups.length && (new Set(groupHeads.map((head) => Math.round(box(head).top))).size === 1) !== shared) found.push('the group heads share one line only from 8.5rem');
+  // Ticks that are words step down a line each below 8.5rem, from the start of their column, and the last one ends with the scale.
+  const stepped = !shared && Boolean(ticks?.labels.some((text) => text.length > 2));
   tickHeads.forEach((head, index) => {
     const text = words(head);
-    if (!near((text.left + text.right) / 2, (x(index, 'start') + x(index + 1, 'end')) / 2)) found.push(`tick ${index + 1} is not over its column`);
+    const placed = !stepped ? near((text.left + text.right) / 2, (x(index, 'start') + x(index + 1, 'end')) / 2)
+      : index === tickHeads.length - 1 ? near(text.right, x(columns, 'end')) : near(text.left, x(index, 'start'));
+    if (!placed) found.push(`tick ${index + 1} is not over its column`);
+    if (stepped && text.height > 1.5 * parseFloat(getComputedStyle(head).lineHeight)) found.push(`tick ${index + 1} breaks over two lines`);
+    if (index && (box(head).top >= box(tickHeads[index - 1]).bottom - 1) !== stepped) found.push(`tick ${index + 1} ${stepped ? 'shares a line with' : 'is not on the line of'} tick ${index}`);
   });
   heads.forEach((head, index) => heads.slice(index + 1).forEach((other) => {
     const [a, b] = [words(head), words(other)];

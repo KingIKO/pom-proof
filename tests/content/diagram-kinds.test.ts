@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { stringify } from 'yaml';
-import { match, pipeline, states } from '../fixtures/timeline-blocks/figures';
+import { match, pipeline, stages, states } from '../fixtures/timeline-blocks/figures';
 import { kindProblems } from '../support/diagram-rules';
 import { scanProse } from '../support/plain-language';
 import { discoverStudyPages, studyFigure } from '../support/study';
@@ -67,7 +67,7 @@ describe('the timeline authoring rules', () => {
   const readRow = (changes: Data) => ({ lanes: [{ entries: [{ name: 'One-time assertion', spans: [{ from: 1, to: 2 }], words: 'One read, during Saving', outcome: 'No match', result: 'fails', ...changes }] }] });
 
   it('accept the figures on the waiting, retry and fixtures pages and every fixture', () => {
-    for (const figure of [waits, retry, scope, match, states]) expect(problems(figure)).toBe('');
+    for (const figure of [waits, retry, scope, match, states, stages]) expect(problems(figure)).toBe('');
   });
 
   it.each([
