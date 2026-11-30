@@ -162,6 +162,29 @@ test('the number line at 320px, in two segments, has no serious or critical axe 
   await expectNoSeriousViolations(page, testInfo, 'number line at 320px');
 });
 
+for (const width of [1280, 320]) {
+  test(`locator results at ${width}px have no serious or critical axe violations`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, 'practice/locator/find-backup-status/');
+    const workspace = page.getByRole('region', { name: 'Workspace' });
+    const input = workspace.getByRole('textbox', { name: 'Locator expression' });
+    const html = workspace.getByRole('region', { name: /^HTML, / });
+    await input.fill('//li/span');
+    await expect(html.getByText('Match', { exact: true })).toHaveCount(2);
+    await expectNoSeriousViolations(page, testInfo, 'live matches', '.workspace');
+    await input.fill('//ul/li[1]/span');
+    await input.press('Enter');
+    await expect(html.getByText('Missed target', { exact: true })).toBeVisible();
+    await workspace.getByRole('button', { name: 'Compare with original' }).click();
+    await expect(html.locator('del').first()).toBeVisible();
+    await expectNoSeriousViolations(page, testInfo, 'a failed variant beside the original', '.workspace');
+    await input.fill("//span[normalize-space(.)='Waiting for storage']");
+    await input.press('Enter');
+    await expect(html.getByText('Matched target', { exact: true })).toBeVisible();
+    await expectNoSeriousViolations(page, testInfo, 'a passed variant', '.workspace');
+  });
+}
+
 test('code run results have no serious or critical axe violations', async ({ page }, testInfo) => {
   const problem = workspaces.find((candidate) => candidate.kind === 'code')!;
   await openWorkspace(page, problem);
@@ -194,11 +217,11 @@ test('keyboard: Tab from the locator input goes to Submit and never enters a fix
   const input = workspace.getByRole('textbox', { name: 'Locator expression' });
   const submit = workspace.getByRole('button', { name: 'Submit', exact: true });
 
-  // Submit once so the variant previews render too.
+  // Submit once so the variants show too.
   await input.fill("page.getByRole('button')");
   await submit.click();
-  await expect(workspace.getByRole('heading', { name: 'Fixture variants' })).toBeVisible();
-  await expect(page.locator('iframe')).toHaveCount(1 + (problem.data.kind === 'locator' ? problem.data.variants.length : 0));
+  await expect(workspace.getByRole('tablist', { name: 'Fixtures' })).toBeVisible();
+  await expect(page.locator('iframe')).toHaveCount(1);
 
   await input.focus();
   await page.keyboard.press('Tab');
