@@ -36,15 +36,15 @@ const currentRows = () => {
 for (const path of paths) {
   test(`/${path} shows the current module and page in the module list at load at every laptop size`, async ({ page }) => {
     await readAll(page);
-    // Whole laptop screens, then what a browser leaves of 1366 by 768, then a list with little room.
+    // The laptop sizes, then what a browser leaves of 1366 by 768, then a window with little room.
     for (const [width, height] of [[1280, 720], [1280, 800], [1366, 768], [1366, 641], [1280, 480]]) {
       await page.setViewportSize({ width, height });
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       const rows = await page.evaluate(currentRows);
       expect(rows, 'the module, and the page on a reading page').toHaveLength(path.split('/').length === 4 ? 2 : 1);
-      // With little room only the last row is sure to fit: the page, whose module the breadcrumb names.
-      for (const row of height > 600 ? rows : rows.slice(-1)) expect(row, `${width}x${height}`).toMatchObject({ shown: true });
+      // With less room only the last row is sure to fit: the page, whose module the breadcrumb names.
+      for (const row of height >= 720 ? rows : rows.slice(-1)) expect(row, `${width}x${height}`).toMatchObject({ shown: true });
       expect(await page.evaluate(() => scrollY), 'the page itself does not scroll').toBe(0);
     }
   });

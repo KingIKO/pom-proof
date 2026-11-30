@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { encodeStudy, studyKey } from '../../src/components/study/read-state';
 import { expectNoViolations, openAt, sidewaysScroll, stateLabel, withScrollbars, type FitState } from '../support/diagrams';
-import { discoverStudyPages } from '../support/study';
+import { discoverStudyPages, outsideCode } from '../support/study';
 import { openStages } from '../support/study-nav';
 
 // How a Study page reads: model answers (quotes), lists in the text, and the module list with large
@@ -10,8 +10,8 @@ import { openStages } from '../support/study-nav';
 test.use(withScrollbars);
 
 const pages = discoverStudyPages();
-const withAnswers = pages.filter(({ body }) => /^> /m.test(body));
-const withLists = pages.filter(({ body }) => /^(?:[-*]|\d+\.) /m.test(body));
+const withAnswers = pages.filter(({ body }) => /^> /m.test(outsideCode(body)));
+const withLists = pages.filter(({ body }) => /^(?:[-*]|\d+\.) /m.test(outsideCode(body)));
 const states: FitState[] = [{ width: 1280, text: 100 }, { width: 360, text: 100 }, { width: 320, text: 100 }, { width: 320, text: 200 }];
 
 /** Each quote: its sides against the text column, the space its text adds to the padding above and below, its edge. */
@@ -86,9 +86,13 @@ test('in forced colors only the current module and page have a bar in the module
   expect(rows.filter(({ current, seen }) => current && !seen), 'bars in a color that is not the text color').toEqual([]);
 });
 
-/** Words of two letters or more that run over two lines, outside figures and code boxes, which have their own rules. */
+/**
+ * Words of two letters or more that run over two lines, outside figures and code boxes, which have their
+ * own rules. A word wider than the whole column has to break, so it is left out.
+ */
 const brokenWords = (part: string) => {
   const found: string[] = [];
+  const column = document.querySelector('.title-copy')!.clientWidth;
   const walker = document.createTreeWalker(document.querySelector(part)!, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (node.parentElement!.closest('figure, pre')) continue;
@@ -96,7 +100,8 @@ const brokenWords = (part: string) => {
       const range = document.createRange();
       range.setStart(node, index);
       range.setEnd(node, index + word.length);
-      if (new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1) found.push(word);
+      const lines = [...range.getClientRects()];
+      if (new Set(lines.map(({ top }) => Math.round(top))).size > 1 && lines.reduce((sum, { width }) => sum + width, 0) <= column) found.push(word);
     }
   }
   return found;

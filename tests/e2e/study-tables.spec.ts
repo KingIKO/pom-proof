@@ -1,13 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoViolations, openAt, sidewaysScroll, stateLabel, withScrollbars, type FitState } from '../support/diagrams';
-import { discoverStudyPages } from '../support/study';
+import { discoverStudyPages, outsideCode } from '../support/study';
 
 // Tables in a lesson: each sits in a box that scrolls sideways when the table is too wide, so no word
 // is split over two lines and the page itself never scrolls sideways.
 
 test.use(withScrollbars);
 
-const withTables = discoverStudyPages().filter(({ body }) => /^\|.*\|\s*\n\|\s*:?-/m.test(body));
+const withTables = discoverStudyPages().filter(({ body }) => /^\|.*\|\s*\n\|\s*:?-/m.test(outsideCode(body)));
 const states: FitState[] = [{ width: 320, text: 100 }, { width: 360, text: 100 }, { width: 320, text: 200 }, { width: 360, text: 200 }, { width: 1280, text: 100 }];
 
 /** Each table in the text: words over two lines, its box's name and tab stop, and how far the box scrolls. */
