@@ -4,7 +4,7 @@ module: api-and-data
 order: 2
 level: core
 summary: Check the response and what the request did. Test identity and permission in separate cases.
-minutes: 3
+minutes: 4
 prerequisites: [api-and-data/http-semantics, test-design/equivalence-and-boundaries]
 outcomes:
   - Choose checks for the status, headers, body and schema of a response.
@@ -17,33 +17,32 @@ avoidWhen:
   - A saved copy of the entire response would fail on changes the contract allows.
   - The result you need to prove is in the browser, such as an error message a user can see.
 questionTopics: [api]
+practiceTopics: [authorization]
 examples:
-  - title: Check an order after it appears
+  - title: Create an order and read it back
     variants:
       - lang: ts
         label: Playwright Test
         code: |
           import { expect, test } from '@playwright/test';
 
-          const jsonType = /^application\/json(?:\s*;|$)/i;
-
-          test('order 42 becomes readable', async ({ request }) => {
-            await expect.poll(async () => {
-              const reply = await request.get('/orders/42');
-              const status = reply.status();
-              const type = reply.headers()['content-type'] ?? '';
-              const body = status === 200 && jsonType.test(type)
-                ? await reply.json()
-                : null;
-              return { status, type, body };
-            }).toMatchObject({
-              status: 200,
-              type: jsonType,
-              body: { id: 42, totalCents: 1500 },
+          test('a new order is saved with its total', async ({ request }) => {
+            const created = await request.post('/orders', {
+              data: { item: 'notebook', quantity: 3, unitCents: 500 },
             });
+            expect(created.status()).toBe(201);
+            const { id } = await created.json();
+
+            const saved = await request.get(`/orders/${id}`);
+            expect(saved.status()).toBe(200);
+            expect(saved.headers()['content-type'])
+              .toMatch(/^application\/json(?:\s*;|$)/i);
+            expect(await saved.json())
+              .toMatchObject({ id, totalCents: 1500 });
           });
 sources:
   - { label: "OpenAPI: Describing requests and responses", url: "https://spec.openapis.org/oas/latest.html", type: primary }
+  - { label: "IETF: HTTP semantics (RFC 9110)", url: "https://www.rfc-editor.org/rfc/rfc9110.html", type: primary }
   - { label: "Playwright: API testing", url: "https://playwright.dev/docs/api-testing", type: primary }
   - { label: "JSON Schema: Creating your first schema", url: "https://json-schema.org/learn/getting-started-step-by-step", type: primary }
   - { label: "OWASP: API Security Top 10 (2023)", url: "https://api-security.owasp.org/editions/2023/en/0x11-t10/", type: primary }
@@ -52,26 +51,28 @@ sources:
 ---
 ## What it is
 
-An API lets one program ask another to do something, such as return an order. An API test sends a request and checks it against the contract, which is what the service promises callers. Playwright can send that request without opening a browser page.
+An API lets one program ask another to do something, such as return an order. An API test checks the request's result against the contract, which is what the service promises callers. Playwright can send the request without opening a browser page.
 
 ## How it works
 
-Start with a valid request, then give invalid inputs and denied access their own cases. If the API has an OpenAPI description, use that document to find the allowed inputs and expected replies.
+Start with a valid request, then test invalid inputs and denied access separately. Use the OpenAPI description, if available, to find the allowed inputs and documented replies.
 
-1. **Status.** Check the result code the API promises for that case. For a saved order, this API promises `200`.
+1. **Status.** Check the exact code the API promises for that case. This API promises `201` for a new order, `200` for a read and `400` for invalid input.
 2. **Headers.** Check the named fields that describe the reply. For example, `Content-Type` tells the caller how to read the body. This reply uses `application/json`.
-3. **Body.** Check the data or error details the caller needs. Order `42` must return `id` equal to `42` and `totalCents` equal to `1500`.
+3. **Body.** Check the data or error details the caller needs. An order of three 500-cent notebooks must return `totalCents` equal to `1500`.
 4. **Schema.** Validate the body against rules for its fields, types and allowed values. For example, a JSON Schema can require `totalCents` to be a whole number of zero or more.
 
-Authentication checks identity. Authorisation checks permission to take an action or see a record. For an API that requires a sign-in token, make one request without it. Then send a valid token for an account that lacks permission. In both cases, check the denial matches the contract and exposes no protected data.
+Authentication checks identity. Authorisation checks permission to take an action or see a record. For an API that requires a sign-in token, make one request without it. Then send a valid token for an account that lacks permission. In both cases, check that the denial matches the contract, exposes no protected data and changes nothing.
 
-Compare [401 and 403 in the HTTP lesson](../http-semantics/) before choosing the expected codes.
+HTTP's code for missing or invalid credentials is `401`. For valid credentials that do not give access, it is `403`. A server that hides the record can send `404` instead.
 
-Check record-level permission too. In a test environment, give two test accounts an order each and confirm that neither can read the other's order. OWASP lists broken object-level authorisation first in its 2023 API risks.
+Check record-level permission too. In a test environment, give two test accounts an order each. Confirm that each account can read its own order and not the other's. OWASP lists broken object-level authorisation first in its 2023 API risks.
 
 ## Why it helps
 
-Read the order back after a write to catch a success reply that did not save the expected data. The example uses `baseURL` for the test server's address. Its setup starts order creation in the background, so the test repeats the read until the order appears.
+Reading back catches a success reply that did not save the expected data. The example creates an order, then reads it by its returned `id`. Its paths use the `baseURL` setting, the test server's address. Each reply is final, so the test checks it once. Browser checks can retry because the page can still change.
+
+The [test data lesson](../../framework-design/test-data/) shows how to remove the order.
 
 ## When not to use it
 

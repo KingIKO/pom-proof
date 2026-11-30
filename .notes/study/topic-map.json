@@ -742,6 +742,7 @@
       "prerequisites": ["m7-c1", "m2-c1"],
       "sources": [
         {"url": "https://spec.openapis.org/oas/latest.html", "type": "primary"},
+        {"url": "https://www.rfc-editor.org/rfc/rfc9110.html", "type": "primary", "note": "Sections 15.5.2 and 15.5.4"},
         {"url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/", "type": "primary"},
         {"url": "https://playwright.dev/docs/api-testing", "type": "primary"},
         {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html", "type": "primary"},
