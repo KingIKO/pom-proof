@@ -3,7 +3,7 @@ title: What to automate
 module: automation-fundamentals
 order: 1
 level: core
-summary: Automate repeatable checks with clear expected results. Start with a failure that matters and pick the smallest test that can catch it.
+summary: Start with repeatable checks for build readiness and breaks in existing behaviour. Pick the smallest test that can catch the failure you care about.
 minutes: 3
 prerequisites: [testing-foundations/test-shapes]
 outcomes:
@@ -26,9 +26,11 @@ In manual testing, a person runs the test and judges the result. In automated te
 
 ## How it works
 
-Start with smoke and regression checks on important features. Pick ones that run often, with repeatable setup and clear expected results. Weigh the work to write and maintain each one. Smoke checks tell you quickly whether a build is ready for more testing. Regression checks look for breaks in existing behaviour after a change.
+Smoke checks tell you quickly whether a build is ready for more testing. Regression checks look for breaks in existing behaviour after a change. Start by automating both kinds of checks on important features. Pick checks that run often, with repeatable setup and clear expected results. Weigh the work to write and maintain each one.
 
-Also consider checks that are hard to do by hand, such as comparing every total in a large report. Name the failure and pick the smallest test that can catch it. A checkout could charge delivery fees on orders that qualify for free delivery. Test the fee calculation with a unit test, which checks a small piece of code. If the displayed fee matters, use a browser test to check that it changes as the cart crosses the free-delivery threshold.
+Also consider checks that are hard to do by hand, such as comparing every total in a large report.
+
+Name the failure and pick the smallest test that can catch it. A checkout could charge delivery fees on orders that qualify for free delivery. Test the fee calculation with a unit test, which checks a small piece of code. If the displayed fee matters, use a browser test to check that it changes as the cart crosses the free-delivery threshold.
 
 ## Why it helps
 

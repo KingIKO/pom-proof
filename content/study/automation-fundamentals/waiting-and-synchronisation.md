@@ -64,4 +64,4 @@ pause-and-condition
 
 Skip a separate wait if the action already checks the same condition. Never use a fixed pause, such as Java's `Thread.sleep`, even when debugging. One length can be too short on a slow run and waste time on a fast run. Wait for a condition, such as the success message. Cypress also advises against passing a number to `cy.wait()`.
 
-To inspect a stuck test, run it with the browser window open and call `page.pause()` before the failing step. The test stops in the Inspector, Playwright's interactive debugger, until you resume it. To inspect a recorded run, open it in the trace viewer and look at the failing step.
+To inspect a stuck test, run it with the browser window open and call `page.pause()` before the failing step. The test stops in the Inspector, Playwright's interactive debugger, until you resume it. The trace viewer shows a recorded run step by step. Open the recording there and look at the failing step.

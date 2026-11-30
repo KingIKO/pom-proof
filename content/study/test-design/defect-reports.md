@@ -30,7 +30,7 @@ Severity describes the impact, such as an instructor losing sight of a booked cl
 
 The two can point in opposite directions:
 
-- High severity, low priority: the annual bookings export fails for every account. Finance can still use the app and needs the export only at year-end, months away.
+- High severity, low priority: the annual bookings export fails for every account. The finance team can still use the app and needs the export only at year-end, months away.
 - Low severity, high priority: the sign-in page shows the old logo on launch day, but customers can still sign in.
 
 For example, a report could read like this:

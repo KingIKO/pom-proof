@@ -47,15 +47,25 @@ Compare the first failure with a passing run. Group what could have changed betw
 - Shared state: if two tests write to the same account, run them on separate accounts and compare.
 - Timing: a page can redraw after data arrives. A test that reads the old status before the redraw can fail. Wait for the status you expect.
 - Dependencies and resources: a remote service can fail, or one test can leave a connection open that affects another.
-- Time: a test near midnight may read a different date on its next run. If the test needs a known date, use Playwright's `page.clock.setFixedTime` method to fix the date the browser reads.
+- Clock: a test near midnight may read a different date on its next run. If the test needs a known date, use Playwright's `page.clock.setFixedTime` method to fix the date the browser reads.
 
 Tests that call an API directly can also flake. They skip the browser, but they can still share data, rely on a remote service or check a result before the server finishes updating it.
 
 To reproduce a rare failure and check a fix:
 
 1. Pick the test that failed and save its first error.
-2. Run it repeatedly with retries off. For example, use `--repeat-each=200 --workers=1 --retries=0` in Playwright Test. The 200 runs go one at a time, so copies cannot overlap. Data left by one run can still fail the next.
-3. Divide failures by runs. If 4 of 200 runs fail, the observed failure rate is 2%. If none fail, the cause may be a clash with another test, so run the two together.
+2. Run it repeatedly with retries off. For example, if `tests/sign-in.spec.ts` contains only that test, run this in Bash:
+
+   ```sh
+   npx playwright test \
+     tests/sign-in.spec.ts \
+     --repeat-each=200 \
+     --workers=1 \
+     --retries=0
+   ```
+
+   The 200 runs go one at a time, so copies cannot overlap. Data left by one run can still fail the next.
+3. Divide failures by runs. If 4 of 200 runs fail, the observed failure rate is 2%. If none fail, the cause may be a clash with another test, so run it with the test you suspect.
 4. Change one suspected cause. Repeat under the same conditions and compare the rates.
 
 ## Why it helps

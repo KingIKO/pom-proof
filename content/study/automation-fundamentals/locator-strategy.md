@@ -75,7 +75,9 @@ A locator identifies an element, such as a button, that a test can use or check.
 
 Decide which part of the element matters to the test. Playwright's `getByRole` locator can find a button by its role and name. When an action needs one target, Playwright fails if its locator matches more than one element. This rule is called strict mode. The example searches inside the delivery address group so only one Save button matches.
 
-If the label may change without breaking the behaviour, agree on a test ID with the developers. The agreement is a contract: the app keeps that attribute and value for the test to use. Playwright's `getByTestId` reads `data-testid` by default. Its `testIdAttribute` setting can change that to `data-cy`, the attribute on the example's Save button. Cypress can find that button with `cy.get('[data-cy="save-delivery"]')`.
+If the label may change without breaking the behaviour, agree on a test ID with the developers. The agreement is a contract: the app keeps that attribute and value for the test to use. Playwright's `getByTestId` reads `data-testid` by default.
+
+The example uses `data-cy` on the Save button. In Playwright, set `testIdAttribute` to use that attribute instead. Cypress can find the same button with `cy.get('[data-cy="save-delivery"]')`.
 
 ## Why it helps
 

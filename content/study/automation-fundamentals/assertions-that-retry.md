@@ -44,6 +44,7 @@ examples:
 
             await page.getByRole('button', { name: 'Save order' }).click();
             const status = page.getByRole('status');
+            // Pass the locator so Playwright can read the status again.
             await expect(status, 'Order status after saving').toHaveText('Order saved');
           });
 diagrams:
