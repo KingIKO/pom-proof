@@ -77,7 +77,7 @@ Exception (owner, 2026-11-28): inline SVG is allowed only inside Study diagrams,
   - Structured: each item a card with the prompt as legend; options 44px rows with hover tint; order rows with small outline Move buttons; numbered code lines mono on `codeBg`.
   - Code: editor card with a toolbar row (Language, Reset); checks as rows with Pass or Fail text.
   - SQL: same editor card; result grid a bordered table with a sticky header.
-  - Locator: mono expression input in a card; fixture iframe framed with a caption; variants in a two-column grid.
+  - Locator: mono expression input in a card with Submit beside it. One fixture at a time in a full-width card: the original with live matches before a submit, then a tab per fixture with its Pass or Fail and its match count. The preview takes its content's height; below it the HTML is indented, coloured like the code samples, and scrolls sideways instead of wrapping. See `implemented/feature/2026-11-30-locator-fixture-viewer.md`.
   - Test design: "Test rows" table in a card with an outline Add row; mutant results as text chips.
 
 ### Question bank (`/questions/`)

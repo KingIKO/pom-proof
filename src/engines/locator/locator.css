@@ -2,35 +2,154 @@
 .locator-field label { display: block; margin-block-end: var(--space-8); font-weight: var(--weight-bold); }
 .locator-field input { background: var(--codeBg); }
 .locator-field p { margin: var(--space-8) 0 0; font-size: var(--type-14); }
+.locator-entry { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-8); }
+.locator-entry input { flex: 1 1 20rem; }
+.locator-entry .button { min-inline-size: 6rem; }
+/* The Submit button keeps focus while it grades, so it is aria-disabled and looks like :disabled. */
+.locator-entry .button.primary[aria-disabled="true"] { border-color: var(--disabled); background: var(--surfaceHover); color: var(--text3); }
 
-.locator-fixture-card { min-inline-size: 0; padding: var(--space-12) var(--space-16); }
-.locator-fixture-card figure { margin: 0; }
-.locator-fixture-card figcaption { margin-block-end: var(--space-8); font-weight: var(--weight-bold); }
-.locator-fixture-card h3, .locator-fixture-card pre { margin: 0; }
-.locator-fixture-card details { margin-block-start: var(--space-8); font-size: var(--type-14); }
-.locator-fixture-card details[open] summary { margin-block-end: var(--space-8); }
-.locator-fixture-card summary { color: var(--link); cursor: pointer; }
-.locator-fixture-card p { margin: var(--space-8) 0 0; font-size: var(--type-14); }
+.locator-warning { color: var(--warn); }
+.locator-workspace .result li { font-size: var(--type-14); line-height: 1.4; }
+/* On a phone the result fills the screen, and the fixtures it is about are below it. */
+.locator-jump { display: none; }
+@media (width < 48rem) {
+  .locator-jump { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+}
+
+.locator-fixtures { container-type: inline-size; min-inline-size: 0; margin-block-start: var(--space-12); }
+.locator-fixtures > h3:not(.visually-hidden) { margin: var(--space-12) var(--space-16) 0; }
+
+.locator-tabs {
+  display: grid;
+  scroll-margin-block-start: var(--space-8);
+  overflow: clip;
+  border-block-end: 1px solid var(--divider);
+  border-start-start-radius: var(--radius-panel);
+  border-start-end-radius: var(--radius-panel);
+}
+.locator-tabs > button {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-block-size: 2.75rem;
+  padding: var(--space-8) var(--space-16);
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text2);
+  font-size: var(--type-14);
+  line-height: 1.3;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.locator-tabs > button:hover { color: var(--link); }
+.locator-tabs > button:focus-visible { outline-offset: calc(-2 * var(--focus-offset)); }
+.locator-tabs > button + button { border-block-start: 1px solid var(--divider); }
+.locator-tabs > button[aria-selected="true"] { border-inline-start-color: var(--primary); color: var(--primary); }
+.locator-tab-name { font-weight: var(--weight-medium); }
+[aria-selected="true"] > .locator-tab-name { font-weight: var(--weight-bold); }
+.locator-tab-result { color: var(--text2); font-size: var(--type-13); font-variant-numeric: tabular-nums; }
+
+/* Wide enough for every name beside the others: an underline marks the open fixture, as in .tabs. */
+@container (width >= 36rem) {
+  .locator-tabs { grid-template-columns: repeat(var(--tabs), minmax(0, 1fr)); }
+  .locator-tabs > button, .locator-tabs > button + button {
+    border-block: 0 solid transparent;
+    border-inline: 0;
+    border-block-end: 3px solid transparent;
+  }
+  .locator-tabs > button + button { border-inline-start: 1px solid var(--divider); }
+  .locator-tabs > button[aria-selected="true"] { border-inline-start-color: var(--divider); border-block-end-color: var(--primary); }
+}
+
+.locator-panel { display: grid; gap: var(--space-12); padding: var(--space-16); }
+.locator-panel > * { min-inline-size: 0; }
 .locator-fixture {
-  --accent: var(--focus);
   display: block;
   inline-size: 100%;
-  block-size: 9rem;
+  block-size: 12rem;
   border: 1px solid var(--borderCard);
   border-radius: var(--radius-control);
+  background: var(--surface);
 }
-.locator-fixture-card .locator-fixture { block-size: 13rem; }
-
+/* Grading measures fixtures in frames of this size, out of sight. */
 .locator-measurement {
   position: fixed;
   inset: 0 auto auto 0;
   inline-size: min(100% - 2rem, var(--prose));
+  block-size: 9rem;
   opacity: 0;
   pointer-events: none;
 }
 
-.locator-warning { color: var(--warn); }
-.locator-variants-grid { display: grid; gap: var(--space-12); }
-@media (min-width: 48rem) {
-  .locator-variants-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.locator-reading { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); min-block-size: 1.5rem; }
+.locator-reading p { margin: 0; font-size: var(--type-14); }
+.locator-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); }
+
+.locator-mark {
+  display: inline-block;
+  padding: 1px calc(var(--space-4) + 2px);
+  border: 1px solid var(--mark-color);
+  border-radius: var(--radius-control);
+  background: var(--mark-bg);
+  color: var(--mark-color);
+  font: var(--weight-medium) var(--type-13)/1.3 var(--font-body);
+  white-space: nowrap;
+  user-select: none;
+}
+.locator-mark[data-mark="match"] { --mark-color: var(--badgeText); --mark-bg: var(--badgeBg); }
+.locator-mark[data-mark="hit"] { --mark-color: var(--pass); --mark-bg: var(--passTint); }
+.locator-mark:is([data-mark="miss"], [data-mark="wrong"]) { --mark-color: var(--fail); --mark-bg: var(--failTint); }
+.locator-mark[data-mark="miss"] { border-style: dashed; }
+.locator-mark[data-mark="wrong"] { padding: 0 var(--space-4); border-width: 3px; border-style: double; }
+
+.locator-html-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); min-block-size: var(--control-height); margin-block-end: var(--space-8); }
+.locator-html-head :is(h4, p) { margin: 0; font-size: var(--type-14); }
+.locator-html-head .button { margin-inline-start: auto; }
+
+/* Fixture HTML scrolls sideways and never wraps: a wrapped tag is hard to read (owner, 2026-11-30). */
+.locator-code {
+  margin: 0;
+  padding: var(--space-12) 0;
+  overflow-x: auto;
+  /* A sideways swipe past the edge must not go back a page and lose the typed locator. */
+  overscroll-behavior-x: contain;
+  white-space: pre;
+  overflow-wrap: normal;
+  line-height: 1.5;
+}
+.locator-code > code { display: block; inline-size: max-content; min-inline-size: 100%; white-space: normal; }
+.locator-line { display: block; padding-inline-end: var(--space-12); text-decoration: none; white-space: pre; }
+.locator-line::before, .locator-sign {
+  display: inline-block;
+  inline-size: 3ch;
+  color: var(--badgeText);
+  font-family: var(--font-code);
+  text-align: center;
+}
+.locator-line::before { content: ""; position: sticky; inset-inline-start: 0; margin-inline-end: 1ch; background: var(--codeBg); }
+ins.locator-line { background: var(--surface); }
+ins.locator-line::before { content: "+"; }
+.locator-sign, ins.locator-line::before { background: var(--badgeBg); }
+.locator-sign { border-radius: var(--radius-control); }
+.locator-sign[data-change="removed"] { background: var(--codeBg); color: var(--text2); }
+del.locator-line { color: var(--text2); }
+del.locator-line::before { content: "-"; color: inherit; }
+.locator-code .locator-mark { margin-inline-end: 1ch; padding-block: 0; line-height: 1.2; }
+
+@container (width < 36rem) {
+  .locator-panel { padding: var(--space-12); }
+  .locator-html-head .button { min-block-size: 2.75rem; }
+}
+
+/* Forced colors paint a transparent border, which would mark every tab as open. */
+@media (forced-colors: active) {
+  .locator-tabs > button:not([aria-selected="true"]) { border-inline-start-color: Canvas; }
+  .locator-tabs > button[aria-selected="true"] { border-inline-start-color: Highlight; }
+  @container (width >= 36rem) {
+    .locator-tabs > button[aria-selected] { border-inline-start-color: GrayText; }
+    .locator-tabs > button:not([aria-selected="true"]) { border-block-end-color: Canvas; }
+    .locator-tabs > button[aria-selected="true"] { border-block-end-color: Highlight; }
+  }
 }
