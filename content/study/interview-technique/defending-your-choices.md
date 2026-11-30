@@ -26,7 +26,7 @@ Defending a choice means explaining why it suited the job and when another appro
 
 ## How it works
 
-Describe what mattered when you made the choice. Name one drawback and compare your choice with a real alternative. Say what would make you switch. Before the interview, practise with each main choice, such as which tool you used, what data you tested with and how your tests find buttons.
+Describe what mattered when you made the choice. Name one drawback and compare your choice with a real alternative. Say what would make you switch. Before the interview, run through these steps for each main choice, such as your tool, your test data and how your tests find buttons.
 
 For example, suppose you wrote two checkout tests in a sample project. The interviewer asks, “Why didn’t you use a page object?” For these tests, that would be a class for the checkout actions and locators. A locator is the rule a test uses to find a button or other control.
 

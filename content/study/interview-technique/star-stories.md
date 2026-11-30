@@ -28,11 +28,11 @@ STAR stands for Situation, Task, Action and Result. The situation sets the scene
 
 ## How it works
 
-Keep the setup short. Spend most of the answer on your actions. MIT’s career office suggests about 60% as a rough guide. If the work was shared, say “I” for your part. Give a concrete result, with a number if you have one.
+Keep the setup short. Spend most of the answer on your actions. MIT’s career office suggests about 60% of the time, as a rough guide. If the work was shared, say “I” for your part. Give a concrete result, with a number if you have one.
 
 The example can come from work, home or volunteering. Practise telling your own example without memorising a script.
 
-For a disagreement, adapt this guidance for managers who help settle conflicts. Aim for an outcome both of you can accept. Ask what worries the other person, find what you agree on, decide what to do and follow up. If you couldn’t agree, say who you asked to help.
+For a disagreement, adapt a university guide for managers who help settle conflicts. Aim for an outcome both of you can accept. Ask what worries the other person, find what you agree on, decide what to do and follow up. If you couldn’t agree, say who you asked to help.
 
 Here’s a fictional answer to “Tell me about a time you disagreed with a developer about a bug.”
 
