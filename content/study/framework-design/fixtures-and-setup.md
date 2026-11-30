@@ -22,7 +22,7 @@ diagrams:
     type: timeline
     title: Scope sets how long a fixture lives
     note: Each bar is one copy, from setup to teardown. No test fails here.
-    description: The gap between the two workers means they share no copy.
+    description: A gap separates the two workers, which run at the same time.
     ticks: { name: Test, labels: ['1', '2', '3', '4'] }
     groups:
       - { label: Worker 1, from: 0, to: 2 }
@@ -141,7 +141,7 @@ Scope means how long a fixture lives. The default scopes, test in Playwright and
 
 In pytest, define a fixture in `conftest.py` to share it with nearby test files. Set `scope="session"` to keep it until the test run ends. Without workers, pytest usually creates it once, when a test first requests it.
 
-The pytest-xdist plugin adds workers, and each sets up its own session copy. Here, two workers run at the same time. Every test requests a fixture of each scope shown.
+The pytest-xdist plugin adds workers, and each sets up its own session copy. Here, two workers run at the same time. Each test uses every scope shown for its tool.
 
 ```diagram
 fixture-lifetimes

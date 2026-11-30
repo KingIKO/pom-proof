@@ -54,7 +54,7 @@ One check at each level:
 2. Component integration: inside the same system, the price changes with the date.
 3. System: a customer can make a booking and see it in their account.
 4. System integration: the booking app can send a request to its email provider.
-5. Acceptance: reception staff can manage a full day's schedule, so the product meets the needs that decide if it's ready to use.
+5. Acceptance: reception staff can manage a full day's schedule, one of the needs that decide if the product is ready to use.
 
 ISTQB covers four types. A functional check asks whether a booking succeeds. A non-functional check asks how well it works, for example how long confirmation takes. A black-box check takes its cases from the rules users see or other specifications. A white-box check takes its cases from the internals, for example by exercising both paths of a code decision.
 
