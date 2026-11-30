@@ -31,7 +31,7 @@ export interface LabelParts {
 
 export interface Neighbour { id: string; title: string }
 
-const problemId = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const problemId = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 let latest: PracticeContext | null = null;
 

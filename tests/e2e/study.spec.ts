@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { showStudyInNav, siteSections } from '../../src/lib/site-nav';
 import { discoverProblems } from '../support/problems';
 import { discoverStudyModules, discoverStudyPages, readTopicMap } from '../support/study';
+import { openStages } from '../support/study-nav';
 
 // The Study section from the practice and study plan, section 3: landing, module page, left nav,
 // the page order with the recap at the top, Mark as read, pager, Practice this and the header.
@@ -93,16 +94,20 @@ test('a link to a stage lands with its heading below the sticky header', async (
   expect((await place()).gap, 'the check can fail').toBeLessThan(0);
 });
 
-test('the module page lists its pages in order and the left nav opens only the current module', async ({ page }) => {
+test('the module page lists its pages in order and the left nav opens only the current stage and module', async ({ page }) => {
   await page.goto('study/framework-design/');
   await expect(page.locator('[data-study-pages] h2')).toHaveText(reading.filter(({ folder }) => folder === 'framework-design')
     .map(({ frontmatter }) => String(frontmatter.title)));
   // One list carries the name "Pages in Framework design": the one in the module nav.
   await expect(page.getByRole('list', { name: /Framework design/ })).toHaveCount(1);
   const nav = page.getByRole('navigation', { name: 'Study modules' });
-  await expect(nav.locator('.study-nav-group > .section-label')).toHaveText(stages);
+  await expect(nav.locator('.study-nav-group > summary .study-nav-stage-name')).toHaveText(stages);
+  await expect(nav.locator('.study-nav-group[open] > summary .study-nav-stage-name')).toHaveText(['B. Automation craft']);
   await expect(nav.locator('.study-nav-links > li')).toContainText(modules.map(({ data }) => String(data.title)));
-  await expect(nav.getByRole('list', { name: 'E. The interview' }).locator(':scope > li')).toContainText(['Coding and algorithms', 'Interview technique']);
+  const interview = nav.getByRole('list', { name: 'E. The interview' });
+  await expect(interview).toHaveCount(0);
+  await nav.getByText('E. The interview').click();
+  await expect(interview.locator(':scope > li')).toContainText(['Coding and algorithms', 'Interview technique']);
   await expect(nav.locator('.study-nav-pages')).toHaveCount(1);
   await expect(nav.getByRole('link', { name: 'Framework design' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('complementary')).toHaveCount(0);
@@ -133,6 +138,47 @@ test('a reading page opens with outcomes and the recap, and ends with sources, p
   await expect(readFirst.getByRole('link')).toHaveCount(2);
   await expect(readFirst.getByRole('link').first()).toHaveAttribute('href', /\/study\/test-design\/equivalence-and-boundaries\/$/);
 });
+
+const withExamples = pages.filter(({ frontmatter }) => Array.isArray(frontmatter.examples));
+const exampleLink = (page: Page) => page.getByRole('link', { name: /^See the examples?$/ });
+
+test('a page has a link to its example under the summary only when it has one', async ({ page }) => {
+  expect(withExamples.length, 'pages with an example').toBeGreaterThan(0);
+  expect(withExamples.length, 'pages without one').toBeLessThan(pages.length);
+  for (const study of pages) {
+    const count = (study.frontmatter.examples as unknown[] | undefined)?.length ?? 0;
+    const html = await (await page.request.get(study.path)).text();
+    const links = [...html.matchAll(/<p class="study-summary prose"[^>]*>[^<]*<\/p>\s*<p [^>]*><a href="#study-example"[^>]*>([^<]*)<\/a>/g)].map(([, text]) => text);
+    expect(links, study.path).toEqual(count ? [count > 1 ? 'See the examples' : 'See the example'] : []);
+    expect(html.match(/href="#study-example"/g) ?? [], study.path).toHaveLength(links.length);
+    expect(html.match(/id="study-example"/g) ?? [], study.path).toHaveLength(links.length);
+  }
+});
+
+for (const { width, height } of [{ width: 1280, height: 720 }, { width: 360, height: 760 }]) {
+  test(`at ${width}px the link to the example is on screen at load and moves focus to its heading`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(withExamples[0].path);
+    const link = exampleLink(page);
+    const heading = page.getByRole('heading', { level: 2, name: /^Examples?$/ });
+    await expect(link).toBeInViewport({ ratio: 1 });
+    await expect(heading).not.toBeInViewport();
+    if (width < 960) expect((await link.boundingBox())!.height, 'a 44px tall target').toBeGreaterThanOrEqual(44);
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(heading).toBeFocused();
+    // Scrolling stops at whole pixels, so a fraction of one can stay outside.
+    await expect(heading).toBeInViewport({ ratio: 0.95 });
+    const covered = await heading.evaluate((element) => {
+      const header = document.querySelector('.site-header')!;
+      return getComputedStyle(header).position === 'sticky' && element.getBoundingClientRect().top < header.getBoundingClientRect().bottom;
+    });
+    expect(covered, 'the header covers the heading').toBe(false);
+    // The next Tab goes on from the heading, into the example.
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.study-examples')))).toBe(true);
+  });
+}
 
 test('the summary, code and boxes share one right edge, and a long code line scrolls inside its box', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -384,8 +430,8 @@ test.describe('at 360px', () => {
     await page.goto(pageObjects);
     const modules = page.locator('details[data-study-nav]');
     await expect(modules).not.toHaveAttribute('open');
-    await expect(modules.locator('summary')).toContainText('Modules: Framework design');
-    await modules.locator('summary').click();
+    await expect(modules.locator(':scope > summary')).toContainText('Modules: Framework design');
+    await modules.locator(':scope > summary').click();
     await expect(page.getByRole('navigation', { name: 'Study modules' }).getByRole('link', { name: 'Parameterised and data-driven tests' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   });
@@ -423,6 +469,7 @@ test.describe('at 320px', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), 'the landing').toBe(320);
     await page.goto(pageObjects);
     await page.locator('details[data-study-nav] > summary').click();
+    await openStages(page);
     const items = page.locator('.study-nav-links > li');
     await expect(items).toHaveCount(modules.length);
     await expect(items.last()).toBeVisible();
