@@ -133,6 +133,21 @@ test('a page card keeps the number beside its text at normal size and gives the 
   expect(large.share).toBeGreaterThan(0.99);
 });
 
+test('a long unbreakable example title or breadcrumb breaks instead of widening the page', async ({ page }) => {
+  const example = pages.find(({ frontmatter }) => Array.isArray(frontmatter.examples) && (frontmatter.examples as Array<{ title?: string }>).some(({ title }) => title))!;
+  const places = ['.question-example-heading strong', '.breadcrumb [aria-current="page"]'];
+  for (const state of [{ width: 320, text: 200 }, { width: 320, text: 100 }, { width: 1280, text: 100 }] as FitState[]) {
+    for (const place of places) {
+      await openAt(page, example.path, state);
+      await page.locator(place).first().evaluate((element) => { element.textContent = 'playwright.authenticated.config.ts'.repeat(8); });
+      expect(await page.evaluate(sidewaysScroll), `${place} at ${stateLabel(state)}`).toBe(0);
+      // The words run to the end of the box, and nothing of them is cut off.
+      const cut = await page.locator(place).first().evaluate((element) => element.getBoundingClientRect().right - element.closest('figure, nav')!.getBoundingClientRect().right);
+      expect(cut, `${place} at ${stateLabel(state)}`).toBeLessThanOrEqual(0.5);
+    }
+  }
+});
+
 test('in forced colors the pressed example language is drawn in the selected colors', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
   await page.goto('study/framework-design/parameterised-tests/');
