@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { encodeStudy, studyKey } from '../../src/components/study/read-state';
 import { expectNoViolations, openAt, sidewaysScroll, stateLabel, withScrollbars, type FitState } from '../support/diagrams';
 import { discoverStudyPages } from '../support/study';
 
@@ -82,14 +83,70 @@ test('in forced colors only the current module and page have a bar in the module
   expect(rows.filter(({ current, seen }) => current && !seen), 'bars in a color that is not the text color').toEqual([]);
 });
 
-for (const state of [{ width: 390, text: 200 }, { width: 360, text: 200 }, { width: 320, text: 200 }, { width: 320, text: 100 }] satisfies FitState[]) {
-  test(`the open module list fits without sideways scroll at ${stateLabel(state)}`, async ({ page }) => {
-    await openAt(page, withAnswers[0].path, state);
-    await openModules(page);
+/** Words of two letters or more that run over two lines, outside figures and code boxes, which have their own rules. */
+const brokenWords = () => {
+  const found: string[] = [];
+  const walker = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.parentElement!.closest('figure, pre')) continue;
+    for (const { 0: word, index } of node.textContent!.matchAll(/\p{L}{2,}/gu)) {
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + word.length);
+      if (new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1) found.push(word);
+    }
+  }
+  return found;
+};
+
+for (const path of ['study/', ...new Set(pages.map(({ folder }) => `study/${folder}/`)), ...pages.map((study) => study.path)]) {
+  test(`/${path} fits at 320px with 200% text, module list open and every page read, and breaks no word at normal size`, async ({ page }) => {
+    const read = encodeStudy(Object.fromEntries(pages.map(({ id }) => [id, '2026-11-01'])));
+    await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [studyKey, read]);
+    await openAt(page, path, { width: 320, text: 200 });
+    if (await page.locator('details[data-study-nav]').count()) await openModules(page);
     expect(await page.evaluate(sidewaysScroll)).toBe(0);
+    for (const width of [1280, 320]) {
+      await openAt(page, path, { width, text: 100 });
+      if (await page.locator('details[data-study-nav]').count()) await openModules(page);
+      expect(await page.evaluate(brokenWords), `${width}px`).toEqual([]);
+    }
   });
 }
 
+test('a page card keeps the number beside its text at normal size and gives the text the card width with 200% text', async ({ page }) => {
+  const folder = withLists[0].folder;
+  const card = () => page.locator('.study-page-card').first().evaluate((element) => {
+    const copy = element.querySelector('.study-page-copy')!.getBoundingClientRect();
+    const number = element.querySelector('.study-page-number')!.getBoundingClientRect();
+    const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(element);
+    return { beside: number.right <= copy.left, share: copy.width / (element.clientWidth - parseFloat(paddingInlineStart) - parseFloat(paddingInlineEnd)) };
+  });
+  await openAt(page, `study/${folder}/`, { width: 320, text: 100 });
+  expect((await card()).beside).toBe(true);
+  await openAt(page, `study/${folder}/`, { width: 320, text: 200 });
+  const large = await card();
+  expect(large.beside).toBe(false);
+  expect(large.share).toBeGreaterThan(0.99);
+});
+
+test('in forced colors the pressed example language is drawn in the selected colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('study/framework-design/parameterised-tests/');
+  const language = page.getByRole('group', { name: 'Example language' }).first().getByRole('button');
+  await expect(language.first()).toBeVisible();
+  const buttons = await language.evaluateAll((elements) => elements.map((element) => {
+    const { backgroundColor, color, forcedColorAdjust } = getComputedStyle(element);
+    return { pressed: element.getAttribute('aria-pressed') === 'true', backgroundColor, color, forcedColorAdjust };
+  }));
+  const pressed = buttons.filter((button) => button.pressed);
+  expect(pressed).toHaveLength(1);
+  expect(buttons.length).toBeGreaterThan(1);
+  for (const other of buttons.filter((button) => !button.pressed)) expect(pressed[0].backgroundColor).not.toBe(other.backgroundColor);
+  expect(pressed[0].color).not.toBe(pressed[0].backgroundColor);
+  // Otherwise the browser draws a Canvas backplate behind the text, in the same white as HighlightText.
+  expect(pressed[0].forcedColorAdjust).toBe('none');
+});
 for (const width of [1280, 320]) {
   test(`Coming soon stays beside its module title at ${width}px`, async ({ page }) => {
     await openAt(page, withAnswers[0].path, { width, text: 100 });

@@ -33,6 +33,17 @@
   background: var(--badgeBg);
   color: var(--badgeText);
 }
+/* Forced colors drop the tint, so the pressed button takes the system's selected colors. Without
+   forced-color-adjust the browser draws a Canvas backplate behind the text, which hides HighlightText. */
+@media (forced-colors: active) {
+  .button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    outline-color: CanvasText;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
 .button:disabled {
   border-color: var(--disabled);
   background: var(--surfaceHover);
