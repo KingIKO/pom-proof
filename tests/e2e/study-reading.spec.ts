@@ -74,6 +74,19 @@ for (const study of withLists) {
   });
 }
 
+test('a list whose items hold paragraphs and code keeps the same space between items, and less between the parts of one', async ({ page }) => {
+  await page.goto(withAnswers[0].path);
+  const gaps = await page.evaluate(() => {
+    const gap = (part: Element) => Math.round(part.getBoundingClientRect().top - part.previousElementSibling!.getBoundingClientRect().bottom);
+    return [...document.querySelectorAll('.study-body, .study-body > blockquote')].slice(0, 2).map((holder) => {
+      holder.insertAdjacentHTML('beforeend', '<ol><li><p>One.</p></li><li><p>Two.</p><pre class="astro-code"><code><span class="line">npx playwright test</span></code></pre><p>Then this.</p></li><li><p>Three.</p></li><li><p>Four.</p><pre class="astro-code"><code><span class="line">exit</span></code></pre></li><li><p>Five.</p></li></ol>');
+      const list = holder.lastElementChild!;
+      return { items: [...list.querySelectorAll('li + li')].map(gap), parts: [...list.querySelectorAll('li > * + *')].map(gap) };
+    });
+  });
+  expect(gaps).toEqual([{ items: [8, 8, 8, 8], parts: [4, 4, 4] }, { items: [8, 8, 8, 8], parts: [4, 4, 4] }]);
+});
+
 test('in forced colors only the current module and page have a bar in the module list', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
   await page.goto(withAnswers[0].path);
@@ -156,7 +169,7 @@ const codeBlocks = () => ({
   example: [...document.querySelectorAll<HTMLElement>('.study-examples pre')].map((block) => ({ stop: block.tabIndex === 0, named: block.getAttribute('role') === 'region' && Boolean(block.getAttribute('aria-label')) })),
 });
 // A block in the text is checked on each page that has one; study-body-html.test.ts plants one.
-for (const study of pages.filter(({ body, frontmatter }) => /^```(?!diagram)\w/m.test(body) || Array.isArray(frontmatter.examples))) {
+for (const study of pages.filter(({ body, frontmatter }) => /^ *```(?!diagram)\w/m.test(body) || Array.isArray(frontmatter.examples))) {
   test(`/${study.path}: a code block in the text never scrolls and is no focus stop, and one in an example has a role and a name`, async ({ page }) => {
     for (const state of [{ width: 1280, text: 100 }, { width: 320, text: 200 }] as FitState[]) {
       await openAt(page, study.path, state);
