@@ -4,7 +4,7 @@ module: playwright
 order: 4
 level: core
 summary: Load a saved sign-in into a fresh browser context so each test can start independently.
-minutes: 3
+minutes: 4
 prerequisites: [automation-fundamentals/test-independence, playwright/custom-fixtures]
 outcomes:
   - Explain what a browser context keeps separate.
@@ -67,24 +67,28 @@ sources:
 ---
 ## What it is
 
-A browser context is a separate browser profile. It has its own cookies and storage, which hold data that sites save in the browser. Playwright Test normally creates a fresh context for each test. Authentication state is the browser data that keeps a user signed in. The `storageState` method saves that data so new contexts can start signed in.
+A browser context is a separate browser profile with its own cookies and storage. Playwright Test normally starts each test in a fresh context.
+
+Authentication state is the browser data that keeps a user signed in. By default, `storageState` saves cookies and local storage, which a new context can load. To include IndexedDB, a database in the browser, set `indexedDB: true`. Session storage holds data for a browser tab. `storageState` does not save it.
 
 ## How it works
 
-1. Put sign-in in a setup project, a named group that runs before the projects that depend on it. Use test credentials supplied through environment variables, which are values provided when the test runs. Check that sign-in reached a page only a signed-in user can see before saving the state.
+1. Put sign-in in a setup project, a named group that runs before the projects that depend on it. The example reads test credentials from environment variables, which are values supplied when the test runs. Check that sign-in reached a page only a signed-in user can see before saving the state.
 2. Save the state under `playwright/.auth` and add the folder to `.gitignore`, which tells Git to leave it untracked. Treat the file as a secret. A copy may let someone use the test account.
-3. In each project that needs the sign-in, declare the setup project as a dependency. Set the `storageState` option to the saved file. The example runs the setup before `orders.spec.ts`. Tests in that file can open Orders directly in their own contexts.
+3. Set the `storageState` option to the saved file in each project that needs it. List the setup project as a dependency so it runs first. In the example, each test in `orders.spec.ts` can open Orders directly in its own context.
+
+If signing in through the app's API is easier or faster, send that request in setup. An API is an interface other programs can call. If the response sets the sign-in cookie, save it with `request.storageState()`.
 
 ## Why it helps
 
-Order history tests that only read records can share one saved sign-in if they can run together without affecting each other. Each test gets its own browser data after loading the file, so one test's browser changes stay in its context. The tests also skip repeating the sign-in form.
+Order history tests that only read records can share one sign-in if they can run together without affecting each other. Changes to browser data stay in each test's context. Skipping the sign-in form in every test speeds up the run.
 
 Different contexts can still point to the same account on the server. If one test changes the time zone, another test that checks the default could fail even with separate cookies.
 
-If parallel tests can affect each other by changing server data, use one account per worker. A worker is a process that runs tests. Give each worker its own saved state.
+If parallel tests can affect each other by changing server data, use one account per worker. A worker is a process that runs tests. A worker-scoped fixture runs setup once per worker. Use `parallelIndex`, the worker's number among workers running at the same time, to choose the account. Give each worker its own saved state.
 
 ## When not to use it
 
-Keep at least one test that starts signed out, submits the form in the browser and checks the signed-in result. Tests that load saved state skip the form. Keep the check in a project without saved state, or set `storageState` to `{ cookies: [], origins: [] }` for that test file.
+Keep at least one test that starts signed out, submits the form in the browser and checks the signed-in result. Keep it in a project without saved state or call `test.use` with `storageState: { cookies: [], origins: [] }` in that file.
 
-Separate accounts help workers avoid changing each other's account data. A worker can still run more than one test. Set the account data each test needs if another test in that worker can change it.
+A worker can run more than one test. If another test in that worker can change the account's data, set up the data each test needs.

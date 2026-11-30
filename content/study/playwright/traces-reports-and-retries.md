@@ -4,7 +4,7 @@ module: playwright
 order: 7
 level: core
 summary: Use the report to see which attempt failed and the trace to see what happened during that attempt.
-minutes: 3
+minutes: 4
 prerequisites: [automation-fundamentals/flaky-tests]
 outcomes:
   - Find the failed attempt of a flaky test in the HTML report.
@@ -16,7 +16,6 @@ useWhen:
 avoidWhen:
   - Recording every attempt would spend more time and disk space than the suite needs.
   - A clean-looking rerun would close the bug without explaining the first result.
-practiceTopics: [reporting]
 questionTopics: [playwright, flaky-tests]
 examples:
   - title: Name the export steps in the report
@@ -45,6 +44,11 @@ sources:
   - { label: "Playwright: Reporters", url: "https://playwright.dev/docs/test-reporters", type: primary }
   - { label: "Playwright: Retries", url: "https://playwright.dev/docs/test-retries", type: primary }
   - { label: "Playwright: Test API", url: "https://playwright.dev/docs/api/class-test", type: primary }
+  - { label: "Playwright: Release notes", url: "https://playwright.dev/docs/release-notes", type: primary }
+whatChanged:
+  checked: 2026-11-30
+  items:
+    - "Playwright 1.59 added `retain-on-failure-and-retries` to keep traces from all attempts when a test fails on any attempt."
 ---
 ## What it is
 
@@ -56,20 +60,24 @@ Use the HTML reporter for a report you can browse locally. A reporter decides ho
 
 If the first attempt passes, the report shows **Passed**. If every attempt fails, it shows **Failed**.
 
-A failure followed by a pass shows up as **Flaky**. In the HTML report, open the test to inspect its first run and retry separately. The first failure remains visible even if a retry passes. Investigate why the attempts differed.
+A failure followed by a pass shows up as **Flaky**. In the HTML report, open the test to inspect its first run and retry separately. The first failure remains visible even if a retry passes.
 
-If a failure is hard to repeat locally, open the CI report and trace before rerunning the suite. Playwright recommends `trace: 'on-first-retry'` in the test configuration. This records only the first retry, which might pass. Open the first run's error as well. Use `retain-on-failure` if you need a recording of the failed attempt itself.
+The retry runs in a new worker, the process that runs tests, with a new browser. Any `beforeAll` setup for the test runs again. Check whether the fresh browser or setup explains the difference.
 
-Open a trace from the report or use `npx playwright show-trace path/to/trace.zip` to open the saved file.
+If a failure is hard to repeat locally, check the CI report and any trace before rerunning the suite. For CI, Playwright recommends `trace: 'on-first-retry'`. Retries are off by default, so set `retries` or this mode records nothing. It records only the first retry, which might pass. Read the first run's error too.
+
+Use `retain-on-failure` to keep the failed attempt's trace. It records each attempt and discards the trace when that attempt passes, so even passes take time to record. To compare attempts, use `retain-on-failure-and-retries`, added in 1.59. It keeps every attempt's trace if any attempt fails.
+
+Open the trace from the report or run `npx playwright show-trace path/to/trace.zip` for a saved file.
 
 ## Why it helps
 
-Use `test.step` to name a group of actions in the report. In the export example, “Request the export” describes what the test does, while “Check the download” names the outcome. Both are parts of one test. If a check throws an error in a step, the test fails unless the test handles that error.
+Use `test.step` to give each part of the test a name in the report. In the export example, “Request the export” names the action and “Check the download” names the check. Both are part of the same test. A failed check in a step still fails the test.
 
 Suppose the report shows that “Check the download” failed. In the trace, compare the page before and after the export click. Look at the reply to the export request. A failed reply can explain why there is no download link, even though the link check is where the test timed out.
 
 ## When not to use it
 
-Avoid recording every passing test in a large suite. It takes extra time and space, and most of those recordings may never be opened. Choose which attempts to record based on the evidence you need.
+Avoid tracing every passing test in a large suite. Recording those traces takes extra time and storage.
 
 Do not treat a passing retry as a fix. A test that passes only on retry is flaky. Keep the failed attempt in view, even when the job can continue.

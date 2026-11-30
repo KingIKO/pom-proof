@@ -4,7 +4,7 @@ module: playwright
 order: 1
 level: core
 summary: A Playwright locator finds the current element each time you act. A click waits for that element to be ready.
-minutes: 3
+minutes: 4
 prerequisites: [automation-fundamentals/locator-strategy, automation-fundamentals/waiting-and-synchronisation]
 outcomes:
   - Explain why a locator can still work after the page replaces an element.
@@ -14,7 +14,7 @@ useWhen:
   - Several buttons have the same name, but only one belongs to the right row.
 avoidWhen:
   - A long selector depends on where every wrapper sits in the page.
-  - The test needs to prove what happened after an action.
+  - A completed click is the only evidence that the app did what you expected.
 practiceTopics: [playwright]
 questionTopics: [locators-waits]
 examples:
@@ -54,16 +54,18 @@ A locator describes how to find an element, such as a button named Save. Playwri
 
 ## How it works
 
-1. Use `getByRole` for a control such as a button, with the name the browser exposes to assistive tools. Use `getByLabel` for a labelled field or `getByText` for a piece of text like a paragraph. Use `getByTestId` when the app provides an identifier for tests and the user-facing clues are unsuitable.
+1. Use `getByRole` for a control such as a button, with the name the browser gives assistive tools. Use `getByLabel` for a labelled field or `getByText` for text in a paragraph. Use `getByTestId` if your team uses test IDs or if role and text cannot identify the element. A test ID is an identifier the app provides for tests.
 2. If two rows have a Choose button, use `filter` to narrow the rows by their text. Chain a second locator to search inside the matching row. `codegen`, Playwright's test generator, can suggest a locator. Review what it matches before keeping it.
 3. Call `click()` on the locator. A normal click requires one visible, enabled, stable match that can receive the click and is outside any inert area, which ignores user input. Stable means its size and position hold for at least two consecutive frames the browser draws. A layer covering the button can catch the click even when the button is visible. If readiness checks time out, the action fails.
 
 ## Why it helps
 
-In the delivery example, loading rates replaces a disabled Choose button with an enabled one. The click looks up the replacement from the same locator. The click checks readiness and acts in one call. A separate readiness check leaves time for the app to replace the button after the check.
+In the delivery example, loading rates replaces a disabled Choose button with an enabled one. `click()` uses the same locator to find the replacement, check that it is ready and click it. Even a check just before the click leaves time for the app to replace the button between the two calls.
 
-Selenium calls a saved element reference stale when the browser can no longer reach that specific element. The page can look the same after a refresh even though it built a new element. A Playwright locator can still find the replacement if it matches the same rule.
+Selenium calls a saved reference stale when it can no longer reach the original element. A refresh or background update can leave a matching element on the page even though the old reference no longer works. Selenium does not look up the new element for you. Find it again before using it. Playwright looks for a match again when you use the locator.
 
 ## When not to use it
 
-Avoid long CSS or XPath selectors, which can tie the test to the page's internal structure. If the locator matches twice, narrow it to the control the user meant. Never add a fixed pause before a click. Actionability only checks whether the click can happen. Use a retrying check of the resulting status to prove that the choice took effect.
+Avoid long CSS or XPath selectors, which can tie the test to the page's internal structure. If the locator matches two elements, the click throws an error. Narrow the locator to the control the user meant. Never add a fixed pause before a click. Actionability only checks whether the click can happen.
+
+Use a retrying check of the new status to prove that the choice took effect.
