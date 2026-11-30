@@ -70,7 +70,7 @@ An assertion compares an actual result with an expected one. A retrying assertio
 
 Choose the result a user can observe, such as the text that confirms an order was saved. In Playwright, pass a locator, which tells the tool how to find an element, to `expect`. The `toHaveText` check reads the element again if the text does not match. Playwright calls this a web-first assertion.
 
-If you read the text first and pass that string to a one-time assertion, it can only compare the value you already read. Adding `await` to the read does not turn it into a retrying check.
+If you read the text first and pass that string to a one-time assertion, it can only compare the value you already read. Adding `await` to the read does not turn it into a retrying check. The example passes the locator itself, so the assertion can read the text again.
 
 In the example, `page.route` intercepts the request and supplies the server's reply. The page says Saving until the reply arrives, then shows Order saved on success. The figure shows what happens when both checks start while the page still says Saving.
 

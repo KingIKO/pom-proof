@@ -72,9 +72,9 @@ shared-database
 
 Set up server data separately. If you are testing refunds, give each test its own paid order. Create it through an API, a way for code to call the service directly, if placing the order is outside the check. Remove the records the test owns when it ends. Cypress also recommends setting up state through code where possible.
 
-Faker is a library that generates realistic values, such as email addresses. It can repeat an email. To reproduce a sequence, record the seed, the generator's starting value, and use the same Faker version and calls. Some date methods also need a fixed reference date.
+Faker is a library that generates realistic values, such as emails. It can repeat one. To reproduce a sequence, set and record a seed, the generator's starting value. Use the same Faker version and calls. Some date methods also need a fixed reference date.
 
-Repeating the seed and calls repeats the emails. For fresh addresses across runs, add an ID from outside the seeded generator, such as one from Node's `randomUUID()` function.
+Repeating the seed and calls repeats the emails. If each email must be unique, add an ID from outside the seeded generator, such as one from Node's `randomUUID()`.
 
 Cypress recommends resetting any state the next test needs before that test runs. A cleanup function scheduled to run afterwards can be skipped if the run is interrupted.
 

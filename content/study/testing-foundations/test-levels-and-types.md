@@ -54,7 +54,7 @@ One check at each level:
 2. Component integration: inside the same system, the price changes with the date.
 3. System: a customer can make a booking and see it in their account.
 4. System integration: the booking app can send a request to its email provider.
-5. Acceptance: managing a full day's schedule is one of the things reception staff need to do before the app is ready to use. Having the staff try it is user acceptance testing (UAT), one form of acceptance testing.
+5. Acceptance: reception staff can manage a full day's schedule, one of the needs that decide if the product is ready to use. Having the staff try it is user acceptance testing (UAT), one form of acceptance testing.
 
 ISTQB covers four types:
 

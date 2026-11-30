@@ -79,7 +79,7 @@ Test data includes the values you pass into code and the records an app needs be
 
 In Nat Pryce's test data builder pattern, a helper makes a new object from sensible defaults. The test overrides the fields that matter to its case. An object mother gives standard examples names, such as `anArchivedReport()`. Its methods make fresh objects from familiar recipes.
 
-An API lets code send requests directly to the app. Choose by what the test must prove:
+An API lets code send requests directly to the app. Choose the data source by what the test must prove:
 
 - Browser form: use it to test report creation. Other form steps can fail, so create supporting records through the API.
 - App API: if it can create the report, use it before testing another screen. It applies its creation rules without the form.

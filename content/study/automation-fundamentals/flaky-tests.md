@@ -4,7 +4,7 @@ module: automation-fundamentals
 order: 7
 level: core
 summary: A flaky test sometimes passes and sometimes fails on unchanged code. The first failure can help you find what changed between runs.
-minutes: 2
+minutes: 3
 prerequisites: [automation-fundamentals/test-independence, automation-fundamentals/waiting-and-synchronisation]
 outcomes:
   - Use first-attempt evidence to investigate an intermittent failure.
@@ -54,8 +54,8 @@ Tests that call an API directly can also flake. They skip the browser, but they 
 To reproduce a rare failure and check a fix:
 
 1. Pick the test that failed and save its first error.
-2. Run it repeatedly with retries off. For example, use `--repeat-each=200 --workers=1 --retries=0` in Playwright Test. The 200 runs go one at a time, so copies cannot overlap and clash over shared data.
-3. Divide failures by runs. If 4 of 200 runs fail, the observed failure rate is 2%.
+2. Run it repeatedly with retries off. For example, use `--repeat-each=200 --workers=1 --retries=0` in Playwright Test. The 200 runs go one at a time, so copies cannot overlap. Data left by one run can still fail the next.
+3. Divide failures by runs. If 4 of 200 runs fail, the observed failure rate is 2%. If none fail, the cause may be a clash with another test, so run the two together.
 4. Change one suspected cause. Repeat under the same conditions and compare the rates.
 
 ## Why it helps
