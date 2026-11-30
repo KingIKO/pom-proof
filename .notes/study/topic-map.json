@@ -654,6 +654,7 @@
       "changed": "Firefox announced CDP deprecation from Firefox 129 on 28 May 2024. Selenium's BiDi page (last modified 15 August 2026) says it is moving its implementation from Classic to BiDi. W3C draft dated 26 November 2026.",
       "sources": [
         {"url": "https://www.selenium.dev/documentation/webdriver/bidi/", "type": "primary"},
+        {"url": "https://www.selenium.dev/documentation/webdriver/bidi/logging/", "type": "primary"},
         {"url": "https://w3c.github.io/webdriver-bidi/", "type": "primary"},
         {"url": "https://fxdx.dev/deprecating-cdp-support-in-firefox-embracing-the-future-with-webdriver-bidi/", "type": "primary", "note": "Mozilla, 28 May 2024"},
         {"url": "https://developer.chrome.com/blog/webdriver-bidi", "type": "primary"},
@@ -680,7 +681,8 @@
       "tradeoffs": {"use_when": "Any element or state that appears asynchronously.", "avoid_when": "Thread.sleep or time.sleep, and a large implicit wait set to hide timing problems."},
       "prerequisites": ["m3-c5"],
       "sources": [
-        {"url": "https://www.selenium.dev/documentation/webdriver/waits/", "type": "primary"}
+        {"url": "https://www.selenium.dev/documentation/webdriver/waits/", "type": "primary"},
+        {"url": "https://www.selenium.dev/documentation/webdriver/troubleshooting/errors/", "type": "primary", "note": "StaleElementReferenceException"}
       ]
     },
     {
@@ -718,6 +720,7 @@
         {"url": "https://docs.pytest.org/en/stable/how-to/fixtures.html", "type": "primary"},
         {"url": "https://docs.pytest.org/en/stable/how-to/parametrize.html", "type": "primary"},
         {"url": "https://docs.junit.org/current/writing-tests/parameterized-classes-and-tests.html", "type": "primary"},
+        {"url": "https://docs.junit.org/current/writing-tests/tagging-and-filtering.html", "type": "primary"},
         {"url": "https://docs.pytest.org/en/stable/how-to/assert.html", "type": "primary"},
         {"url": "https://docs.pytest.org/en/stable/how-to/mark.html", "type": "primary"}
       ]
@@ -745,6 +748,7 @@
       "prerequisites": ["m7-c1", "m2-c1"],
       "sources": [
         {"url": "https://spec.openapis.org/oas/latest.html", "type": "primary"},
+        {"url": "https://www.rfc-editor.org/rfc/rfc9110.html", "type": "primary", "note": "Sections 15.5.2 and 15.5.4"},
         {"url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/", "type": "primary"},
         {"url": "https://playwright.dev/docs/api-testing", "type": "primary"},
         {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html", "type": "primary"},
@@ -820,7 +824,8 @@
       "prerequisites": [],
       "sources": [
         {"url": "https://www.postgresql.org/docs/current/tutorial-join.html", "type": "primary"},
-        {"url": "https://www.postgresql.org/docs/current/tutorial-agg.html", "type": "primary"}
+        {"url": "https://www.postgresql.org/docs/current/tutorial-agg.html", "type": "primary"},
+        {"url": "https://www.postgresql.org/docs/current/functions-aggregate.html", "type": "primary", "note": "count(*) and count(\"any\")"}
       ]
     },
     {
