@@ -904,6 +904,7 @@
         {"url": "https://playwright.dev/docs/test-reporters", "type": "primary"},
         {"url": "https://playwright.dev/docs/trace-viewer", "type": "primary"},
         {"url": "https://playwright.dev/docs/ci", "type": "primary"},
+        {"url": "https://playwright.dev/docs/ci-intro", "type": "primary", "note": "Traces and reports may contain sensitive data and need trusted storage"},
         {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 5.3 test monitoring, control and completion"},
         {"url": "https://allurereport.org/docs/history-and-retries/", "type": "primary", "note": "Trends need the history of earlier runs"}
       ]

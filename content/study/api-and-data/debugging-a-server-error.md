@@ -4,7 +4,7 @@ module: api-and-data
 order: 9
 level: extended
 summary: Keep the evidence from the failed request and use it to narrow the cause. Reproduce the failure last in a test environment.
-minutes: 2
+minutes: 3
 prerequisites: [api-and-data/http-semantics, test-design/defect-reports]
 outcomes:
   - Keep the evidence before anything else changes.
@@ -27,19 +27,28 @@ HTTP `500` means a server hit an unexpected condition that kept it from completi
 
 ## How it works
 
-If people using the live service are affected, help reduce the harm first and keep the evidence you already have. Suppose a `POST` to create an order returned `500`. Work from that attempt before trying to make it happen again.
+Google's site reliability guide puts reducing harm to live users first. Preserve evidence such as logs as you do. Start with the failed request you already have.
 
-1. Record the request method, path and time, along with the response and the build you tested. Remove sensitive values from anything you share. Say what you expected to happen.
-2. Look for the failing operation in the server log, the record the server writes as it works. A general error message in the reply can be intentional. Check whether the first request already saved an order.
-3. Ask what changed near the first failure. For example, the log could show that the order was saved and a new receipt formatter then failed. Check the formatter change rather than guessing at a database fault.
-4. Reproduce last, in a test environment. Test the receipt formatter with a saved test order instead of resending the original `POST`. Compare the result with and without the formatter change. Keep the order and settings the same.
+1. Record the request method, path and time, along with the response and the build you tested. Remove sensitive values before sharing. Write down what you expected.
+2. Look for the failure in the server log, the record the server writes as it works. Follow the request through the parts it used, such as the database or payment service. A general reply can be intentional. Check whether the request already saved anything.
+3. Ask what changed around the time the failures started. Look for a recent deployment or a setting change.
+4. Reproduce the failure last, in a test environment. If the original request can place an order twice, reproduce the suspected fault without resending it. Change one thing and keep the rest the same.
+
+For example, here's how you'd pin down an order failure:
+
+- Reply: `POST /orders` on build 218 returned `500`.
+- Log: the order was saved, then the code that formats the receipt failed.
+- Change: build 218 added the receipt formatter.
+- Test: the same saved test order fails with the formatter and passes without it.
+
+Report the formatter change as the cause.
 
 ## Why it helps
 
-The original log may show a failure you cannot recreate. A focused reproduction tests whether the suspected change actually causes the fault. ISTQB distinguishes finding the failure from debugging, which finds and fixes the defect. Once the fix is in place, check that the original failure no longer happens.
+The original log may show a failure you can't recreate. Changing one thing at a time shows whether the suspected change caused it. ISTQB separates testing from debugging and lists reproduction first when debugging a failure found by a test. Here it comes last because resending the original request could create another order. Once there's a fix, check that the failure no longer happens.
 
 ## When not to use it
 
-If you need to send the same request again, make one controlled repeat in a test environment and only if it is safe or idempotent. A safe method, such as `GET`, does not ask the server to change data. An idempotent request has the same intended effect when you send it more than once.
+One controlled repeat in a test environment can show whether the failure happens every time. Repeat only a safe or idempotent request. A safe method, such as `GET`, doesn't ask the server to change data. An idempotent request has the same intended effect when you send it more than once.
 
-An order creation `POST` has no such guarantee. Repeating it could create a second order. If you can't establish that the operation is safe to repeat, use the logs and saved evidence. Report any likely cause you could not prove.
+HTTP gives `POST` no such guarantee. If you can't establish that it's safe to repeat, work from the logs and any other saved evidence. Say when a likely cause remains unproven.

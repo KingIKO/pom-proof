@@ -4,7 +4,7 @@ module: ci-and-scale
 order: 1
 level: core
 summary: Run fast tests on every pull request and require them to pass before it merges. Later checks can still catch problems in the merged or deployed build.
-minutes: 3
+minutes: 4
 prerequisites: [automation-fundamentals/what-to-automate]
 outcomes:
   - Tell a required check from a check that only reports.
@@ -13,17 +13,45 @@ useWhen:
   - You want a failing test to keep a change out of the shared branch.
 avoidWhen:
   - The required job takes so long or fails so often by mistake that the team stops trusting it.
+practiceTopics: [ci]
 questionTopics: [ci-git-docker]
+examples:
+  - title: Run the checkout check before and after merge
+    variants:
+      - lang: yaml
+        label: GitHub Actions
+        code: |
+          name: Checkout tests
+          on:
+            pull_request:
+            merge_group:
+            push:
+              branches: [main]
+          permissions:
+            contents: read
+          jobs:
+            smoke:
+              name: Checkout smoke
+              runs-on: ubuntu-latest
+              steps:
+                - uses: actions/checkout@v7
+                - uses: actions/setup-node@v7
+                  with:
+                    node-version: '24'
+                - run: npm ci
+                - run: npx playwright install --with-deps chromium
+                - run: npm run test:checkout-smoke
 diagrams:
   - id: check-timing
     type: timeline
     title: When each check runs
     note: PR is the pull request before merge. Main is after merge, and Live is after deploy.
-    description: The bars step from left to right. The first bar is darker because it marks the required check.
+    description: The bars step from left to right, with two under Main. The first bar is darker because it marks the required check.
     ticks: { name: Stage, labels: [PR, Main, Live] }
     lanes:
       - entries:
           - { name: Required tests, spans: [{ from: 0, to: 1 }], strong: true }
+          - { name: Fast tests again, spans: [{ from: 1, to: 2 }] }
           - { name: Wider suite, spans: [{ from: 1, to: 2 }] }
           - { name: Live smoke, spans: [{ from: 2, to: 3 }] }
 sources:
@@ -35,30 +63,32 @@ sources:
 ---
 ## What it is
 
-Continuous integration (CI) means combining changes often and having an automated job build and test them. A CI pipeline is the set of jobs that runs those checks. A pull request proposes changes for review before they join the shared branch, usually called `main`.
+Continuous integration (CI) means combining changes often, with an automated build and tests. A CI pipeline is the set of jobs that runs those checks. A pull request proposes changes for review before they join the shared branch, usually called `main`.
 
 A merge gate is a check that must pass before the change can join `main`. A job can run automatically and still leave people free to merge when it fails. Making its result required is a separate step.
 
 ## How it works
 
-For a shop, put a fast checkout smoke test in the required tests. A smoke test quickly checks that a basic flow works. Run a wider suite after merge and a live smoke test after deploy, when the new build is available to users.
+Say a shop needs to keep checkout working. Start with a smoke test, a quick check that the basic flow works. Run it at these points:
 
 ```diagram
 check-timing
 ```
 
-1. Run the checkout check on every pull request, including when a contributor updates it. On GitHub, use branch protection or a ruleset to require that job's passing status. If it fails, the contributor fixes the change before merging.
-2. Run slower tests on the combined code after merge. The wider suite might check tax rules for several regions. If it fails, fix the broken build promptly. That result can inform a release decision, but the merge has already happened.
-3. Check the deployed build once deployment succeeds. For example, check that a test cart can reach checkout on the deployed site. A failure here tells you about the running build.
+1. Before merge: run the check on every pull request, including updates. In GitHub branch protection or a ruleset, require the example job, Checkout smoke. GitHub accepts successful, skipped and neutral statuses for required checks. A failed check blocks the merge.
+2. After merge: rerun the fast tests on `main`, then run a wider suite, such as tax tests for several regions. Fix a late failure promptly. Add a fast check for the bug to the required job if you can. The failure can inform a release decision, but the change has already merged.
+3. After deploy: once deployment succeeds, check that a test cart can still reach checkout. This tells you whether checkout works on the running build.
 
-If the team uses GitHub's merge queue, it checks the change against the latest target branch and changes queued ahead of it. With GitHub Actions, trigger the required workflow on `merge_group` too, which starts it for a queued group.
+A pull request can pass on its own and break `main` when combined with other changes. GitHub can require the branch to be up to date before merging. A merge queue checks against the latest target branch and any changes ahead in the queue. With GitHub Actions, trigger the required workflow on `merge_group` too, so queued changes get a result.
+
+The example assumes your project defines the `test:checkout-smoke` script. Make sure the tests actually run on the events you intend to gate.
 
 ## Why it helps
 
-The checkout check gives the contributor feedback before their change affects anyone else's work on `main`. Put cases that run quickly and reliably in that job. Keep the broader coverage without making every contributor wait for every slow case.
+The checkout check gives contributors a chance to fix a problem before it reaches `main`. Keep that job fast and reliable. One practitioner guide aims for a first stage within ten minutes.
 
-For browser tests, Playwright recommends one worker, or test process, per CI job for stability. Its CI guide also shows sharding, which splits the suite across jobs, if one job takes too long.
+Playwright recommends one worker, or test process, in CI for stability. A powerful self-hosted runner may run tests in parallel. If one job takes too long, Playwright shows how to shard the suite, or split it across jobs.
 
 ## When not to use it
 
-A nightly suite gives you a later signal. If it's your only check, a broken change can sit on `main` until the next run. Keep the pull request check even when you also run the wider suite on a schedule.
+A nightly suite can catch a bad merge, but by then the change is already on `main`. Keep the pull request check even if you run the wider suite on a schedule.

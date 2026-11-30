@@ -4,7 +4,7 @@ module: accessibility-performance-security
 order: 2
 level: extended
 summary: Load tests check expected traffic. Stress tests check heavier traffic, and breakpoint tests raise traffic to find a limit.
-minutes: 2
+minutes: 3
 prerequisites: [api-and-data/http-semantics]
 outcomes:
   - Match load, stress and breakpoint tests to the question you want to answer.
@@ -14,17 +14,6 @@ useWhen:
 avoidWhen:
   - You would increase demand on a shared system without agreeing on the test first.
 questionTopics: [performance]
-diagrams:
-  - id: load-goals
-    type: matrix
-    kind: answers
-    title: Load, stress and breakpoint
-    note: BP means breakpoint. Yes marks the goal of each test.
-    columns: ["Check expected load?", "Check a higher load?", "Find the limit?"]
-    entries:
-      - { head: Load, cells: ["Yes", "No", "No"] }
-      - { head: Stress, cells: ["No", "Yes", "No"] }
-      - { head: BP, cells: ["No", "No", "Yes"] }
 sources:
   - { label: "ISTQB Glossary: Performance testing", url: "https://glossary.istqb.org/en_US/term/performance-testing", type: primary }
   - { label: "ISTQB Glossary: Load testing", url: "https://glossary.istqb.org/en_US/term/load-testing", type: primary }
@@ -38,28 +27,32 @@ sources:
 ---
 ## What it is
 
-Performance testing measures how efficiently a system works. Load is the work you give it, such as requests per second or users active at the same time. Load, stress and breakpoint testing ask different questions about that work.
+Performance testing measures how efficiently a system works. Load, stress and breakpoint tests are all types of performance tests. Load means how much work the system gets, such as requests per second or users active at the same time.
 
 ## How it works
 
-Start with the traffic you expect. ISTQB's load testing definition covers expected traffic from quiet times to peaks. Grafana k6 calls a test at typical traffic an average-load test. In k6, a stress test checks heavier than usual traffic. ISTQB also includes tests with fewer resources, such as less memory, under stress testing.
+A load test checks whether the service meets its targets at the traffic you expect. ISTQB usually includes quiet, typical and peak use. Grafana k6, a performance testing tool, calls the test at typical traffic an average-load test.
 
-A breakpoint test gradually increases traffic to find a limit. It can tell you where response times first miss a target, even if the service keeps running.
+A stress test checks how performance holds up under harder conditions. A crash isn't required. ISTQB puts it at or beyond the limits of expected load, or with fewer resources, such as less memory. In k6, heavier than usual traffic counts, so a busy peak can qualify.
 
-```diagram
-load-goals
-```
+In k6, a breakpoint test keeps raising traffic to find a limit. That limit could be where response times first miss a target, even if the service keeps running. A load test checks a known demand instead of looking for that limit.
 
-For a ticket site, suppose the expected sale peak is 300 requests per second. Run a load test at the expected peak and compare it with your targets. Try 500 requests per second in a stress test to see how it handles demand above that forecast. If you need to find when it misses the targets, raise demand in steps in a separate breakpoint run.
+Suppose a ticket site expects a sale peak of 300 requests per second:
 
-Start with a smoke test at minimal traffic to check that your test works. Use a soak test to see how the service holds up over a long run. Use a spike test to check what happens when traffic suddenly jumps for a short time.
+1. Load: at 300 requests per second, does the service meet its targets?
+2. Stress: at 500 requests per second, how far does performance drop, and does the service stay up?
+3. Breakpoint: as traffic rises step by step, when does the service first miss a target?
+
+Teams use these names differently, as k6 notes. If an interviewer calls finding the limit a load test, say: “I'd call that a breakpoint test in k6. For load testing, I'd check the traffic we expect against our targets.”
+
+In k6, start with a smoke test at minimal traffic to check the script. Run load before stress, and breakpoint last. A soak test checks how the service holds up over a long run. A spike test checks a sudden, short jump in traffic.
 
 ## Why it helps
 
-Agree on thresholds, the limits that decide whether a result passes, before the run. For example, require a 95th percentile response time under 300 milliseconds and an error rate under 1%. That percentile target asks whether roughly 95% of requests finish in under that time. An average can hide those slower requests.
+Set thresholds, the limits that decide whether a result passes, before you run. For example, require a 95th percentile response time under 400 milliseconds and an error rate under 1%. The percentile target asks whether roughly 95% of requests finish in under that time.
 
-Compare the same load against the same targets after changing how the service runs. If the expected peak passes but the run at 500 misses the targets, report both results. Each result answers a different question.
+After a change, use the same traffic and targets to compare results. If 300 passes and 500 misses the targets, report both.
 
 ## When not to use it
 
-Agree on the environment and traffic before running a load test against a shared system. Use a separate test environment to look for a breaking point. Selenium lists performance testing among its discouraged browser automation practices. For the ticket example, use a tool that can generate the agreed request rate.
+Agree on the environment and traffic before testing a shared system. Grafana k6 advises against breakpoint tests in cloud environments that grow with traffic. You may find only the limit of your budget. Selenium discourages using its browser automation for performance testing. Use a tool that can generate your target request rate.

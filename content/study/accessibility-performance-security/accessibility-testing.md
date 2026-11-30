@@ -4,7 +4,7 @@ module: accessibility-performance-security
 order: 1
 level: core
 summary: Use automated checks to catch some barriers. Use a keyboard and screen reader to check whether a person can finish the task.
-minutes: 2
+minutes: 3
 prerequisites: [automation-fundamentals/locator-strategy]
 outcomes:
   - Choose which checks to automate and which tasks to try by hand.
@@ -15,6 +15,24 @@ avoidWhen:
   - You are about to infer accessibility from a scanner's empty list.
 practiceTopics: [accessibility]
 questionTopics: [test-design]
+examples:
+  - title: Scan the form after its error appears
+    variants:
+      - lang: ts
+        label: Playwright Test with axe
+        code: |
+          import AxeBuilder from '@axe-core/playwright';
+          import { expect, test } from '@playwright/test';
+
+          test('scan the form with the phone error visible', async ({ page }) => {
+            await page.goto('/clinic-booking');
+            await page.getByRole('button', { name: 'Book visit' }).click();
+            const error = page.getByText('Enter a phone number');
+            await expect(error).toBeVisible();
+
+            const { violations } = await new AxeBuilder({ page }).analyze();
+            expect(violations).toEqual([]);
+          });
 whatChanged:
   checked: 2026-11-30
   items:
@@ -27,21 +45,28 @@ sources:
 ---
 ## What it is
 
-Accessibility testing looks for barriers that keep people with disabilities from using a site. The Web Content Accessibility Guidelines (WCAG) give requirements for making web content accessible. Agree which version and level to test against, such as WCAG 2.2 Level AA. AA includes the A and AA requirements.
+Accessibility testing looks for barriers that keep people with disabilities from using a site. The Web Content Accessibility Guidelines (WCAG) set requirements for accessible web content. Agree on the version and level you're testing against. For example, WCAG 2.2 Level AA includes both the Level A and Level AA requirements.
 
 ## How it works
 
-Test a task and the states the user can reach, including failure. For example, check whether someone can submit a benefits form, find a missing postal code and fix it without a mouse.
+Pick a task and try the ways it can go wrong. For a clinic booking, can someone find and fix a missing phone number without a mouse?
 
-1. Run an automated scan with axe, for example through Playwright. Scan the form before and after the error appears. A scan checks the page in its current state and can catch issues such as missing field labels.
-2. Use only the keyboard to complete the task. Check that focus, the control that receives keyboard input, is visible and follows an order that makes sense. Submit with the postal code empty. Then make sure you can reach the field, fill it in and submit again.
-3. Repeat with a screen reader, which reads page content and controls aloud. Check whether you can identify the field, learn what went wrong and reach it to make the correction. After fixing it, check that you can find the confirmation.
-4. Record the steps, what you expected and what happened. Link the finding to the relevant WCAG requirement. For example, if you can tab into the error summary but can't leave it by keyboard, record a keyboard trap.
+1. Run a scan with axe, for example through Playwright. Scan the form before the error. Then wait for the error to appear and scan again. A scan only checks what's on the page when it runs.
+2. Use just the keyboard. Check that focus shows which control receives keyboard input and moves in a sensible order. Submit with the phone number empty. See if you can get back to the field, fill it in and book the visit.
+3. Repeat with a screen reader, which reads page content and controls aloud. Listen for what went wrong and which field needs attention. Check that you can reach the field, fix it and find the booking confirmation.
+4. Record the steps, what you expected and what happened. Link the finding to a WCAG requirement. If you can tab into the date picker but can't leave it by keyboard, record a keyboard trap (2.1.2).
+
+What each check can uncover:
+
+- Scan: a missing label or text with low contrast.
+- Keyboard: focus is hidden, out of order or trapped.
+- Screen reader: the error isn't announced.
+- Your judgement: the instructions don't make sense.
 
 ## Why it helps
 
-A scan can also flag some contrast problems, where text is hard to see against its background. It cannot judge whether the instructions make sense when a user runs into an error. Following the task by hand checks where a user would get stuck, even if the scan finds nothing. Keep automated checks for the key states so the same issues can be caught again when the form changes.
+Contrast is how clearly text stands out from its background. The axe-core maintainers say their tool finds 57% of WCAG issues automatically on average. Repeat scans for key states to catch problems when the form changes. Use the task itself to see where someone could get stuck, even if the scan finds nothing.
 
 ## When not to use it
 
-Don't use a clean scan to declare that a site meets WCAG. W3C says evaluation requires human judgement. If axe marks a result as uncertain, review it by hand. Include people with disabilities in evaluations to learn how the flow works for them.
+A clean scan doesn't show that a site meets WCAG. W3C says evaluation requires human judgement. Review any results axe marks as uncertain. Include people with disabilities to learn how the task works for them.
