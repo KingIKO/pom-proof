@@ -30,6 +30,7 @@ examples:
             draftId: string;
           }>({
             draftId: async ({ request }, use) => {
+              // Setup: before the test
               const created = await request
                 .post('/drafts');
               if (!created.ok()) {
@@ -37,8 +38,11 @@ examples:
               }
               const { id } = await created.json();
 
+              // The test runs here
               await use(id);
 
+              // Cleanup: also after a
+              // failed check
               const deleted = await request
                 .delete(`/drafts/${id}`);
               if (!deleted.ok()) {
@@ -66,7 +70,7 @@ A custom fixture is a resource you teach Playwright Test to supply by name. It c
 
 1. Import Playwright's `test` as `base` and call `base.extend` to make a new `test` with the `draftId` fixture. The type declares that the ID is a string, a piece of text.
 2. The fixture asks for `request`, Playwright's built-in client for sending requests to the app. The example uses the app's test API, which lets tests create and delete drafts by sending requests to specific URLs.
-3. The test lists `{ page, draftId }`. Playwright prepares `request` before `draftId`, which creates the draft. `await use(id)` hands the ID to the test and lets it run.
+3. The test lists `{ page, draftId }`. Playwright prepares `request` first. The `draftId` fixture then creates the draft. `await use(id)` hands the ID to the test and lets it run.
 4. After the test ends, Playwright resumes the fixture after `use`. The fixture deletes the exact draft it created, even if the test's status check failed.
 
 If a page object needs no cleanup, the fixture body can be one line: `await use(new DraftPage(page))`.

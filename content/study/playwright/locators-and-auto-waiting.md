@@ -56,7 +56,18 @@ A locator describes how to find an element, such as a button named Save. Playwri
 
 1. Use `getByRole` for a control such as a button, with the name the browser gives assistive tools. Use `getByLabel` for a labelled field or `getByText` for text in a paragraph. Use `getByTestId` if your team uses test IDs or if role and text cannot identify the element. A test ID is an identifier the app provides for tests.
 2. If two rows have a Choose button, use `filter` to narrow the rows by their text. Chain a second locator to search inside the matching row. `codegen`, Playwright's test generator, can suggest a locator. Review what it matches before keeping it.
-3. Call `click()` on the locator. A normal click requires one visible, enabled, stable match that can receive the click and is outside any inert area, which ignores user input. Stable means its size and position hold for at least two consecutive frames the browser draws. A layer covering the button can catch the click even when the button is visible. If readiness checks time out, the action fails.
+3. Call `click()` on the locator.
+
+What does Playwright check before a normal click?
+
+- The locator matches exactly one element.
+- The element is visible.
+- The element is enabled.
+- The element is stable. Its size and position stay the same for at least two consecutive frames the browser draws.
+- The element can receive the click. A layer covering a visible button can catch the click instead.
+- The element is outside any inert area, which ignores user input.
+
+If the readiness checks time out, the action fails.
 
 ## Why it helps
 

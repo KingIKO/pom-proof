@@ -56,17 +56,23 @@ A trace records one test attempt. It includes actions, snapshots of the page str
 
 ## How it works
 
-Use the HTML reporter for a report you can browse locally. A reporter decides how Playwright writes the results. In continuous integration (CI), where tests run automatically, choose a format your system can read, such as JUnit XML.
+A reporter decides how Playwright writes results. Use HTML to browse locally. In continuous integration (CI), where tests run automatically, choose a format your system can read, such as JUnit XML.
 
-If the first attempt passes, the report shows **Passed**. If every attempt fails, it shows **Failed**.
+Read the result in the report:
 
-A failure followed by a pass shows up as **Flaky**. In the HTML report, open the test to inspect its first run and retry separately. The first failure remains visible even if a retry passes.
+- Passed: The first attempt passes.
+- Failed: Every attempt fails.
+- Flaky: The test fails at first and passes on a retry.
+
+Open the test in the HTML report to see each attempt separately. The first failure stays visible even if a retry passes.
 
 The retry runs in a new worker, the process that runs tests, with a new browser. Any `beforeAll` setup for the test runs again. Check whether the fresh browser or setup explains the difference.
 
-If a failure is hard to repeat locally, check the CI report and any trace before rerunning the suite. For CI, Playwright recommends `trace: 'on-first-retry'`. Retries are off by default, so set `retries` or this mode records nothing. It records only the first retry, which might pass. Read the first run's error too.
+If a failure is hard to repeat locally, check the CI report and any trace before rerunning. Choose what to record:
 
-Use `retain-on-failure` to keep the failed attempt's trace. It records each attempt and discards the trace when that attempt passes, so even passes take time to record. To compare attempts, use `retain-on-failure-and-retries`, added in 1.59. It keeps every attempt's trace if any attempt fails.
+- `on-first-retry`: Playwright recommends this for CI. It records only the first retry, so it skips the cost of recording the first run. Retries are off by default, so set `retries` or this mode records nothing. The retry might pass. Read the first run's error too.
+- `retain-on-failure`: Records every attempt and keeps only failed attempts. Even passes take time to record.
+- `retain-on-failure-and-retries`: Records every attempt and keeps them all if any attempt fails. You can compare failed and passing attempts, but saving both uses more disk space. Playwright added this mode in 1.59.
 
 Open the trace from the report or run `npx playwright show-trace path/to/trace.zip` for a saved file.
 
