@@ -61,13 +61,15 @@ Input validation checks that a value follows the app's rules. A booking date mus
 
 Ask what the field accepts: its type, format, length and whether it's required. Say a profile name is required and can contain apostrophes. Start with a test profile whose name you know, so you can tell if it changed.
 
-1. In the browser, clear the name and check that the form tells the user how to correct it.
-2. Send each value straight to the API, the interface that receives requests. Playwright can send these requests without opening the page.
-3. Check the reply, then read the stored profile. A `4xx` code signals a problem with the request. Expect the exact code the API promises.
+Values to send:
 
 - Empty name: expect a `4xx` saying the name is required. The old name stays.
 - Name over the limit: expect a `4xx` saying the name is too long. The old name stays.
 - `O'Neil`: expect success. The app saves and returns the name unchanged.
+
+1. In the browser, clear the name and check that the form tells the user how to correct it.
+2. Send each value straight to the API, the interface that receives requests. Playwright can send these requests without opening the page.
+3. Check the reply, then read the stored profile. A `4xx` code signals a problem with the request. Expect the exact code the API promises.
 
 If another field rejects a quote, expect an ordinary validation error for that field. No reply should show database error text, even when something unexpected goes wrong. The caller gets a general error message, and the details stay in the server log.
 

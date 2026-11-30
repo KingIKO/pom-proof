@@ -33,10 +33,6 @@ examples:
             const { violations } = await new AxeBuilder({ page }).analyze();
             expect(violations).toEqual([]);
           });
-whatChanged:
-  checked: 2026-11-30
-  items:
-    - W3C recommends WCAG 2.2. The published edition is dated 12 December 2024.
 sources:
   - { label: "W3C: Web Content Accessibility Guidelines 2.2", url: "https://www.w3.org/TR/WCAG22/", type: primary }
   - { label: "W3C Web Accessibility Initiative: Evaluate accessibility", url: "https://www.w3.org/WAI/test-evaluate/", type: primary }
