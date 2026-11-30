@@ -101,8 +101,8 @@ test('the module page lists its pages in order and the left nav opens only the c
   // One list carries the name "Pages in Framework design": the one in the module nav.
   await expect(page.getByRole('list', { name: /Framework design/ })).toHaveCount(1);
   const nav = page.getByRole('navigation', { name: 'Study modules' });
-  await expect(nav.locator('.study-nav-group > summary .section-label')).toHaveText(stages);
-  await expect(nav.locator('.study-nav-group[open] > summary .section-label')).toHaveText(['B. Automation craft']);
+  await expect(nav.locator('.study-nav-group > summary .study-nav-stage-name')).toHaveText(stages);
+  await expect(nav.locator('.study-nav-group[open] > summary .study-nav-stage-name')).toHaveText(['B. Automation craft']);
   await expect(nav.locator('.study-nav-links > li')).toContainText(modules.map(({ data }) => String(data.title)));
   const interview = nav.getByRole('list', { name: 'E. The interview' });
   await expect(interview).toHaveCount(0);

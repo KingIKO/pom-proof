@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { encodeStudy, studyKey } from '../../src/components/study/read-state';
-import { withScrollbars } from '../support/diagrams';
+import { openAt, withScrollbars, type FitState } from '../support/diagrams';
 import { discoverStudyModules, discoverStudyPages, readTopicMap } from '../support/study';
 import { openStages } from '../support/study-nav';
 
@@ -46,6 +46,45 @@ for (const path of paths) {
       // With less room only the last row is sure to fit: the page, whose module the breadcrumb names.
       for (const row of height >= 720 ? rows : rows.slice(-1)) expect(row, `${width}x${height}`).toMatchObject({ shown: true });
       expect(await page.evaluate(() => scrollY), 'the page itself does not scroll').toBe(0);
+      expect(await page.evaluate(() => {
+        const list = document.querySelector('.study-sidebar')!;
+        const scrolled = list.scrollTop > 0;
+        list.scrollTop = 0;
+        const bottom = [...list.querySelectorAll('.study-nav a[aria-current]')].at(-1)!.getBoundingClientRect().bottom;
+        return scrolled && bottom + 4 < list.getBoundingClientRect().bottom - 1;
+      }), 'the list scrolls at load only when its current row would not show').toBe(false);
+    }
+  });
+}
+
+for (const path of paths) {
+  test(`/${path} shows the modules of each stage a reader opens at 1280x720`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const sidebar = page.locator('.study-sidebar');
+    const start = await sidebar.evaluate((element) => element.scrollTop);
+    const closed = stages.filter((label) => label[0] !== stageOf(path.split('/')[1]));
+    expect(closed).toHaveLength(stages.length - 1);
+    for (const label of closed) {
+      const row = stage(page, label);
+      await row.locator('summary').scrollIntoViewIfNeeded();
+      const before = await sidebar.evaluate((element) => element.scrollTop);
+      await row.locator('summary').click();
+      const opened = await row.evaluate((element) => {
+        const list = document.querySelector('.study-sidebar')!;
+        const box = list.getBoundingClientRect();
+        const { top, bottom } = element.getBoundingClientRect();
+        const inView = (part: Element) => part.getBoundingClientRect().top >= box.top - 0.5 && part.getBoundingClientRect().bottom <= box.bottom + 0.5;
+        const modules = [...element.querySelectorAll('.study-nav-links > li')];
+        const atTop = Math.abs(top - 4 - box.top) <= 1;
+        return { row: inView(element.querySelector('summary')!), first: inView(modules[0]), all: atTop || modules.every(inView),
+          spare: Math.min(bottom + 4 - box.bottom, top - 4 - box.top), scrollTop: list.scrollTop };
+      });
+      expect(opened, label).toMatchObject({ row: true, first: true, all: true });
+      if (opened.scrollTop !== before) expect(Math.abs(opened.spare), `${label} scrolls just far enough`).toBeLessThanOrEqual(1);
+      await row.locator('summary').click();
+      await sidebar.evaluate((element, top) => { element.scrollTop = top; }, start);
     }
   });
 }
@@ -114,6 +153,94 @@ test('the list scrolls itself when it is taller than the window, shows each focu
   await page.evaluate(() => scrollTo(0, 600));
   await expect.poll(() => sidebar.evaluate((element) => Math.round(element.getBoundingClientRect().top - document.querySelector('.site-header')!.getBoundingClientRect().bottom)))
     .toBe(24);
+});
+
+test('the list takes the room a scrolled page leaves it, and stays below the header to the end of the text', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto(last.path);
+  await openStages(page);
+  const place = () => page.evaluate(() => {
+    const box = document.querySelector('.study-sidebar')!.getBoundingClientRect();
+    const end = Math.min(innerHeight, document.querySelector('.study-main')!.getBoundingClientRect().bottom);
+    return { top: Math.round(box.top - document.querySelector('.site-header')!.getBoundingClientRect().bottom), below: Math.round(end - box.bottom) };
+  });
+  expect((await place()).below).toBe(4);
+  expect((await place()).top, 'the title band is above the list at load').toBeGreaterThan(24);
+  await page.evaluate(() => scrollTo(0, 600));
+  await expect.poll(place).toEqual({ top: 24, below: 4 });
+  expect(await page.locator('.study-sidebar').evaluate((element) => element.scrollHeight > element.clientHeight), 'the list is longer than its room').toBe(true);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(place).toEqual({ top: 24, below: 4 });
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(async () => (await place()).below).toBe(4);
+});
+
+test('beside a short text the list does not make the page longer while it scrolls', async ({ page }) => {
+  const [folder] = [...new Set(pages.map((each) => each.folder))].sort((a, b) => pages.filter((each) => each.folder === a).length - pages.filter((each) => each.folder === b).length);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(`study/${folder}/`);
+  await openStages(page);
+  const size = () => page.evaluate(() => ({ page: document.documentElement.scrollHeight, text: document.querySelector('.study-main')!.getBoundingClientRect().height }));
+  const before = await size();
+  expect(before.text, 'the text is shorter than the window').toBeLessThan(600);
+  for (let turn = 0; turn < 5; turn += 1) {
+    await page.evaluate(() => new Promise((done) => {
+      scrollTo(0, document.documentElement.scrollHeight);
+      requestAnimationFrame(() => requestAnimationFrame(done));
+    }));
+  }
+  expect(await size()).toEqual(before);
+});
+
+test('a closed stage with the current module in it is the current row, and its text stays in line with the other rows', async ({ page }) => {
+  for (const state of [{ width: 1280, text: 100 }, { width: 360, text: 100 }, { width: 320, text: 200 }] as FitState[]) {
+    await openAt(page, last.path, state);
+    if (state.width < 1280) await page.locator('details[data-study-nav] > summary').click();
+    const rows = () => page.locator('.study-nav-group > summary').evaluateAll((elements) => elements.map((element) => {
+      const name = document.createRange();
+      name.selectNodeContents(element.querySelector('.study-nav-stage-name')!);
+      const { borderInlineStartWidth, backgroundColor } = getComputedStyle(element);
+      return { current: !element.parentElement!.hasAttribute('open') && Boolean(element.parentElement!.querySelector('[aria-current]')),
+        marked: borderInlineStartWidth === '3px' && backgroundColor !== 'rgba(0, 0, 0, 0)', start: Math.round(name.getClientRects()[0].left) };
+    }));
+    const open = await rows();
+    expect(open.filter(({ current, marked }) => current || marked), 'no stage row while the module list shows').toEqual([]);
+    await page.locator('.study-nav-group[open] > summary').click();
+    const closed = await rows();
+    expect(closed.filter(({ marked }) => marked)).toHaveLength(1);
+    for (const row of closed) expect(row.marked).toBe(row.current);
+    expect(new Set([...open, ...closed].map(({ start }) => start)).size, `one text edge at ${state.width}px`).toBe(1);
+  }
+});
+
+test('the chevron of a stage row is level with the first line of its name', async ({ page }) => {
+  for (const state of [{ width: 1280, text: 100 }, { width: 320, text: 100 }] as FitState[]) {
+    await openAt(page, last.path, state);
+    if (state.width < 1280) await page.locator('details[data-study-nav] > summary').click();
+    const rows = await page.locator('.study-nav-group > summary').evaluateAll((elements) => elements.map((element) => {
+      const name = document.createRange();
+      name.selectNodeContents(element.querySelector('.study-nav-stage-name')!);
+      const lines = [...name.getClientRects()];
+      const chevron = element.querySelector('.chevron')!.getBoundingClientRect();
+      return { lines: lines.length, off: Math.abs((chevron.top + chevron.bottom) / 2 - (lines[0].top + lines[0].bottom) / 2) };
+    }));
+    expect(Math.max(...rows.map(({ lines }) => lines)), 'a name that wraps').toBeGreaterThan(1);
+    expect(Math.max(...rows.map(({ off }) => off)), `${state.width}px`).toBeLessThan(3);
+  }
+});
+
+test('no stage name breaks inside a word on a phone with 200% text', async ({ page }) => {
+  for (const width of [320, 360]) {
+    await openAt(page, last.path, { width, text: 200 });
+    await page.locator('details[data-study-nav] > summary').click();
+    const broken = await page.locator('.study-nav-stage-name').evaluateAll((names) => names.flatMap((name) => [...name.textContent!.matchAll(/\p{L}{2,}/gu)].filter(({ 0: word, index }) => {
+      const range = document.createRange();
+      range.setStart(name.firstChild!, index);
+      range.setEnd(name.firstChild!, index + word.length);
+      return range.getClientRects().length > 1;
+    }).map(([word]) => word)));
+    expect(broken, `${width}px`).toEqual([]);
+  }
 });
 
 test.describe('without JavaScript', () => {

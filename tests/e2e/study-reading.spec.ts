@@ -90,13 +90,18 @@ test('a list whose items hold paragraphs and code keeps the same space between i
 test('in forced colors only the current module and page have a bar in the module list', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
   await page.goto(withAnswers[0].path);
-  const rows = await page.locator('.study-nav-links a, .study-nav-soon').evaluateAll((elements) => elements.map((element) => {
+  const bars = async () => (await page.locator('.study-nav-group > summary, .study-nav-links a, .study-nav-soon').evaluateAll((elements) => elements.map((element) => {
     const { borderInlineStartWidth, borderInlineStartColor, color } = getComputedStyle(element);
-    return { name: element.textContent!.trim(), current: element.hasAttribute('aria-current'), bar: borderInlineStartWidth !== '0px', seen: borderInlineStartColor === color };
-  }));
-  expect(rows.filter(({ current }) => current), 'the module and the page').toHaveLength(2);
-  expect(rows.filter(({ bar }) => bar).map(({ name }) => name)).toEqual(rows.filter(({ current }) => current).map(({ name }) => name));
-  expect(rows.filter(({ current, seen }) => current && !seen), 'bars in a color that is not the text color').toEqual([]);
+    return { name: element.textContent!.trim(), current: element.hasAttribute('aria-current'), bar: borderInlineStartWidth !== '0px', seen: borderInlineStartColor === color, shown: element.checkVisibility() };
+  }))).filter(({ bar, current }) => bar || current);
+  const open = await bars();
+  expect(open, 'the module and the page').toHaveLength(2);
+  for (const row of open) expect(row).toMatchObject({ bar: true, current: true, seen: true, shown: true });
+  // Closed, the stage they are in has the only bar there is to see.
+  const stage = page.locator('.study-nav-group[open] > summary');
+  const name = (await stage.textContent())!.trim();
+  await stage.click();
+  expect((await bars()).filter(({ shown }) => shown)).toEqual([{ name, current: false, bar: true, seen: true, shown: true }]);
 });
 
 /**

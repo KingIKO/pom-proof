@@ -54,3 +54,35 @@ Forced colours: the open tab keeps a Highlight bar and the marks differ by borde
 | Compare the HTML | Tab goes to the open tab, Compare, then the HTML, and each scrolls into view. | The same. |
 
 Nothing here has been tested with real users.
+
+## Study module list (beside the text on `/study/*` module and reading pages)
+
+- Primary action: go to another page or module of the course. The primary action of the page itself stays reading, so the list never takes the first screen on a phone.
+- Task: see where this page sits in the course and how much is read, then open another one.
+
+### State inventory
+
+| Component | Empty | Loading | Error | Success | Partial or long | Disabled |
+|---|---|---|---|---|---|---|
+| Stage row | "Coming soon" when none of its modules has a page; the number of pages when none is read | n/a, built with the page; the Read counts are set before DOMContentLoaded | Storage blocked: the number of pages | "3 of 12 read" | The name wraps, with the count and chevron on its first line; on a phone with enlarged text the count goes below the name | Never |
+| Stage row, closed, with the current module in it | n/a | n/a | n/a | Bar, tint and name in the current row's colors | As above | Never |
+| Module row | "Coming soon" in place of a link when it has no page | n/a | n/a | Link; the current one has the bar and lists its pages | The title wraps inside its own space | n/a |
+| Page row | n/a | n/a | Storage blocked: no Read mark | "Read" | Read goes below a title whose longest word cannot fit beside it | n/a |
+| List | n/a | n/a | Without scripts: the whole list, unscrolled | The current module and page on screen at load | Scrolls itself from 60rem, and keeps to the room it has in the window | n/a |
+
+Forced colors: the bar is a border, and only the current rows have one, so it is the one mark that stays.
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| Stages fold, and only the one being read is open at load | The current module and page are on screen at every laptop size wherever they are in the course (visibility of system status, Nielsen 1). |
+| Native `details` and `summary` | Keyboard, the expanded state and find in page work without a script, and so does the list itself. |
+| A stage that opens scrolls the list just far enough to show its modules, with its own row still in view | Opening one near the list's edge otherwise showed nothing new (Nielsen 1). The row stays, so the pointer and focus keep their place. |
+| The list grows into the room the page frees as it scrolls, up to the end of the text | A list sized for the title band left that space empty once the band had scrolled away. Past the end of the text it would be pushed up under the header and hide focused rows (WCAG 2.4.11). |
+| A closed stage with the current module in it looks like a current row | Folding the list keeps the answer to "where am I" (Nielsen 1), by a bar as well as color (WCAG 1.4.1). |
+| Stage names in normal case, bold, at the size of the links under them | The look is iko-palette's (2026-11-30). |
+| Below 60rem the list is one closed disclosure above the text, and its rows are 44px tall | On a phone the text comes first; 44px is the platform size for touch, above the 24px of WCAG 2.5.8. |
+| On a phone with enlarged text a stage's count goes below its name | Beside it, "Foundations" and "Automation" broke inside the word at 320px with 200% text (WCAG 1.4.4, 1.4.10). |
+
+Nothing here has been tested with real users.

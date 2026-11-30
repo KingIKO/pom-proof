@@ -20,7 +20,7 @@ const groups = stages.map((stage) => {
 });
 ---
 <div class="study-layout">
-  <div class="study-sidebar" data-study-sidebar>
+  <div class="study-sidebar">
     <details class="filter-disclosure study-nav-disclosure" open data-study-nav>
       <summary>
         <span>Modules<span class="muted">: {currentModule?.title}</span></span>
@@ -31,7 +31,7 @@ const groups = stages.map((stage) => {
           <details class="study-nav-group" open={open} data-study-stage={stage}>
             <summary>
               <span class="study-nav-stage">
-                <span class="section-label" id={`study-nav-stage-${stage}`}>{label}</span>
+                <span class="study-nav-stage-name" id={`study-nav-stage-${stage}`}>{label}</span>
                 {ids.length ? (
                   <span class="study-nav-note num" data-study-progress data-ids={ids.join(' ')} data-none={plural(ids.length, 'page')}>{plural(ids.length, 'page')}</span>
                 ) : <span class="study-nav-note">Coming soon</span>}
@@ -70,16 +70,25 @@ const groups = stages.map((stage) => {
     </details>
     {/* Runs as the parser reaches it, before the first paint. On a phone the module list starts closed,
         so it never draws open and then closes; the built HTML keeps it open for readers without scripts.
-        From 60rem the list keeps to the window below the title band and scrolls itself, so the current
+        From 60rem the list keeps to the room it has in the window and scrolls itself, so the current
         module and page are on screen at load at any window height. */}
     <script is:inline>
       {
         const sidebar = document.currentScript.parentElement;
         const modules = sidebar.querySelector('details');
         const wide = matchMedia('(min-width: 60rem)');
+        const edge = 4;
+        const box = () => sidebar.getBoundingClientRect();
+        // The room from the list's top to the end of the window, or of the text once that is on screen, where
+        // a longer list would be pushed up under the header. Beside a short text the list keeps the room it
+        // has at load, so it never makes the page longer while it scrolls.
         const fit = () => {
-          const top = sidebar.parentElement.getBoundingClientRect().top + scrollY;
-          sidebar.style.setProperty('--study-nav-top', `${Math.round(top)}px`);
+          if (!wide.matches) return;
+          const top = sidebar.parentElement.getBoundingClientRect().top - edge;
+          const end = sidebar.nextElementSibling?.getBoundingClientRect().bottom ?? innerHeight;
+          const now = Math.min(innerHeight, end) - Math.max(top, parseFloat(getComputedStyle(sidebar).top));
+          const room = `${Math.round(Math.max(now, innerHeight - top - scrollY))}px`;
+          if (sidebar.style.getPropertyValue('--study-nav-room') !== room) sidebar.style.setProperty('--study-nav-room', room);
         };
         // While the current row is below the box: its stage goes to the top, then its module, then the
         // list scrolls just far enough.
@@ -87,13 +96,21 @@ const groups = stages.map((stage) => {
           const rows = sidebar.querySelectorAll('.study-nav a[aria-current]');
           const last = rows[rows.length - 1];
           if (!last || !wide.matches) return;
-          const edge = 4;
-          const box = () => sidebar.getBoundingClientRect();
           const below = () => last.getBoundingClientRect().bottom + edge - box().bottom;
           for (const row of [last.closest('[data-study-stage]'), rows[0]]) {
             if (below() > 0) sidebar.scrollTop += row.getBoundingClientRect().top - edge - box().top;
           }
           if (below() > 0) sidebar.scrollTop += below();
+        };
+        // A stage the reader opens scrolls the list just far enough to show its modules, its own row still in
+        // view. The stage open at load never comes here: `toggle` can report that one too, and it stays as it is.
+        const reveal = (changes) => {
+          for (const { target } of changes) {
+            if (!target.open || !target.matches('[data-study-stage]') || !wide.matches) continue;
+            const stage = target.getBoundingClientRect();
+            const far = Math.min(stage.bottom + edge - box().bottom, stage.top - edge - box().top);
+            if (far > 0) sidebar.scrollTop += far;
+          }
         };
         const sync = () => {
           modules.open = wide.matches;
@@ -108,6 +125,8 @@ const groups = stages.map((stage) => {
         sync();
         wide.addEventListener('change', sync);
         addEventListener('resize', fit);
+        addEventListener('scroll', fit, { passive: true });
+        new MutationObserver(reveal).observe(modules, { attributeFilter: ['open'], subtree: true });
         addEventListener('DOMContentLoaded', settle);
         document.fonts.ready.then(settle);
       }
