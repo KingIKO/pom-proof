@@ -3,7 +3,7 @@ title: Test independence and isolation
 module: automation-fundamentals
 order: 3
 level: core
-summary: An independent test runs on its own and in any order. Isolate browser state and server data so tests cannot change each other's results.
+summary: An independent test runs on its own and in any order. Isolate browser state and server data so tests cannot change each other’s results.
 minutes: 3
 prerequisites: [automation-fundamentals/test-anatomy]
 outcomes:
@@ -20,7 +20,7 @@ diagrams:
     type: blocks
     title: Separate contexts, one server database
     note: A fresh browser context leaves both orders in place.
-    description: The database box sits below both test boxes.
+    description: The server database is outside both browser contexts.
     tiers:
       - - { title: Test A, parts: [{ name: Browser context, items: [Cookies, Storage] }], linkTo: { label: uses, target: server-database } }
         - { title: Test B, parts: [{ name: Browser context, items: [Cookies, Storage] }], linkTo: { label: uses, target: server-database } }

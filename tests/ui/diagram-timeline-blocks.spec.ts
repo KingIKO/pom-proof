@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Page } from '@playwright/test';
-import { figures, scope, states } from '../fixtures/timeline-blocks/figures';
+import { figures, states } from '../fixtures/timeline-blocks/figures';
 import { drawingProblems } from '../support/diagram-drawing';
 import { expectNoViolations, figureOverflow, fitStates, sidewaysScroll, stateLabel, withScrollbars } from '../support/diagrams';
 import { fixtureSite } from '../support/fixture-site';
 import { root } from '../support/problems';
 
-// Timeline and blocks figures that no Study page has yet: the approved mockups' fixture scopes and
-// shared database, and what no mockup draws.
+// Timeline and blocks figures that no Study page has yet: a moment at the end of the scale, states over
+// three rows with the strong one first, and the arrow between boxes in one row.
 
 const test = fixtureSite('timeline-blocks');
 test.use(withScrollbars);
@@ -38,22 +38,6 @@ for (const state of fitStates) {
   });
 }
 
-test('the fixture scopes say the worker and tests of every bar', async ({ page, open }) => {
-  await open(1280);
-  const figure = figureOf(page, 'scope');
-  await expect(figure.getByRole('list')).toHaveCount(1);
-  // The lane has no name of its own, so the figure's title names its list.
-  const rows = figure.getByRole('list', { name: scope.title, exact: true }).getByRole('listitem');
-  expect(tidy(await rows.allTextContents())).toEqual([
-    'Test or function in pytest, Worker 1, Test 1 only, Worker 1, Test 2 only, Worker 2, Test 3 only, Worker 2, Test 4 only',
-    'Worker Playwright, Worker 1, from Test 1 to Test 2, Worker 2, from Test 3 to Test 4',
-    'Session pytest with xdist, Worker 1, from Test 1 to Test 2, Worker 2, from Test 3 to Test 4',
-  ]);
-  // The heads are drawn for the eye: every bar already says its worker and tests.
-  await expect(figure.locator('.dg-time-heads')).toHaveAttribute('aria-hidden', 'true');
-  await expect(figure.getByText('Time →')).toHaveCount(0);
-});
-
 test('a moment at the end of the scale is said as the end of the bar that reaches it', async ({ page, open }) => {
   await open(1280);
   const rows = figureOf(page, 'match').getByRole('listitem');
@@ -70,19 +54,6 @@ test('a timeline with states says its states in order and what each row reads', 
     expect(await rows.evaluateAll((items) => items.map((item) => [...item.querySelectorAll('.dg-read > *')]
       .filter((part) => getComputedStyle(part).display !== 'none').map((part) => part.textContent)))).toEqual([['Reads until Ready shows'], ['Pauses, then reads once'], [text === 100 ? 'Reads once.' : 'Reads once']]);
   }
-});
-
-test('the shared database says each box, its parts and its link', async ({ page, open }) => {
-  await open(1280);
-  const figure = figureOf(page, 'database');
-  expect(tidy(await figure.locator('.dg-box-title').allTextContents())).toEqual(['Test A, saves to Server database', 'Test B, saves to Server database', 'Server database']);
-  expect(tidy(await figure.locator('.dg-part > span').allTextContents())).toEqual(['Browser context', 'Browser context', 'Order for Test A', 'Order for Test B']);
-  expect(tidy(await figure.locator('.dg-part-items > li').allTextContents())).toEqual(['Cookies', 'Storage', 'Cookies', 'Storage']);
-  // Containment is in the markup: each box is a list item that holds the list of its parts.
-  const boxes = await figure.locator('.dg-box').evaluateAll((elements) => elements.map((element) => ({
-    role: element.tagName, parts: [...element.querySelectorAll('.dg-part')].every((part) => part.closest('ul')!.closest('li') === element),
-  })));
-  expect(boxes).toEqual(Array(3).fill({ role: 'LI', parts: true }));
 });
 
 test('the arrow row says each link once and draws its arrows for the eye only', async ({ page, open }) => {
@@ -109,36 +80,16 @@ test('with 200% text on a phone, an arrow between stacked boxes points down', as
 });
 
 test('the checks report planted faults', async ({ page, open }) => {
-  for (const [width, css, message] of [
-    [1280, '.dg-time-group { translate: 40px; }', /scope: "Worker 1" is not over its columns/],
-    [1280, '.dg-time-head:not(.dg-time-group) { translate: 10px; }', /scope: tick 1 is not over its column/],
-    [320, '.dg-timeline { --dg-scale: repeat(4, minmax(0, 1fr)) !important; }', /scope: a bar of "\w+" (?:starts|ends) -?\d+px off the scale/],
-    [1280, '.dg-arrow-across { translate: 0 300px; }', /pipeline: no arrow runs from "Build" to "Test"/],
-    [1280, '.dg-arrow-across { display: none; }', /pipeline: no arrow runs from "Build" to "Test"/],
-    [1280, '.dg-box[data-strong] .dg-part { background: none !important; }', /database: "Order for Test A" in "Server database" has the wrong emphasis/],
+  for (const [width, text, css, message] of [
+    [1280, 100, '.dg-arrow-across { translate: 0 300px; }', 'pipeline: no arrow runs from "Build" to "Test"'],
+    [1280, 100, '.dg-arrow-across { display: none; }', 'pipeline: no arrow runs from "Build" to "Test"'],
+    [320, 200, '.dg-arrow-across > :first-child { display: inline !important; } .dg-arrow-across > :last-child { display: none !important; }', 'pipeline: the arrow from "Build" points the wrong way'],
   ] as const) {
-    await open(width);
+    await open(width, { text });
     expect(await allProblems(page)).toEqual([]);
     await page.addStyleTag({ content: css });
-    expect((await allProblems(page)).join('\n'), css).toMatch(message);
+    expect((await allProblems(page)).join('\n'), css).toContain(message);
   }
-  await open(320, { text: 200 });
-  expect(await allProblems(page)).toEqual([]);
-  await page.addStyleTag({ content: '.dg-time-grid > .dg-time-group { grid-area: 1 / 1 !important; }' });
-  expect((await allProblems(page)).join('\n')).toMatch(/scope: the group heads share one line only from 8.5rem[\s\S]*"Worker 1" overlaps "Worker 2"/);
-  await open(320, { text: 200 });
-  await page.addStyleTag({ content: '.dg-arrow-across > :first-child { display: inline !important; } .dg-arrow-across > :last-child { display: none !important; }' });
-  expect((await allProblems(page)).join('\n')).toContain('pipeline: the arrow from "Build" points the wrong way');
-  await open(320, { text: 200 });
-  await page.addStyleTag({ content: '.dg-lane-rows > li { row-gap: 0 !important; }' });
-  expect((await allProblems(page)).join('\n')).toContain('scope: "Worker" stands 0px over its bars');
-  await open(320, { text: 200 });
-  await page.addStyleTag({ content: '.dg-lane-rows { gap: 4px !important; }' });
-  expect((await allProblems(page)).join('\n')).toContain('scope: "Worker" stands 4px over the next row');
-  await open(360, { text: 150 });
-  expect(await allProblems(page)).toEqual([]);
-  await page.addStyleTag({ content: '.dg-time-grid > .dg-time-group { grid-column-end: -1 !important; }' });
-  expect((await allProblems(page)).join('\n')).toContain('scope: the group heads share one line only from 8.5rem');
 });
 
 test('the fixture page checks its figures with the schema the site uses', () => {

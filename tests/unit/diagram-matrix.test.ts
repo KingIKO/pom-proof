@@ -1,20 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { diagramSchema, diagramsSchema } from '../../src/lib/diagram-schema';
-import { doubles, matrices, risk } from '../fixtures/diagrams/matrices';
+import { diagramSchema } from '../../src/lib/diagram-schema';
+import type { MatrixData } from '../support/diagram-drawing';
+import { studyFigure } from '../support/study';
 
 // A matrix whose data does not hold together fails the build: the collection schema rejects it.
 
-const problems = (figure: Record<string, unknown>) => {
+const risk = studyFigure<MatrixData>('risk');
+const doubles = studyFigure<MatrixData>('double-roles');
+const problems = (figure: object) => {
   const result = diagramSchema.safeParse(figure);
   return result.success ? '' : result.error.issues.map(({ path, message }) => `${path.join('.')} ${message}`.trim()).join('\n');
 };
 /** The entries with one row's cells replaced. */
-const cells = (figure: typeof risk | typeof doubles, head: string, words: string[]) =>
+const cells = (figure: MatrixData, head: string, words: string[]) =>
   ({ entries: figure.entries.map((entry) => (entry.head === head ? { head, cells: words } : entry)) });
 
 describe('the matrix schema', () => {
-  it('accepts both fixture figures, and a matrix with a description', () => {
-    expect(diagramsSchema.safeParse(matrices).success).toBe(true);
+  it('accepts the matrices on the Risk-based testing and Test doubles pages, and a matrix with a description', () => {
+    for (const figure of [risk, doubles]) expect(problems(figure)).toBe('');
     expect(problems({ ...risk, description: 'High likelihood and high impact give a high level.' })).toBe('');
   });
 
@@ -56,6 +59,10 @@ describe('the matrix schema', () => {
     ['a yes in lower case', cells(doubles, 'Spy', ['Can', 'yes', 'No', 'No']), 'write cell "yes" as "Yes"'],
     ['a no in capitals', cells(doubles, 'Spy', ['Can', 'Yes', 'NO', 'No']), 'write cell "NO" as "No"'],
     ['a qualified word the note leaves out', { note: 'Some of these overlap.' }, 'the note must say what "Can" means. It takes the tint of Yes, so it must mean a limited yes'],
+    ['a qualified word the note holds only in a contraction', { note: "It can't, or Can't, do this." }, 'the note must say what "Can" means'],
+    ['a qualified word the note holds only in a curly contraction', { note: 'Can’t means it never does this.' }, 'the note must say what "Can" means'],
+    ['a qualified word the note holds only in a longer word', { note: 'Cannot means it never does this.' }, 'the note must say what "Can" means'],
+    ['a qualified word the note writes in lower case', { note: 'It can do this, but need not.' }, 'the note must say what "Can" means'],
     ['a qualified word with no note', { note: undefined }, 'the note must say what "Can" means'],
     ['a qualified answer of two words', { note: 'Can be means it may do this.', entries: doubles.entries.map(({ head, cells: words }) => ({ head, cells: words.map((word) => (word === 'Can' ? 'Can be' : word)) })) }, 'cell "Can be" must be one word'],
     ['an axis name', { columnAxis: 'Question' }, 'an answers matrix has no axis names and no placed items'],

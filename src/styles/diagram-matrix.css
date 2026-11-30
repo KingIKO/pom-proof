@@ -11,7 +11,7 @@
 }
 .dg-matrix :is(th, td) { padding: var(--space-8); border: 0; font-size: var(--type-14); line-height: 1.3; }
 .dg-matrix th { color: var(--text2); font-size: var(--type-13); font-weight: var(--weight-medium); }
-.dg-matrix thead th { text-align: center; vertical-align: bottom; }
+.dg-matrix thead th { text-align: center; text-wrap: balance; vertical-align: bottom; }
 .dg-matrix-heads { inline-size: 5.5rem; }
 .dg-matrix tbody td { background: var(--dg-low); }
 

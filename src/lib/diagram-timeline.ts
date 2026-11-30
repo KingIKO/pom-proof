@@ -1,5 +1,5 @@
 import { z } from 'astro/zod';
-import { base, description } from './diagram-base';
+import { base, description, repeated } from './diagram-base';
 import { textSchema } from './problem-schema';
 
 /**
@@ -29,8 +29,6 @@ const shape = z.strictObject({
   states: z.strictObject({ name: textSchema, labels: z.array(textSchema).length(3) }).optional(),
   /** Heads over ranges of ticks, in order and covering them. They run at the same time, so a gap keeps their bars apart. */
   groups: z.array(z.strictObject({ label: textSchema, ...range })).min(2).optional(),
-  /** Says in the data that the groups run at the same time, which groups always do. */
-  parallel: z.literal(true).optional(),
   lanes: z.array(z.strictObject({
     name: textSchema.optional(),
     /** A moment, drawn as a line through every row of the lane. */
@@ -67,12 +65,15 @@ export const isShort = ({ from, to }: Span) => to - from === 1;
 function stateProblems({ groups, lanes, states }: Timeline): Array<{ message: string; path: Path }> {
   const found: Array<{ message: string; path: Path }> = [];
   const add = (path: Path, message: string) => found.push({ message, path });
-  const [, second] = states!.labels;
+  const { labels } = states!;
+  const [, second] = labels;
+  for (const label of repeated(labels)) add(['states', 'labels'], `the state "${label}" is listed twice`);
   if (groups) add(['groups'], 'a timeline with states has no groups');
   if (lanes.length > 1) add(['lanes'], 'a timeline with states has one lane');
   lanes.forEach(({ name, mark, entries }, laneIndex) => {
     const lane: Path = ['lanes', laneIndex];
     if (name || mark) add(lane, 'a lane under states has no name and no mark');
+    if (entries.length < 2) add([...lane, 'entries'], 'a timeline with states compares two rows or more');
     entries.forEach(({ name: row, detail, spans, outcome, words, result }, entryIndex) => {
       const path = [...lane, 'entries', entryIndex];
       if (detail) add([...path, 'detail'], `"${row}" has a second line, which a timeline with states does not draw`);
@@ -86,7 +87,7 @@ function stateProblems({ groups, lanes, states }: Timeline): Array<{ message: st
 
 /** Data that would draw a wrong picture: each message names the part and the fix. */
 function problems(timeline: Timeline): Array<{ message: string; path: Path }> {
-  const { steps, ticks, states, groups = [], parallel, lanes } = timeline;
+  const { steps, ticks, states, groups = [], lanes } = timeline;
   const found: Array<{ message: string; path: Path }> = states ? stateProblems(timeline) : [];
   const add = (path: Path, message: string) => found.push({ message, path });
   const scales = [steps, ticks, states].filter((scale) => scale !== undefined).length;
@@ -109,7 +110,6 @@ function problems(timeline: Timeline): Array<{ message: string; path: Path }> {
   });
   const covered = groups.at(-1)?.to ?? end;
   if (covered < end) add(['groups'], `the groups stop at ${covered}. They cover the scale, so end the last one at ${end}`);
-  if (parallel && !groups.length) add(['parallel'], 'only groups run in parallel, and this timeline has none');
 
   lanes.forEach(({ name, mark, entries }, laneIndex) => {
     const lane: Path = ['lanes', laneIndex];

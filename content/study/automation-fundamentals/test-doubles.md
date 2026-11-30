@@ -20,7 +20,7 @@ diagrams:
     type: matrix
     kind: answers
     title: What each test double does
-    note: Can marks what Meszaros's table calls optional. Fowler treats a spy as a kind of stub, so his answer for a spy would be Yes.
+    note: Can means it may do this, but need not.
     columns: [Returns prepared answers, Stores calls for the test, Checks expected calls, Is a simpler working version]
     entries:
       - { head: Dummy, cells: [No, No, No, No] }
@@ -58,19 +58,19 @@ sources:
   - { label: "Playwright: Mock APIs", url: "https://playwright.dev/docs/mock", type: primary }
   - { label: "Playwright: Best practices", url: "https://playwright.dev/docs/best-practices", type: primary }
   - { label: "Martin Fowler: Test Double", url: "https://martinfowler.com/bliki/TestDouble.html", type: practitioner }
-  - { label: "Martin Fowler: Mocks Aren't Stubs", url: "https://martinfowler.com/articles/mocksArentStubs.html", type: practitioner }
-  - { label: "Google Testing Blog: Don't overuse mocks", url: "https://testing.googleblog.com/2013/05/testing-on-toilet-dont-overuse-mocks.html", type: practitioner }
+  - { label: "Martin Fowler: Mocks Aren’t Stubs", url: "https://martinfowler.com/articles/mocksArentStubs.html", type: practitioner }
+  - { label: "Google Testing Blog: Don’t overuse mocks", url: "https://testing.googleblog.com/2013/05/testing-on-toilet-dont-overuse-mocks.html", type: practitioner }
   - { label: "Software Engineering at Google: Test doubles", url: "https://abseil.io/resources/swe-book/html/ch13.html", type: practitioner }
 expertsDisagree:
   - question: Should a test use real dependencies or mocks?
     note: Decide what the test has to prove and what it can afford to run.
     positions:
-      - view: Google prefers realism over isolation. Fowler's classical school also uses real dependencies when practical and often checks the resulting state.
+      - view: Google prefers realism over isolation. Fowler’s classical school also uses real dependencies when practical and often checks the resulting state.
         holdsWhen: The real dependency is fast and reliable enough, and seeing it run makes the result more useful.
         source:
           - https://abseil.io/resources/swe-book/html/ch13.html
           - https://martinfowler.com/articles/mocksArentStubs.html
-      - view: Fowler's mockist school uses mocks for dependencies with meaningful behaviour and checks which calls they receive.
+      - view: Fowler’s mockist school uses mocks for dependencies with meaningful behaviour and checks which calls they receive.
         holdsWhen: The call to another component is part of the behaviour you need to verify, or you need to isolate the unit.
         source: https://martinfowler.com/articles/mocksArentStubs.html
 ---
@@ -80,17 +80,19 @@ A dependency is something the code uses to do its work, such as a rate service t
 
 ## How it works
 
-Pass the replacement where the code would normally get the real dependency. Gerard Meszaros names five kinds of test double. He says the dummy is not really one, while Martin Fowler counts it. Pick the replacement based on what the test needs.
+Pass the replacement where the code would normally get the real dependency. Gerard Meszaros lists five kinds of test double. He says the dummy is not really one, while Martin Fowler counts it. Pick the replacement based on what the test needs.
 
 - Dummy: fill a required argument that the code never uses in this test.
-- Stub: have it return a prepared answer, such as a shipping price of five dollars.
-- Spy: have it store calls to the rate service, then inspect them after checkout.
-- Mock: have it check expected calls. Before checkout, tell it which postcode the code must send.
-- Fake: use a simpler working version of the rate store that keeps prices in memory.
+- Stub: prepare an answer, such as a shipping price of five dollars.
+- Spy: after checkout, inspect the stored calls to the rate service.
+- Mock: before checkout, tell it which postcode to expect in the call.
+- Fake: use a version of the rate store that keeps prices in memory.
 
 ```diagram
 double-roles
 ```
+
+Meszaros's table says optional where the grid above says Can. Fowler treats a spy as a kind of stub, so for him a spy returns prepared answers.
 
 You can also replace a network response. In Playwright, register the route before the browser sends the request. The browser gets the reply you supply instead of hitting the real service. Playwright calls this network mocking. If all the route does is return a fixed reply, it serves as a stub.
 

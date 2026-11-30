@@ -146,12 +146,12 @@ expertsDisagree:
   - question: Should a page object contain assertions?
     note: We found no study that compares the two styles. The one study Fowler cites, from 2013, compared a suite with page objects against one without them.
     positions:
-      - view: "No, as a rule. Selenium's guide says a page object should never make assertions, apart from checking that the right page loaded. Its summary puts it as \"generally\". Fowler also prefers none, but he allows checks of what must always be true on a page. For checks that repeat, he suggests shared assertion helpers."
+      - view: "No, as a rule. Selenium’s guide says a page object should never make assertions, apart from checking that the right page loaded. Its summary puts it as “generally”. Fowler also prefers none, but he allows checks of what must always be true on a page. For checks that repeat, he suggests shared assertion helpers."
         holdsWhen: You want every check in the test itself, and page objects that tests with different expected results can share.
         source:
           - https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/
           - https://martinfowler.com/bliki/PageObject.html
-      - view: "Yes, for checks the screen owns. Fowler records reasons its supporters give: less repeated assertion code and clearer failure messages. Playwright's guide calls `expect` in a page object method to confirm a navigation finished."
+      - view: "Yes, for checks the screen owns. Fowler records reasons its supporters give: less repeated assertion code and clearer failure messages. Playwright’s guide calls `expect` in a page object method to confirm a navigation finished."
         holdsWhen: Many tests repeat the same check, and the team prefers one named method over the same lines in each test.
         source:
           - https://martinfowler.com/bliki/PageObject.html

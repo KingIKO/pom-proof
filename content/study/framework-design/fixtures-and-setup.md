@@ -21,22 +21,17 @@ diagrams:
   - id: fixture-lifetimes
     type: timeline
     title: Scope sets how long a fixture lives
-    note: Each bar is one copy, from setup to teardown. The Playwright worker bars show what happens when no test fails.
-    description: A gap separates the two workers' columns.
+    note: Each bar is one copy, from setup to teardown. No test fails here.
+    description: A gap separates the two workers, which run at the same time.
     ticks: { name: Test, labels: ['1', '2', '3', '4'] }
     groups:
       - { label: Worker 1, from: 0, to: 2 }
       - { label: Worker 2, from: 2, to: 4 }
-    parallel: true
     lanes:
-      - name: Playwright
-        entries:
-          - { name: Test, spans: [{ from: 0, to: 1 }, { from: 1, to: 2 }, { from: 2, to: 3 }, { from: 3, to: 4 }] }
-          - { name: Worker, spans: [{ from: 0, to: 2 }, { from: 2, to: 4 }] }
-      - name: pytest-xdist
-        entries:
-          - { name: Function, spans: [{ from: 0, to: 1 }, { from: 1, to: 2 }, { from: 2, to: 3 }, { from: 3, to: 4 }] }
-          - { name: Session, spans: [{ from: 0, to: 2 }, { from: 2, to: 4 }] }
+      - entries:
+          - { name: Test, detail: or function, spans: [{ from: 0, to: 1 }, { from: 1, to: 2 }, { from: 2, to: 3 }, { from: 3, to: 4 }] }
+          - { name: Worker, detail: Playwright, spans: [{ from: 0, to: 2 }, { from: 2, to: 4 }] }
+          - { name: Session, detail: pytest-xdist, spans: [{ from: 0, to: 2 }, { from: 2, to: 4 }] }
 examples:
   - title: Open a fresh browser resource and close it after the test
     variants:
@@ -146,7 +141,7 @@ Scope means how long a fixture lives. The default scopes, test in Playwright and
 
 In pytest, define a fixture in `conftest.py` to share it with nearby test files. Set `scope="session"` to keep it until the test run ends. Without workers, pytest usually creates it once, when a test first requests it.
 
-The pytest-xdist plugin adds workers, and each sets up its own session copy. Here, two workers run at the same time. Every test requests a fixture of each scope shown.
+The pytest-xdist plugin adds workers, and each sets up its own session copy. Here, two workers run at the same time. Each test uses every scope shown for its tool.
 
 ```diagram
 fixture-lifetimes

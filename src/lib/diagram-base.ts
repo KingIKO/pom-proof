@@ -10,3 +10,6 @@ export const base = {
 
 /** Visually hidden text that says in words what position, width or length shows. */
 export const description = z.union([textSchema, z.array(textSchema).min(1)]);
+
+/** The words a list holds more than once. */
+export const repeated = (words: string[]) => [...new Set(words.filter((word, index) => words.indexOf(word) !== index))];

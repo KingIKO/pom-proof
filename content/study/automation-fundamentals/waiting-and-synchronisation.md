@@ -8,7 +8,7 @@ minutes: 2
 prerequisites: [automation-fundamentals/locator-strategy]
 outcomes:
   - Choose what to wait for before an action and after it.
-  - Explain how Playwright's automatic checks differ from Selenium's explicit waits.
+  - Explain how Playwright’s automatic checks differ from Selenium’s explicit waits.
 useWhen:
   - The next step needs something that may still be loading.
 avoidWhen:

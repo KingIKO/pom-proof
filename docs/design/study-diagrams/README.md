@@ -48,7 +48,7 @@ Timeline, blocks and yes/no matrix, checked the same day on the three `b2-<kind>
 - Reflow: nothing spills or scrolls at 1280, 360 or 320 px, with or without the text-spacing overrides.
 - The page object figure works as HTML blocks; it does not need SVG.
 
-The test-doubles answers, the pytest-xdist session lane in the fixtures figure, the four test-doubles questions and the three tests in the page object figure are placeholders or examples for the writer to source or confirm.
+Sourced since, in `.notes/study/diagram-sourced-facts.md`: the test-doubles answers and questions, which follow Meszaros, and the pytest-xdist session row in the fixtures figure. The three tests in the page object figure are an example, and its note says so.
 
 Layer stack width limits and test levels, checked the same day:
 

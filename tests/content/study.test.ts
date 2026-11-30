@@ -1,13 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { risk } from '../fixtures/diagrams/matrices';
 import { kindProblems } from '../support/diagram-rules';
 import { normalizeProse, scanProse, sentencesOf } from '../support/plain-language';
 import { discoverProblems, root } from '../support/problems';
 import { discoverQuestions, questionTopics } from '../support/questions';
 import {
-  discoverStudyModules, discoverStudyPages, plannedPages, readTopicMap, topicMapUrls,
+  discoverStudyModules, discoverStudyPages, plannedPages, readTopicMap, studyFigure, topicMapUrls,
   type DiscoveredStudyModule, type DiscoveredStudyPage, type TopicMap, type TopicMapConcept,
 } from '../support/study';
 
@@ -604,6 +603,7 @@ describe('the Study checks catch planted mistakes', () => {
   describe('diagrams', () => {
     const shapes = pages.find(({ id }) => id === 'testing-foundations/test-shapes');
     const marker = '```diagram\ntest-shapes\n```';
+    const risk = studyFigure('risk');
     const figure = () => (shapes!.frontmatter.diagrams as Array<Record<string, unknown>>)[0];
     const withFigure = (changes: Record<string, unknown>) => ({ diagrams: [{ ...figure(), ...changes }] });
     /** The test shapes page with fields replaced; a field set to undefined is removed. */

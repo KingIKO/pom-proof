@@ -19,15 +19,15 @@ diagrams:
   - id: levels
     type: levels
     title: What each test level tests
-    note: Size shows how much is under test.
+    note: Above the line, size shows how much takes part.
     description: Each of the first four drawings is bigger than the one before. Acceptance stands apart, under a line.
     app: { title: Book a visit, first: 12 June, second: { label: Price, value: $40 }, button: Book }
     other: { title: Email, message: Visit booked }
     entries:
       - { name: Component, words: one part on its own, shows: The price field. }
-      - { name: Component integration, words: how two parts connect, shows: The date field joined to the price field. }
+      - { name: Component integration, words: how parts work together, shows: 'The date field, with an arrow to the price field.' }
       - { name: System, words: the whole app, shows: 'The Book a visit form, with the date field, the price field and the Book button.' }
-      - { name: System integration, words: how two systems connect, shows: The Book a visit form joined to an email that says Visit booked. }
+      - { name: System integration, words: how two systems connect, shows: 'The Book a visit form, with an arrow to its email provider, shown as an email that says Visit booked.' }
     apart: { name: Acceptance, words: whether it meets user needs, person: Reception staff, question: 'Can I manage a full day’s schedule?' }
 sources:
   - { label: "ISTQB: Foundation Level syllabus, section 2.2", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
@@ -42,7 +42,7 @@ A test level groups checks by what they target and why. A test type describes wh
 
 ## How it works
 
-ISTQB, the International Software Testing Qualifications Board, describes five levels, and none contains another. A booking app gives each level a different target.
+ISTQB, the International Software Testing Qualifications Board, describes five levels. A booking app gives each level a different target. ISTQB keeps the levels distinct, so a bigger drawing does not include a smaller one's checks.
 
 ```diagram
 levels
@@ -50,11 +50,11 @@ levels
 
 One check at each level:
 
-1. Component, also called unit: the price comes out right.
+1. Component, also called unit: the price is correct.
 2. Component integration: inside the same system, the price changes with the date.
 3. System: a customer can make a booking and see it in their account.
 4. System integration: the booking app can send a request to its email provider.
-5. Acceptance: the product meets the needs that decide if it's ready to use.
+5. Acceptance: reception staff can manage a full day's schedule, one of the needs that decide if the product is ready to use.
 
 ISTQB covers four types. A functional check asks whether a booking succeeds. A non-functional check asks how well it works, for example how long confirmation takes. A black-box check takes its cases from the rules users see or other specifications. A white-box check takes its cases from the internals, for example by exercising both paths of a code decision.
 

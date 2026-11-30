@@ -21,7 +21,7 @@ diagrams:
     type: matrix
     kind: levels
     title: Likelihood and impact set the risk level
-    note: Example ratings and mapping. Each team sets its own.
+    note: Example ratings and risk levels. A team can choose its own.
     columnAxis: Impact
     rowAxis: Likelihood
     columns: [Low, Medium, High]
@@ -44,7 +44,7 @@ Risk-based testing uses risks, events that could cause harm, to decide what to c
 
 Start with what changed. Ask the team how it could fail and who would be affected. Estimate each risk using what you know, such as past incidents and how often users take that path. Simple ratings can be enough if you write down the reasons.
 
-Combine the ratings in a matrix, the grid below. The cell where the ratings meet gives the risk level. Run checks for the highest risks first. As example ratings, a double charge has medium likelihood and high impact, and a wrong receipt layout has medium likelihood and low impact.
+Combine the ratings in a matrix, the grid below. The cell where the ratings meet gives the risk level. Run checks for the highest risks first. In this example, a double charge rates medium for likelihood and high for impact. A wrong receipt layout rates medium and low.
 
 ```diagram
 risk

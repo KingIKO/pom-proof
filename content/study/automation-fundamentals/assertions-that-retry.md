@@ -45,12 +45,12 @@ diagrams:
   - id: retry
     type: timeline
     title: Reading again sees the change
-    note: Both check for Order saved. The top row is what the page shows.
+    note: Both check the status text for Order saved. Lengths are not measured.
     description: The retrying assertion starts at the same point as the one-time assertion. It ends after the status text changes to Order saved.
     states: { name: Status text, labels: [Draft, Saving, Order saved] }
     lanes:
       - entries:
-          - { name: One-time assertion, spans: [{ from: 1, to: 2 }], words: 'Reads once, during Saving', outcome: No match, result: fails }
+          - { name: One-time assertion, spans: [{ from: 1, to: 2 }], words: 'One read, during Saving', outcome: No match, result: fails }
           - { name: Retrying assertion, spans: [{ from: 1, to: 3 }], strong: true, words: Reads again and again, outcome: Match, result: passes }
 sources:
   - { label: "Playwright: Assertions", url: "https://playwright.dev/docs/test-assertions", type: primary }
