@@ -1,7 +1,7 @@
 ---
 title: Testing LLM features
 module: ai-assisted-testing
-order: 4
+order: 7
 level: extended
 summary: When the model is part of the product, run the same tasks more than once. Grade the result and check what the system actually did.
 minutes: 2
@@ -33,6 +33,8 @@ whatChanged:
 Using AI in testing means a model helps with the work, such as drafting cases. Testing an AI feature means the product itself depends on a large language model, or LLM. The same input can then produce different answers or actions. An evaluation, or eval, measures how often the feature meets your criteria.
 
 ## How it works
+
+Suppose you are testing a booking assistant.
 
 1. Build a dataset: tasks and their success criteria. Include tasks that the feature must refuse.
 2. Run each task several times. Anthropic's guide calls each run a trial. Start each trial with the same clean test data.

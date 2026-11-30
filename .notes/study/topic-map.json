@@ -1055,7 +1055,7 @@
       ]
     },
     {
-      "id": "m10-c4", "slug": "testing-llm-features", "module": "AI-assisted testing", "order": 4, "level": "extended",
+      "id": "m10-c4", "slug": "testing-llm-features", "module": "AI-assisted testing", "order": 7, "level": "extended",
       "concept": "Testing LLM features",
       "definition": "Testing a product feature built on a large language model, where output varies and new risks apply.",
       "practice": "Use the OWASP Top 10 for LLM Applications (2026) as the risk list: LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM03 Excessive Agency, LLM08 Hidden Context Exposure and others. Test with hostile inputs, check what the feature is allowed to do, and assert on properties of the output instead of exact text.",
@@ -1069,7 +1069,7 @@
       ]
     },
     {
-      "id": "m10-c5", "slug": "agent-instructions-and-skills", "module": "AI-assisted testing", "order": 5, "level": "extended",
+      "id": "m10-c5", "slug": "agent-instructions-and-skills", "module": "AI-assisted testing", "order": 4, "level": "extended",
       "concept": "Agent instructions and skills",
       "definition": "An instruction file gives the agent context at the start of a session. A skill supplies a procedure on demand. Use separate controls to enforce rules.",
       "practice": "Put short rules that can be checked in the instruction file, such as role locators only. Put long procedures in skills, because the file is loaded every session and costs tokens. Put any rule that must always hold outside the model, in a hook, a permission rule or a scanner. An edit hook does not cover shell commands, so check the final change too. An agent definition is a set of instructions plus the tools it may use.",
@@ -1087,7 +1087,7 @@
       ]
     },
     {
-      "id": "m10-c6", "slug": "workflows-agents-and-guardrails", "module": "AI-assisted testing", "order": 6, "level": "extended",
+      "id": "m10-c6", "slug": "workflows-agents-and-guardrails", "module": "AI-assisted testing", "order": 5, "level": "extended",
       "concept": "Workflows, agents and guardrails",
       "definition": "In a workflow the code sets the steps, in an agent the model sets them, and guardrails are limits set outside the model.",
       "practice": "Start with the simplest design, which may be no agent. Use a workflow when the path is known, such as fetch a ticket, draft a test, run it and report. Use an agent when the path cannot be written down, such as investigating an unknown failure. Limit the tools, the permissions, the approvals and the number of loops. Tokens grow with context, so load only what the task needs and cap usage.",
@@ -1103,7 +1103,7 @@
       ]
     },
     {
-      "id": "m10-c7", "slug": "tracker-api-helpers", "module": "AI-assisted testing", "order": 7, "level": "extended",
+      "id": "m10-c7", "slug": "tracker-api-helpers", "module": "AI-assisted testing", "order": 6, "level": "extended",
       "concept": "API helpers for issue and test trackers",
       "definition": "A tracker helper is one module that wraps a tracker's API, so sign-in, logging and error handling sit in one place.",
       "practice": "Split the work into four jobs: connect, read, act and update. The test runner does the act, and the helper does the rest. In Jira Cloud, edit fields and change status with separate calls. The allowed status changes depend on the current status. TestRail uses `POST` for writes and `GET` for reads. Microsoft says every Azure DevOps request should include `api-version`. For simple Jira scripts that use basic authentication, plan to replace the API token before it expires.",

@@ -37,7 +37,14 @@ Settle the rules before you ask for tests:
 
 Claude Code's Plan mode lets the agent explore and propose changes without editing source. Review the plan before you approve edits.
 
-Run `npx playwright init-agents --loop=claude` to add the three definitions for Claude Code. Check each handoff:
+Run this command to add the three definitions for Claude Code:
+
+```bash
+npx playwright init-agents \
+  --loop=claude
+```
+
+Check each handoff:
 
 1. The planner takes a request and a seed test, a small test that sets up the app and shows the suite's conventions. It explores the app and writes a Markdown plan, a text file with cases and expected results. Check it against the rules.
 2. The generator turns the plan into runnable tests. It tries the steps in the app to check locators, which find elements, and assertions, which check results. The draft can still contain errors. Match each expected result to an assertion.

@@ -1,7 +1,7 @@
 ---
 title: Agent instructions and skills
 module: ai-assisted-testing
-order: 5
+order: 4
 level: extended
 summary: Give an agent short project rules and load longer procedures when needed. Use checks outside the model for rules it must follow.
 minutes: 2
@@ -33,7 +33,7 @@ An instruction file gives a coding agent rules you would otherwise repeat in eac
 
 ## How it works
 
-Keep each rule short and checkable. A checkout suite's file might say:
+Keep each rule short and checkable. The project's `CLAUDE.md` might say:
 
 ```md
 - Run `npx playwright test checkout`.
@@ -44,16 +44,21 @@ Keep each rule short and checkable. A checkout suite's file might say:
 
 A skill holds a procedure, such as reviewing a failed checkout test. Call it by name or let Claude choose it from its description. The full instructions load when the skill runs, unless a subagent preloads them.
 
-An agent definition sets a role's instructions and tools. Claude Code has built-in subagents, which work with their own messages and tools. Its docs suggest making your own when you repeat the same instructions for a role. This reviewer has no edit tool:
+An agent definition sets a role's instructions and tools. Claude Code has built-in subagents, which work with their own messages and tools. Its docs suggest making your own when you repeat the same instructions for a role.
 
-```md
+For a reviewer with no edit tool, create `test-reviewer.md` in the project's `.claude/agents/` directory. Start with this front matter, the settings at the top of the file:
+
+```yaml
 ---
 name: test-reviewer
 description: Reviews changed tests.
 tools: Read, Grep, Glob
 ---
-List each locator not based on a role.
 ```
+
+Below those settings, give the reviewer its instruction:
+
+> List each locator not based on a role.
 
 ## Why it helps
 

@@ -1,7 +1,7 @@
 ---
 title: Workflows, agents and guardrails
 module: ai-assisted-testing
-order: 6
+order: 5
 level: extended
 summary: Use a workflow for steps you can write down in advance. Give a model control of the next step only when the task needs it.
 minutes: 3
@@ -39,7 +39,6 @@ sources:
 whatChanged:
   checked: 2026-11-30
   items:
-    - Claude Code checks deny rules first, then ask rules, then allow rules.
     - OWASP's 2026 list asks for step limits and a cost ceiling on each agent run.
     - Anthropic's article dates from December 2024, and a note on it says much of the tooling has changed.
 ---
@@ -49,7 +48,12 @@ Teams use the word agent in different ways. In Anthropic's terms, a workflow fol
 
 ## How it works
 
-For a known ticket process, have code read the ticket, call a model once to draft a test, check the draft, run it and report. For an unfamiliar failure, let an agent choose what to read first: the test, its log or the browser trace, a record of the run. What it learns can change what it does next.
+| Task | Who picks the next step? |
+| --- | --- |
+| Workflow: test a known ticket | Code sets the steps. |
+| Agent: investigate a new failure | The model follows the clues. |
+
+For the ticket, code reads it, calls a model once to draft a test, checks the draft, runs it and reports. To investigate a failure, the model chooses what to read first: the test, its log or the browser trace, a record of the run. What it learns can change what it does next.
 
 OWASP gives three reasons an agent can do too much:
 
@@ -57,7 +61,9 @@ OWASP gives three reasons an agent can do too much:
 - Too much permission: use a test account that cannot read secrets.
 - Too much autonomy: ask a person to approve edits to shared test files.
 
-Set the maximum number of attempts in code. In the example, Claude Code's file tools ask before shared test edits, deny edits to `.github` files and deny reads of `.env`. An allowed script with filesystem access can still open those files. Use a sandbox, an isolated environment, to enforce file access. Test what is allowed, blocked or sent for approval.
+Set the maximum number of attempts in code. Claude Code checks deny rules first, then ask rules, then allow rules. In the example, its file tools ask before shared test edits, deny edits to `.github` files and deny reads of `.env`.
+
+An allowed script with filesystem access can still open those files. Use a sandbox, an isolated environment, to enforce file access. Test what is allowed, blocked or sent for approval.
 
 ## Why it helps
 

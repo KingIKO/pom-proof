@@ -1,7 +1,7 @@
 ---
 title: API helpers for issue and test trackers
 module: ai-assisted-testing
-order: 7
+order: 6
 level: extended
 summary: A helper keeps tracker requests in one place. The test workflow reads a ticket, runs a check and sends the result back.
 minutes: 3
@@ -15,24 +15,23 @@ useWhen:
   - A test runner or agent needs to exchange information with a tracker.
 avoidWhen:
   - The integration assumes that every tracker accepts the same requests.
-questionTopics: [api]
 examples:
   - title: Change the status of a Jira Cloud issue
     variants:
       - lang: http
         label: HTTP
         code: |
-          # List allowed transitions.
+          ### List allowed transitions.
           GET /rest/api/3/issue/SHOP-42/transitions
 
-          # Use an ID from that list.
+          ### Use an ID from that list.
           # Success: 204 with no body.
           POST /rest/api/3/issue/SHOP-42/transitions
           Content-Type: application/json
 
           { "transition": { "id": "31" } }
 
-          # Read the status back.
+          ### Read the status back.
           GET /rest/api/3/issue/SHOP-42?fields=status
 sources:
   - { label: "Atlassian: Jira Cloud issue operations", url: "https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/", type: primary }

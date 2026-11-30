@@ -20,7 +20,7 @@ examples:
   - title: The first late day is free
     variants:
       - lang: ts
-        label: TypeScript
+        label: Playwright Test
         code: |
           import { test, expect } from '@playwright/test';
 
@@ -45,18 +45,16 @@ sources:
   - { label: "ISTQB: Foundation Level syllabus, section 6.2", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
   - { label: "Google: What to look for in a code review", url: "https://google.github.io/eng-practices/review/reviewer/looking-for.html", type: practitioner }
   - { label: "GitHub: Copilot best practices", url: "https://docs.github.com/en/copilot/get-started/best-practices", type: primary }
-whatChanged:
-  checked: 2026-11-30
-  items:
-    - GitHub's current Copilot guidance says to understand and validate suggested code before using it.
 ---
 ## What it is
 
-A generated test is a draft. If you accept it, you own what it claims to cover. Google's review guide says to look at every line in the general case. It lets reviewers scan some generated code, but still expects them to understand all the code. Go further with an AI draft and read it and its setup in full before you run it.
+A generated test is a draft. If you accept it, you own what it claims to cover. GitHub's Copilot guidance says to understand and validate suggested code before using it.
+
+Google's review guide says to look at every line in the general case. It lets reviewers scan some generated code, but still expects them to understand all the code. Go further with an AI draft and read it and its setup in full before you run it.
 
 ## How it works
 
-Ask four questions about a generated browser test:
+A library waives fees on the first late day. Use that rule to review a generated browser test:
 
 1. What does the requirement promise? The assertion, which compares actual and expected results, should check something the user can observe.
 2. Can the test run alone? Give it its own setup and data so it can run without an earlier test.
@@ -65,7 +63,7 @@ Ask four questions about a generated browser test:
 
 ## Why it helps
 
-The library waives fees on the first late day. The draft only checks that the fee has text, so it passes even when the app charges a cent. The reviewed test expects zero and fails on that charge.
+The draft only checks that the fee has text, so it passes even when the app charges a cent. The reviewed test expects zero and fails on that charge.
 
 ## When not to use it
 

@@ -18,7 +18,7 @@ examples:
   - title: The language filter across two pages
     variants:
       - lang: yaml
-        label: Snapshot
+        label: Playwright MCP snapshot
         code: |
           # Page 1: click Next (e7).
           - combobox "Language" [ref=e4]:
@@ -50,7 +50,9 @@ The Model Context Protocol, or MCP, gives an AI client a standard way to call to
 
 A snapshot describes the accessibility tree. It shows roles, such as button, and names a screen reader can announce. Playwright MCP adds references, short identifiers the model can use in its next tool call.
 
-Say a report claims a catalog forgets its language filter. Record the selected filter and results on page one. Click Next using its reference and take a fresh snapshot. Spanish is selected before the click and All is selected after it. Report both states so someone else can repeat the check.
+Say a report claims a catalog forgets its language filter. Record the selected filter and results on page one. Click Next using its reference and take a fresh snapshot. Spanish is selected before the click and All is selected after it.
+
+The example shows both snapshots. Report both states so someone else can repeat the check.
 
 ## Why it helps
 
