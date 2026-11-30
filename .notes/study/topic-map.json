@@ -124,7 +124,7 @@
       "outcomes": ["Walk a feature through analysis, design, execution and completion.", "Say what analysis decides and what design decides.", "Show where the activities can repeat or overlap."],
       "prerequisites": ["m1-c1"],
       "sources": [
-        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 1.4.1"}
+        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Sections 1.4.1 and 2.2.3"}
       ]
     },
     {

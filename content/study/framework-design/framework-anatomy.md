@@ -102,7 +102,7 @@ test-parts
 2. Use a data helper, a function that prepares test inputs, to make a slot for this test alone. Another test can ask for different details without changing how it opens the screen.
 3. A fixture sets up what the test needs and cleans up afterward. This fixture creates the booking for that slot. It removes the test record when the test ends and checks that cleanup worked.
 4. Put the locator for the Cancel button and the action that clicks it in the page object. A locator tells Playwright how to find an element. The page object gives several booking tests one place to look if the button changes.
-5. Call the cancellation action and check that the calendar shows the slot as free. An assertion compares the observed result with what you expect. Here it stays in the test so you can read it next to the action.
+5. Call the cancellation action and check that the page shows the slot as free. An assertion compares the observed result with what you expect. Here it stays in the test so you can read it next to the action.
 
 ## Why it helps
 

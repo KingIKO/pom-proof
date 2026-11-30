@@ -39,7 +39,7 @@ If the smoke check fails, report it before spending time on pricing. To confirm 
 
 For regression, also try another discount that uses the same pricing code. If the receipt uses that code too, check that its total matches checkout.
 
-Start regression selection with impact analysis: find what the change could affect. Look beyond the changed screen. A fault can show up in that part of the app, elsewhere in the app or in a connected system.
+Start regression selection with impact analysis: find what the change could affect. Look beyond the changed screen. A fault can show up in the changed part, elsewhere in the app or in a connected system.
 
 ## Why it helps
 

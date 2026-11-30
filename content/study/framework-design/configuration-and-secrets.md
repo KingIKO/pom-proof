@@ -59,7 +59,7 @@ Configuration holds settings such as the site address that can change between en
 
 ## How it works
 
-The same check runs on a shared test site and a temporary copy. Each needs its own token and base URL, the starting address for relative links.
+The same invoice check runs on a shared test site and a temporary copy. Each needs its own token and base URL, the starting address for relative links.
 
 | Value | Where it lives |
 | --- | --- |

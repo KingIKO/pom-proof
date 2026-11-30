@@ -33,13 +33,13 @@ Suppose a library wants an export of overdue loans. When would you test whether 
 
 | Model | When to run the export tests |
 | --- | --- |
-| Sequential phases | Usually late, once the export runs |
-| Scrum sprints | In the sprint that builds the export |
-| Kanban flow | When the export is ready and testing has room |
+| Sequential, one phase after another | Usually late, once the export runs |
+| Scrum, sprints of one month or less | In the sprint that builds the export |
+| Kanban, controlled work in progress and no required sprint | When the export is ready and testing has room |
 
 In a sequential model, review the requirement and design early. Write cases for a loan due today and one due yesterday. Run them later when the export is ready. A review can find a missing rule before you have working code.
 
-In Scrum, agree on the rule early and run the cases in the sprint that builds the export. A sprint is a fixed cycle of one month or less. If staff ask for a new column after trying the export, consider it for a later sprint.
+In Scrum, agree on the rule early and run the cases in the sprint that builds the export. A sprint is a fixed-length cycle of one month or less. If staff ask for a new column after trying the export, consider it for a later sprint.
 
 In Scrum, the Definition of Done sets the quality measures the finished work must meet. Work that misses them cannot be released or shown at the Sprint Review.
 
@@ -51,6 +51,6 @@ The model changes when you can get feedback on a working feature. Running tests 
 
 ## When not to use it
 
-Avoid picking a model by sector. The GOV.UK Service Manual calls a sequential approach necessary for things like bridges. For services where technology changes quickly, it says the approach works less well. In its waterfall example, user feedback comes only at the end.
+Avoid picking a model by sector. The GOV.UK Service Manual calls a sequential approach necessary for things like bridges. For services where technology changes quickly, it says the approach works less well. In its account of waterfall, user feedback comes only at the end.
 
 Ask when changes become expensive and how soon users can give useful feedback. Never assume that a late test run means requirements and designs must go unchecked until then.

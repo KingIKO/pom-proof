@@ -39,7 +39,7 @@ Take a story in the usual format. “As a shopper, I want to book a pickup time 
 1. Agree on the rule with people who understand the business, build the feature and test it. Here, the first confirmed reservation gets the slot.
 2. Agree on the positive and negative cases before coding. Prepare the inputs and expected results while the team works on the screen.
 3. If a Playwright test needs a test ID, agree on it with developers first. A test ID is a named attribute that lets a test find a particular element.
-4. Where the cases can run, automate them before the screen is finished. A test should fail because the rule is missing, then pass when the behaviour matches.
+4. You can write the automated tests before the screen is finished. Each should fail while the rule is missing, then pass when the behaviour matches.
 
 Given describes the starting state, When the action, and Then the result. A short list of clear rules also works for acceptance criteria. Cucumber's guidance for behaviour-driven development (BDD) similarly starts by discussing examples before writing them down and automating them.
 

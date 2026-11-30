@@ -20,7 +20,7 @@ sources:
 ---
 ## What it is
 
-The test process takes you from reading a feature's rules to reporting what you found. ISTQB, a software testing certification board, usually divides this work into seven groups. Teams adapt the activities to the project. The groups can overlap or repeat as the feature changes.
+The test process takes you from reading a feature's rules to reporting what you found. ISTQB, a software testing certification board, says this work usually falls into seven groups. Teams adapt the activities to the project. The groups can overlap or repeat as the feature changes.
 
 ## How it works
 

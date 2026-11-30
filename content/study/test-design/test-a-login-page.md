@@ -35,39 +35,39 @@ A login test checks account access and how sign-in fails. Ask which fields are r
 
 ### Sign in with email and password
 
-On a test site, start each case signed out. The happy path uses valid details. In a negative test, change one thing the app should refuse.
+On a test site, start each case signed out. The happy path uses valid details. In a negative test, make one change the app should refuse. Lockout blocks sign-in after repeated failures.
 
 | Try | Expect |
 | --- | --- |
 | Enter valid details | The right account opens |
 | Enter a wrong password | Sign-in fails |
-| Use an email with no account | Same page error, server error and status as a wrong password |
+| Use an email with no account | Same message, response body and status as a wrong password |
 | Leave one required field blank | Sign-in fails |
 | Enter an email without `@` | Sign-in fails |
 | Use the shortest allowed password | Sign-in works |
 | Use the longest allowed password | Sign-in works |
-| Change the last character of that password | Sign-in fails |
+| Enter that password, last character changed | Sign-in fails |
 | If allowed, try a password with a space | Sign-in works |
-| Try `'` alone in each field, in turn | Sign-in fails with no database details |
+| Put `'` inside a valid email, then a password | Sign-in fails with no database details |
 | Try the right password just below lockout | Sign-in works |
 | Try the right password once locked out | Sign-in fails until recovery |
 
-After each refusal, try opening a protected page. Access should stay blocked. OWASP recommends a generic error, such as “Email or password is wrong.” Weigh how sensitive the app is.
+After each refusal, check that a protected page stays blocked. OWASP recommends a generic error, such as “Email or password is wrong.” Teams can decide by how critical the app is.
 
 Set each test password first. NIST recommends a maximum of 64 characters or more.
 
-Throttling limits repeat attempts. Lockout blocks sign-in after repeated failures. Use separate accounts for those cases. Check that recovery restores access.
+Throttling limits repeat attempts. Use separate accounts for throttling and lockout. Check that recovery restores access.
 
 ### Remember me and password reset
 
 1. If Remember me promises sign-in across restarts, restart the browser with it on. Check that you stay signed in. Repeat with it off and compare with the rules. Check that the app stores no password in cookies or browser storage.
-2. A session is the signed-in state. Sign out and check that the server rejects your test account's old session cookie. At the server's time limit, expect a new sign-in even during use.
+2. A session is the signed-in state. Sign out and check that the server rejects your test account's old session cookie. At the server's time limit, expect sign-in again even during use.
 3. Request a reset for a known and an unknown email. Expect the same reply and no account change just for asking.
-4. Reset with a fresh link. Check that the new password works and the old one fails. Try the used link and a separate unused link past its set expiry. Both should fail and leave the password unchanged.
+4. Reset with a fresh link. Check that the new password works and the old one fails. Try the used link and a separate unused link past its expiry. Both should fail and leave the password unchanged.
 
 ## Why it helps
 
-One mistake per test shows which rule failed. Matching errors hide whether the account exists. OWASP warns that response times can give it away.
+One mistake per test shows which rule failed. Matching errors help hide whether the account exists. OWASP warns that response times can give it away.
 
 ## When not to use it
 
