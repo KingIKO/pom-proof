@@ -1,4 +1,5 @@
 ---
+import { practiceContextKey, practiceListHref } from '../lib/practice-context';
 import { siteSections, type SectionId } from '../lib/site-nav';
 import { url } from '../lib/url';
 import figtreeLatin from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
@@ -13,6 +14,7 @@ interface Props {
 
 const { title, section, wide } = Astro.props;
 const nav = siteSections.map(({ id, label, path }) => ({ id, label, href: url(path) }));
+const practice = { key: practiceContextKey, list: practiceListHref(), everyProblem: practiceListHref('') };
 ---
 <!doctype html>
 <html lang="en">
@@ -21,6 +23,24 @@ const nav = siteSections.map(({ id, label, path }) => ({ id, label, href: url(pa
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" href={figtreeLatin} as="font" type="font/woff2" crossorigin="anonymous" />
     <title>{title} | POM Proof</title>
+    {/* The script at the end of the page gives the header Practice link its filters, and a click can come
+        first. This one runs before the link exists, so it also catches that click. */}
+    <script is:inline define:vars={{ practice }}>
+      const keepFilters = (event) => {
+        const link = event.target.closest?.('a[data-practice-home]');
+        if (!link) return;
+        try {
+          const context = JSON.parse(sessionStorage.getItem(practice.key));
+          if (context?.v !== 1 || typeof context.query !== 'string') return;
+          const query = new URLSearchParams(context.query).toString();
+          link.href = query ? `${practice.list}?${query}` : practice.everyProblem;
+        } catch {
+          // Without storage the link keeps its target.
+        }
+      };
+      addEventListener('click', keepFilters, true);
+      addEventListener('auxclick', keepFilters, true);
+    </script>
   </head>
   <body>
     <a class="skip-link" href={url('#main')}>Skip to content</a>
