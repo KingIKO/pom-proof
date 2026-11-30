@@ -157,7 +157,7 @@ const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
     <nav class="study-pager" aria-label="Study pages">
       {previous && (
         <p class="previous">
-          <span class="muted">Previous</span>
+          <span class="muted">{previous.module === module.id ? 'Previous' : `Previous, in ${moduleTitle(previous.module)}`}</span>
           <a href={studyPageUrl(previous.id)} rel="prev">{previous.title}</a>
         </p>
       )}

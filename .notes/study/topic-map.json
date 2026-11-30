@@ -1233,11 +1233,12 @@
       "id": "m12-c1", "slug": "reading-the-question", "module": "Interview technique", "order": 1, "level": "core",
       "concept": "Reading the interview question",
       "definition": "A situational question asks what you would do. Answer the situation first, then name the idea behind your answer.",
-      "practice": "If asked about a broken locator, explain how you would check the failure and where you would fix the locator. Interview rounds vary. A screen can check basic qualifications, and an in-depth interview can ask for examples. A panel may debrief after the interviews. On a video call, look at the camera and check whether brief notes are allowed.",
+      "practice": "If asked about a broken locator, explain how you would check the failure and where you would fix the locator. Interview rounds vary. A screen can check basic qualifications, and an in-depth interview can ask for examples. A panel may debrief after the interviews. On a video call, look at the camera and keep any notes brief.",
       "tradeoffs": {"use_when": "Any question that starts with a problem in place of a definition.", "avoid_when": "Reciting a definition that does not deal with the situation."},
       "outcomes": ["Find the concept behind a question about a situation.", "Answer the situation first and then name the concept."],
       "prerequisites": [],
       "sources": [
+        {"url": "https://playwright.dev/docs/pom", "type": "primary", "note": "Locators in one place"},
         {"url": "https://www.opm.gov/policy-data-oversight/assessment-and-selection/structured-interviews/", "type": "primary", "note": "Past behaviour and hypothetical situations"},
         {"url": "https://www.gov.uk/government/publications/success-profiles/success-profiles-civil-service-behaviours", "type": "primary", "note": "What you have done or would do"},
         {"url": "https://www.careeronestop.org/JobSearch/Interview/types-of-interviews.aspx", "type": "primary", "note": "Interview types"},
@@ -1270,6 +1271,7 @@
       "outcomes": ["Give the reason, the cost and the alternative for one choice.", "Answer a follow-up question by naming the trade-off.", "Say when you would choose the other way."],
       "prerequisites": ["m12-c1"],
       "sources": [
+        {"url": "https://playwright.dev/docs/pom", "type": "primary", "note": "Locators in one place"},
         {"url": "https://www.opm.gov/policy-data-oversight/assessment-and-selection/other-assessment-methods/structured-interviews/", "type": "primary", "note": "Probe questions"},
         {"url": "https://www.techinterviewhandbook.org/coding-interview-rubrics/", "type": "practitioner", "note": "Rationale and trade-offs"}
       ]
