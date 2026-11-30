@@ -11,20 +11,30 @@ const texts = (html: string, pattern: RegExp) =>
 /** "Table: Model, When to run it", from the column heads. */
 const nameOf = (table: string) => `Table: ${texts(table, heads).filter(Boolean).join(', ')}`;
 
+/** The names, with those that more than one table has changed by `change`. */
+const tellApart = (names: string[], change: (name: string, at: number) => string) =>
+  names.map((name, at) => (names.indexOf(name) === names.lastIndexOf(name) ? name : change(name, at)));
+
 /**
  * Puts each table of a rendered page in a box of its own, which scrolls sideways when the table is
  * wider than the text. The box takes focus so a keyboard can scroll it. Its name is the one the
- * author gave, or else the column heads, with the heading it is under when another table of the page has
- * that name too. `setupTables` drops the focus stop while the table fits.
+ * author gave, or else the column heads. Tables of a page that share a name add the heading they are under,
+ * and then a count when they share that too. `setupTables` drops the focus stop while the table fits.
  */
 export function boxTables(html: string) {
-  const names = [...html.matchAll(tables)].map(([whole, label, boxed]) => label ?? nameOf(boxed ?? whole));
-  let at = 0;
-  return html.replace(tables, (whole, _label: string | undefined, boxed: string | undefined, start: number) => {
-    const name = names[at++]!;
-    const heading = names.indexOf(name) === names.lastIndexOf(name) ? undefined : texts(html.slice(0, start), headings).at(-1);
-    return `<div class="study-table" role="group" aria-label="${name}${heading ? ` (${heading})` : ''}" tabindex="0" data-study-table>${boxed ?? whole}</div>`;
+  const found = [...html.matchAll(tables)];
+  const plain = found.map(([whole, label, boxed]) => label ?? nameOf(boxed ?? whole));
+  const headed = tellApart(plain, (name, at) => {
+    const heading = texts(html.slice(0, found[at]!.index), headings).at(-1);
+    return heading ? `${name} (${heading})` : name;
   });
+  const names = tellApart(headed, (name, at) => {
+    const same = headed.flatMap((each, place) => (each === name ? [place] : []));
+    return `${name}, ${same.indexOf(at) + 1} of ${same.length}`;
+  });
+  let next = 0;
+  return html.replace(tables, (whole, _label: string | undefined, boxed: string | undefined) =>
+    `<div class="study-table" role="group" aria-label="${names[next++]}" tabindex="0" data-study-table>${boxed ?? whole}</div>`);
 }
 
 /**

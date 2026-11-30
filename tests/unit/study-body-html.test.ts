@@ -32,16 +32,16 @@ describe('boxTables', () => {
       + `<div class="note"><p>Text</p></div>\n<div class="study-table" role="group" aria-label="Table: Plain" tabindex="0" data-study-table>${table('<th>Plain</th>')}</div>`);
   });
 
-  it('adds the nearest heading above to a name more than one table has, and to no other', () => {
+  it('tells tables that share a name apart by the nearest heading above, then by a count, and leaves the others', () => {
     const same = table('<th>Case</th>\n<th>Result</th>');
     const other = table('<th>Case</th>');
     const named = `<div class="dg-scroll" role="group" aria-label="Each &quot;case&quot;" tabindex="0">\n${other}\n</div>`;
-    const html = boxTables(`${same}\n<h2 id="a">One</h2>\n${same}\n<h3>The <code>"two"</code>\ncase</h3>\n<p>Text</p>\n${same}\n${other}\n${named}\n<h2>Three</h2>\n${named}`);
+    const html = boxTables(`${same}\n<h2 id="a">One</h2>\n${same}\n<h3>The <code>"two"</code>\ncase</h3>\n<p>Text</p>\n${same}\n${other}\n${named}\n<h2>Three</h2>\n${named}\n${named}`);
     expect([...html.matchAll(/ aria-label="([^"]*)"/g)].map(([, name]) => name)).toEqual([
       'Table: Case, Result', 'Table: Case, Result (One)', 'Table: Case, Result (The &quot;two&quot; case)',
-      'Table: Case', 'Each &quot;case&quot; (The &quot;two&quot; case)', 'Each &quot;case&quot; (Three)',
+      'Table: Case', 'Each &quot;case&quot; (The &quot;two&quot; case)', 'Each &quot;case&quot; (Three), 1 of 2', 'Each &quot;case&quot; (Three), 2 of 2',
     ]);
-    expect(html.match(/<div class="study-table"/g)).toHaveLength(6);
+    expect(html.match(/<div class="study-table"/g)).toHaveLength(7);
   });
 
   it('names the box from the text of a head: no tags, no line breaks, and nothing that ends the attribute', () => {
