@@ -9,12 +9,19 @@
 .locator-entry .button.primary[aria-disabled="true"] { border-color: var(--disabled); background: var(--surfaceHover); color: var(--text3); }
 
 .locator-warning { color: var(--warn); }
+.locator-workspace .result li { font-size: var(--type-14); line-height: 1.4; }
+/* On a phone the result fills the screen, and the fixtures it is about are below it. */
+.locator-jump { display: none; }
+@media (width < 48rem) {
+  .locator-jump { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+}
 
 .locator-fixtures { container-type: inline-size; min-inline-size: 0; margin-block-start: var(--space-12); }
 .locator-fixtures > h3:not(.visually-hidden) { margin: var(--space-12) var(--space-16) 0; }
 
 .locator-tabs {
   display: grid;
+  scroll-margin-block-start: var(--space-8);
   overflow: clip;
   border-block-end: 1px solid var(--divider);
   border-start-start-radius: var(--radius-panel);
@@ -114,7 +121,6 @@
 }
 .locator-code > code { display: block; inline-size: max-content; min-inline-size: 100%; white-space: normal; }
 .locator-line { display: block; padding-inline-end: var(--space-12); text-decoration: none; white-space: pre; }
-.locator-line > span { padding-inline-start: calc(var(--depth) * 2ch); }
 .locator-line::before, .locator-sign {
   display: inline-block;
   inline-size: 3ch;

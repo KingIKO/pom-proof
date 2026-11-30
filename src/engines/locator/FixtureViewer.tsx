@@ -8,7 +8,8 @@ import { diffLines, formatHtml, type DiffLine, type TokenKind } from './markup';
 
 type Outcome = Extract<GradeResult<'locator'>, { status: 'graded' }>['details']['fixtures'][number];
 type Mark = 'match' | 'hit' | 'miss' | 'wrong';
-interface Reading { matches: number; marks: Map<number, Mark>; error?: string }
+/** `hidden` counts marked elements the preview does not draw, so their outline cannot be seen. */
+interface Reading { matches: number; marks: Map<number, Mark>; hidden: number; error?: string }
 
 const markLabel: Record<Mark, string> = {
   match: 'Match', hit: 'Matched target', miss: 'Missed target', wrong: 'Wrong match',
@@ -17,6 +18,7 @@ const gradedMarks = ['hit', 'miss', 'wrong'] as const;
 const tokenColor: Partial<Record<TokenKind, string>> = {
   tag: codeTag, attribute: codeAttribute, value: codeValue, comment: codeComment,
 };
+const hiddenNote = (count: number) => (count ? `. ${count} ${count === 1 ? 'is' : 'are'} hidden in the preview.` : '');
 const matchCount = (count: number) => `${count} ${count === 1 ? 'match' : 'matches'}`;
 const variantLabel = (name: string) => `${name[0]!.toUpperCase()}${name.slice(1)}`.replaceAll('-', ' ');
 
@@ -68,9 +70,11 @@ function Preview({ fixture, title, source, syntax, target, height, onHeight, onR
       const all = Array.from(loaded.body.querySelectorAll('*'));
       const marks = new Map<number, Mark>();
       const style = getComputedStyle(frame.current!);
+      let hidden = 0;
       for (const element of new Set([...matched, ...targets])) {
         const mark = !target ? 'match' : !targets.has(element) ? 'wrong' : matched.has(element) ? 'hit' : 'miss';
         marks.set(all.indexOf(element), mark);
+        if (!element.getClientRects().length) hidden += 1;
         const outline = `${outlineStyle[mark]} ${style.getPropertyValue(outlineToken[mark])}`;
         // An animation draws the outline without changing the fixture's own attributes. Both ends are
         // the same, so no frame shows a colour part way from the element's own.
@@ -78,9 +82,9 @@ function Preview({ fixture, title, source, syntax, target, height, onHeight, onR
         animation.finish();
         outlines.push(animation);
       }
-      onRead({ matches: matched.size, marks });
+      onRead({ matches: matched.size, marks, hidden });
     } catch (error) {
-      onRead({ matches: 0, marks: new Map(), error: error instanceof Error ? error.message : 'Unable to read the locator' });
+      onRead({ matches: 0, marks: new Map(), hidden: 0, error: error instanceof Error ? error.message : 'Unable to read the locator' });
     }
     return () => outlines.forEach((outline) => outline.cancel());
   }, [loaded, source, syntax, target]);
@@ -108,7 +112,8 @@ function Markup({ rows, marks, label }: { rows: DiffLine[]; marks?: Map<number, 
     {rows.map(({ line, change }, index) => {
       const Row = change === 'added' ? 'ins' : change === 'removed' ? 'del' : 'span';
       return <Row class="locator-line" key={index}>
-        <span style={{ '--depth': line.depth }}>
+        <span>
+          <span class="locator-indent">{'  '.repeat(line.depth)}</span>
           {line.tokens.map(({ text, kind, element }) => {
             const mark = change !== 'removed' && element !== undefined ? marks?.get(element) : undefined;
             return <>
@@ -171,10 +176,11 @@ export default function FixtureViewer({ problem, source, submitted, outcomes, ru
   const shownSource = variant ? submitted ?? '' : source;
   const graded = outcomes !== undefined && shownSource === submitted;
   const kinds = gradedMarks.filter((mark) => reading && [...reading.marks.values()].includes(mark));
-  const stale = variant && source !== submitted;
+  const edited = tabbed && source !== submitted;
+  const about = !edited ? '' : variant ? 'Last submit: ' : 'Not submitted: ';
   const status = !reading
     ? (shownSource.trim() ? '' : 'Enter a locator to see matches.')
-    : reading.error ?? `${stale ? 'Last submit: ' : ''}${matchCount(reading.matches)}`;
+    : `${about}${reading.error ?? `${matchCount(reading.matches)}${hiddenNote(reading.hidden)}`}`;
 
   function move(event: TargetedKeyboardEvent<HTMLElement>) {
     const last = views.length - 1;
@@ -216,7 +222,7 @@ export default function FixtureViewer({ problem, source, submitted, outcomes, ru
           {variant && <>
             <p class="muted"><span class="locator-sign">+</span> {comparing
               ? <>in this variant <span class="locator-sign" data-change="removed">-</span> in the original</>
-              : 'differs from the original'}</p>
+              : 'changed or moved'}</p>
             <button class="button outline" type="button" aria-pressed={comparing} onClick={() => setComparing(!comparing)}>Compare with original</button>
           </>}
         </div>

@@ -46,6 +46,8 @@ describe('formatHtml', () => {
   test.each([
     ['pre', '<div><pre>one\n    two\n\n  three</pre></div>', ['<div>', '  <pre>one', '    two', '', '  three</pre>', '</div>']],
     ['textarea', '<p><textarea>  a\n   b</textarea></p>', ['<p>', '  <textarea>  a', '   b</textarea>', '</p>']],
+    ['an element inside pre', '<pre>a <b> x\n   y </b>  z</pre>', ['<pre>a <b> x', '   y </b>  z</pre>']],
+    ['a pre that starts with a blank line', '<pre>\n\none</pre>', ['<pre>', '', 'one</pre>']],
     ['style', '<style>.a > b { color: red; }</style><p>x</p>', ['<style>.a > b { color: red; }</style>', '<p>x</p>']],
   ])('leaves the inside of %s alone', (_, html, lines) => expect(shown(html)).toEqual(lines));
 
@@ -61,6 +63,15 @@ describe('formatHtml', () => {
     expect(tokens.filter(({ kind }) => kind === 'attribute' || kind === 'value').map((token) => token.text)).toEqual(['title', '"a > b"', 'hidden']);
     expect(tokens.filter(({ kind }) => kind === 'comment').map((token) => token.text)).toEqual(['<!-- <i> -->']);
     expect(tokens.filter(({ element }) => element !== undefined).map((token) => `${token.element}${token.text}`)).toEqual(['0<p', '1<br', '2<b', '3<i']);
+  });
+
+  test('keeps the case of SVG names in both tags', () => {
+    expect(shown('<svg viewBox="0 0 4 4"><linearGradient id="g"></linearGradient></svg>')).toEqual(['<svg viewBox="0 0 4 4"><linearGradient id="g"></linearGradient></svg>']);
+  });
+
+  test('does not number the elements inside a template, as querySelectorAll does not reach them', () => {
+    const tags = formatHtml('<template><p>a <b>b</b></p></template><i></i>').flatMap((line) => line.tokens).filter(({ kind, text: tag }) => kind === 'tag' && /^<\w/.test(tag));
+    expect(tags.map(({ text: tag, element }) => [tag, element])).toEqual([['<template', 0], ['<p', undefined], ['<b', undefined], ['<i', 1]]);
   });
 
   test('keeps every fixture whole: the same tags, text and whitespace in the same order', () => {

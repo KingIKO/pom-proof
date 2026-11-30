@@ -14,6 +14,10 @@ export function fixtureHtml(fixture: string) {
   for (const element of body.querySelectorAll('[data-fixture-target]')) {
     element.removeAttribute('data-fixture-target');
   }
+  // Parsing drops one line break after these tags, so one that starts with a blank line needs it back.
+  for (const element of body.querySelectorAll('pre, textarea, listing')) {
+    if (element.firstChild?.nodeType === Node.TEXT_NODE && element.firstChild.nodeValue!.startsWith('\n')) element.prepend('\n');
+  }
   return body.innerHTML.trim();
 }
 

@@ -23,6 +23,8 @@ const preview = (page: Page) => page.locator('iframe.locator-fixture:not(.locato
 const code = (page: Page) => page.getByRole('region', { name: /^HTML, / });
 const reading = (page: Page) => page.locator('.locator-reading > p').first();
 const label = (name: string) => name[0].toUpperCase() + name.slice(1).replaceAll('-', ' ');
+const hiddenNote = (hidden: number) => (hidden ? `. ${hidden} ${hidden === 1 ? 'is' : 'are'} hidden in the preview.` : '');
+const jump = (page: Page) => page.getByRole('link', { name: 'See what failed' });
 const count = (matches: number) => `${matches} ${matches === 1 ? 'match' : 'matches'}`;
 const fixturesOf = ({ data }: LocatorProblem) => [data.fixture, ...data.variants.map(({ fixture }) => fixture)];
 const labelsOf = ({ data }: LocatorProblem) => ['Original', ...data.variants.map(({ name }) => label(name))];
@@ -47,7 +49,7 @@ async function grade(page: Page, value: Answer<'locator'>['value']): Promise<Out
 function shownHtmlDiffers(page: Page, fixture: string) {
   return code(page).evaluate((region, html) => {
     const copy = region.cloneNode(true) as HTMLElement;
-    copy.querySelectorAll('.locator-mark, del').forEach((part) => part.remove());
+    copy.querySelectorAll('.locator-mark, .locator-indent, del').forEach((part) => part.remove());
     const read = (markup: string) => {
       const { body } = new DOMParser().parseFromString(`<!doctype html><body>${markup.trim()}`, 'text/html');
       body.querySelectorAll('[data-fixture-target]').forEach((element) => element.removeAttribute('data-fixture-target'));
@@ -61,6 +63,59 @@ function shownHtmlDiffers(page: Page, fixture: string) {
     const [actual, expected] = [read(copy.textContent!), read(html)];
     return actual.isEqualNode(expected) ? null : `${actual.innerHTML}\n--- fixture\n${expected.innerHTML}`;
   }, fixture);
+}
+
+/**
+ * Where the marks are, as [element's place in the document, mark]. In the HTML that is the start tag
+ * the mark sits on, read back by parsing the HTML on show; in the preview it is the outlined element.
+ */
+async function markedElements(page: Page) {
+  const html = await code(page).evaluate((region) => {
+    const copy = region.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll('.locator-indent, del').forEach((part) => part.remove());
+    copy.querySelectorAll<HTMLElement>('.locator-mark').forEach((mark) => {
+      const tag = mark.nextElementSibling;
+      if (/^<\w/.test(tag?.textContent ?? '')) tag!.textContent += ` data-marked="${mark.dataset.mark}"`;
+      mark.remove();
+    });
+    const { body } = new DOMParser().parseFromString(`<!doctype html><body>${copy.textContent!.trim()}`, 'text/html');
+    return [...body.querySelectorAll('*')].flatMap((element, index) => (element.hasAttribute('data-marked') ? [[index, element.getAttribute('data-marked')]] : []));
+  });
+  const outlined = await preview(page).evaluate((frame) => {
+    const doc = (frame as HTMLIFrameElement).contentDocument!;
+    const all = [...doc.body.querySelectorAll('*')];
+    const targets = doc.getAnimations().map((animation) => (animation.effect as KeyframeEffect).target!);
+    return {
+      places: targets.map((target) => all.indexOf(target)).sort((a, b) => a - b),
+      hidden: targets.filter((target) => !target.checkVisibility()).length,
+    };
+  });
+  return { html, ...outlined };
+}
+
+/** The places of the elements the problem asks for, read from the fixture's own source. */
+const targetPlaces = (page: Page, fixture: string, target: string) => page.evaluate(([html, selector]) => {
+  const { body } = new DOMParser().parseFromString(`<!doctype html><body>${html}`, 'text/html');
+  return [...body.querySelectorAll('*')].flatMap((element, index) => (element.matches(selector) ? [index] : []));
+}, [fixture, target] as const);
+
+/** Opens a problem with another original fixture, for markup no problem has yet: in the page's data and in the preview the server drew. */
+async function openWithFixture(page: Page, problem: LocatorProblem, fixture: string) {
+  const escaped = (text: string, characters: RegExp) => text.replace(characters, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
+  const copies = [
+    (text: string) => escaped(JSON.stringify(text).slice(1, -1), /[&<>"']/g),
+    (text: string) => escaped(text, /[&<"]/g),
+  ];
+  let found: boolean[] = [];
+  await page.route(`**/${problem.path}`, async (route) => {
+    const response = await route.fetch();
+    let body = await response.text();
+    found = copies.map((copy) => body.includes(copy(problem.data.fixture)));
+    for (const copy of copies) body = body.replaceAll(copy(problem.data.fixture), () => copy(fixture));
+    await route.fulfill({ response, body });
+  });
+  await openWorkspace(page, problem);
+  expect(found, 'both copies of the fixture were in the page').toEqual([true, true]);
 }
 
 /** Lines taller than one row of text, and code or page content that does not fit where it should. */
@@ -104,7 +159,9 @@ for (const problem of problems) {
       await test.step(labelsOf(problem)[index], async () => {
         await tabs(page).nth(index).click();
         await expect(code(page)).toHaveAccessibleName(`HTML, ${index ? labelsOf(problem)[index] : 'original fixture'}`);
-        await expect(reading(page)).toHaveText(count(outcomes[index].matches));
+        await expect(reading(page)).toHaveText(/^\d+ match/);
+        const marked = await markedElements(page);
+        await expect(reading(page)).toHaveText(count(outcomes[index].matches) + hiddenNote(marked.hidden));
         await expect(preview(page)).toHaveCount(1);
         await expect(preview(page)).toHaveAttribute('sandbox', 'allow-same-origin');
 
@@ -116,6 +173,9 @@ for (const problem of problems) {
         const matched = region.marks.filter((mark) => mark === 'hit' || mark === 'wrong');
         expect(matched.length, 'marked matches').toBe(outcomes[index].matches);
         expect(region.marks.length > 0 && region.marks.every((mark) => mark === 'hit'), 'only matched targets marked').toBe(outcomes[index].matchedTarget);
+        expect(marked.html.map(([place]) => place), 'each mark sits on the tag of an outlined element').toEqual(marked.places);
+        expect(marked.html.filter(([, mark]) => mark !== 'wrong').map(([place]) => place), 'the targets are marked')
+          .toEqual(await targetPlaces(page, fixture, problem.data.target));
         expect(region.tags.filter((tag) => !['CODE', 'DEL', 'INS', 'SPAN'].includes(tag)), 'fixture HTML shows as text').toEqual([]);
         await expect.poll(() => layoutProblems(page)).toEqual([]);
 
@@ -149,6 +209,116 @@ test('the HTML check sees changed text and a space that the fixture does not hav
   expect(await shownHtmlDiffers(page, fixture)).toBeNull();
   expect(await shownHtmlDiffers(page, fixture.replace('Waiting for storage', 'Waiting  for storage'))).not.toBeNull();
   expect(await shownHtmlDiffers(page, fixture.replace('</strong> <span', '</strong><span'))).not.toBeNull();
+});
+
+test('markup that formatting could change is shown as it is, and its marks sit on the right tags', async ({ page }) => {
+  const fixture = [
+    '<section aria-label="Notes">',
+    '  <pre>\n\n  one <b>two\n    three</b>  four\n</pre>',
+    '  <template><p>Draft <b>copy</b></p></template>',
+    '  <svg viewBox="0 0 4 4"><linearGradient id="g"></linearGradient></svg>',
+    '  <textarea>\n\n note</textarea>',
+    '  <p>Waiting <i>for</i> storage</p>',
+    '</section>',
+  ].join('\n');
+  await openWithFixture(page, backup, fixture);
+  await expect(code(page)).toContainText('<p>Draft <b>copy</b></p>');
+  expect(await shownHtmlDiffers(page, fixture)).toBeNull();
+  for (const [source, tag] of [['//b', '<b'], ['//i', '<i'], ['//textarea', '<textarea']]) {
+    await input(page).fill(source);
+    await expect(code(page).locator('.locator-mark + span'), source).toHaveText([tag]);
+    const marked = await markedElements(page);
+    expect(marked.html.map(([place]) => place), source).toEqual(marked.places);
+  }
+});
+
+test('copied HTML keeps its indentation and leaves the marks out', async ({ page }) => {
+  await openWorkspace(page, backup);
+  await input(page).fill('//li/span');
+  await expect(code(page).locator('.locator-mark')).toHaveCount(2);
+  // The selection's text is what a copy takes; the clipboard itself belongs to whoever is using the machine.
+  const copied = await code(page).evaluate((region) => {
+    getSelection()!.selectAllChildren(region);
+    return getSelection()!.toString().replaceAll('\r\n', '\n').trimEnd().split('\n');
+  });
+  expect(copied).toEqual([
+    '<section aria-label="Backup jobs">',
+    '  <h2>Daily backups</h2>',
+    '  <ul class="css-y417b">',
+    '    <li>',
+    '      <strong>Warehouse</strong>',
+    '      <span class="css-j831a">Waiting for storage</span>',
+    '    </li>',
+    '    <li>',
+    '      <strong>Billing</strong>',
+    '      <span class="css-j831a">Complete</span>',
+    '    </li>',
+    '  </ul>',
+    '</section>',
+  ]);
+});
+
+test('a match the preview does not draw is said beside the count', async ({ page }) => {
+  await openWorkspace(page, named('locator/open-live-branch-calendar'));
+  await submit(page, "page.locator('button')");
+  await expect(tabs(page)).toHaveCount(3);
+  await tabs(page).nth(1).click();
+  await expect(reading(page)).toHaveText(/^\d+ matches\. 1 is hidden in the preview\.$/);
+  await expect(code(page).locator('.locator-mark').first()).toBeVisible();
+  await openWithFixture(page, backup, '<ul><li hidden>a</li><li style="display:none">b</li><li>c</li></ul>');
+  await input(page).fill('//li');
+  await expect(reading(page)).toHaveText('3 matches. 2 are hidden in the preview.');
+});
+
+test('the original says when its count is for a locator that has not been submitted', async ({ page }) => {
+  await openWorkspace(page, backup);
+  await submit(page, positional);
+  await tabs(page).nth(0).click();
+  await expect(reading(page)).toHaveText('1 match');
+  await input(page).fill('//li/span');
+  await expect(reading(page)).toHaveText('Not submitted: 2 matches');
+  await expect(tabs(page).nth(0)).toContainText('Pass, 1 match');
+  await input(page).fill(positional);
+  await expect(reading(page)).toHaveText('1 match');
+});
+
+test('on a phone a fail offers a way to the fixtures, and nothing moves by itself', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 760 });
+  await openWorkspace(page, backup);
+  await input(page).fill(positional);
+  await input(page).press('Enter');
+  await expect(resultPanel(page, 'Fail')).toBeVisible();
+  await expect(tabs(page)).toHaveCount(3);
+  await expect(input(page)).toBeFocused();
+  await expect(input(page)).toBeInViewport();
+  await expect(preview(page)).not.toBeInViewport();
+
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(jump(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(tabs(page).nth(1)).toBeFocused();
+  await expect(tabs(page).nth(1)).toHaveAttribute('aria-selected', 'true');
+  for (const part of [tabs(page).nth(0), tabs(page).nth(2), preview(page)]) await expect(part).toBeInViewport({ ratio: 1 });
+  expect(new URL(page.url()).hash, 'the address stays the same').toBe('');
+
+  // The link goes to the fixture that is open, also after another one was chosen.
+  await tabs(page).nth(2).click();
+  await jump(page).click();
+  await expect(tabs(page).nth(2)).toBeFocused();
+  await submit(page, locatorSource(backup.data.reference));
+  await expect(resultPanel(page, 'Pass')).toBeVisible();
+  await expect(jump(page)).toHaveCount(0);
+  await submit(page, '//li[');
+  await expect(resultPanel(page, 'Not graded')).toBeVisible();
+  await expect(jump(page)).toHaveCount(0);
+
+  await submit(page, positional);
+  await expect(jump(page)).toBeVisible();
+  for (const [width, shown] of [[767, true], [768, false], [1280, false]] as const) {
+    await page.setViewportSize({ width, height: 760 });
+    await expect(jump(page), `at ${width}px`).toBeVisible({ visible: shown });
+  }
 });
 
 test('before a submit only the original shows, with live matches in the preview and the HTML', async ({ page }) => {
@@ -197,6 +367,13 @@ test('a resubmit keeps a fixture that still fails open, then moves to the next f
   await submit(page, positional);
   await expect(tabs(page).nth(1)).toHaveAttribute('aria-selected', 'true');
   await tabs(page).nth(2).click();
+  // Two locators that fail every variant, with different counts, so each reading is known to be the new one.
+  for (const [source, matches] of [['//li/span', 2], [positional, 1]] as const) {
+    await submit(page, source);
+    await expect(tabs(page).nth(1)).toContainText(`Fail, ${count(matches)}`);
+    await expect(reading(page)).toHaveText(count(matches));
+    await expect(tabs(page).nth(2), source).toHaveAttribute('aria-selected', 'true');
+  }
   await submit(page, '//ul/li[2]/span');
   await expect(tabs(page)).toHaveText([/Original Fail/, /Changed sort and spacing Pass/, /Nested status caption Pass/]);
   await expect(tabs(page).nth(0)).toHaveAttribute('aria-selected', 'true');

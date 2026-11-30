@@ -18,7 +18,7 @@ Users, tasks, and per screen the primary action, states, and decisions with thei
 |---|---|---|---|---|---|---|
 | Locator input | No placeholder; hint says which syntax to use | n/a | Invalid syntax: the preview status shows the parse error | n/a | One line, scrolls inside the field | Never |
 | Submit | Enabled | "Checking…", `aria-disabled`, keeps focus, ignores repeats | Enabled | Enabled | n/a | Never truly disabled |
-| Result panel | Nothing before a submit | "Checking…" status | Not graded (unparseable locator) | Pass or Fail per fixture with the count | Lists one line per fixture that missed | n/a |
+| Result panel | Nothing before a submit | "Checking…" status | Not graded (unparseable locator) | Pass or Fail per fixture with the count | Lists one line per fixture that missed; below 48rem a fail adds the link "See what failed" | n/a |
 | Fixture viewer, before submit | "Enter a locator to see matches." | Preview frame loads | Parse error in words | "N matches", outlined in preview and HTML | HTML scrolls sideways, preview takes its content height | n/a |
 | Fixture viewer, after submit | n/a | Frame loads per tab; the previous fixture's reading is dropped first | Tab says "Not graded", no marks | Tabs say Pass or Fail and count; marks: matched target, missed target, wrong match | A legend lists only the marks present | n/a |
 | HTML block | Nothing until the frame loads | n/a | n/a | Indented, coloured, `+` on lines that differ | Scrolls sideways, keyboard focusable region | n/a |
@@ -34,7 +34,10 @@ Forced colours: the open tab keeps a Highlight bar and the marks differ by borde
 | HTML always visible under the preview, not behind a disclosure | Comparing the variant with the target is the task; hiding it is an extra click on the main path (recognition over recall, Nielsen 6). |
 | Original stays live, variants keep the submitted locator | A variant's marks always describe the graded answer. If the input changed, the status says "Last submit" so the count is never mistaken for the current text. |
 | Marks name each state in words and differ by line style | Colour alone does not carry meaning (WCAG 1.4.1). |
-| Submit beside the input, not below it | Saves the height of a separate button row above the fixture. At 1280 x 800, after a failing submit, the open preview starts 624 to 762 px down across the 30 problems, so a learner scrolls to see all of it. |
+| Submit beside the input, not below it | Saves the height of a separate button row above the fixture. At 1280 x 800, after a failing submit, the open preview starts 603 to 697 px down across the 30 problems, with 76 to 197 px of it in view. At 1366 x 650 the tabs are in view and at most 47 px of the preview is. |
+| Below 48rem, "See what failed" in the result goes to the tabs and focuses the open one | On a phone the result fills the screen and nothing says the fixtures are below it (visibility of system status, Nielsen 1). It is a link and not an automatic scroll, so the field the learner is typing in stays in view (WCAG 3.2.2). |
+| The reading says how many marked elements are hidden in the preview | A hidden match has no outline to see, so the count and the preview would disagree. |
+| "Not submitted: " before the original's count after an edit | The tab shows the grade of the submitted locator and the reading follows the input; the words say which is which. |
 | Submit keeps focus while grading | A disabled focused button drops focus to the page body, which breaks the keyboard path (WCAG 2.4.3). |
 | HTML never wraps; it scrolls sideways | A tag wrapped mid-token reads as two elements; owner's instruction, exception to the readable-code rule. |
 | `translate="no"` on the HTML | Browser translation would change the text a text locator must match. |
@@ -46,8 +49,8 @@ Forced colours: the open tab keeps a Highlight bar and the marks differ by borde
 | Step | 1280 x 800 | 360 x 760 |
 |---|---|---|
 | Type a locator | Yes to all four: the field and the original's preview are both in view. | The field is in view, and the live matches in the preview are in view below it. |
-| Submit | Yes to all four: the result, the tabs and 104 of 145 px of the open preview are in view. | Progress is seen in the result panel only. The tabs and the preview are off screen, and nothing on screen says they are below. |
-| Find what failed | The open tab and its Fail text are in view. The HTML is off screen. | The learner has to scroll past the result panel. |
+| Submit | Yes to all four: the result, the tabs and the whole open preview are in view. | The result and its link "See what failed" are in view. The tabs and the preview are below the screen. |
+| Find what failed | The open tab and its Fail text are in view. The HTML is off screen. | The link puts the tabs at the top of the screen with the whole preview under them, and focuses the open tab. |
 | Compare the HTML | Tab goes to the open tab, Compare, then the HTML, and each scrolls into view. | The same. |
 
 Nothing here has been tested with real users.

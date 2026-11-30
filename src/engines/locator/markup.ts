@@ -2,7 +2,7 @@
  * Splits serialized HTML into indented lines for reading. A line breaks only where the source has
  * whitespace between nodes or where a block-level box starts or ends; text stays as written, so
  * inline text such as `Waiting for <strong>storage</strong>` keeps its spacing. Indentation is the
- * line's `depth`, never characters, and `gap` says whether the source has whitespace after the line:
+ * line's `depth` and no part of its tokens, and `gap` says whether the source has whitespace after the line:
  * joining the tokens with a newline at each gap parses back to the same document.
  */
 export type TokenKind = 'tag' | 'attribute' | 'value' | 'comment' | 'text';
@@ -13,7 +13,8 @@ export interface DiffLine { line: Line; change: 'same' | 'added' | 'removed' }
 
 type Text = { type: 'text'; text: string };
 type Comment = { type: 'comment'; text: string };
-type Element = { type: 'element'; name: string; open: Token[]; children: Node[]; closed: boolean };
+/** `name` is lower case for lookups; `tag` is as written, since SVG names such as `linearGradient` keep their case. */
+type Element = { type: 'element'; name: string; tag: string; open: Token[]; children: Node[]; closed: boolean };
 type Node = Text | Comment | Element;
 
 const voids = new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
@@ -32,7 +33,7 @@ const leading = (text: string) => new RegExp(`^${space}*`).exec(text)![0];
 const trailing = (text: string) => (isBlank(text) ? '' : new RegExp(`${space}*$`).exec(text)![0]);
 const isBlock = (node: Node | undefined) => node?.type === 'element' && blocks.has(node.name);
 
-function openTokens(source: string, element: number): Token[] {
+function openTokens(source: string, element: number | undefined): Token[] {
   const name = /^<[^\s/>]+/.exec(source)![0];
   const tokens: Token[] = [{ text: name, kind: 'tag', element }];
   for (const [, gap, attribute, value] of source.slice(name.length).matchAll(/(\s+)([^\s=/>]+)(?:="([^"]*)")?/g)) {
@@ -56,8 +57,11 @@ function parse(html: string): Node[] {
       const at = open.findLastIndex((element) => element.name === name);
       if (at >= 0) open.splice(at);
     } else if (/^<[a-z]/i.test(text)) {
-      const name = /^<([^\s/>]+)/.exec(text)![1]!.toLowerCase();
-      const element: Element = { type: 'element', name, open: openTokens(text, elements++), children: [], closed: !voids.has(name) };
+      const tag = /^<([^\s/>]+)/.exec(text)![1]!;
+      const name = tag.toLowerCase();
+      // A template's content is a document of its own, which querySelectorAll does not enter.
+      const index = open.some((ancestor) => ancestor.name === 'template') ? undefined : elements++;
+      const element: Element = { type: 'element', name, tag, open: openTokens(text, index), children: [], closed: !voids.has(name) };
       add(element);
       if (voids.has(name)) continue;
       open.push(element);
@@ -80,7 +84,7 @@ export function formatHtml(html: string): Line[] {
     lines.push({ depth, tokens: [], gap: false });
   };
   const closeTag = (element: Element) => {
-    if (element.closed) write({ text: `</${element.name}>`, kind: 'tag' });
+    if (element.closed) write({ text: `</${element.tag}>`, kind: 'tag' });
   };
 
   function writeText(text: string, depth: number) {
@@ -91,11 +95,12 @@ export function formatHtml(html: string): Line[] {
     });
   }
 
-  function writeElement(element: Element, depth: number) {
+  /** `asWritten` is set inside an element such as `pre`, where every space counts. */
+  function writeElement(element: Element, depth: number, asWritten = verbatim.has(element.name)) {
     write(...element.open);
-    if (verbatim.has(element.name)) {
+    if (asWritten) {
       for (const child of element.children) {
-        if (child.type === 'element') writeElement(child, 0);
+        if (child.type === 'element') writeElement(child, 0, true);
         else child.text.split('\n').forEach((part, index) => {
           if (index) breakLine(0, true);
           write({ text: part, kind: child.type });

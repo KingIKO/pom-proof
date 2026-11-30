@@ -1,4 +1,5 @@
-import { useState } from 'preact/hooks';
+import type { TargetedMouseEvent } from 'preact';
+import { useRef, useState } from 'preact/hooks';
 import ResultPanel from '../../components/shell/ResultPanel';
 import type { GradeResult, Problem } from '../../lib/contracts';
 import { recordResult, useGradeHook } from '../../lib/workspace';
@@ -13,6 +14,7 @@ export default function Locator({ problem }: { problem: Problem<'locator'> }) {
   const [run, setRun] = useState(0);
   const [result, setResult] = useState<GradeResult<'locator'> | null>(null);
   const [busy, setBusy] = useState(false);
+  const workspace = useRef<HTMLDivElement>(null);
   useGradeHook(problem, grade);
 
   async function submit() {
@@ -29,11 +31,19 @@ export default function Locator({ problem }: { problem: Problem<'locator'> }) {
     }
   }
 
+  function showFailed(event: TargetedMouseEvent<HTMLAnchorElement>) {
+    const tab = workspace.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (!tab) return;
+    event.preventDefault();
+    tab.focus({ preventScroll: true });
+    tab.parentElement?.scrollIntoView();
+  }
+
   const details = result?.status === 'graded' ? result.details : undefined;
   const misses = details?.fixtures.filter(({ matchedTarget }) => !matchedTarget).map(({ name, matches }) =>
     `${name}: your locator found ${matches} ${matches === 1 ? 'element' : 'elements'}. It must find exactly the elements the problem asks for.`);
 
-  return <div class="locator-workspace">
+  return <div class="locator-workspace" ref={workspace}>
     <form class="locator-field" data-card onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <label for="locator-expression">Locator expression</label>
       <div class="locator-entry">
@@ -48,7 +58,9 @@ export default function Locator({ problem }: { problem: Problem<'locator'> }) {
         : <>Use CSS, XPath, or a Playwright locator, such as <code>page.getByRole('button')</code>.</>}
       </p>
     </form>
-    <ResultPanel result={result} busy={busy} misses={misses} />
+    <ResultPanel result={result} busy={busy} misses={misses}>
+      {!!misses?.length && <a class="locator-jump" href="#locator-fixtures" onClick={showFailed}>See what failed</a>}
+    </ResultPanel>
     {details?.warnings.map((warning) => <p class="locator-warning" key={warning}>Warning: {warning}</p>)}
     <FixtureViewer problem={problem} source={source} submitted={submitted} outcomes={details?.fixtures} run={run} />
   </div>;
