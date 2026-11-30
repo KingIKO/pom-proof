@@ -61,7 +61,7 @@ In a negative test, make one change the app should refuse.
 | Change the last character of a known max-length password | Sign-in fails |
 | Put `'` inside a valid email, then a password | Sign-in fails with no database details |
 
-After each refusal, try a protected page. It should stay blocked. OWASP recommends a generic error such as “Email or password is wrong.” Weigh the app's sensitivity.
+After each refusal, try a protected page. It should stay blocked. OWASP recommends a generic error such as “Email or password is wrong.” Teams decide by how critical the app is.
 
 #### Lockout
 
