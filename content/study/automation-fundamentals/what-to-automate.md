@@ -22,13 +22,13 @@ sources:
 ---
 ## What it is
 
-An automated check uses code to set up a case and compare the actual result with an expected result. A regression check repeats a test after a change to catch a break in existing behaviour. Frequent regression checks are good candidates when their expected results are clear and their setup is repeatable.
+In manual testing, a person runs the test and judges the result. In automated testing, code sets up the case and compares the result with what you expect.
 
 ## How it works
 
-Start by naming the failure you want to catch. For example, a checkout might charge delivery fees on orders that qualify for free delivery. Decide how often the team checks the rule and how much work it takes to run and maintain the test.
+Start with smoke and regression checks on important features when they repeat and have clear expected results. Smoke checks tell you quickly whether a build is ready for more testing. Regression checks look for breaks in existing behaviour after a change. Also consider checks that are hard to do by hand, such as comparing every total in a large report.
 
-Then pick the smallest test that can see the failure. Test the fee calculation directly with a unit test, which checks a small piece of code. If you need to check what the shopper sees, keep a browser test that shows the fee change as the cart crosses the free-delivery threshold.
+Name the failure and pick the smallest test that can catch it. A checkout could charge delivery fees on orders that qualify for free delivery. Test the fee calculation with a unit test, which checks a small piece of code. If the displayed fee matters, use a browser test to check that it changes as the cart crosses the free-delivery threshold.
 
 ## Why it helps
 
@@ -36,7 +36,7 @@ A repeatable check gives the team feedback after each change without asking some
 
 ## When not to use it
 
-Explore a changing checkout design by hand if the question is whether shoppers can find the delivery options. If a check will run once, compare the manual effort with the cost of writing it.
+Should you automate everything? No. In exploratory testing, a person chooses what to try next based on what they find. Use people for usability questions, such as whether shoppers can find the delivery options in a changing design. If a check will run once, weigh the effort of doing it by hand against the cost of writing and maintaining it.
 
 Selenium discourages using its browser automation to check HTTP response codes, the numbers a server sends back with each response. Selenium suggests checking the error page's content instead. An API lets code call the service directly. An API test can check the status code directly.
 

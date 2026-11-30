@@ -38,6 +38,7 @@ sources:
   - { label: "Playwright: Actionability and assertions", url: "https://playwright.dev/docs/actionability", type: primary }
   - { label: "Selenium: Waiting strategies", url: "https://www.selenium.dev/documentation/webdriver/waits/", type: primary }
   - { label: "Cypress: Best practices", url: "https://docs.cypress.io/app/core-concepts/best-practices", type: primary }
+  - { label: "Playwright: Debugging tests", url: "https://playwright.dev/docs/debug", type: primary }
 ---
 ## What it is
 
@@ -61,4 +62,6 @@ pause-and-condition
 
 ## When not to use it
 
-Skip a separate wait if the action already checks the same condition. Avoid pauses of a fixed length, because one length can be too short on a slow run and waste time on a fast run. Cypress gives the same advice about arbitrary calls to its `cy.wait()` command with a number.
+Skip a separate wait if the action already checks the same condition. Never use a fixed wait, even when debugging. Wait for a condition, such as the success message. Cypress also advises against passing a number to `cy.wait()` to wait for time to pass.
+
+With the browser window open, use `page.pause()` to stop in the Inspector, Playwright's interactive debugger. To review a recorded run, open it in the trace viewer and look at the failing step.

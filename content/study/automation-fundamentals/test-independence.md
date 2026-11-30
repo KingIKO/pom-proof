@@ -53,6 +53,8 @@ sources:
   - { label: "Selenium: Fresh browser per test", url: "https://www.selenium.dev/documentation/test_practices/encouraged/fresh_browser_per_test/", type: primary }
   - { label: "Selenium: Test dependency", url: "https://www.selenium.dev/documentation/test_practices/discouraged/test_dependency/", type: primary }
   - { label: "Cypress: Best practices", url: "https://docs.cypress.io/app/core-concepts/best-practices", type: primary }
+  - { label: "Faker: Usage and repeatable values", url: "https://fakerjs.dev/guide/usage", type: primary }
+  - { label: "Faker: Unique values", url: "https://fakerjs.dev/guide/unique", type: primary }
 ---
 ## What it is
 
@@ -69,6 +71,8 @@ shared-database
 ```
 
 Set up server data separately. If you are testing refunds, give each test its own paid order. Create it through an API, a way for code to call the service directly, if placing the order is outside the check. Remove the records the test owns when it ends. Cypress also recommends setting up state through code where possible.
+
+Faker can generate realistic email addresses, and it can give you the same address more than once. Set and record a seed, the generator's starting value, so you can reproduce its sequence. If every email must be unique, include a distinct ID for each record.
 
 Cypress recommends resetting any state the next test needs before that test runs. A cleanup function scheduled to run afterwards can be skipped if the run is interrupted.
 

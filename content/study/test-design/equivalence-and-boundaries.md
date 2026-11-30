@@ -31,6 +31,7 @@ diagrams:
       - { title: Upper edge, from: 18, to: 23 }
 sources:
   - { label: "ISTQB CTFL syllabus: Equivalence partitioning and boundary value analysis", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
+  - { label: "ISTQB glossary: Negative testing", url: "https://glossary.istqb.org/en_US/term/negative-testing", type: primary }
 ---
 ## What it is
 
@@ -41,6 +42,8 @@ Equivalence partitioning groups values that the product should handle the same w
 Read the rule and write the expected result for each group. Pick at least one value from every partition, including ones the product should reject.
 
 Suppose a temperature setting takes whole degrees and accepts 10 through 20, including both ends.
+
+Start with the happy path, the normal flow with valid input: enter 15 and check that the app accepts it. Then run negative tests, which check how the app handles invalid input. Try 5 and 25 in separate tests. If a form has several fields, keep the other fields valid so one rejection cannot hide a fault in another check.
 
 | Partition | One value | Expected result |
 | --- | --- | --- |

@@ -54,9 +54,13 @@ One check at each level:
 2. Component integration: inside the same system, the price changes with the date.
 3. System: a customer can make a booking and see it in their account.
 4. System integration: the booking app can send a request to its email provider.
-5. Acceptance: reception staff can manage a full day's schedule, one of the needs that decide if the product is ready to use.
+5. Acceptance: in user acceptance testing (UAT), reception staff try managing a full day's schedule. They judge whether it meets their needs and is ready.
 
-ISTQB covers four types. A functional check asks whether a booking succeeds. A non-functional check asks how well it works, for example how long confirmation takes. A black-box check takes its cases from the rules users see or other specifications. A white-box check takes its cases from the internals, for example by exercising both paths of a code decision.
+ISTQB covers four types. A functional check asks whether a booking succeeds.
+
+A non-functional check asks how well it works. For performance, measure how long confirmation takes. For security, check that a customer can see only their own bookings. For usability, see whether a customer can find where to change a booking.
+
+A black-box check takes its cases from the rules users see or other specifications. A white-box check takes its cases from the internals, for example by exercising both paths of a code decision.
 
 Google's small tests run in one process with no network or separate database. Medium tests can use multiple processes on one machine, including a local database. Large tests can reach other machines.
 

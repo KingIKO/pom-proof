@@ -28,6 +28,8 @@ Record the report ID, its status, who saw the failure and when it happened. Incl
 
 Severity describes the impact, such as an instructor losing sight of a booked class. Priority describes how soon it needs a fix.
 
+A crash that loses work in a rarely used export tool can be high severity but low priority. A typo in a launch page headline can be low severity but high priority if customers will see it tomorrow.
+
 For example, a report could read like this:
 
 - Title: Rescheduled booking is missing from the calendar after reload.

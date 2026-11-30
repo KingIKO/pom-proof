@@ -4,7 +4,7 @@ module: framework-design
 order: 4
 level: core
 summary: Give each test the records it needs in a known state. Use a builder or a named example to keep the important values visible.
-minutes: 3
+minutes: 4
 prerequisites: [automation-fundamentals/test-independence]
 outcomes:
   - Choose between a test data builder and an object mother.
@@ -66,6 +66,8 @@ examples:
 sources:
   - { label: "Selenium: Generating application state", url: "https://www.selenium.dev/documentation/test_practices/encouraged/generating_application_state/", type: primary }
   - { label: "Playwright: Best practices", url: "https://playwright.dev/docs/best-practices", type: primary }
+  - { label: "Cypress: Creating test data", url: "https://docs.cypress.io/app/end-to-end-testing/testing-your-app", type: primary }
+  - { label: "Cypress: Network requests", url: "https://docs.cypress.io/app/guides/network-requests", type: primary }
   - { label: "Nat Pryce: Test Data Builders (archived copy)", url: "https://web.archive.org/web/20250207051618/http://www.natpryce.com/articles/000714.html", type: practitioner }
   - { label: "Martin Fowler: Object Mother", url: "https://martinfowler.com/bliki/ObjectMother.html", type: practitioner }
 ---
@@ -77,7 +79,11 @@ Test data includes the values you pass into code and the records an app needs be
 
 In Nat Pryce's test data builder pattern, a helper makes a new object from sensible defaults. The test overrides the fields that matter to its case. An object mother gives standard examples names, such as `anArchivedReport()`. Its methods make fresh objects from familiar recipes.
 
-When a record needs to exist on the server, seed it through an API. An API lets test code send requests directly to the app without using its screens. The example assumes a test app that accepts a report through `POST /api/reports` and returns its ID. The test uses that ID to open the report and delete only that record afterwards.
+Pick how to set up data based on what the test must prove. An API lets code send requests directly to the app. To test report creation through the browser, create the report there and use the API for other records the flow needs. To set up a report before a different check, use the API to skip the form and still run the API's creation rules.
+
+For a full page of old reports, direct database seeding can set up many records quickly. Writing straight to the database bypasses the app's creation rules, so check that the data could occur in real use. If you only need to check how the screen handles a particular reply, supply that reply from the test.
+
+In the example, `POST /api/reports` creates the report and returns its ID. The test uses that ID to open the report and delete only that record afterwards.
 
 ## Why it helps
 
@@ -86,8 +92,6 @@ A builder keeps the detail under test visible. In the example, `status: 'archive
 Selenium recommends using existing APIs to prepare data. Skipping unrelated form steps removes places where a browser test can fail before it reaches the behaviour it checks. Playwright recommends that each test have its own data and that you control the database state in the test environment.
 
 ## When not to use it
-
-If the test checks report creation through the browser, create the report there. Use the API for other records that the creation flow needs.
 
 If a record needs only a few fields, writing them in the test may be clearer than adding a builder. A change to a standard recipe can break many tests if they rely on its exact values.
 
