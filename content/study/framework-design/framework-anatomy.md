@@ -18,14 +18,14 @@ questionTopics: [framework-design, automation-strategy]
 diagrams:
   - id: test-parts
     type: blocks
-    title: Where a cancellation test gets help
-    description: The test sits above four separate responsibilities, which the lower boxes group without implying an order.
+    title: What each part owns
+    description: The test sits above the four shared parts. Their order does not matter.
     tiers:
       - - { title: Test, strong: true, parts: [{ name: Expected result }] }
       - - { title: Fixture, parts: [{ name: Setup and cleanup }] }
         - { title: Page object, parts: [{ name: Screen actions }] }
       - - { title: Data helper, parts: [{ name: Booking details }] }
-        - { title: Configuration, parts: [{ name: Site address }] }
+        - { title: Settings, parts: [{ name: Base URL }] }
 sources:
   - { label: "Playwright: Fixtures", url: "https://playwright.dev/docs/test-fixtures", type: primary }
   - { label: "Playwright: Page object models", url: "https://playwright.dev/docs/pom", type: primary }
