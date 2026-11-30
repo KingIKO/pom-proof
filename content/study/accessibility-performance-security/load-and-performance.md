@@ -27,11 +27,11 @@ sources:
 ---
 ## What it is
 
-Performance testing measures how efficiently a system works. Load, stress and breakpoint tests are all types of performance tests. Load means how much work the system gets, such as requests per second or users active at the same time.
+Performance testing measures how efficiently a system works. Load and stress tests are types of performance test, and so is the breakpoint test in k6. Load means how much work the system gets, such as requests per second or users active at the same time.
 
 ## How it works
 
-A load test checks whether the service meets its targets at the traffic you expect. ISTQB usually includes quiet, typical and peak use. Grafana k6, a performance testing tool, calls the test at typical traffic an average-load test.
+A load test checks whether the service meets its targets at the traffic you expect. ISTQB says it usually covers low, typical and peak use. Grafana k6, a performance testing tool, calls the test at typical traffic an average-load test.
 
 A stress test checks how performance holds up under harder conditions. A crash isn't required. ISTQB puts it at or beyond the limits of expected load, or with fewer resources, such as less memory. In k6, heavier than usual traffic counts, so a busy peak can qualify.
 
@@ -41,9 +41,9 @@ Suppose a ticket site expects a sale peak of 300 requests per second:
 
 1. Load: at 300 requests per second, does the service meet its targets?
 2. Stress: at 500 requests per second, how far does performance drop, and does the service stay up?
-3. Breakpoint: as traffic rises step by step, when does the service first miss a target?
+3. Breakpoint: as traffic rises gradually, when does the service first miss a target?
 
-Teams use these names differently, as k6 notes. If an interviewer calls finding the limit a load test, say: “I'd call that a breakpoint test in k6. For load testing, I'd check the traffic we expect against our targets.”
+There is no consensus on these names, as k6 notes. In an answer, name the traffic and the question. For example, check expected traffic against the targets, then find the limit in a separate breakpoint test.
 
 In k6, start with a smoke test at minimal traffic to check the script. Run load before stress, and breakpoint last. A soak test checks how the service holds up over a long run. A spike test checks a sudden, short jump in traffic.
 

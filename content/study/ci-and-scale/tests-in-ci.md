@@ -69,7 +69,7 @@ A merge gate is a check that must pass before the change can join `main`. A job 
 
 ## How it works
 
-Say a shop needs to keep checkout working. Start with a smoke test, a quick check that the basic flow works. Run it at these points:
+Say a shop needs to keep checkout working. Start with a smoke test, a quick check that the basic flow works. Require it before merge, and run it again on `main` before a wider suite. After deploy, run a smoke test on the live build.
 
 ```diagram
 check-timing
@@ -79,7 +79,7 @@ check-timing
 2. After merge: rerun the fast tests on `main`, then run a wider suite, such as tax tests for several regions. Fix a late failure promptly. Add a fast check for the bug to the required job if you can. The failure can inform a release decision, but the change has already merged.
 3. After deploy: once deployment succeeds, check that a test cart can still reach checkout. This tells you whether checkout works on the running build.
 
-A pull request can pass on its own and break `main` when combined with other changes. GitHub can require the branch to be up to date before merging. A merge queue checks against the latest target branch and any changes ahead in the queue. With GitHub Actions, trigger the required workflow on `merge_group` too, so queued changes get a result.
+A pull request can pass on its own and break `main` when combined with other changes. GitHub can require the branch to be up to date before merging. GitHub's merge queue checks against the latest target branch and any changes ahead in the queue. With GitHub Actions, trigger the required workflow on `merge_group` too, so queued changes get a result.
 
 The example assumes your project defines the `test:checkout-smoke` script. Make sure the tests actually run on the events you intend to gate.
 

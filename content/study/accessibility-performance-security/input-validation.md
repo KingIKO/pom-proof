@@ -4,7 +4,7 @@ module: accessibility-performance-security
 order: 6
 level: extended
 summary: The browser gives quick feedback. Test the server directly to make sure it rejects invalid values and handles valid punctuation as data.
-minutes: 3
+minutes: 4
 prerequisites: [test-design/equivalence-and-boundaries, api-and-data/http-semantics]
 outcomes:
   - Explain what the browser and server checks each do.
@@ -27,9 +27,11 @@ examples:
           // Use a test user's base URL and sign-in headers.
           test('accept a valid name and reject an empty one', async ({ request }) => {
             const profile = '/api/profiles/test';
+            // A new name each run, so a name saved earlier can't pass.
+            const name = `O'Neil ${Date.now()}`;
 
             const accepted = await request.patch(profile, {
-              data: { name: "O'Neil" },
+              data: { name },
             });
             await expect(accepted).toBeOK();
 
@@ -43,7 +45,7 @@ examples:
 
             // The rejected name was not saved.
             const saved = await request.get(profile);
-            expect(await saved.json()).toEqual({ name: "O'Neil" });
+            expect(await saved.json()).toEqual({ name });
           });
 sources:
   - { label: "OWASP: Input validation", url: "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html", type: primary }
@@ -73,8 +75,10 @@ If another field rejects a quote, expect an ordinary validation error for that f
 
 A browser test checks what the user sees. A direct request checks whether the server enforces the rule. Reading the profile again catches a server that reports an error but saves the value anyway.
 
-SQL is a language for giving instructions to a database. SQL injection can happen when the database reads part of an input value as an instruction. A parameterised query gives the database the instruction and the input value separately. In OWASP's sign-in example, the database treats the entire submitted username as text. If it doesn't match an account, sign-in fails as it would for any unknown user.
+SQL is a language for giving instructions to a database. SQL injection can happen when the database reads part of an input value as an instruction. A parameterised query gives the database the instruction and the input value separately.
+
+OWASP's example input is `tom' or '1'='1`. Joined into the query text, it adds a condition. Passed as a parameter, it's only a username to match. In your test environment, submit it as the username on a sign-in form. Expect the same failure as for any unknown user, with no database error.
 
 ## When not to use it
 
-Don't ban punctuation across all fields to prevent SQL injection. Check that queries receive names as separate values. Saving one name correctly tells you how that case behaved. It can't prove every database call handles input safely.
+Don't ban punctuation across all fields to prevent SQL injection. That rejects real names and doesn't make a query safe. Check that queries receive names as separate values. Saving one name correctly tells you how that case behaved. It can't prove every database call handles input safely.

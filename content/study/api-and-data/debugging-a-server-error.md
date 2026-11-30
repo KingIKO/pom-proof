@@ -45,7 +45,7 @@ Report the formatter change as the cause.
 
 ## Why it helps
 
-The original log may show a failure you can't recreate. Changing one thing at a time shows whether the suspected change caused it. ISTQB separates testing from debugging and lists reproduction first when debugging a failure found by a test. Here it comes last because resending the original request could create another order. Once there's a fix, check that the failure no longer happens.
+The original log may show a failure you can't recreate. Changing one thing at a time tests whether the suspected change caused it. ISTQB separates testing from debugging and lists reproduction first when debugging a failure found by a test. Here it comes last because resending the original request could create another order. Once there's a fix, check that the failure no longer happens.
 
 ## When not to use it
 

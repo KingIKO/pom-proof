@@ -19,7 +19,7 @@ sources:
   - { label: "Playwright: Reporters", url: "https://playwright.dev/docs/test-reporters", type: primary }
   - { label: "Playwright: Trace Viewer", url: "https://playwright.dev/docs/trace-viewer", type: primary }
   - { label: "Playwright: Continuous integration", url: "https://playwright.dev/docs/ci", type: primary }
-  - { label: "Playwright: Keeping CI artefacts private", url: "https://playwright.dev/docs/ci-intro", type: primary }
+  - { label: "Playwright: Setting up CI", url: "https://playwright.dev/docs/ci-intro", type: primary }
   - { label: "ISTQB: Foundation level syllabus, test reporting", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
   - { label: "Allure Report: History and retries", url: "https://allurereport.org/docs/history-and-retries/", type: primary }
 ---
