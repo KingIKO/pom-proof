@@ -1,41 +1,39 @@
-import { expect, type Page } from '@playwright/test';
-import { doubles, risk } from '../fixtures/diagrams/matrices';
-import { expectNoViolations, figureOverflow, fitStates, overlappingHeads, sidewaysScroll, stateLabel, withScrollbars, type FitState } from '../support/diagrams';
-import { fixtureSite } from '../support/fixture-site';
+import { expect, test, type Page } from '@playwright/test';
+import { drawingProblems, type MatrixData } from '../support/diagram-drawing';
+import { figureOverflow, openAt, overlappingHeads, withScrollbars, type FitState } from '../support/diagrams';
+import { discoverStudyPages } from '../support/study';
 
-// The matrix kind (diagram spec, Matrix and Yes/no matrix) on a fixture page, because no Study page has
-// one until its facts are sourced.
+// The matrix kind on its Study pages (diagram spec, Matrix and Yes/no matrix): what a screen reader gets,
+// and that the checks report planted faults. study.spec.ts checks placement and caption for every kind,
+// and study-diagrams.spec.ts checks fit, drawing and which tables scroll in their own box.
 
-const test = fixtureSite('diagrams');
 test.use(withScrollbars);
 
-// One worker builds the fixture once and runs these in order.
-test.describe.configure({ mode: 'default' });
+const matrices = discoverStudyPages().flatMap(({ path, frontmatter }) =>
+  (Array.isArray(frontmatter.diagrams) ? frontmatter.diagrams as MatrixData[] : []).filter(({ type }) => type === 'matrix').map((matrix) => ({ path, matrix })));
+const [onLevels, onAnswers] = ['levels', 'answers'].map((kind) => matrices.find(({ matrix }) => matrix.kind === kind)!);
+const [risk, doubles] = [onLevels.matrix, onAnswers.matrix];
 
-const figureOf = (page: Page, id: string) => page.locator(`figure[data-diagram="matrix"]:has(> #dg-${id})`);
+const openLevels = (page: Page, state: Partial<FitState>) => openAt(page, onLevels.path, { width: 1280, text: 100, ...state });
+const openAnswers = (page: Page, state: Partial<FitState>) => openAt(page, onAnswers.path, { width: 1280, text: 100, ...state });
+const figureOf = (page: Page, { id }: MatrixData) => page.locator(`figure[data-diagram="matrix"]:has(> #dg-${id})`);
 const tidy = (texts: string[]) => texts.map((text) => text.replace(/\s+/g, ' ').trim());
 
-/** The figures whose box scrolls sideways. */
-const scrolled = () => [...document.querySelectorAll('.dg-scroll')].filter((box) => box.scrollWidth > box.clientWidth)
-  .map((box) => box.closest('figure')!.querySelector('figcaption')!.id.replace('dg-', ''));
-
-/** The matrices that may scroll in their own box: the risk matrix at 320px with the overrides, and both with enlarged text on a phone (spec, narrow layouts). */
-const mayScroll = ({ width, text, spacing }: FitState) => {
-  if (width > 360) return [];
-  return text > 100 ? ['risk', 'doubles'] : spacing && width === 320 ? ['risk'] : [];
-};
-
 for (const width of [1280, 360, 320]) {
-  test(`the levels matrix is one table with its axes, levels and placed items at ${width}px`, async ({ page, open }) => {
-    await open(width);
-    const figure = figureOf(page, 'risk');
+  test(`the levels matrix is one table with its axes, levels and placed items at ${width}px`, async ({ page }) => {
+    await openLevels(page, { width });
+    const figure = figureOf(page, risk);
     const table = figure.getByRole('table');
     await expect(table).toHaveCount(1);
     await expect(figure.getByRole('table', { name: risk.title, exact: true })).toBeVisible();
     await expect(figure.locator('[role="img"], svg, img')).toHaveCount(0);
-    await expect(table.getByRole('columnheader')).toHaveText([risk.columnAxis, risk.rowAxis, ...risk.columns]);
+    // Each axis name heads its own heads, so the line of column names holds column names only.
+    await expect(table.getByRole('columnheader')).toHaveText([risk.columnAxis, ...risk.columns]);
+    await expect(table.getByRole('rowheader')).toHaveText([risk.rowAxis, ...risk.entries.map(({ head }) => head)]);
     await expect(table.locator('th[scope="colgroup"]')).toHaveText(risk.columnAxis);
-    await expect(table.getByRole('rowheader')).toHaveText(risk.entries.map(({ head }) => head));
+    await expect(table.locator('th[scope="rowgroup"]')).toHaveText(risk.rowAxis);
+    expect(await table.locator('th[scope="rowgroup"]').evaluate((head: HTMLTableCellElement) => head.rowSpan)).toBe(risk.entries.length);
+    expect(await table.locator('thead td').evaluateAll((cells) => cells.map((cell) => [(cell as HTMLTableCellElement).colSpan, cell.textContent]))).toEqual([[2, ''], [2, '']]);
     for (const { head, cells } of risk.entries) {
       const row = table.getByRole('row').filter({ has: page.getByRole('rowheader', { name: head, exact: true }) });
       expect(tidy(await row.getByRole('cell').allInnerTexts()), head).toEqual(cells.map((word, index) =>
@@ -46,9 +44,9 @@ for (const width of [1280, 360, 320]) {
     }
   });
 
-  test(`the answers matrix is read once at ${width}px, every answer with its item and question`, async ({ page, open }) => {
-    await open(width);
-    const figure = figureOf(page, 'doubles');
+  test(`the answers matrix is read once at ${width}px, every answer with its item and question`, async ({ page }) => {
+    await openAnswers(page, { width });
+    const figure = figureOf(page, doubles);
     const table = figure.getByRole('table', { name: doubles.title, exact: true });
     await expect(table).toHaveCount(1);
     await expect(figure.getByRole('table')).toHaveCount(1);
@@ -76,43 +74,40 @@ for (const width of [1280, 360, 320]) {
   });
 }
 
-for (const state of fitStates) {
-  test(`both matrices fit at ${stateLabel(state)}`, async ({ page, open }) => {
-    await open(state.width, state);
-    const plain = state.text === 100 && !state.spacing;
-    if (state.text === 100) expect(await page.evaluate(sidewaysScroll), 'no sideways page scroll').toBe(0);
-    // At the default text size nothing may even use the card padding; larger text may, up to the edge.
-    expect(await page.evaluate(figureOverflow, plain), 'nothing crosses the card edge').toEqual([]);
-    expect(await page.evaluate(overlappingHeads)).toEqual([]);
-    expect(await page.evaluate(scrolled), 'boxes that scroll').toEqual(mayScroll(state));
-    if (!state.spacing) await expectNoViolations(page, 'main', stateLabel(state));
-    for (const id of mayScroll(state)) {
-      const box = figureOf(page, id).getByRole('group');
-      await expect(box).toHaveCount(1);
-      await box.focus();
-      await page.keyboard.press('ArrowRight');
-      await expect.poll(() => box.evaluate((element) => element.scrollLeft), `a keyboard scrolls ${id}`).toBeGreaterThan(0);
-    }
-  });
-}
-
-test('the fit and overlap checks report planted faults', async ({ page, open }) => {
-  await open(320);
+test('the fit and overlap checks report planted faults', async ({ page }) => {
+  await openLevels(page, { width: 320 });
   expect(await page.evaluate(figureOverflow, true)).toEqual([]);
   await page.addStyleTag({ content: '.dg-matrix td { min-inline-size: 9rem; }' });
   // Every cell past the edge, and none of the rows, the table and the box around them.
   const found = await page.evaluate(figureOverflow, true);
   expect(found.join('\n')).toMatch(/^span\.dg-level "High" passes the card edge by [\d.]+px$/m);
   expect(found.filter((problem) => /^(?:tr|tbody|table|div|figure)\b/.test(problem))).toEqual([]);
-  await open(320);
+  await openLevels(page, { width: 320 });
   expect(await page.evaluate(overlappingHeads)).toEqual([]);
-  await page.addStyleTag({ content: '.dg-axis-side > span { inset-inline-start: 30px !important; }' });
-  expect((await page.evaluate(overlappingHeads)).join('\n')).toContain('"Likelihood" overlaps "Low"');
+  await page.addStyleTag({ content: '.dg-axis-side > span { left: 40px !important; }' });
+  expect((await page.evaluate(overlappingHeads)).join('\n')).toContain('"Likelihood" overlaps "Medium"');
 });
 
-test('a question stays in view while its answers scroll', async ({ page, open }) => {
-  await open(360, { text: 200 });
-  const box = figureOf(page, 'doubles').getByRole('group');
+for (const [name, width, css, message] of [
+  // What the build's minifier makes of a `translate` before a `transform`: the name loses half its own size.
+  ['that loses its centring', 1280, '.dg-axis-side > span { transform: rotate(180deg) !important; }', /the side name stands \d+px off the middle of its rows[\s\S]*the side name stands \d+px off the middle of its column/],
+  ['that reads top to bottom', 1280, '.dg-axis-side > span { transform: translate(-50%, -50%) !important; }', /the side name does not read bottom to top/],
+  ['that is not turned', 1280, '.dg-axis-side > span { writing-mode: horizontal-tb !important; }', /the side name does not read bottom to top/],
+  ['in flow, which widens its column', 360, '.dg-axis-side > span { position: static !important; transform: none !important; }', /the column of the side name is [\d.]+rem wide/],
+  ['in a column of the desktop width on a phone', 360, '.dg-matrix-axis { inline-size: 1.75rem !important; }', /the column of the side name is 1\.75rem wide/],
+  ['longer than its rows', 1280, '.dg-axis-side > span { letter-spacing: 2rem !important; }', /the side name is longer than its rows/],
+] as const) {
+  test(`the drawing check reports a side name ${name}`, async ({ page }) => {
+    await openLevels(page, { width });
+    expect(await drawingProblems(page, risk)).toEqual([]);
+    await page.addStyleTag({ content: css });
+    expect((await drawingProblems(page, risk)).join('\n')).toMatch(message);
+  });
+}
+
+test('a question stays in view while its answers scroll', async ({ page }) => {
+  await openAnswers(page, { width: 360, text: 200 });
+  const box = figureOf(page, doubles).getByRole('group');
   const room = await box.evaluate((element) => element.scrollWidth - element.clientWidth);
   expect(room, 'the table is wider than its box').toBeGreaterThan(20);
   for (const left of [0, Math.round(room / 2), room]) {
@@ -130,9 +125,9 @@ test('a question stays in view while its answers scroll', async ({ page, open })
   expect(await box.evaluate((element) => element.querySelector('.dg-question')!.getBoundingClientRect().left - element.getBoundingClientRect().left)).toBeLessThan(-10);
 });
 
-test('a screen reader would meet the answers twice if both renderings showed', async ({ page, open }) => {
-  await open(1280);
-  const tables = figureOf(page, 'doubles').getByRole('table');
+test('a screen reader would meet the answers twice if both renderings showed', async ({ page }) => {
+  await openAnswers(page, {});
+  const tables = figureOf(page, doubles).getByRole('table');
   await expect(tables).toHaveCount(1);
   await page.addStyleTag({ content: '.dg-matrix-narrow { display: block !important; }' });
   await expect(tables).toHaveCount(2);

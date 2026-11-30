@@ -1,0 +1,104 @@
+/* Timeline with states (diagram spec, Timeline with states): what the page shows as one strip, over one
+   row per assertion. A 2px line marks where a state changes and runs through every row. The strip and the
+   rows repeat the same columns, so a bar stands in the states it reads. Widths are not measured. */
+
+.dg-states { --dg-name: 9.5rem; --dg-state-columns: 5.5rem minmax(0, 1fr) minmax(0, 1fr); --dg-state-gap: var(--space-16); }
+.dg-states :is(ol, li) { margin: 0; padding: 0; list-style: none; }
+.dg-states-drawing, .dg-state-row { display: grid; grid-template-columns: var(--dg-name) minmax(0, 1fr); align-items: center; }
+/* Over the lines, where they share a place. */
+.dg-state-name {
+  z-index: 2;
+  padding-inline-end: var(--space-12);
+  color: var(--text);
+  font-size: var(--type-13);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+.dg-state-row[data-strong] > .dg-state-name { font-weight: var(--weight-bold); }
+.dg-state-track { display: grid; grid-template-columns: var(--dg-state-columns); align-items: stretch; }
+.dg-state-track > * { grid-row: 1; }
+
+/* Every part of the drawing has its place, because the lines lie over the strip and the rows. The outline
+   draws no edge between two states and takes no room, so the columns are those of the rows. */
+.dg-states-drawing > .dg-state-name { grid-column: 1; grid-row: 1; }
+.dg-state-strip { grid-column: 2; grid-row: 1; background: var(--dg-low); outline: 1px solid var(--dg-part-edge); outline-offset: -1px; }
+.dg-states .dg-state-strip > li {
+  display: grid;
+  place-items: center;
+  min-block-size: 2rem;
+  padding: var(--space-4);
+  color: var(--text);
+  font-size: var(--type-13);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  text-align: center;
+}
+.dg-states .dg-state-rows { grid-column: 1 / -1; grid-row: 2; display: grid; gap: var(--dg-state-gap); padding-block-start: var(--dg-state-gap); }
+
+/* Centred on the two column edges, from the top of the strip to the bottom of the last row. */
+.dg-state-lines {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  z-index: 1;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: var(--dg-state-columns);
+}
+.dg-state-lines > span { grid-row: 1; grid-column: 2; inline-size: 0; margin-inline-start: -1px; border-inline-start: 2px solid var(--dg-edge); }
+.dg-state-lines > :last-child { grid-column: 3; }
+
+/* Both bars start 6% into the second state. A short one is 22% of that state wide. A long one ends 24% into
+   the next state, and its words end within 94% of the second. */
+.dg-read {
+  display: grid;
+  align-content: center;
+  min-block-size: 2.5rem;
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--dg-part-edge);
+  background: var(--dg-part);
+  color: var(--text);
+  font-size: var(--type-13);
+  font-weight: var(--weight-medium);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.dg-state-row[data-strong] .dg-read { background: var(--dg-part-strong); }
+.dg-read[data-length="short"] { grid-column: 2; inline-size: 22%; margin-inline-start: 6%; padding: 0; }
+.dg-read[data-length="short"] > .dg-read-words { display: none; }
+.dg-read[data-length="long"] { grid-column: 2 / 4; margin-inline: 3% 38%; padding-inline-end: 15%; }
+.dg-read-outcome { align-self: center; color: var(--text); font-size: var(--type-13); line-height: 1.25; }
+.dg-read-outcome > b { display: block; font-weight: var(--weight-bold); }
+.dg-read[data-length="short"] + .dg-read-outcome { grid-column: 2; margin-inline-start: 28%; padding-inline: var(--space-8) var(--space-4); }
+.dg-read[data-length="long"] + .dg-read-outcome { grid-column: 3; margin-inline-start: 24%; padding-inline-start: var(--space-8); }
+
+.dg-state-axis { margin-block-start: var(--dg-state-gap); line-height: 1.25rem; text-align: end; }
+
+/* Phones: each name sits above its own row, so the drawing keeps the whole width. */
+@container (width < 34rem) {
+  .dg-states { --dg-state-columns: 3.5rem minmax(0, 1fr) minmax(0, 1fr); --dg-state-gap: var(--space-12); }
+  .dg-states-drawing, .dg-state-row { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-4); }
+  .dg-state-name { justify-self: start; padding-inline-end: var(--space-4); background: var(--surface); }
+  .dg-state-strip { grid-column: 1; grid-row: 2; }
+  /* The gap above the rows is the row gap and this padding. */
+  .dg-states .dg-state-rows { grid-row: 3; padding-block-start: calc(var(--dg-state-gap) - var(--space-4)); }
+  .dg-state-lines { grid-column: 1; grid-row: 2 / 4; }
+}
+
+/* Large text on a phone: the states and the rows stack, each in its own words. */
+@container (width < 14.5rem) {
+  .dg-state-track { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .dg-state-track > * { grid-row: auto; }
+  .dg-state-strip { outline: 0; background: none; }
+  .dg-states .dg-state-strip > li {
+    justify-items: start;
+    padding-inline: var(--space-8);
+    border: 1px solid var(--dg-part-edge);
+    background: var(--dg-low);
+    text-align: start;
+  }
+  .dg-state-lines, .dg-state-axis, .dg-read > .dg-read-said { display: none; }
+  .dg-read[data-length] { grid-column: 1; inline-size: auto; margin: 0; padding: var(--space-4) var(--space-8); }
+  .dg-read[data-length="short"] > .dg-read-words { display: inline; }
+  .dg-read[data-length] + .dg-read-outcome { grid-column: 1; margin: 0; padding: var(--space-4) 0 0; }
+  .dg-read-outcome > b { display: inline; }
+}

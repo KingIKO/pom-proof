@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { drawingProblems, type FigureData } from '../support/diagram-drawing';
+import { drawingProblems, type FigureData, type MatrixData } from '../support/diagram-drawing';
 import { expectNoViolations, figureOverflow, fitStates, openAt, overlappingHeads, sidewaysScroll, stateLabel, tightestWide, withScrollbars, type FitState } from '../support/diagrams';
 import { discoverStudyPages } from '../support/study';
 
@@ -71,8 +71,19 @@ const unequal = (figures: Figures, gap: number) => figures.flatMap(({ bars }) =>
   return spread > gap ? [`width ${data} draws ${spread}px apart: ${same.map(({ name, drawn }) => `${name} ${tenth(drawn)}`).join(', ')}`] : [];
 }));
 
-/** Kinds whose words may use the card padding with the text-spacing overrides: a bar grows to its longest word, and a matrix scrolls. */
-const roomy = new Set(['layer-stack', 'matrix']);
+/**
+ * Kinds whose parts may use the card padding with the text-spacing overrides: a bar grows to its longest
+ * word, a matrix scrolls, and the other system of a levels figure takes 6px at 360px (spec, Test levels).
+ */
+const roomy = new Set(['layer-stack', 'matrix', 'levels']);
+
+/** The figures whose box scrolls sideways. */
+const scrolled = () => [...document.querySelectorAll('figure[data-diagram] .dg-scroll')].filter((box) => box.scrollWidth > box.clientWidth)
+  .map((box) => box.closest('figure')!.querySelector('figcaption')!.id.replace('dg-', ''));
+
+/** A matrix may scroll in its own box with enlarged text on a phone, and a risk matrix at 320px with the overrides (spec, narrow layouts). */
+const mayScroll = (figure: FigureData, { width, text, spacing }: FitState) => figure.type === 'matrix' && width <= 360
+  && (text > 100 || Boolean(spacing) && width === 320 && (figure as MatrixData).kind === 'levels');
 
 for (const study of withDiagrams) {
   const listed = study.frontmatter.diagrams as FigureData[];
@@ -81,12 +92,21 @@ for (const study of withDiagrams) {
       await openAt(page, study.path, state);
       // At the default text size nothing may even use the card padding; larger text may, up to the edge.
       const strict = state.text === 100 && !(state.spacing && listed.some(({ type }) => roomy.has(type)));
-      if (strict) expect(await page.evaluate(sidewaysScroll), 'no sideways page scroll').toBe(0);
+      if (state.text === 100) expect(await page.evaluate(sidewaysScroll), 'no sideways page scroll').toBe(0);
       expect(await page.evaluate(figureOverflow, strict), 'nothing crosses the card edge').toEqual([]);
       expect(await page.evaluate(overlappingHeads)).toEqual([]);
       for (const figure of listed) expect(await drawingProblems(page, figure), figure.id).toEqual([]);
+      const scrolls = listed.filter((figure) => mayScroll(figure, state)).map(({ id }) => id);
+      expect(await page.evaluate(scrolled), 'boxes that scroll').toEqual(scrolls);
       // Axe where a figure changes most: on the narrowest phone, at both ends of the text sizes.
       if (state.width === 320 && state.text !== 150 && !state.spacing) await expectNoViolations(page, 'figure[data-diagram]', stateLabel(state));
+      for (const id of scrolls) {
+        const box = page.locator(`figure[data-diagram]:has(> #dg-${id})`).getByRole('group');
+        await expect(box).toHaveCount(1);
+        await box.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect.poll(() => box.evaluate((element) => element.scrollLeft), `a keyboard scrolls ${id}`).toBeGreaterThan(0);
+      }
       const figures = await page.evaluate(drawnBars);
       const gap = sameWidthGap(state);
       expect(outOfOrder(figures), 'bars draw in the order of their widths').toEqual([]);

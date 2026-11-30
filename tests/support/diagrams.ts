@@ -100,7 +100,7 @@ export function figureOverflow(strict: boolean) {
       });
       const over = Math.max(past(rect.left, rect.right), ...ink);
       if (over > 0.5) add(part, `passes the card edge by ${over.toFixed(1)}px`);
-      // The corner axis name of a narrow matrix reaches over the first column on purpose (spec, narrow matrix).
+      // The side name of a risk matrix is turned and out of flow, so its cell never holds it (spec, Risk matrix axis names).
       if (strict && !part.matches('.dg-axis-side') && part.clientWidth && part.scrollWidth > part.clientWidth + 1) add(part, `holds content ${part.scrollWidth - part.clientWidth}px wider than its box`);
       const after = getComputedStyle(part, '::after');
       if (after.content !== 'none' && after.content !== 'normal') {
@@ -116,9 +116,14 @@ export function figureOverflow(strict: boolean) {
 
 /** Table heads of a figure whose words overlap on screen. */
 export function overlappingHeads() {
+  /** The letters, without the line height of the box they stand in: the side name of a risk matrix is turned, so its line height lies over the row heads. */
   const boxOf = (element: Element) => {
+    const texts: Node[] = [];
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) if (walker.currentNode.textContent!.trim()) texts.push(walker.currentNode);
     const range = document.createRange();
-    range.selectNodeContents(element);
+    range.setStart(texts[0], 0);
+    range.setEnd(texts.at(-1)!, texts.at(-1)!.textContent!.length);
     return range.getBoundingClientRect();
   };
   return [...document.querySelectorAll('figure[data-diagram] table')].flatMap((table) => {

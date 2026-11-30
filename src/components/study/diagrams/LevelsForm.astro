@@ -1,0 +1,19 @@
+---
+import type { Diagram } from '../../../lib/diagram-schema';
+import { label } from './label';
+
+interface Props {
+  app: Extract<Diagram, { type: 'levels' }>['app'];
+}
+
+// The whole app as the screen a customer sees. It is a picture: no control, no role and no focus.
+const { app } = Astro.props;
+---
+<div class="dg-form">
+  <div class="dg-form-title" set:html={label(app.title)} />
+  <div class="dg-form-body">
+    <div class="dg-field" set:html={label(app.first)} />
+    <div class="dg-field"><span set:html={label(app.second.label)} />{app.second.value}</div>
+    <div class="dg-form-button" set:html={label(app.button)} />
+  </div>
+</div>

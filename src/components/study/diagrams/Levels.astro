@@ -1,0 +1,60 @@
+---
+import type { Diagram } from '../../../lib/diagram-schema';
+import { label } from './label';
+import LevelsForm from './LevelsForm.astro';
+import '../../../styles/diagram-levels.css';
+
+interface Props {
+  diagram: Extract<Diagram, { type: 'levels' }>;
+  /** The title id, which names the list. The note is not repeated with it. */
+  titleId: string;
+}
+
+// One list of levels. The first four draw the same app with more of it under test each time, so their
+// pictures are hidden from a screen reader, which gets one sentence per picture instead. The last level is
+// a person's question, which is real text. The link between two systems is a → and a ↓, and the
+// stylesheet shows the one that fits how they stand.
+const { diagram, titleId } = Astro.props;
+const { app, other, entries, apart } = diagram;
+---
+<ol class="dg-levels" role="list" aria-labelledby={titleId}>
+  {entries.map(({ name, words, shows }, index) => (
+    <li class="dg-step" data-step={index + 1}>
+      <div class="dg-step-label">
+        <span class="dg-step-name" set:html={label(name)} /><span class="visually-hidden">, </span>
+        <span class="dg-step-words" set:html={label(words)} /><span class="visually-hidden">. {shows}</span>
+      </div>
+      <div class="dg-step-picture" aria-hidden="true">
+        {index === 0 && <div class="dg-field"><span set:html={label(app.second.label)} />{app.second.value}</div>}
+        {index === 1 && (
+          <div class="dg-joined-parts">
+            <div class="dg-field" set:html={label(app.first)} />
+            <div class="dg-join"><span>↓</span></div>
+            <div class="dg-field"><span set:html={label(app.second.label)} />{app.second.value}</div>
+          </div>
+        )}
+        {index === 2 && <LevelsForm app={app} />}
+        {index === 3 && (
+          <div class="dg-joined-systems">
+            <LevelsForm app={app} />
+            <div class="dg-join"><span>→</span><span>↓</span></div>
+            <div class="dg-other">
+              <div class="dg-form-title" set:html={label(other.title)} />
+              <div class="dg-other-message" set:html={label(other.message)} />
+            </div>
+          </div>
+        )}
+      </div>
+    </li>
+  ))}
+  <li class="dg-step" data-apart>
+    <div class="dg-step-label">
+      <span class="dg-step-name" set:html={label(apart.name)} /><span class="visually-hidden">, </span>
+      <span class="dg-step-words" set:html={label(apart.words)} />
+    </div>
+    <div class="dg-step-picture">
+      <div class="dg-person" set:html={label(apart.person)} />
+      <div class="dg-asks"><span>“<span set:html={label(apart.question)} />”</span></div>
+    </div>
+  </li>
+</ol>

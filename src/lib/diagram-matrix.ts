@@ -1,5 +1,5 @@
 import { z } from 'astro/zod';
-import { base, description } from './diagram-base';
+import { base, description, repeated } from './diagram-base';
 import { textSchema } from './problem-schema';
 
 /**
@@ -25,7 +25,8 @@ interface Matrix {
   placed?: Array<{ label: string; row: string; column: string }>;
 }
 
-const repeated = (words: string[]) => [...new Set(words.filter((word, index) => words.indexOf(word) !== index))];
+/** The whole words of a text. A contraction or a hyphenated word is one word, so "Can't" does not hold Can. */
+const wordsOf = (text: string): string[] => text.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) ?? [];
 
 /** What makes a matrix wrong: each message names the part and the fix. */
 function problems({ kind, note = '', columnAxis, rowAxis, columns, entries, placed = [] }: Matrix): string[] {
@@ -58,7 +59,7 @@ function problems({ kind, note = '', columnAxis, rowAxis, columns, entries, plac
   if (qualified.length > 1) found.push(`the cells use ${qualified.join(', ')} besides Yes and No. Use at most one other word, and only for a limited yes, because it takes the tint of Yes`);
   for (const word of qualified) {
     if (/\s/.test(word)) found.push(`cell "${word}" must be one word`);
-    else if (!note.split(/[^\p{L}\p{N}]+/u).includes(word)) found.push(`the note must say what "${word}" means. It takes the tint of Yes, so it must mean a limited yes`);
+    else if (!wordsOf(note).includes(word)) found.push(`the note must say what "${word}" means. It takes the tint of Yes, so it must mean a limited yes`);
   }
   return found;
 }

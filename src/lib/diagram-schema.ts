@@ -1,6 +1,7 @@
 import { z } from 'astro/zod';
 import { base, description } from './diagram-base';
 import { blocks } from './diagram-blocks';
+import { levels } from './diagram-levels';
 import { matrix } from './diagram-matrix';
 import { numberLine } from './diagram-number-line';
 import { timeline } from './diagram-timeline';
@@ -37,7 +38,7 @@ const layerStack = z.strictObject({
   })).min(1).max(3),
 });
 
-export const diagramSchema = z.discriminatedUnion('type', [layerStack, matrix, numberLine, timeline, blocks]);
+export const diagramSchema = z.discriminatedUnion('type', [layerStack, matrix, numberLine, timeline, blocks, levels]);
 export type Diagram = z.infer<typeof diagramSchema>;
 
 export const diagramsSchema = z.array(diagramSchema).min(1).max(2)

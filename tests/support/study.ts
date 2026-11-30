@@ -66,6 +66,14 @@ export function studyExamples(page: DiscoveredStudyPage): QuestionExample[] {
   return Array.isArray(examples) ? examples as QuestionExample[] : [];
 }
 
+/** A figure a Study page lists, by its id, unvalidated. */
+export function studyFigure<Figure = Record<string, unknown>>(id: string): Figure {
+  const figure = discoverStudyPages().flatMap(({ frontmatter }) => (Array.isArray(frontmatter.diagrams) ? frontmatter.diagrams as Array<{ id: string }> : []))
+    .find((each) => each.id === id);
+  if (!figure) throw new Error(`no Study page lists the figure "${id}"`);
+  return figure as Figure;
+}
+
 /** Study module paths with at least one written page, relative to the base URL. */
 export function studyModulePaths(pages = discoverStudyPages()) {
   return [...new Set(pages.map(({ folder }) => `study/${folder}/`))];

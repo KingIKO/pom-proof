@@ -2,9 +2,9 @@ import type { Page } from '@playwright/test';
 import { lineValues } from '../../src/lib/diagram-number-line';
 
 /**
- * Checks that a timeline, blocks or number line figure is drawn where its data puts things (diagram
- * spec, Timeline, Blocks and Number line). Each check runs in the browser, so it uses nothing from
- * this module.
+ * Checks that a timeline, blocks, number line, levels or risk matrix figure is drawn where its data puts
+ * things (diagram spec, Parts per diagram). Each check runs in the browser, so it uses nothing from this
+ * module.
  */
 
 interface Span { from: number; to: number }
@@ -14,13 +14,34 @@ export interface TimelineData {
   type: string;
   steps?: number;
   ticks?: { name: string; labels: string[] };
+  states?: { name: string; labels: string[] };
   groups?: Array<Span & { label: string }>;
-  parallel?: boolean;
   lanes: Array<{
     name?: string;
     mark?: { label: string; at: number };
-    entries: Array<{ name: string; detail?: string; spans: Span[]; strong?: boolean; outcome?: string }>;
+    entries: Array<{ name: string; detail?: string; spans: Span[]; strong?: boolean; outcome?: string; words?: string; result?: string }>;
   }>;
+}
+
+export interface LevelsData {
+  id: string;
+  type: string;
+  app: { title: string; first: string; second: { label: string; value: string }; button: string };
+  other: { title: string; message: string };
+  entries: Array<{ name: string; words: string; shows: string }>;
+  apart: { name: string; words: string; person: string; question: string };
+}
+
+export interface MatrixData {
+  id: string;
+  type: string;
+  kind: string;
+  title: string;
+  columnAxis: string;
+  rowAxis: string;
+  columns: string[];
+  entries: Array<{ head: string; cells: string[] }>;
+  placed: Array<{ label: string; row: string; column: string }>;
 }
 
 interface BoxData {
@@ -49,17 +70,19 @@ export interface NumberLineData {
 /** A figure of any kind, as a page lists it. */
 export interface FigureData { id: string; type: string }
 
-/** Problems with how a figure is drawn. A layer stack is checked in study-diagrams.spec.ts, and a matrix is a table. */
+/** Problems with how a figure is drawn. A layer stack is checked in study-diagrams.spec.ts, and an answers matrix is a plain table. */
 export async function drawingProblems(page: Page, figure: FigureData): Promise<string[]> {
-  if (figure.type === 'timeline') return page.evaluate(timelineDrawing, figure as TimelineData);
+  if (figure.type === 'timeline') return page.evaluate((figure as TimelineData).states ? statesDrawing : timelineDrawing, figure as TimelineData);
   if (figure.type === 'blocks') return page.evaluate(blocksDrawing, figure as BlocksData);
+  if (figure.type === 'levels') return page.evaluate(levelsDrawing, figure as LevelsData);
+  if (figure.type === 'matrix' && (figure as MatrixData).kind === 'levels') return page.evaluate(sideNameDrawing, figure as MatrixData);
   if (figure.type !== 'number-line') return [];
   const line = figure as NumberLineData;
   return page.evaluate(numberLineDrawing, { ...line, ...lineValues(line) });
 }
 
 /** Problems with how a timeline is drawn: one scale for every bar, and each label where it belongs. */
-function timelineDrawing({ id, steps, ticks, groups = [], parallel, lanes }: TimelineData) {
+function timelineDrawing({ id, steps, ticks, groups = [], lanes }: TimelineData) {
   const found: string[] = [];
   const figure = document.querySelector(`figure[data-diagram="timeline"]:has(> #dg-${id})`);
   if (!figure) return [`no timeline ${id}`];
@@ -93,7 +116,7 @@ function timelineDrawing({ id, steps, ticks, groups = [], parallel, lanes }: Tim
 
   // One scale: the longest bar sets a column's width and the start, and every other edge must agree.
   const columns = ticks?.labels.length ?? steps ?? 0;
-  const gaps = parallel ? groups.slice(0, -1).map(({ to }) => to) : [];
+  const gaps = groups.slice(0, -1).map(({ to }) => to);
   const gapsBefore = (at: number, edge: 'start' | 'end') => gaps.filter((gap) => gap < at || (gap === at && edge === 'start')).length * rem;
   const length = ({ from, to }: Span) => to - from;
   const longest = all.reduce((best, next) => (length(next.span) > length(best.span) ? next : best));
@@ -161,16 +184,21 @@ function timelineDrawing({ id, steps, ticks, groups = [], parallel, lanes }: Tim
     if (mark.at > columns / 2 ? text.right > rect.left : text.left < rect.right) found.push(`the label "${mark.label}" is on the wrong side of its line`);
   });
 
-  // Heads stand over their columns. Stacked, each group head starts where its group does, on one line from 8.5rem.
+  // Heads stand over their columns. Stacked, each group head starts where its group does, and the heads share
+  // one line from 8.5rem. Below that no head breaks, and the last one has a line to itself at the end of the scale.
   const heads = [...figure.querySelectorAll('.dg-time-head')];
   const [groupHeads, tickHeads] = [heads.filter((head) => head.matches('.dg-time-group')), heads.filter((head) => !head.matches('.dg-time-group'))];
   if (groupHeads.length !== groups.length || tickHeads.length !== (ticks?.labels.length ?? 0)) found.push('a head is missing');
+  const shared = content.right - content.left >= 8.5 * rem;
   groupHeads.forEach((head, index) => {
     const { label, from: start, to: end } = groups[index];
     const text = words(head);
-    if (stacked ? !near(text.left, x(start, 'start')) : !near((text.left + text.right) / 2, (x(start, 'start') + x(end, 'end')) / 2)) found.push(`"${label}" is not over its columns`);
+    if (text.height > 1.5 * parseFloat(getComputedStyle(head).lineHeight)) found.push(`"${label}" breaks over two lines`);
+    if (!shared && index === groups.length - 1) {
+      if (!near(text.right, x(columns, 'end'))) found.push(`"${label}" does not end where the scale does`);
+    } else if (stacked ? !near(text.left, x(start, 'start')) : !near((text.left + text.right) / 2, (x(start, 'start') + x(end, 'end')) / 2)) found.push(`"${label}" is not over its columns`);
   });
-  if (groups.length && (new Set(groupHeads.map((head) => Math.round(box(head).top))).size === 1) !== content.right - content.left >= 8.5 * rem) found.push('the group heads share one line only from 8.5rem');
+  if (groups.length && (new Set(groupHeads.map((head) => Math.round(box(head).top))).size === 1) !== shared) found.push('the group heads share one line only from 8.5rem');
   tickHeads.forEach((head, index) => {
     const text = words(head);
     if (!near((text.left + text.right) / 2, (x(index, 'start') + x(index + 1, 'end')) / 2)) found.push(`tick ${index + 1} is not over its column`);
@@ -182,6 +210,219 @@ function timelineDrawing({ id, steps, ticks, groups = [], parallel, lanes }: Tim
     }
   }));
   if (Boolean(figure.querySelector('.dg-time-axis')) === Boolean(ticks)) found.push('the time axis name is drawn only on a time scale');
+  return found;
+}
+
+/** Problems with how a timeline with states is drawn: the strip of states, a line at each change through every row, and each bar in the states it reads. */
+function statesDrawing({ id, states, lanes: [{ entries }] }: TimelineData) {
+  const found: string[] = [];
+  const figure = document.querySelector(`figure[data-diagram="timeline"]:has(> #dg-${id})`);
+  const drawing = figure?.querySelector('.dg-states-drawing');
+  if (!figure || !drawing) return [`no timeline with states ${id}`];
+  const box = (element: Element) => element.getBoundingClientRect();
+  const words = (element: Element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect();
+  };
+  const colour = (token: string) => {
+    const probe = document.createElement('i');
+    probe.style.color = `var(--${token})`;
+    figure.append(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  };
+  const near = (a: number, b: number) => Math.abs(a - b) <= 1;
+  const shown = (element: Element) => box(element).height > 0;
+  const isBold = (element: Element) => Number(getComputedStyle(element).fontWeight) >= 700;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const width = box(drawing).width;
+
+  const strip = [...drawing.querySelectorAll('.dg-state-strip > li')];
+  const rows = [...drawing.querySelectorAll('.dg-state-row')];
+  if (strip.map((state) => state.textContent!.trim()).join() !== states!.labels.join()) return [`the strip does not hold ${states!.labels.join(', ')}`];
+  if (rows.length !== entries.length) return [`${rows.length} rows for ${entries.length}`];
+  const cells = strip.map(box);
+  const [, second, last] = cells;
+  const lines = [...drawing.querySelectorAll('.dg-state-lines > span')].filter(shown);
+  const [name, axis] = [drawing.querySelector('.dg-state-name')!, figure.querySelector('.dg-state-axis')!];
+  if (name.textContent !== states!.name) found.push(`the strip is not named ${states!.name}`);
+
+  // Stacked is the layout for large text on a phone: the states and the rows, each in words. It has no time scale.
+  const stacked = width < 14.5 * rem;
+  if (stacked) {
+    if (cells.some((cell, index) => !near(cell.width, width) || index && !near(cell.top - cells[index - 1].bottom, 2))) found.push('the states do not stack below 14.5rem');
+    if (lines.length || shown(axis)) found.push('the stacked layout draws a time scale');
+  } else {
+    if (cells.some((cell, index) => !near(cell.top, cells[0].top) || index && !near(cell.left, cells[index - 1].right))) found.push('the states are not one strip');
+    if (!near(cells[0].width, (width >= 34 * rem ? 5.5 : 3.5) * rem) || !near(second.width, last.width)) found.push('the states have the wrong widths');
+    if (lines.length !== 2 || !lines.every((line) => line.closest('[aria-hidden="true"]'))) found.push('the state lines are not two drawn lines');
+    lines.forEach((line, index) => {
+      const rect = box(line);
+      const state = states!.labels[index + 1];
+      if (!near((rect.left + rect.right) / 2, cells[index + 1].left)) found.push(`the line before ${state} stands ${Math.round((rect.left + rect.right) / 2 - cells[index + 1].left)}px off its place`);
+      if (rect.width !== 2 || getComputedStyle(line).borderLeftColor !== colour('dg-edge')) found.push(`the line before ${state} is not a 2px line`);
+      if (rect.top > cells[0].top + 0.5 || rect.bottom < box(rows.at(-1)!).bottom - 0.5) found.push(`the line before ${state} does not run through the strip and its rows`);
+    });
+    if (!shown(axis) || axis.getAttribute('aria-hidden') !== 'true') found.push('the time axis name is not drawn for the eye');
+  }
+
+  const track = cells[0].left;
+  rows.forEach((row, index) => {
+    const { name: label, spans: [{ to }], strong, words: does, outcome, result } = entries[index];
+    const [title, bar, after] = ['.dg-state-name', '.dg-read', '.dg-read-outcome'].map((part) => row.querySelector(part)!);
+    const [rect, text, said] = [box(bar), bar.querySelector('.dg-read-words')!, bar.querySelector('.dg-read-said')];
+    const short = to === 2;
+    if (title.textContent !== label) found.push(`row ${index + 1} is not named ${label}`);
+    if (isBold(title) !== Boolean(strong)) found.push(`"${label}" has the wrong weight`);
+    if (getComputedStyle(bar).backgroundColor !== colour(strong ? 'dg-part-strong' : 'dg-part')) found.push(`"${label}" has the wrong fill`);
+    if (rect.height < 2.5 * rem - 0.5) found.push(`the bar of "${label}" is ${Math.round(rect.height)}px tall`);
+    if (width >= 34 * rem ? words(title).right > track - 0.75 * rem + 1 : words(title).bottom > rect.top + 1) found.push(`"${label}" runs into its bar`);
+    if (after.textContent!.trim() !== `${outcome}, ${result}`) found.push(`"${label}" ends with "${after.textContent!.trim()}"`);
+    if (!isBold(after.querySelector('b')!)) found.push(`"${result}" is not bold`);
+    if (text.textContent !== does || (said ? said.textContent !== `${does}.` : short)) found.push(`"${label}" does not say "${does}"`);
+    // A short bar's words are heard while nobody sees them, and never twice.
+    if (shown(text) !== (stacked || !short)) found.push(`the words of "${label}" are ${shown(text) ? 'drawn in a short bar' : 'not drawn'}`);
+    if (said && (getComputedStyle(said).display !== 'none') === stacked) found.push(`"${label}" says its words ${stacked ? 'twice' : 'to nobody'}`);
+    if (stacked) {
+      if (!near(rect.width, width)) found.push(`the bar of "${label}" is not as wide as the drawing`);
+      if (words(after).top < rect.bottom - 1) found.push(`"${outcome}" is not under its bar`);
+      return;
+    }
+    const [start, end] = [second.left + 0.06 * second.width, short ? second.left + 0.28 * second.width : last.left + 0.24 * last.width];
+    if (!near(rect.left, start)) found.push(`the bar of "${label}" starts ${Math.round(rect.left - start)}px off its place`);
+    if (!near(rect.right, end)) found.push(`the bar of "${label}" ends ${Math.round(rect.right - end)}px off its place`);
+    if (!short && (words(text).left < rect.left || words(text).right > last.left - 1)) found.push(`the words of "${label}" leave the second state`);
+    const [beside, stop] = [words(after), short ? last.left - 1 : last.right];
+    if (beside.left < rect.right + 0.5 * rem - 1 || beside.top > rect.bottom || beside.bottom < rect.top) found.push(`"${outcome}" is not right after its bar`);
+    if (beside.right > stop + 0.5) found.push(`"${outcome}" runs ${Math.round(beside.right - stop)}px past its state`);
+  });
+
+  // No text crosses a line. A name may stand over one, on its own white patch.
+  for (const element of drawing.querySelectorAll('.dg-state-strip > li, .dg-state-name, .dg-read-words, .dg-read-outcome')) {
+    const [text, style] = [words(element), getComputedStyle(element)];
+    const crossed = shown(element) && lines.map(box).some((line) => text.left < line.right - 0.5 && text.right > line.left + 0.5 && text.top < line.bottom && text.bottom > line.top);
+    const patch = style.backgroundColor === colour('surface') && Number(style.zIndex) > Number(getComputedStyle(drawing.querySelector('.dg-state-lines')!).zIndex);
+    if (crossed && !patch) found.push(`a line runs through "${element.textContent!.trim()}"`);
+  }
+  return found;
+}
+
+/** Problems with how test levels are drawn: one app at one scale, growing in steps on a shared base line, and the last level apart. */
+function levelsDrawing({ id, app, other, entries, apart }: LevelsData) {
+  const found: string[] = [];
+  const figure = document.querySelector(`figure[data-diagram="levels"]:has(> #dg-${id})`);
+  if (!figure) return [`no levels ${id}`];
+  const box = (element: Element) => element.getBoundingClientRect();
+  const words = (element: Element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect();
+  };
+  const colour = (token: string) => {
+    const probe = document.createElement('i');
+    probe.style.color = `var(--${token})`;
+    figure.append(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  };
+  const near = (a: number, b: number) => Math.abs(a - b) <= 1;
+  const middle = ({ left, right }: DOMRect) => (left + right) / 2;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const width = box(figure.querySelector('.dg-levels')!).width;
+  const spaced = parseFloat(getComputedStyle(figure).letterSpacing) > 0;
+  const texts = (parts: Iterable<Element>) => [...parts].map((part) => (part as HTMLElement).innerText.replace(/\s+/g, ' ').trim()).join();
+
+  const steps = [...figure.querySelectorAll('.dg-step')];
+  if (steps.length !== entries.length + 1) return [`${steps.length} levels for ${entries.length + 1}`];
+  const [labels, pictures] = ['.dg-step-label', '.dg-step-picture'].map((part) => steps.map((step) => step.querySelector(part)!));
+  [...entries, apart].forEach(({ name, words: tests }, index) => {
+    if (texts([steps[index].querySelector('.dg-step-name')!]) !== name || texts([steps[index].querySelector('.dg-step-words')!]) !== tests) found.push(`level ${index + 1} is not "${name}, ${tests}"`);
+    if ((pictures[index].getAttribute('aria-hidden') === 'true') !== index < 4) found.push(`the drawing of "${name}" is ${index < 4 ? 'read aloud' : 'hidden from a screen reader'}`);
+  });
+  if (figure.querySelector('a, button, input, select, textarea, [tabindex], [role="button"], [role="textbox"]')) found.push('a drawing holds a control');
+
+  // What each step draws.
+  const drawn = pictures.slice(0, 4).map((picture) => picture.firstElementChild!);
+  const field = `${app.second.label} ${app.second.value}`;
+  const form = [app.title, app.first, field, app.button];
+  const say = (index: number) => texts(pictures[index].querySelectorAll('.dg-field, .dg-form-title, .dg-form-button, .dg-other-message'));
+  [[field], [app.first, field], form, [...form, other.title, other.message]].forEach((expected, index) => {
+    if (say(index) !== expected.join()) found.push(`step ${index + 1} draws ${say(index)}`);
+  });
+  const sizes = drawn.map((element) => box(element).width * box(element).height);
+  if (sizes.some((size, index) => index && size <= sizes[index - 1])) found.push('a step does not draw more than the one before');
+  const same = (parts: Element[]) => parts.every((part) => near(box(part).width, box(parts[0]).width) && near(box(part).height, box(parts[0]).height));
+  if (!same([...pictures[0].querySelectorAll('.dg-field'), ...pictures[1].querySelectorAll('.dg-field')]) || !same([...figure.querySelectorAll('.dg-form')])) found.push('the app is not drawn at one scale');
+
+  // Four across from 35rem, two by two from 17rem, then the two small steps side by side, and one to a row below 14rem.
+  const rowOf = steps.slice(0, 4).map((step, _, list) => list.findIndex((each) => box(each).bottom > box(step).top + 1));
+  const layout = width >= 35 * rem ? '0000' : width >= 17 * rem ? '0022' : width >= 14 * rem ? '0023' : '0123';
+  if (rowOf.join('') !== layout) found.push(`the steps stand in rows ${rowOf.join('')}, not ${layout}`);
+  drawn.forEach((element, index) => {
+    const first = drawn[rowOf[index]] ?? element;
+    if (!near(box(element).bottom, box(first).bottom)) found.push(`step ${index + 1} does not stand on its row's base line`);
+    const [label, rect] = [box(labels[index]), box(element)];
+    const beside = index === 2 && layout === '0023';
+    if (beside ? label.left < rect.right + 0.75 * rem - 1 : !near(rect.top - label.bottom, 6) || !near(label.left, rect.left)) found.push(`the words of step ${index + 1} are not by its drawing`);
+  });
+
+  // The two connections: a solid block that touches both of its ends, with an arrow that points from one to the other.
+  const joined = [pictures[1], pictures[3]].map((picture) => [...picture.firstElementChild!.children]);
+  if (figure.querySelectorAll('.dg-join').length !== 2 || joined.some((parts) => parts.length !== 3)) return [...found, 'the two connections are not drawn'];
+  joined.forEach(([from, join, to], index) => {
+    const across = index === 1 && width >= 14 * rem;
+    const [a, at, b] = [box(from), box(join), box(to)];
+    const touches = across ? near(at.left, a.right) && near(at.right, b.left) && at.top >= b.top && at.bottom <= b.bottom : near(at.top, a.bottom) && near(at.bottom, b.top) && near(middle(at), middle(a));
+    const name = entries[index ? 3 : 1].name;
+    if (!touches) found.push(`the connection of "${name}" does not touch both ends`);
+    if (getComputedStyle(join).backgroundColor !== colour('dg-part-edge')) found.push(`the connection of "${name}" is not solid`);
+    if ((join as HTMLElement).innerText.trim() !== (across ? '→' : '↓')) found.push(`the connection of "${name}" points the wrong way`);
+  });
+
+  // The last level stands under a line, as wide as the drawing, with a person and their question.
+  const own = steps[4];
+  const line = getComputedStyle(own);
+  if (steps.slice(0, 4).some((step) => box(step).bottom > box(own).top) || !near(box(own).width, width)) found.push(`"${apart.name}" does not stand apart under the others`);
+  if (line.borderTopStyle !== 'solid' || line.borderTopWidth !== '1px' || line.borderTopColor !== colour('dg-part-edge')) found.push(`"${apart.name}" has no line over it`);
+  const [person, asks] = ['.dg-person', '.dg-asks'].map((part) => own.querySelector(part)!);
+  if (texts([person, asks]) !== `${apart.person},“${apart.question}”`) found.push(`"${apart.name}" shows ${texts([person, asks])}`);
+  if (width < 14 * rem ? box(asks).top < box(person).bottom - 1 : !near(box(asks).left, box(person).right)) found.push('the question is not by its person');
+
+  // Words keep inside their box. With 200% text and the overrides a long word of the question may use more (spec).
+  for (const part of figure.querySelectorAll('.dg-field, .dg-form-title, .dg-form-button, .dg-other-message, .dg-person, .dg-asks')) {
+    const [text, rect] = [words(part), box(part)];
+    if (text.right > rect.right + 0.5 && !(spaced && width < 14 * rem && part === asks)) found.push(`"${part.textContent!.trim()}" runs ${Math.round(text.right - rect.right)}px out of its box`);
+  }
+  return found;
+}
+
+/** Problems with how the side name of a risk matrix is drawn: turned to read bottom to top, centred on its rows and its own narrow column. */
+function sideNameDrawing({ id, rowAxis }: MatrixData) {
+  const found: string[] = [];
+  const figure = document.querySelector(`figure[data-diagram="matrix"]:has(> #dg-${id})`);
+  const side = figure?.querySelector('.dg-axis-side');
+  if (!figure || !side) return [`no matrix with a side name ${id}`];
+  const box = (element: Element) => element.getBoundingClientRect();
+  const middle = (start: number, end: number) => (start + end) / 2;
+  const near = (a: number, b: number) => Math.abs(a - b) <= 1;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const [cell, name, rows] = [box(side), side.firstElementChild!, [...side.closest('tbody')!.rows].map(box)];
+  const text = box(name);
+  if (name.textContent !== rowAxis) found.push(`the side name is not ${rowAxis}`);
+  // Read with the head on the left: the letters run up, so the name is taller than wide and turned half way round.
+  if (text.height <= text.width || getComputedStyle(name).writingMode !== 'vertical-rl' || new DOMMatrix(getComputedStyle(name).transform).a > -0.99) found.push('the side name does not read bottom to top');
+  if (!near(middle(text.top, text.bottom), middle(rows[0].top, rows.at(-1)!.bottom))) found.push(`the side name stands ${Math.round(middle(text.top, text.bottom) - middle(rows[0].top, rows.at(-1)!.bottom))}px off the middle of its rows`);
+  if (!near(middle(text.left, text.right), middle(cell.left, cell.right))) found.push(`the side name stands ${Math.round(middle(text.left, text.right) - middle(cell.left, cell.right))}px off the middle of its column`);
+  if (text.height > rows.at(-1)!.bottom - rows[0].top) found.push('the side name is longer than its rows');
+  // 1.75rem, 1.125rem below 34rem, and down to .75rem only for enlarged text or the text-spacing overrides.
+  const style = getComputedStyle(figure);
+  const wide = figure.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) >= 34 * rem;
+  const roomy = rem === 16 && !parseFloat(style.letterSpacing);
+  const [least, most] = wide ? [1.75, 1.75] : [roomy ? 1.125 : 0.75, 1.125];
+  if (cell.width < least * rem - 1 || cell.width > most * rem + 1) found.push(`the column of the side name is ${(cell.width / rem).toFixed(2)}rem wide`);
   return found;
 }
 
