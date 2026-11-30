@@ -124,16 +124,16 @@
       "outcomes": ["Walk a feature through analysis, design, execution and completion.", "Say what analysis decides and what design decides.", "Show where the activities can repeat or overlap."],
       "prerequisites": ["m1-c1"],
       "sources": [
-        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 1.4.1"}
+        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Sections 1.4.1 and 2.2.3"}
       ]
     },
     {
       "id": "m1-c8", "slug": "delivery-models", "module": "Testing foundations", "order": 8, "level": "extended",
       "concept": "Delivery models: sequential, Scrum and Kanban",
       "definition": "A delivery model shapes when a team tests and when it gets feedback.",
-      "practice": "In a sequential model, running the software to test it usually comes late. Reviews of requirements and designs can happen earlier. Agile teams test in short cycles and use regular feedback to adapt as needs change. Scrum uses sprints of one month or less. Kanban limits work in progress and does not require sprints.",
+      "practice": "In a sequential model, running the software to test it usually comes late. Reviews of requirements and designs can happen earlier. Agile teams test in short cycles and use regular feedback to adapt as needs change. Scrum uses sprints of one month or less. Kanban controls work in progress and does not require sprints.",
       "tradeoffs": {"use_when": "Comparing how fast needs change and when the team can get feedback.", "avoid_when": "Treating guidance for one kind of project as a rule for every project."},
-      "outcomes": ["Compare when teams run tests in a sequential model and in a sprint.", "Explain how Scrum uses sprints and Kanban limits work in progress.", "Compare delivery models by how fast needs change and when feedback arrives."],
+      "outcomes": ["Compare when teams run tests in a sequential model and in a sprint.", "Explain how Scrum uses sprints and Kanban controls work in progress.", "Compare delivery models by how fast needs change and when feedback arrives."],
       "prerequisites": ["m1-c7"],
       "sources": [
         {"url": "https://glossary.istqb.org/en_US/term/sequential-development-model", "type": "primary", "note": "Definition"},
@@ -242,6 +242,8 @@
       "prerequisites": ["m1-c7", "m2-c1"],
       "sources": [
         {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html", "type": "primary", "note": "Generic error messages, login throttling, password length"},
+        {"url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html", "type": "primary", "note": "Treat sign-in input as data"},
+        {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html", "type": "primary", "note": "Keep database details out of error responses"},
         {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html", "type": "primary", "note": "Same reply for every address, single-use tokens"},
         {"url": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/04-Authentication_Testing/05-Testing_for_Vulnerable_Remember_Password/", "type": "primary", "note": "Remember me"},
         {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html", "type": "primary", "note": "Persistent cookies and session expiry"},
@@ -480,7 +482,7 @@
       "id": "m4-c6", "slug": "configuration-and-secrets", "module": "Framework design", "order": 6, "level": "extended",
       "concept": "Configuration, environments and secrets",
       "definition": "Configuration is everything that changes between environments; secrets are the parts that must never be committed.",
-      "practice": "Keep config out of code and read it from the environment. The twelve-factor test: could the repository be made public without leaking a credential? In Playwright, use projects for browser and environment variants and keep stored auth state in a gitignored folder. In CI, pass secrets through the platform's secret store, which redacts them from logs.",
+      "practice": "Keep config out of code and read it from the environment. The twelve-factor test: could the repository be made public without leaking a credential? In Playwright, use projects for browser and environment variants and keep stored auth state in a gitignored folder. In CI, pass secrets through the platform's secret store and keep them out of logs.",
       "tradeoffs": {"use_when": "The suite runs against more than one environment or in CI.", "avoid_when": "Hard-coded URLs, credentials in the repository, or one config file with if-branches per environment."},
       "prerequisites": ["m4-c3"],
       "sources": [
@@ -489,7 +491,7 @@
         {"url": "https://playwright.dev/docs/auth", "type": "primary"},
         {"url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets", "type": "primary"},
         {"url": "https://git-scm.com/docs/gitignore", "type": "primary", "note": "Files already tracked are not affected"},
-        {"url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning", "type": "primary"},
+        {"url": "https://docs.github.com/en/code-security/concepts/secret-security/secret-scanning", "type": "primary"},
         {"url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository", "type": "primary", "note": "Revoke or rotate the secret first"},
         {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html", "type": "primary"},
         {"url": "https://cwe.mitre.org/data/definitions/798.html", "type": "primary", "note": "Use of hard-coded credentials"}
@@ -910,6 +912,7 @@
         {"url": "https://playwright.dev/docs/test-reporters", "type": "primary"},
         {"url": "https://playwright.dev/docs/trace-viewer", "type": "primary"},
         {"url": "https://playwright.dev/docs/ci", "type": "primary"},
+        {"url": "https://playwright.dev/docs/ci-intro", "type": "primary", "note": "Traces and reports may contain sensitive data and need trusted storage"},
         {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 5.3 test monitoring, control and completion"},
         {"url": "https://allurereport.org/docs/history-and-retries/", "type": "primary", "note": "Trends need the history of earlier runs"}
       ]

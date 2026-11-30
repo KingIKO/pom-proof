@@ -1,4 +1,4 @@
 title: API, contract and database testing
 stage: C
 order: 7
-summary: HTTP rules, API test design, schema checks, contract tests, service doubles and SQL for testers.
+summary: Learn HTTP semantics, design API tests, debug server errors and check data with SQL joins and aggregates.
