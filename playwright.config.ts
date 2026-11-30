@@ -12,6 +12,22 @@ const external = process.env.BASE_URL?.trim();
 const baseURL = external ? external.replace(/\/?$/, '/') : `http://localhost:${port}/pom-proof/`;
 const ci = Boolean(process.env.CI);
 
+// --ignore-lock: Astro 7 refuses a second preview in one project (other parts preview their own
+// builds here) and, when it detects an agent, moves preview to the background, where Playwright
+// would lose the process. The flag keeps this server in the foreground beside the others.
+const preview = `npx astro preview --port ${port} --ignore-lock`;
+// Always build fresh: five parts share this checkout, so a running preview may be stale.
+// Default 60 s start timeout kept: the build measured 3.5 s on 2026-11-26 (16-core desktop, other agents active).
+const server = (command: string, url: string) => ({ command, url, reuseExistingServer: false });
+// Now and then Windows refuses a new connection with error 10048 (address in use), probably because a run
+// leaves thousands of closed connections holding their local ports. Chrome then tries the other address
+// of localhost, and preview answers on one only, so the page loaded without that file: 3 of 4,693 loads on
+// 2026-11-30, and 0 of 20,017 with both addresses served. Playwright starts these in order, so the second
+// uses the first one's build, and the first finds a run that already holds the port before it builds.
+const servers = process.platform === 'win32'
+  ? [server(`npx astro build && ${preview} --host ::1`, baseURL.replace('localhost', '[::1]')), server(`${preview} --host 127.0.0.1`, baseURL.replace('localhost', '127.0.0.1'))]
+  : [server(`npx astro build && ${preview}`, baseURL)];
+
 export default defineConfig({
   testDir: 'tests',
   testMatch: '**/*.spec.ts',
@@ -27,14 +43,5 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: external ? undefined : {
-    // --ignore-lock: Astro 7 refuses a second preview in one project (other parts preview their own
-    // builds here) and, when it detects an agent, moves preview to the background, where Playwright
-    // would lose the process. The flag keeps this server in the foreground beside the others.
-    command: `npx astro build && npx astro preview --port ${port} --ignore-lock`,
-    url: baseURL,
-    // Always build fresh: five parts share this checkout, so a running preview may be stale.
-    reuseExistingServer: false,
-    // Default 60 s start timeout kept: the build measured 3.5 s on 2026-11-26 (16-core desktop, other agents active).
-  },
+  webServer: external ? undefined : servers,
 });
