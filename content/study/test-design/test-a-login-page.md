@@ -29,13 +29,13 @@ sources:
 ---
 ## What it is
 
-Login tests check access and how sign-in fails. Ask which fields are required and what lengths and characters they accept. Ask about repeated failures, Remember me and password reset. Find out when each feature applies and how long it lasts.
+Login tests check access and how sign-in fails. Ask which fields are required and what lengths and characters they accept. Ask about repeated failures, Remember me and password reset. Ask when each feature applies and how long it lasts.
 
 ## How it works
 
 ### Sign in with email and password
 
-Start each case signed out on a test site. Set each test password first. NIST recommends a maximum of at least 64 characters.
+Start each case signed out on a test site. Set each test password. NIST recommends a maximum of at least 64 characters.
 
 #### Gets in
 
