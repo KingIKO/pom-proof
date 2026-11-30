@@ -12,7 +12,6 @@ outcomes:
 useWhen:
   - The app may finish its work after the command returns.
 avoidWhen:
-  - A delay would guess when the page is ready.
   - The driver already has a nonzero implicit wait.
 practiceTopics: [selenium]
 questionTopics: [locators-waits]
@@ -32,8 +31,7 @@ examples:
             static void waitForSaved(WebDriver driver) {
               By status = By.id("status");
               var wait = new WebDriverWait(driver, Duration.ofSeconds(5));
-              wait.until(ExpectedConditions.refreshed(
-                  browser -> "Saved".equals(browser.findElement(status).getText())));
+              wait.until(ExpectedConditions.textToBe(status, "Saved"));
             }
           }
       - lang: python
@@ -50,6 +48,7 @@ examples:
               wait.until(lambda browser: browser.find_element(By.ID, "status").text == "Saved")
 sources:
   - { label: "Selenium: Waiting strategies", url: "https://www.selenium.dev/documentation/webdriver/waits/", type: primary }
+  - { label: "Selenium: Stale element errors", url: "https://www.selenium.dev/documentation/webdriver/troubleshooting/errors/", type: primary }
 ---
 ## What it is
 
@@ -65,12 +64,14 @@ The page might replace the status element as it updates. A reference to the old 
 
 The page can replace the element between the lookup and the text read. The examples let the wait try the lookup again after that stale element error.
 
+Selenium also has ready-made conditions, such as an element being visible or clickable. A fluent wait is an explicit wait you customise. You can set its polling interval, time limit, timeout message and the errors it ignores.
+
 ## Why it helps
 
 The test can move on as soon as it observes Saved. If the app never shows that result, the wait fails instead of passing because a status element happens to exist.
 
 ## When not to use it
 
-Never use `Thread.sleep` in Java or `time.sleep` in Python for a browser test. A fixed pause wastes time when the app is ready sooner and still fails when the app takes longer.
+Never use a fixed pause, such as `Thread.sleep` in Java or `time.sleep` in Python. It wastes time when the app is ready sooner and still fails when the app takes longer.
 
-Do not mix implicit and explicit waits. If the condition looks up a missing element, each check can spend time in the implicit wait. Selenium warns that the total duration then becomes unpredictable.
+Do not mix implicit and explicit waits. If the condition looks up a missing element, each check can spend time in the implicit wait. Selenium warns that the total wait can then be unpredictable.

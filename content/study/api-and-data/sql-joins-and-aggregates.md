@@ -12,12 +12,13 @@ outcomes:
 useWhen:
   - You need to check a saved record or find a missing link between records.
 avoidWhen:
-  - An API response already proves the behaviour the browser test checks.
+  - One table contains all the rows the check needs.
 practiceTopics: [joins, aggregation]
 questionTopics: [sql]
 sources:
   - { label: "PostgreSQL: Joins between tables", url: "https://www.postgresql.org/docs/current/tutorial-join.html", type: primary }
   - { label: "PostgreSQL: Aggregate functions", url: "https://www.postgresql.org/docs/current/tutorial-agg.html", type: primary }
+  - { label: "PostgreSQL: Aggregate functions reference", url: "https://www.postgresql.org/docs/current/functions-aggregate.html", type: primary }
 ---
 ## What it is
 
@@ -72,7 +73,7 @@ ORDER BY c.id, o.id;
 | Ada | 12 |
 | Bo | `NULL` |
 
-To find only customers with no orders, put `WHERE` after the join and look for a missing order ID. Every real order has an ID in this example.
+To find only customers with no orders, put `WHERE` after the join and look for a missing order ID. Every real order has an ID in this example. To find orders with no customer, such as order 13, start from `orders` and check for `NULL` in the joined `customers.id` column.
 
 ```sql
 SELECT c.name
@@ -87,18 +88,17 @@ WHERE o.id IS NULL;
 
 ## Why it helps
 
-`GROUP BY` combines rows that share a value. `COUNT(*)` counts every joined row in each customer group, including Bo’s row with a `NULL` order ID. Use `FILTER` to count only rows with an order ID.
+`GROUP BY` combines rows that share a value. `COUNT(*)` counts every joined row in each customer group, including Bo’s row with a `NULL` order ID. `COUNT(o.id)` counts only the rows where the order ID is not `NULL`, so Bo gets 0.
 
 ```sql
-SELECT c.name, COUNT(*) AS rows,
-       COUNT(*) FILTER (WHERE o.id IS NOT NULL) AS orders
+SELECT c.name, COUNT(*) AS joined_rows, COUNT(o.id) AS orders
 FROM customers c
 LEFT JOIN orders o ON c.id = o.customer_id
 GROUP BY c.id, c.name
 ORDER BY c.id;
 ```
 
-| name | rows | orders |
+| name | joined_rows | orders |
 | --- | --- | --- |
 | Ada | 3 | 3 |
 | Bo | 1 | 0 |
@@ -119,4 +119,4 @@ HAVING COUNT(*) > 1;
 
 ## When not to use it
 
-If the API can show the same saved result, prefer that check in a browser test. A query tied to table names may need updates when storage changes without changing what users see.
+Skip a join if the check needs only one table. To find repeated receipt references, read `orders` alone. An inner join to `customers` would drop order 13, so the check would miss some orders.

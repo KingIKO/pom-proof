@@ -15,26 +15,33 @@ avoidWhen:
   - A standard browser command and a check of the page give you all the evidence you need.
 questionTopics: [selenium]
 examples:
-  - title: Request a BiDi connection
+  - title: Receive a browser console message
     variants:
       - lang: java
         label: Selenium with Java
         code: |
+          import java.util.concurrent.CompletableFuture;
+          import java.util.concurrent.TimeUnit;
+          import org.openqa.selenium.By;
+          import org.openqa.selenium.bidi.log.ConsoleLogEntry;
           import org.openqa.selenium.chrome.ChromeDriver;
           import org.openqa.selenium.chrome.ChromeOptions;
 
           class BidiSession {
-            public static void main(String[] args) {
+            public static void main(String[] args) throws Exception {
               var options = new ChromeOptions();
               options.addArguments("--headless");
               options.setCapability("webSocketUrl", true);
 
               var driver = new ChromeDriver(options);
               try {
-                var url = driver.getCapabilities()
-                    .getCapability("webSocketUrl");
-                // Prints true when the session returns a URL.
-                System.out.println(url != null);
+                var message = new CompletableFuture<ConsoleLogEntry>();
+                driver.script().addConsoleMessageHandler(message::complete);
+                driver.get("data:text/html,<button onclick=\""
+                    + "console.log('Preview failed')\">Preview</button>");
+                driver.findElement(By.tagName("button")).click();
+                // Prints Preview failed
+                System.out.println(message.get(5, TimeUnit.SECONDS).getText());
               } finally {
                 driver.quit();
               }
@@ -44,17 +51,25 @@ examples:
         label: Selenium with Python
         code: |
           from selenium import webdriver
+          from selenium.webdriver.common.by import By
+          from selenium.webdriver.support.ui import WebDriverWait
 
           options = webdriver.ChromeOptions()
           options.add_argument("--headless")
           options.enable_bidi = True
 
           with webdriver.Chrome(options=options) as driver:
-              url = driver.capabilities.get("webSocketUrl")
-              # Prints True when the session returns a URL.
-              print(url is not None)
+              messages = []
+              driver.script.add_console_message_handler(messages.append)
+              driver.get("data:text/html,<button onclick=\""
+                         "console.log('Preview failed')\">Preview</button>")
+              driver.find_element(By.TAG_NAME, "button").click()
+              WebDriverWait(driver, 5).until(lambda _: messages)
+              # Prints Preview failed
+              print(messages[0].text)
 sources:
   - { label: "Selenium: WebDriver BiDi", url: "https://www.selenium.dev/documentation/webdriver/bidi/", type: primary }
+  - { label: "Selenium: WebDriver BiDi logging", url: "https://www.selenium.dev/documentation/webdriver/bidi/logging/", type: primary }
   - { label: "W3C: WebDriver BiDi Editor’s Draft", url: "https://w3c.github.io/webdriver-bidi/", type: primary }
   - { label: "Mozilla: Deprecating CDP support in Firefox", url: "https://fxdx.dev/deprecating-cdp-support-in-firefox-embracing-the-future-with-webdriver-bidi/", type: primary }
 whatChanged:
@@ -71,7 +86,7 @@ A protocol sets the rules for how programs send messages. With WebDriver Classic
 
 When starting the browser session, request the `webSocketUrl` capability, a setting the driver receives at startup. In Python, the `enable_bidi` option sets it for you. A session that accepts the request returns an address for its WebSocket, a connection that stays open for messages in both directions.
 
-Suppose a checkout preview fails to display. Subscribe to console messages before opening the preview. A subscription asks the browser to send events of a chosen kind. Keep the check that the preview appears, and use the console messages to investigate if it fails.
+Suppose a checkout preview fails to display. Subscribe to console messages before opening the preview. A subscription asks the browser to send events of a chosen kind. Keep the check that the preview appears, and use the console messages to investigate if it fails. The examples add a handler, which is code that receives each message, then wait for the first one.
 
 ## Why it helps
 
@@ -79,4 +94,4 @@ A reply to a click tells you how that command ended. With BiDi, your test can al
 
 ## When not to use it
 
-If the test only needs to click a button and read the page, Classic can do that. For new cross-browser event code, Selenium points to BiDi. It describes its support for Chrome DevTools Protocol (CDP), the protocol for Chrome’s developer tools, as temporary.
+If the test only needs to click a button and read the page, Classic can do that. For new cross-browser event code, Selenium points to BiDi. It describes its support for Chrome DevTools Protocol (CDP), the protocol for Chrome’s developer tools, as temporary until BiDi has been implemented.
