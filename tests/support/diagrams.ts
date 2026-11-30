@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, type Request, type Response } from '@playwright/test';
 
 /**
  * Shows scrollbars: `test.use(withScrollbars)` at the top of every spec that checks how a figure fits.
@@ -52,9 +52,25 @@ export async function openAt(page: Page, url: string, { width, text, spacing, he
   const cdp = await page.context().newCDPSession(page);
   // Whole pixels only: CDP refuses 19.5. The fixed size sets code text, which no diagram uses.
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: 16 * text / 100, fixed: Math.round(13 * text / 100) } });
+  const lost: string[] = [];
+  const failed = (request: Request) => {
+    const reason = request.failure()?.errorText;
+    // The page before this one drops what it was still loading.
+    if (reason !== 'net::ERR_ABORTED') lost.push(`${request.url()} ${reason}`);
+  };
+  const answered = (response: Response) => {
+    if (response.status() >= 400) lost.push(`${response.url()} ${response.status()}`);
+  };
+  page.on('requestfailed', failed);
+  page.on('response', answered);
   const response = await page.goto(url);
   expect(response?.status(), url).toBe(200);
   await page.evaluate(() => document.fonts.ready);
+  page.off('requestfailed', failed);
+  page.off('response', answered);
+  // Without its stylesheet a page still loads, and the checks below would measure it: some fail on a
+  // layout nobody sees, and some pass on it.
+  expect(lost, 'files the page loaded without').toEqual([]);
   if (spacing) await page.addStyleTag({ content: textSpacing });
   // Without a scrollbar the page has 15px more room and these checks would pass on a layout nobody sees.
   expect(await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth), 'the page shows its scrollbar').toBeGreaterThan(0);
