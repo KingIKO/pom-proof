@@ -21,26 +21,46 @@ sources:
   - { label: "Claude Code: Skills", url: "https://code.claude.com/docs/en/skills", type: primary }
   - { label: "Claude Code: Hooks", url: "https://code.claude.com/docs/en/hooks-guide", type: primary }
   - { label: "AGENTS.md: Open instruction file format", url: "https://agents.md/", type: primary }
-  - { label: "GitHub: Push protection", url: "https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection", type: primary }
+  - { label: "GitHub: Push protection", url: "https://docs.github.com/en/code-security/concepts/secret-security/push-protection", type: primary }
 whatChanged:
   checked: 2026-11-30
   items:
-    - By default, Claude Code reads `AGENTS.md` only if there is no `CLAUDE.md` in the working directory or above it.
+    - Claude Code added direct `AGENTS.md` support in version 2.1.277. By default, project and local Claude instruction files in or above the working directory take priority.
 ---
 ## What it is
 
-An instruction file gives a coding agent standing directions, such as how this project names tests. Claude Code loads `CLAUDE.md` into the information the model sees. `AGENTS.md` is an open format for giving project instructions to coding agents that support it. Loading a rule gives the model guidance without making the rule compulsory.
+An instruction file gives a coding agent rules you would otherwise repeat in each prompt. Claude Code normally reads `CLAUDE.md` at the start of each session. `AGENTS.md` is an open format for project instructions that other coding agents can support too. The model sees the rules, but it can still break them.
 
 ## How it works
 
-A skill packages a procedure, such as how to review a failing checkout test. In a regular Claude Code session, the description helps Claude choose a skill. The body loads when the skill runs. A subagent with a preloaded skill receives its body at startup instead.
+Keep each rule short and checkable. A checkout suite's file might say:
 
-An agent definition sets the instructions and tools for a role. Claude Code supplies built-in subagents and lets you define one for your project. A subagent works with its own set of messages and can have different tool permissions.
+```md
+- Run `npx playwright test checkout`.
+- Find buttons by role and name.
+- Keep credentials out of tests.
+- Add results to tickets. Keep the existing text.
+```
+
+A skill holds a procedure, such as reviewing a failed checkout test. Call it by name or let Claude choose it from its description. The full instructions load when the skill runs, unless a subagent preloads them.
+
+An agent definition sets a role's instructions and tools. Claude Code has built-in subagents, which work with their own messages and tools. Its docs suggest making your own when you repeat the same instructions for a role. This reviewer has no edit tool:
+
+```md
+---
+name: test-reviewer
+description: Reviews changed tests.
+tools: Read, Grep, Glob
+---
+List each locator not based on a role.
+```
 
 ## Why it helps
 
-Put a checkable rule in the instruction file: "In new checkout tests, find buttons by role and name." A role locator finds a control by what it is, such as a button, and by its name. Keep the checkout review steps in a skill, so unrelated tasks do not need to load them.
+A role locator can find a control by what it is and what it's called, such as the Pay button. A reviewer can check that rule in the code changes. Keep the longer review steps in a skill so unrelated tasks don't load them.
 
 ## When not to use it
 
-If a rule must hold, enforce it outside the model. A hook is a check the tool runs at a defined event, such as before an edit. Use a hook that checks the proposed locator and blocks a noncompliant edit. Keep credentials out of test code, and use GitHub push protection to block detected secrets on covered pushes. Its coverage and bypass rules still matter.
+If a rule must hold, enforce it outside the model. A hook runs a command at a set point, such as before an edit. It can block an edit that adds an XPath locator, which uses a query to find elements in a page. Claude Code warns that shell commands can still change the file. Check the final code changes too.
+
+GitHub push protection can block a push when it detects a secret. By default, anyone with repository write access can bypass that block by giving a reason.

@@ -4,7 +4,7 @@ module: ai-assisted-testing
 order: 3
 level: extended
 summary: Read generated test code against the requirement. Run it and show that it fails for the defect it is meant to catch.
-minutes: 2
+minutes: 3
 prerequisites: [automation-fundamentals/assertions-that-retry, ai-assisted-testing/ai-test-agents]
 outcomes:
   - Check a generated test's expected result against the product requirement.
@@ -15,6 +15,30 @@ useWhen:
 avoidWhen:
   - You cannot explain what would cause the test to fail.
 questionTopics: [ai-testing, framework-design]
+practiceTopics: [test-code-review]
+examples:
+  - title: The first late day is free
+    variants:
+      - lang: ts
+        label: TypeScript
+        code: |
+          import { test, expect } from '@playwright/test';
+
+          test.beforeEach(async ({ page }) => {
+            await page.goto('/loans/late-one-day');
+          });
+
+          test('draft: a fee appears', async ({ page }) => {
+            const fee = page.getByRole('status', { name: 'Late fee' });
+            // Passes: $0.00, $0.01, $2.00.
+            await expect(fee).not.toBeEmpty();
+          });
+
+          test('review: day one is free', async ({ page }) => {
+            const fee = page.getByRole('status', { name: 'Late fee' });
+            // Fails: $0.01, $2.00.
+            await expect(fee).toHaveText('$0.00');
+          });
 sources:
   - { label: "Playwright: Best practices", url: "https://playwright.dev/docs/best-practices", type: primary }
   - { label: "Playwright: Test generator", url: "https://playwright.dev/docs/codegen", type: primary }
@@ -28,20 +52,20 @@ whatChanged:
 ---
 ## What it is
 
-A generated test is a draft. If you accept it, you own the decision about what the test claims to cover. Google's code review guide recommends reading each line in the general case. Read the test logic and the setup it relies on before running it.
+A generated test is a draft. If you accept it, you own what it claims to cover. Google's review guide says to read every line in general. You can sometimes skim generated code, but you still need to understand it all. Read an AI draft and its setup in full before you run it.
 
 ## How it works
 
-Use these questions when you review a generated browser test:
+Ask four questions about a generated browser test:
 
-1. What does the requirement promise? Check that the assertion, the line that compares actual and expected results, checks something the user can observe.
-2. Can the test run alone? Give it its own setup and data so it does not rely on an earlier test.
-3. How does it find the control? Prefer user-facing locators, such as a button's role and name, over its position on the page.
-4. Will it catch the bug? In Playwright, await a web-first assertion, which retries the check while the page updates. Run the test on a working build and, where practical, on a local build with the relevant defect.
+1. What does the requirement promise? The assertion, which compares actual and expected results, should check something the user can observe.
+2. Can the test run alone? Give it its own setup and data so it can run without an earlier test.
+3. How does it find the control? Prefer locators that use a button's role and name over those that use its position.
+4. Will it catch the bug? In Playwright, await a web-first assertion, which retries while the page updates. Run it on a working build and, if practical, a local build with the defect.
 
 ## Why it helps
 
-Suppose the library waives fees on the first late day. A draft sees an early charge and checks only that a fee appears. It passes on the broken app. Check for zero on that day instead, and show the new assertion fails when the app charges one cent.
+The library waives fees on the first late day. The draft only checks that the fee has text, so it passes even when the app charges a cent. The reviewed test expects zero and fails on that charge.
 
 ## When not to use it
 

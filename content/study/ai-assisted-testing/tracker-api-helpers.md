@@ -4,7 +4,7 @@ module: ai-assisted-testing
 order: 7
 level: extended
 summary: A helper keeps tracker requests in one place. The test workflow reads a ticket, runs a check and sends the result back.
-minutes: 2
+minutes: 3
 prerequisites: [framework-design/configuration-and-secrets, api-and-data/http-semantics]
 outcomes:
   - Describe how a test workflow uses a tracker helper before and after a run.
@@ -16,6 +16,24 @@ useWhen:
 avoidWhen:
   - The integration assumes that every tracker accepts the same requests.
 questionTopics: [api]
+examples:
+  - title: Change the status of a Jira Cloud issue
+    variants:
+      - lang: http
+        label: HTTP
+        code: |
+          # List allowed transitions.
+          GET /rest/api/3/issue/SHOP-42/transitions
+
+          # Use an ID from that list.
+          # Success: 204 with no body.
+          POST /rest/api/3/issue/SHOP-42/transitions
+          Content-Type: application/json
+
+          { "transition": { "id": "31" } }
+
+          # Read the status back.
+          GET /rest/api/3/issue/SHOP-42?fields=status
 sources:
   - { label: "Atlassian: Jira Cloud issue operations", url: "https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/", type: primary }
   - { label: "Atlassian: Jira Cloud REST API v3", url: "https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/", type: primary }
@@ -26,26 +44,28 @@ sources:
 whatChanged:
   checked: 2026-11-30
   items:
-    - Atlassian sets new API tokens to expire after one year by default. Plan to replace the token before its chosen expiry date.
+    - Since December 2024, new Atlassian API tokens expire after one year by default. Atlassian recommends tokens with scopes, which limit what a token can do.
 ---
 ## What it is
 
-A tracker helper is a module that makes requests to an issue or test tracker on behalf of a script or agent. An API is the interface the tracker gives other programs. The helper can keep the sign-in details, request logs and error handling in one place.
+A tracker helper makes requests to an issue or test tracker for a script or agent. It uses an API, the interface the tracker gives other programs. The helper can keep sign-in, request logs and error handling in one place.
 
 ## How it works
 
-Suppose a Jira Cloud ticket asks you to verify the delivery fee. Split the work into four jobs:
+A Jira Cloud ticket asks you to check the delivery fee. Give the helper four jobs:
 
-1. Connect. Supply the tracker address and credentials. For simple scripts, Atlassian recommends basic authentication with an account email and an API token.
+1. Connect. Use the tracker address and credentials. For simple scripts, Atlassian recommends basic authentication with an email and API token. It says this is less secure than other methods.
 2. Read. Fetch the issue and read the requirement. Jira Cloud's version 3 API uses Atlassian Document Format, a structured document, for the description.
-3. Act. Run the test against the delivery rule in the ticket and keep the result.
-4. Update. Write the result to the agreed issue field. If that write fails, report it separately from the test result.
+3. Act. Run the test against the delivery rule and keep the result.
+4. Update. Write the result to the agreed field and leave the description intact. If the write fails, report that separately.
 
-In Jira Cloud, editing an issue does not change its status. First ask Jira which transitions, or status changes, are available to the caller from the current status. Then call the separate transition operation if the required change is available.
+Jira's edit operation ignores transitions, or status changes. List the transitions the caller can make from the current status. An empty list can mean none are available or the account lacks permission. If the change you want is listed, make it with the separate transition request and read the status back.
 
 ## Why it helps
 
-The script can say "read the ticket" and "record the result" without handling each request itself. If the test passes and the update fails, the report can say both. The team can then fix the tracker problem without mistaking it for a product defect.
+The script can ask the helper to read the ticket and record the result without making each request itself. If the test passes and the update fails, report both: "Delivery fee test passed. SHOP-42 was not updated." The team knows to fix the tracker problem.
+
+New Atlassian tokens expire after one year by default. Choose a shorter lifetime if the job allows it. Record the expiry date and replace the token before then. Have the helper report a failed sign-in separately.
 
 ## When not to use it
 

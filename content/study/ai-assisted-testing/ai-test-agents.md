@@ -31,16 +31,27 @@ An AI test agent uses a large language model to choose actions, such as opening 
 
 ## How it works
 
-Before generating tests, ask the agent what it still needs to know. For guest checkout, it might ask what should happen when a payment is declined. Agree on the answer and write it into the requirements. In Claude Code, Plan mode lets the agent explore and propose changes without editing source. Review the plan before approving edits.
+Settle the rules before you ask for tests:
 
-1. The planner explores the app and writes a Markdown test plan, a text file with test cases and expected results. You can give it a seed test, a small test that sets up the app and shows your suite's conventions.
-2. The generator takes that plan and writes runnable Playwright Test files. It tries the steps in the app to check its locators and assertions. A locator finds an element, and an assertion checks a result.
-3. The healer replays a failing test and tries changes, such as replacing a broken locator. It reruns the test until it passes or a configured limit stops it. It may skip the test if it judges the feature broken.
+> Read the guest checkout spec. Ask what's missing about declined payments and add my answers to the spec. Show me a plan before you edit.
+
+Claude Code's Plan mode lets the agent explore and propose changes without editing source. Review the plan before you approve edits.
+
+Run `npx playwright init-agents --loop=claude` to add the three definitions for Claude Code. Check each handoff:
+
+1. The planner takes a request and a seed test, a small test that sets up the app and shows the suite's conventions. It explores the app and writes a Markdown plan, a text file with cases and expected results. Check it against the rules.
+2. The generator turns the plan into runnable tests. It tries the steps in the app to check locators, which find elements, and assertions, which check results. The draft can still contain errors. Match each expected result to an assertion.
+3. The healer takes a failing test's name. It tries a change to a locator, a wait or test data and repeats until the test passes or a guardrail stops it. It may skip the test if it thinks the feature is broken. Check the patch against the plan.
 
 ## Why it helps
 
-The written plan gives you something to check before the generator writes code. For checkout, you can require that a decline leaves the cart intact. Then read and run the generated test to see whether it actually checks the cart.
+Agree in the plan that a decline leaves the cart intact. Read and run the generated test to see whether it checks that result.
 
 ## When not to use it
 
-Do not accept a repair just because the test passes. A button renamed from Pay to Place order may need a new locator. A cart emptied after a decline may be a real defect. Keep the requirement and review the code change or skip before it enters the suite.
+Do not accept a repair just because the test passes. Compare it with the requirement:
+
+- It finds Place order instead of Pay. Accept it if the same action still submits the order.
+- It expects an empty cart after a decline. Reject it. The cart should stay intact.
+- It adds a fixed wait. Reject it. Wait for the state the next step needs.
+- It skips the test. Check the app yourself and report any defect.
