@@ -185,7 +185,7 @@ function timelineDrawing({ id, steps, ticks, groups = [], lanes }: TimelineData)
   });
 
   // Heads stand over their columns. Stacked, each group head starts where its group does, and the heads share
-  // one line from 8.5rem. Below that the last head has a line to itself, unbroken at the end of the scale.
+  // one line from 8.5rem. Below that no head breaks, and the last one has a line to itself at the end of the scale.
   const heads = [...figure.querySelectorAll('.dg-time-head')];
   const [groupHeads, tickHeads] = [heads.filter((head) => head.matches('.dg-time-group')), heads.filter((head) => !head.matches('.dg-time-group'))];
   if (groupHeads.length !== groups.length || tickHeads.length !== (ticks?.labels.length ?? 0)) found.push('a head is missing');
@@ -193,9 +193,9 @@ function timelineDrawing({ id, steps, ticks, groups = [], lanes }: TimelineData)
   groupHeads.forEach((head, index) => {
     const { label, from: start, to: end } = groups[index];
     const text = words(head);
+    if (text.height > 1.5 * parseFloat(getComputedStyle(head).lineHeight)) found.push(`"${label}" breaks over two lines`);
     if (!shared && index === groups.length - 1) {
       if (!near(text.right, x(columns, 'end'))) found.push(`"${label}" does not end where the scale does`);
-      if (text.height > 1.5 * parseFloat(getComputedStyle(head).lineHeight)) found.push(`"${label}" breaks over two lines`);
     } else if (stacked ? !near(text.left, x(start, 'start')) : !near((text.left + text.right) / 2, (x(start, 'start') + x(end, 'end')) / 2)) found.push(`"${label}" is not over its columns`);
   });
   if (groups.length && (new Set(groupHeads.map((head) => Math.round(box(head).top))).size === 1) !== shared) found.push('the group heads share one line only from 8.5rem');

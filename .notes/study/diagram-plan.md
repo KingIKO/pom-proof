@@ -191,7 +191,7 @@ diagrams:
     type: timeline
     title: Scope sets how long a fixture lives
     note: Each bar is one copy, from setup to teardown. No test fails here.
-    description: The gap between the two workers means they share no copy.
+    description: A gap separates the two workers, which run at the same time.
     ticks: { name: Test, labels: ['1', '2', '3', '4'] }
     groups:
       - { label: Worker 1, from: 0, to: 2 }
@@ -327,7 +327,7 @@ Where the timeline, blocks and levels change with the figure's width (its conten
 
 - Below 40.75rem: panels of boxes side by side take the narrow paddings (box 8px, part 4px), because a word such as locator no longer keeps its part's 12px padding (iko-palette measured 11 widths; at 1024px it came within 0.8px of the edge). The drawing check holds every word inside its part's own padding, except with the text-spacing overrides.
 - Below 34rem: the timeline's name column narrows to 5.25rem, and names and outcomes wrap. Blocks keep their boxes side by side with the narrow gaps and paddings, and two panels stack, before first.
-- Below 14.5rem, which needs enlarged text on a phone: a timeline row's name and outcome take their own lines and its bars keep the whole width. A row's lines stand 4px apart and two rows 12px. Each group head starts where its group does, and the heads share one line down to 8.5rem. Below that the last one takes a line of its own, at the end of the scale. Boxes and parts stack, a ↓ is drawn in place of each →, and the ↓ arrows stand together under the last box.
+- Below 14.5rem, which needs enlarged text on a phone: a timeline row's name and outcome take their own lines and its bars keep the whole width. A row's lines stand 4px apart and two rows 12px. Each group head starts where its group does, and the heads share one line down to 8.5rem. Below that no head breaks, and the last one takes a line of its own at the end of the scale. Boxes and parts stack, a ↓ is drawn in place of each →, and the ↓ arrows stand together under the last box.
 - A hyphenated word in a timeline row's second line may break, because with the text-spacing overrides pytest-xdist is 13px wider than its 5.25rem column allows.
 - Timeline with states: below 34rem each name stands above its row, on a white patch over the lines. Below 14.5rem the states and the rows stack, every row shows its words, and the lines and "Time →" go.
 - Levels: four across from 35rem (larger fields from 42.5rem), two by two from 17rem, then the two small steps side by side and the other two on rows of their own, and below 14rem one step to a row with the email under the form.

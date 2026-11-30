@@ -164,6 +164,7 @@ test.describe('the drawing checks', () => {
   for (const [name, width, text, css, message] of [
     ['heads that overlap', 320, 200, '.dg-time-grid > .dg-time-group { grid-area: 1 / 1 !important; justify-self: start !important; }', /the group heads share one line only from 8.5rem[\s\S]*"Worker 1" overlaps "Worker 2"/],
     ['a last head over its own columns below 8.5rem', 320, 200, '.dg-time-group:last-child { justify-self: start !important; }', /"Worker 2" does not end where the scale does/],
+    ['a first head that breaks below 8.5rem', 320, 200, '.dg-time-group:first-child { white-space: normal !important; inline-size: min-content; }', /"Worker 1" breaks over two lines/],
     ['a last head that breaks below 8.5rem', 320, 200, '.dg-time-group:last-child { white-space: normal !important; inline-size: min-content; }', /"Worker 2" breaks over two lines/],
     ['a last head on a line of its own from 8.5rem', 360, 150, '.dg-time-grid > .dg-time-group:last-child { grid-column: 1 / -1 !important; }', /"Worker 2" is not over its columns[\s\S]*the group heads share one line only from 8.5rem/],
     ['a name that touches its bars', 320, 200, '.dg-lane-rows > li { row-gap: 0 !important; }', /"Worker" stands 0px over its bars/],
