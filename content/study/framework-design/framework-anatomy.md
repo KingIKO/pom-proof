@@ -3,12 +3,12 @@ title: What a test framework is made of
 module: framework-design
 order: 8
 level: extended
-summary: Follow one automated check to see where its setup, data, screen actions and settings live.
+summary: Follow one booking check through the settings, data helper, fixture, page object and test.
 minutes: 3
 prerequisites: [framework-design/page-object-model, framework-design/fixtures-and-setup]
 outcomes:
   - Explain what each shared part of a test suite does.
-  - Decide where a new test gets its setup, data, locators and site address.
+  - Decide where a new test gets its site address, data, setup and locators.
   - Explain why you would keep a check in the test or move repeated work into shared code.
 useWhen:
   - A teammate needs to add a check to a suite without copying its setup.
@@ -19,13 +19,13 @@ diagrams:
   - id: test-parts
     type: blocks
     title: What each part owns
-    description: The test sits above the four shared parts. Their order does not matter.
+    description: Start at the top and read each row from left to right.
     tiers:
-      - - { title: Test, strong: true, parts: [{ name: Expected result }] }
-      - - { title: Fixture, parts: [{ name: Setup and cleanup }] }
-        - { title: Page object, parts: [{ name: Locators }, { name: Screen actions }] }
+      - - { title: Settings, parts: [{ name: Base URL }] }
       - - { title: Data helper, parts: [{ name: Booking details }] }
-        - { title: Settings, parts: [{ name: Base URL }] }
+        - { title: Fixture, parts: [{ name: Setup and cleanup }] }
+      - - { title: Page object, parts: [{ name: Locators }, { name: Screen actions }] }
+        - { title: Test, strong: true, parts: [{ name: Expected result }] }
 examples:
   - title: One test and the parts it uses
     variants:
@@ -34,32 +34,15 @@ examples:
         code: |
           import { test as base, expect, type Page } from '@playwright/test';
 
-          type Booking = { id: string; slot: string };
+          // Settings: set baseURL in playwright.config.ts.
 
           // Data helper
           function bookingDetails() {
             return { slot: `Room ${crypto.randomUUID()}` };
           }
 
-          // Page object
-          class BookingsPage {
-            constructor(private readonly page: Page) {}
-
-            async open() {
-              // baseURL in playwright.config.ts supplies the host.
-              await this.page.goto('/bookings');
-            }
-
-            slot(name: string) {
-              return this.page.getByRole('listitem').filter({ hasText: name });
-            }
-
-            async cancel(name: string) {
-              await this.slot(name).getByRole('button', { name: 'Cancel' }).click();
-            }
-          }
-
           // Fixture
+          type Booking = { id: string; slot: string };
           const test = base.extend<{ booking: Booking }>({
             booking: async ({ request }, use) => {
               const created = await request.post('/api/bookings', {
@@ -73,6 +56,24 @@ examples:
             },
           });
 
+          // Page object
+          class BookingsPage {
+            constructor(private readonly page: Page) {}
+
+            async open() {
+              await this.page.goto('/bookings');
+            }
+
+            slot(name: string) {
+              return this.page.getByRole('listitem').filter({ hasText: name });
+            }
+
+            async cancel(name: string) {
+              await this.slot(name).getByRole('button', { name: 'Cancel' }).click();
+            }
+          }
+
+          // Test
           test('cancelling a booking frees its slot', async ({ page, booking }) => {
             const bookings = new BookingsPage(page);
             await bookings.open();
@@ -88,11 +89,11 @@ sources:
 ---
 ## What it is
 
-A test framework is the shared code and settings a team uses to write and run its tests. The test runner is the tool that finds tests, runs them and reports the results. The code around it can supply setup, test data and ways to interact with the app.
+A test framework is the shared code and settings a team uses to write and run its tests. The test runner is the tool that finds tests, runs them and reports the results.
 
 ## How it works
 
-Follow a Playwright test that checks whether cancelling a booking frees its slot. The fixture handles setup. The data helper makes the booking details. The page object handles the screen, and the settings give the test the site address.
+The settings point to the site. The data helper makes the booking details, then the fixture sets up the booking. The page object handles the screen. The test checks whether cancelling the booking frees its slot.
 
 ```diagram
 test-parts

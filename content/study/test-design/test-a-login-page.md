@@ -29,34 +29,50 @@ sources:
 ---
 ## What it is
 
-A login test checks account access and how sign-in fails. Ask which fields are required and what lengths and characters they accept. Ask about repeated failures, Remember me and password reset. Find out when each feature applies and how long it lasts.
+Login tests check access and how sign-in fails. Ask which fields are required and what lengths and characters they accept. Ask about repeated failures, Remember me and password reset. Find out when each feature applies and how long it lasts.
 
 ## How it works
 
 ### Sign in with email and password
 
-On a test site, start each case signed out. The happy path uses valid details. In a negative test, make one change the app should refuse. Lockout blocks sign-in after repeated failures.
+Start each case signed out on a test site. Set each test password first. NIST recommends a maximum of at least 64 characters.
+
+#### Gets in
+
+The happy path uses valid details.
 
 | Try | Expect |
 | --- | --- |
 | Enter valid details | The right account opens |
+| Use the shortest allowed password | Sign-in works |
+| Use the longest allowed password | Sign-in works |
+| If allowed, try a password with a space | Sign-in works |
+
+#### Refused
+
+In a negative test, make one change the app should refuse.
+
+| Try | Expect |
+| --- | --- |
 | Enter a wrong password | Sign-in fails |
 | Use an email with no account | Same message, response body and status as a wrong password |
 | Leave one required field blank | Sign-in fails |
 | Enter an email without `@` | Sign-in fails |
-| Use the shortest allowed password | Sign-in works |
-| Use the longest allowed password | Sign-in works |
-| Enter that password, last character changed | Sign-in fails |
-| If allowed, try a password with a space | Sign-in works |
+| Change the last character of a known max-length password | Sign-in fails |
 | Put `'` inside a valid email, then a password | Sign-in fails with no database details |
+
+After each refusal, try a protected page. It should stay blocked. OWASP recommends a generic error such as “Email or password is wrong.” Weigh the app's sensitivity.
+
+#### Lockout
+
+Throttling limits repeat attempts. Lockout blocks sign-in after repeated failures. Use separate accounts for throttling and lockout.
+
+| Try | Expect |
+| --- | --- |
 | Try the right password just below lockout | Sign-in works |
 | Try the right password once locked out | Sign-in fails until recovery |
 
-After each refusal, check that a protected page stays blocked. OWASP recommends a generic error, such as “Email or password is wrong.” Teams can decide by how critical the app is.
-
-Set each test password first. NIST recommends a maximum of 64 characters or more.
-
-Throttling limits repeat attempts. Use separate accounts for throttling and lockout. Check that recovery restores access.
+Check that recovery restores access.
 
 ### Remember me and password reset
 
@@ -71,4 +87,4 @@ One mistake per test shows which rule failed. Matching errors help hide whether 
 
 ## When not to use it
 
-If nobody knows when a reset link expires, record the gap. Agree on the rule before using it to judge the result.
+If expiry is undefined, flag it. Agree when a reset link expires before judging the result.

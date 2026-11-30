@@ -25,7 +25,7 @@ sources:
 ---
 ## What it is
 
-A delivery model describes how a team builds and delivers software. A sequential model such as waterfall has phases that follow one another without overlap. Teams following agile principles deliver working software frequently and adapt as requirements change.
+A delivery model describes how a team builds and delivers software. A sequential model such as waterfall has phases that follow one another without overlap. In iterative delivery, teams revisit and refine the product in short cycles. Teams following agile principles deliver working software frequently and adapt as requirements change.
 
 ## How it works
 

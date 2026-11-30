@@ -30,6 +30,8 @@ In acceptance test-driven development (ATDD), the team agrees on examples and tu
 
 Take a story in the usual format. “As a shopper, I want to book a pickup time so that I know when to collect my order.” The screen shows a Reserve button. What if someone takes the slot before the shopper clicks it?
 
+Given describes the starting state, When the action, and Then the result.
+
 | Positive case | Negative case |
 | --- | --- |
 | Given the slot is open | Given someone took the slot |
@@ -41,7 +43,7 @@ Take a story in the usual format. “As a shopper, I want to book a pickup time 
 3. If a Playwright test needs a test ID, agree on it with developers first. A test ID is a named attribute that lets a test find a particular element.
 4. You can write the automated tests before the screen is finished. Each should fail while the rule is missing, then pass when the behaviour matches.
 
-Given describes the starting state, When the action, and Then the result. A short list of clear rules also works for acceptance criteria. Cucumber's guidance for behaviour-driven development (BDD) similarly starts by discussing examples before writing them down and automating them.
+A short list of clear rules also works for acceptance criteria. Cucumber's guidance for behaviour-driven development (BDD) similarly starts by discussing examples before writing them down and automating them.
 
 ## Why it helps
 

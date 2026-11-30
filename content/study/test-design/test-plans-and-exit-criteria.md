@@ -30,9 +30,9 @@ Suppose the team adds partial refunds. Here's how its strategy shapes the releas
 
 | Strategy | Plan for this release |
 | --- | --- |
-| How to reach the test goals | What to check, who will do it, and when |
-| Check money rules on their own | Test refund amounts and repeat requests |
-| Run a typical refund through the whole app | Name owners and dates for the release checks |
+| Check money rules on their own | Refund amounts and repeat requests |
+| Run one typical case through the whole app | One partial refund, order to payout |
+| Name an owner for each check | Who runs each refund check, and when |
 
 1. **Scope the work.** Include a typical refund through the app as well as the checks for wrong amounts and duplicate payouts. Name who sets up orders and when the team will run the tests.
 2. **Set entry criteria.** These are conditions for starting the planned run. For this release, the test site needs working payments, refundable test orders and a passing smoke check of basic checkout.
