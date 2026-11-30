@@ -38,7 +38,7 @@ const markedCode = 'items' in problem ? await highlightMarkedCode(problem.items)
   <TitleBand
     slot="title-band"
     title={problem.title}
-    breadcrumbs={[{ label: 'Practice', href: '/' }, { label: kindLabel[problem.kind] }]}
+    breadcrumbs={[{ label: 'Practice', href: '/', problem: problem.id }, { label: kindLabel[problem.kind] }]}
   >
     <div slot="meta" class="workspace-meta">
       <span class:list={['difficulty', problem.difficulty]}>{difficultyLabel[problem.difficulty]}</span>
@@ -71,7 +71,7 @@ const markedCode = 'items' in problem ? await highlightMarkedCode(problem.items)
     <p class="next" hidden={!next}>
       <span class="muted">Next</span><a href={next && problemUrl(next.id)} rel="next">{next?.title}</a>
     </p>
-    <a class="practice-return" href={url('/')}>Back to practice</a>
+    <a class="practice-return" href={url('/')} data-practice-list={problem.id}>Back to practice</a>
   </nav>
 </Base>
 
@@ -106,7 +106,11 @@ const markedCode = 'items' in problem ? await highlightMarkedCode(problem.items)
     const id = nav.dataset.practiceNeighbors!;
     const position = nav.querySelector<HTMLElement>('[data-practice-position]')!;
     const back = nav.querySelector<HTMLAnchorElement>('a.practice-return')!;
-    const crumb = document.querySelector<HTMLAnchorElement>(`.breadcrumb a[href="${url('/')}"]`);
+    // The breadcrumb and the way back.
+    const setList = (href: string) => document.querySelectorAll<HTMLAnchorElement>('main a[data-practice-list]').forEach((link) => {
+      link.href = href;
+      link.dataset.practiceReady = '';
+    });
     const sides = (['prev', 'next'] as const).map((rel) => {
       const link = nav.querySelector<HTMLAnchorElement>(`a[rel="${rel}"]`)!;
       const built = { hidden: link.parentElement!.hidden, href: link.getAttribute('href'), title: link.textContent };
@@ -125,8 +129,7 @@ const markedCode = 'items' in problem ? await highlightMarkedCode(problem.items)
       return { show, reset };
     });
     const builtPosition = position.textContent;
-    const builtBack = { href: back.getAttribute('href')!, text: back.textContent! };
-    const builtCrumb = crumb?.getAttribute('href');
+    const builtBack = back.textContent!;
 
     const follow = () => {
       const context = readPracticeContext();
@@ -134,18 +137,15 @@ const markedCode = 'items' in problem ? await highlightMarkedCode(problem.items)
       if (!context || !place) {
         sides.forEach(({ reset }) => reset());
         position.textContent = builtPosition;
-        back.setAttribute('href', builtBack.href);
-        back.textContent = builtBack.text;
-        if (crumb && builtCrumb) crumb.setAttribute('href', builtCrumb);
+        setList(url('/'));
+        back.textContent = builtBack;
         return;
       }
       sides[0].show(place.previous);
       sides[1].show(place.next);
       position.textContent = `${context.label || 'All problems'}: ${place.position} of ${place.total}`;
-      const listHref = practiceListHref(context.query, id);
-      back.href = listHref;
-      back.textContent = context.label ? `Back to ${context.label}` : builtBack.text;
-      if (crumb) crumb.href = listHref;
+      setList(practiceListHref(context.query, id));
+      back.textContent = context.label ? `Back to ${context.label}` : builtBack;
     };
     follow();
     // A page restored from the back-forward cache picks up a list changed in the meantime.

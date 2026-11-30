@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { url } from '../../lib/url';
 import { questionListUrl, questionTopics, withParams } from '../questions/questions';
+import { boxTables, dropCodeStops } from './body-html';
 import { formatDay } from './read-state';
 
 type PageEntry = CollectionEntry<'study'>;
@@ -159,7 +160,7 @@ const diagramMarker = /<pre><code class="language-diagram">([^<]*)<\/code><\/pre
  */
 export function studyBodyParts(page: PageEntry): StudyBodyPart[] {
   if (page.rendered?.metadata?.imagePaths?.length) fail(`Study page "${page.id}" has images, and Study pages hold none`);
-  const html = page.rendered?.html ?? fail(`Study page "${page.id}" has no rendered body`);
+  const html = dropCodeStops(boxTables(page.rendered?.html ?? fail(`Study page "${page.id}" has no rendered body`)));
   const diagrams = new Map((page.data.diagrams ?? []).map((diagram) => [diagram.id, diagram]));
   const used = new Set<string>();
   const parts: StudyBodyPart[] = [];
