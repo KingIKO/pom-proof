@@ -31,6 +31,7 @@ diagrams:
       - { title: Upper edge, from: 18, to: 23 }
 sources:
   - { label: "ISTQB CTFL syllabus: Equivalence partitioning and boundary value analysis", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
+  - { label: "ISTQB glossary: Negative testing", url: "https://glossary.istqb.org/en_US/term/negative-testing", type: primary }
 ---
 ## What it is
 
@@ -47,6 +48,8 @@ Suppose a temperature setting takes whole degrees and accepts 10 through 20, inc
 | 9 or less | 5 | Reject |
 | 10 through 20 | 15 | Accept |
 | 21 or more | 25 | Reject |
+
+Start with the happy path, the normal flow with valid input: enter 15 and check that the app accepts it. Then run negative tests. These use the app in an unintended way, such as entering invalid input. Try 5 and 25 in separate tests. If a form has several fields, keep the other fields valid so one rejection cannot hide a fault in another check.
 
 In 2-value BVA, use each boundary and the nearest value in the next partition across that edge. The distinct values here are 9, 10, 20 and 21. In 3-value BVA, check each boundary and its closest neighbours on both sides. That adds 8, 11, 19 and 22.
 

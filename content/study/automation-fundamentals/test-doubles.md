@@ -4,7 +4,7 @@ module: automation-fundamentals
 order: 8
 level: core
 summary: A test double stands in for something the code depends on. It lets you control what that dependency does during a test.
-minutes: 3
+minutes: 4
 prerequisites: [testing-foundations/test-levels-and-types]
 outcomes:
   - Tell a dummy, stub, spy, mock and fake apart by what each one does.
@@ -56,6 +56,8 @@ sources:
   - { label: "Gerard Meszaros: Mocks, Fakes, Stubs and Dummies (archived)", url: "https://web.archive.org/web/20261116003915/http://xunitpatterns.com/Mocks,%20Fakes,%20Stubs%20and%20Dummies.html", type: primary }
   - { label: "Gerard Meszaros: Test Double (archived)", url: "https://web.archive.org/web/20261103091028/http://xunitpatterns.com/Test%20Double.html", type: primary }
   - { label: "Playwright: Mock APIs", url: "https://playwright.dev/docs/mock", type: primary }
+  - { label: "Cypress: Network requests", url: "https://docs.cypress.io/app/guides/network-requests", type: primary }
+  - { label: "ISTQB glossary: End-to-end testing", url: "https://glossary.istqb.org/en_US/term/end-to-end-testing", type: primary }
   - { label: "Playwright: Best practices", url: "https://playwright.dev/docs/best-practices", type: primary }
   - { label: "Martin Fowler: Test Double", url: "https://martinfowler.com/bliki/TestDouble.html", type: practitioner }
   - { label: "Martin Fowler: Mocks Aren’t Stubs", url: "https://martinfowler.com/articles/mocksArentStubs.html", type: practitioner }
@@ -100,6 +102,10 @@ You can also replace a network response. In Playwright, register the route befor
 
 Playwright advises keeping browser checks focused on the parts of the app you control. A stand-in for a third-party service lets you decide when that service appears to fail. The example uses `page.route` to return a `503` response, which means the service is unavailable. The check shows what the customer sees when checkout cannot get a shipping quote.
 
+A supplied reply is usually faster than calling the real service, but it proves less. It shows how checkout handles the reply you chose and cannot tell you what the service would send.
+
 ## When not to use it
 
-Keep a test with the real service if you need to know whether your app and the service can talk to each other. A stub can keep returning an old response after the provider has changed its format. Too many mocks also make tests harder to read and maintain. A test can break when the calls change even though the customer still gets the right result.
+Keep a test with the real service if you need to know whether your app and the service can talk to each other. An end-to-end test runs a business process from start to finish in a setup like production. Cypress reserves “true end-to-end” for tests with no stubbed replies, which rules out the shipping example. It suggests keeping these tests for critical paths such as login and billing.
+
+A stub can keep returning an old response after the provider has changed its format. Too many mocks also make tests harder to read and maintain. A test can break when the calls change even though the customer still gets the right result.

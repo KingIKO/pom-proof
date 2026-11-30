@@ -26,10 +26,28 @@ const tables = () => [...document.querySelectorAll<HTMLElement>('.study-body > .
     stop: box.tabIndex === 0, above: box.scrollHeight > box.clientHeight };
 });
 
-/** Replaces the first table's cells with long words, so it is wider than any phone. */
-const widen = (page: Page) => page.locator('.study-table table').first().evaluate((table) => {
-  for (const cell of table.querySelectorAll('th, td')) cell.textContent = 'internationalisation synchronisation';
-});
+/** The page's first table box, the one `tables` lists first. */
+const firstBox = (page: Page) => page.locator('.study-body > .study-table').first();
+
+/**
+ * Writes a table of its own into the first table box: a head row and a body row of `columns` cells of
+ * `text`. The checks below then measure the same table whichever lesson they open, since a lesson's
+ * own first table may have two columns or five.
+ */
+const plant = (page: Page, columns: number, text: string) => firstBox(page).locator(':scope > table').evaluate((table, [count, words]) => {
+  const row = (cell: string) => `<tr>${`<${cell}>${words}</${cell}>`.repeat(count)}</tr>`;
+  table.innerHTML = `<thead>${row('th')}</thead><tbody>${row('td')}</tbody>`;
+}, [columns, text] as const);
+
+/**
+ * Three columns of long words: wider than a phone and narrower than the text at 1280px. Measured on
+ * 2026-11-30, the table is 467px wide; a table box has 313px at 360px and 738px at 1280px. Two columns
+ * were 311px, which fits at 360px.
+ */
+const widen = (page: Page) => plant(page, 3, 'internationalisation synchronisation');
+
+/** Two columns of a short word, which fit at any width. */
+const narrow = (page: Page) => plant(page, 2, 'Yes');
 
 test('at least one Study page has a table in its text', () => {
   expect(withTables.length).toBeGreaterThan(0);
@@ -59,13 +77,13 @@ for (const state of states) {
     const [table] = await page.evaluate(tables);
     expect(table.split).toEqual([]);
     expect(await page.evaluate(sidewaysScroll)).toBe(0);
-    if (state.width < 1280) expect(table.scrolls).toBe(true);
+    expect(table.scrolls, 'the box scrolls on a phone and not on a desktop').toBe(state.width < 1280);
   });
 }
 
 test('a keyboard reaches a table that scrolls and scrolls it, and skips one that fits', async ({ page }) => {
   await openAt(page, withTables[0].path, { width: 320, text: 100 });
-  const box = page.locator('.study-table').first();
+  const box = firstBox(page);
   /** Tabs from the top of the article to the end of its text, and tells whether the box took focus on the way. */
   const reached = async () => {
     await page.locator('.study-summary').evaluate((element) => {
@@ -76,13 +94,14 @@ test('a keyboard reaches a table that scrolls and scrolls it, and skips one that
       await page.keyboard.press('Tab');
       if (await box.evaluate((element) => element === document.activeElement)) return true;
       const past = await page.evaluate(() => {
-        const table = document.querySelector('.study-table')!;
+        const table = document.querySelector('.study-body > .study-table')!;
         return document.activeElement === document.body || Boolean(table.compareDocumentPosition(document.activeElement!) & Node.DOCUMENT_POSITION_FOLLOWING);
       });
       if (past) return false;
     }
   };
-  expect(await box.evaluate((element) => element.scrollWidth > element.clientWidth), 'the table as written fits').toBe(false);
+  await narrow(page);
+  expect(await box.evaluate((element) => element.scrollWidth > element.clientWidth), 'a narrow table fits').toBe(false);
   await expect(box).not.toHaveAttribute('tabindex');
   expect(await reached()).toBe(false);
   await widen(page);
