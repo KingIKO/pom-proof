@@ -1,5 +1,5 @@
 ---
-import { stages, studyModuleUrl, studyPageUrl, type StudyModule } from './study';
+import { plural, stages, studyModuleUrl, studyPageUrl, type StudyModule } from './study';
 
 interface Props {
   modules: readonly StudyModule[];
@@ -10,21 +10,36 @@ interface Props {
 }
 
 const { modules, current, page } = Astro.props;
-const currentTitle = modules.find(({ id }) => id === current)?.title;
+const currentModule = modules.find(({ id }) => id === current);
+// Each stage folds to one row with its progress. Only the stage being read starts open, so the current
+// module and page sit near the top of the list wherever they are in the course.
+const groups = stages.map((stage) => {
+  const members = modules.filter((module) => module.stage === stage.id);
+  const ids = members.flatMap((module) => module.pages.map(({ id }) => id));
+  return { ...stage, members, ids, open: stage.id === currentModule?.stage };
+});
 ---
 <div class="study-layout">
-  <div class="study-sidebar">
+  <div class="study-sidebar" data-study-sidebar>
     <details class="filter-disclosure study-nav-disclosure" open data-study-nav>
       <summary>
-        <span>Modules<span class="muted">: {currentTitle}</span></span>
+        <span>Modules<span class="muted">: {currentModule?.title}</span></span>
         <span class="chevron" aria-hidden="true"></span>
       </summary>
       <nav class="study-nav" aria-label="Study modules">
-        {stages.map(({ id: stage, label }) => (
-          <div class="study-nav-group">
-            <span class="section-label" id={`study-nav-stage-${stage}`}>{label}</span>
+        {groups.map(({ id: stage, label, members, ids, open }) => (
+          <details class="study-nav-group" open={open} data-study-stage={stage}>
+            <summary>
+              <span class="study-nav-stage">
+                <span class="section-label" id={`study-nav-stage-${stage}`}>{label}</span>
+                {ids.length ? (
+                  <span class="study-nav-note num" data-study-progress data-ids={ids.join(' ')} data-none={plural(ids.length, 'page')}>{plural(ids.length, 'page')}</span>
+                ) : <span class="study-nav-note">Coming soon</span>}
+              </span>
+              <span class="chevron" aria-hidden="true"></span>
+            </summary>
             <ul class="study-nav-links" aria-labelledby={`study-nav-stage-${stage}`}>
-              {modules.filter((module) => module.stage === stage).map((module) => (
+              {members.map((module) => (
                 <li>
                   {module.pages.length ? (
                     <a href={studyModuleUrl(module.id)}
@@ -49,21 +64,56 @@ const currentTitle = modules.find(({ id }) => id === current)?.title;
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         ))}
       </nav>
     </details>
-    {/* Runs as the parser reaches it, before the first paint, so a phone never draws the list open
-        and then closes it. The built HTML keeps it open for readers without scripts. */}
-    <script is:inline>document.currentScript.previousElementSibling.open = matchMedia('(min-width: 60rem)').matches;</script>
+    {/* Runs as the parser reaches it, before the first paint. On a phone the module list starts closed,
+        so it never draws open and then closes; the built HTML keeps it open for readers without scripts.
+        From 60rem the list keeps to the window below the title band and scrolls itself, so the current
+        module and page are on screen at load at any window height. */}
+    <script is:inline>
+      {
+        const sidebar = document.currentScript.parentElement;
+        const modules = sidebar.querySelector('details');
+        const wide = matchMedia('(min-width: 60rem)');
+        const fit = () => {
+          const top = sidebar.parentElement.getBoundingClientRect().top + scrollY;
+          sidebar.style.setProperty('--study-nav-top', `${Math.round(top)}px`);
+        };
+        // While the current row is below the box: its stage goes to the top, then its module, then the
+        // list scrolls just far enough.
+        const show = () => {
+          const rows = sidebar.querySelectorAll('.study-nav a[aria-current]');
+          const last = rows[rows.length - 1];
+          if (!last || !wide.matches) return;
+          const edge = 4;
+          const box = () => sidebar.getBoundingClientRect();
+          const below = () => last.getBoundingClientRect().bottom + edge - box().bottom;
+          for (const row of [last.closest('[data-study-stage]'), rows[0]]) {
+            if (below() > 0) sidebar.scrollTop += row.getBoundingClientRect().top - edge - box().top;
+          }
+          if (below() > 0) sidebar.scrollTop += below();
+        };
+        const sync = () => {
+          modules.open = wide.matches;
+          fit();
+          show();
+        };
+        // The Read marks, set before DOMContentLoaded, and the web font change how titles wrap.
+        const settle = () => {
+          fit();
+          show();
+        };
+        sync();
+        wide.addEventListener('change', sync);
+        addEventListener('resize', fit);
+        addEventListener('DOMContentLoaded', settle);
+        document.fonts.ready.then(settle);
+      }
+    </script>
   </div>
   <div class="study-main">
     <slot />
   </div>
 </div>
-
-<script>
-  import { setupNavDisclosure } from './study-client';
-
-  setupNavDisclosure();
-</script>

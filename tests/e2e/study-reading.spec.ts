@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { encodeStudy, studyKey } from '../../src/components/study/read-state';
 import { expectNoViolations, openAt, sidewaysScroll, stateLabel, withScrollbars, type FitState } from '../support/diagrams';
 import { discoverStudyPages } from '../support/study';
+import { openStages } from '../support/study-nav';
 
 // How a Study page reads: model answers (quotes), lists in the text, and the module list with large
 // text and in forced colors, where the browser drops tints and draws every border it finds.
@@ -28,9 +29,11 @@ const quotes = () => [...document.querySelectorAll('.study-body blockquote')].ma
   };
 });
 
+/** Opens the module list and every stage in it. */
 async function openModules(page: Page) {
   const modules = page.locator('details[data-study-nav]');
-  if (await modules.getAttribute('open') === null) await modules.locator('summary').click();
+  if (await modules.getAttribute('open') === null) await modules.locator(':scope > summary').click();
+  await openStages(page);
   await expect(page.locator('.study-nav-links > li').last()).toBeVisible();
 }
 
@@ -107,7 +110,7 @@ for (const path of ['study/', ...new Set(pages.map(({ folder }) => `study/${fold
     if (await page.locator('details[data-study-nav]').count()) await openModules(page);
     expect(await page.evaluate(sidewaysScroll)).toBe(0);
     for (const width of [1280, 320]) {
-      await openAt(page, path, { width, text: 100 });
+      await openAt(page, path, { width, text: 100, height: 480 });
       if (await page.locator('details[data-study-nav]').count()) await openModules(page);
       expect(await page.evaluate(brokenWords), `${width}px`).toEqual([]);
     }

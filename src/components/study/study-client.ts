@@ -15,6 +15,11 @@ function paint(read: ReadMap) {
     count.textContent = `${done} of ${ids.length} read`;
     count.hidden = done === 0;
   }
+  for (const progress of document.querySelectorAll<HTMLElement>('[data-study-progress]')) {
+    const ids = idsOf(progress);
+    const done = ids.filter((id) => id in read).length;
+    progress.textContent = done ? `${done} of ${ids.length} read` : progress.dataset.none ?? '';
+  }
   for (const start of document.querySelectorAll<HTMLAnchorElement>('a[data-study-start]')) {
     const ids = idsOf(start);
     const next = ids.find((id) => !(id in read));
@@ -94,16 +99,4 @@ export function setupReadToggle() {
   onStudyChange(show);
   show();
   control.hidden = false;
-}
-
-/** The module list is one disclosure on narrow screens, closed at first, and always open from 60rem. */
-export function setupNavDisclosure() {
-  const disclosure = document.querySelector<HTMLDetailsElement>('details[data-study-nav]');
-  if (!disclosure) return;
-  const wide = window.matchMedia('(min-width: 60rem)');
-  const sync = () => {
-    disclosure.open = wide.matches;
-  };
-  sync();
-  wide.addEventListener('change', sync);
 }
