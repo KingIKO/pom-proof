@@ -133,6 +133,23 @@ test('a page card keeps the number beside its text at normal size and gives the 
   expect(large.share).toBeGreaterThan(0.99);
 });
 
+const codeBlocks = () => ({
+  text: [...document.querySelectorAll<HTMLElement>('.study-body pre')].map((block) => ({ scrolls: block.scrollWidth > block.clientWidth, stop: block.tabIndex >= 0 })),
+  example: [...document.querySelectorAll<HTMLElement>('.study-examples pre')].map((block) => ({ stop: block.tabIndex === 0, named: block.getAttribute('role') === 'region' && Boolean(block.getAttribute('aria-label')) })),
+});
+// A block in the text is checked on each page that has one; study-body-html.test.ts plants one.
+for (const study of pages.filter(({ body, frontmatter }) => /^```(?!diagram)\w/m.test(body) || Array.isArray(frontmatter.examples))) {
+  test(`/${study.path}: a code block in the text never scrolls and is no focus stop, and one in an example has a role and a name`, async ({ page }) => {
+    for (const state of [{ width: 1280, text: 100 }, { width: 320, text: 200 }] as FitState[]) {
+      await openAt(page, study.path, state);
+      const { text, example } = await page.evaluate(codeBlocks);
+      expect(text.length + example.length, 'code blocks').toBeGreaterThan(0);
+      for (const block of text) expect(block, stateLabel(state)).toEqual({ scrolls: false, stop: false });
+      for (const block of example) expect(block, stateLabel(state)).toEqual({ stop: true, named: true });
+    }
+  });
+}
+
 test('a long unbreakable example title or breadcrumb breaks instead of widening the page', async ({ page }) => {
   const example = pages.find(({ frontmatter }) => Array.isArray(frontmatter.examples) && (frontmatter.examples as Array<{ title?: string }>).some(({ title }) => title))!;
   const places = ['.question-example-heading strong', '.breadcrumb [aria-current="page"]'];

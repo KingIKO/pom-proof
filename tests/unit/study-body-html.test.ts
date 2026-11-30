@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { boxTables } from '../../src/components/study/body-html';
+import { boxTables, dropCodeStops } from '../../src/components/study/body-html';
 
 const table = (heads: string, attributes = '') => `<table${attributes}>\n<thead>\n<tr>\n${heads}\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n</tr>\n</tbody>\n</table>`;
+
+describe('dropCodeStops', () => {
+  it('takes the focus stop off highlighted code and leaves everything else', () => {
+    const box = '<div class="study-table" role="group" aria-label="Table: A" tabindex="0" data-study-table><table></table></div>';
+    expect(dropCodeStops(`<pre class="astro-code light-plus" tabindex="0" data-language="sql"><code>select 1</code></pre>\n${box}`))
+      .toBe(`<pre class="astro-code light-plus" data-language="sql"><code>select 1</code></pre>\n${box}`);
+  });
+});
 
 describe('boxTables', () => {
   it('leaves text without a table as it is', () => {
