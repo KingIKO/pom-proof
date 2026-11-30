@@ -136,13 +136,13 @@ const practice = { key: practiceContextKey, list: practiceListHref(), everyProbl
     font-weight: var(--weight-medium);
   }
   .site-nav a:is(:hover, [aria-current]) { color: var(--surface); }
+  /* A border, because forced colors drop backgrounds. */
   .site-nav a[aria-current]::after {
     content: "";
     position: absolute;
     inset-inline: 0;
     inset-block-end: calc(-1 * var(--space-4));
-    block-size: 3px;
-    background: var(--accent);
+    border-block-end: 3px solid var(--accent);
   }
   .page-content { --container-width: var(--read-width); padding-block: var(--space-32) var(--space-48); }
   .page-content.wide { --container-width: var(--page-width); }
