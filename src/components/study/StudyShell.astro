@@ -32,7 +32,7 @@ const currentTitle = modules.find(({ id }) => id === current)?.title;
                       {module.title}
                     </a>
                   ) : (
-                    <span class="study-nav-soon">{module.title}<span class="study-nav-note">Coming soon</span></span>
+                    <span class="study-nav-soon"><span>{module.title}</span><span class="study-nav-note">Coming soon</span></span>
                   )}
                   {module.id === current && (
                     <ol class="study-nav-pages" aria-label={`Pages in ${module.title}`}>
