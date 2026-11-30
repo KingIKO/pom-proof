@@ -124,7 +124,10 @@ function layoutProblems(page: Page) {
     const region = document.querySelector<HTMLElement>('.locator-code')!;
     const row = parseFloat(getComputedStyle(region).lineHeight);
     const frame = document.querySelector<HTMLIFrameElement>('iframe.locator-fixture:not(.locator-measurement)')!;
-    const inside = frame.contentDocument!.documentElement;
+    // A tab that opens puts in a new preview, whose document has no root element until it loads. Reading it
+    // then would throw, and `expect.poll` does not try again after that.
+    const { URL: source, readyState, documentElement: inside } = frame.contentDocument!;
+    if (source !== 'about:srcdoc' || readyState !== 'complete') return ['the preview is loading'];
     return [
       ...[...region.querySelectorAll<HTMLElement>('.locator-line')].filter((line) => line.getBoundingClientRect().height > row * 1.6).map((line) => `wrapped: ${line.textContent}`),
       ...(region.scrollWidth > region.clientWidth && getComputedStyle(region).overflowX !== 'auto' ? ['the HTML is cut off'] : []),

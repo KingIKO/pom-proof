@@ -1,6 +1,6 @@
 /**
  * Timeline and blocks data for the tests, for what no Study page draws: a moment at the end of the scale,
- * states over three rows with the strong one first, and the arrow between boxes in one row. All of it is
+ * states over three rows with the strong one first, ticks that are words, and the arrow between boxes in one row. All of it is
  * made up. A writer gives the sources when a Study page uses any of it.
  */
 export const match = {
@@ -30,6 +30,21 @@ export const states = {
   }],
 };
 
+export const stages = {
+  id: 'stages',
+  type: 'timeline',
+  title: 'When each suite runs',
+  description: 'The bars step from left to right.',
+  ticks: { name: 'Stage', labels: ['PR', 'Main', 'Live'] },
+  lanes: [{
+    entries: [
+      { name: 'Short suite', spans: [{ from: 0, to: 1 }], strong: true },
+      { name: 'Long suite', spans: [{ from: 1, to: 2 }] },
+      { name: 'Live suite', spans: [{ from: 2, to: 3 }] },
+    ],
+  }],
+};
+
 export const pipeline = {
   id: 'pipeline',
   type: 'blocks',
@@ -45,4 +60,4 @@ export const pipeline = {
   ],
 };
 
-export const figures = [match, states, pipeline];
+export const figures = [match, states, stages, pipeline];

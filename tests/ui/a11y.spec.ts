@@ -143,7 +143,7 @@ test('the Study module list folded on a narrow screen has no serious or critical
   const modules = page.locator('details[data-study-nav]');
   await expect(modules).not.toHaveAttribute('open');
   await expectNoSeriousViolations(page, testInfo, 'folded module list');
-  await modules.locator('summary').click();
+  await modules.locator(':scope > summary').click();
   await expect(page.getByRole('navigation', { name: 'Study modules' })).toBeVisible();
   await expectNoSeriousViolations(page, testInfo, 'open module list');
 });
