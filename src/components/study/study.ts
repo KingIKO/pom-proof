@@ -12,6 +12,7 @@ export const stages = [
   { id: 'B', name: 'Automation craft', label: 'B. Automation craft' },
   { id: 'C', name: 'Tools', label: 'C. Tools' },
   { id: 'D', name: 'Running at scale and beyond', label: 'D. Running at scale and beyond' },
+  { id: 'E', name: 'The interview', label: 'E. The interview' },
 ] as const satisfies readonly { id: Stage; name: string; label: string }[];
 
 export interface StudyPageSummary {

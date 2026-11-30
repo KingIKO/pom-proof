@@ -40,7 +40,10 @@
 .study-nav-disclosure > summary { list-style: none; }
 .study-nav-disclosure > summary::-webkit-details-marker { display: none; }
 .study-nav-disclosure > summary .muted { font-weight: var(--weight-regular); }
-.study-nav { display: grid; gap: var(--space-16); }
+/* A word wider than its row, such as "synchronisation" on a phone with 200% text, breaks instead of
+   pushing the page sideways: the columns may be narrower than a word, and the word wraps inside. */
+.study-nav { display: grid; gap: var(--space-16); overflow-wrap: anywhere; }
+.study-nav, .study-nav-links, .study-nav-pages { grid-template-columns: minmax(0, 1fr); }
 .study-nav-group > .section-label { display: block; margin: 0 0 var(--space-4) var(--space-12); }
 .study-nav-links, .study-nav-pages { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
 .study-nav-links a, .study-nav-soon {
@@ -49,8 +52,7 @@
   justify-content: space-between;
   gap: var(--space-8);
   min-block-size: var(--control-height);
-  padding: var(--space-4) var(--space-12) var(--space-4) calc(var(--space-12) - 3px);
-  border-inline-start: 3px solid transparent;
+  padding: var(--space-4) var(--space-12);
   color: var(--text2);
   font-size: var(--type-14);
   font-weight: var(--weight-medium);
@@ -58,8 +60,23 @@
   text-decoration: none;
 }
 .study-nav-links a:hover { background: var(--surfaceHover); color: var(--text); }
-.study-nav-links a[aria-current] { border-inline-start-color: var(--primary); background: var(--badgeBg); color: var(--badgeText); }
+/* Only the current link has a border: forced colors would paint a transparent one on every link. */
+.study-nav-links a[aria-current] {
+  padding-inline-start: calc(var(--space-12) - 3px);
+  border-inline-start: 3px solid var(--primary);
+  background: var(--badgeBg);
+  color: var(--badgeText);
+}
 .study-nav-soon { color: var(--text3); font-weight: var(--weight-regular); }
+/* The title wraps inside its own space first; the note or Read goes below only when the title's longest
+   word cannot fit beside it. That word sets the basis, so the title keeps the narrower word breaking. */
+:is(.study-nav-soon, .study-nav-pages a) { flex-wrap: wrap; }
+:is(.study-nav-soon, .study-nav-pages a) > :first-child {
+  flex: 1 1 auto;
+  inline-size: min-content;
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+}
 .study-nav-note { flex: none; font-size: var(--type-13); }
 .study-nav-pages { margin-block: 2px var(--space-8); padding-inline-start: var(--space-12); }
 .study-nav-pages a { font-weight: var(--weight-regular); }
@@ -83,7 +100,7 @@
   font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
 }
-.study-page-copy { display: grid; gap: var(--space-4); min-inline-size: 0; }
+.study-page-copy { display: grid; gap: var(--space-4); min-inline-size: 0; overflow-wrap: anywhere; }
 
 /* The article sets the one reading width at body text size, so the larger summary, the code and
    the boxes all end at the same right edge as the prose. */
@@ -97,10 +114,24 @@
 .study-intro .section-label { margin: 0 0 var(--space-4); }
 .study-read-first { grid-column: 1 / -1; }
 .study-recap .study-list + .section-label { margin-block-start: var(--space-12); }
-.study-list { margin: 0; padding-inline-start: 1.25rem; }
+.study-list { margin: 0; padding-inline-start: 1.25rem; overflow-wrap: anywhere; }
 .study-list > li + li { margin-block-start: var(--space-4); }
 .study-body > h2, .study-section > h2 { margin-block: var(--space-32) var(--space-8); }
 .study-body > :first-child { margin-block-start: var(--space-24); }
+/* A quote is a model answer, so it looks like the example callout and the follow-up answers in Questions. */
+.study-body > blockquote {
+  margin: var(--space-12) 0;
+  padding: var(--space-8) var(--space-12);
+  border-inline-start: 4px solid var(--easy);
+  border-radius: var(--radius-panel);
+  background: var(--passTint);
+}
+.study-body > blockquote :is(p, ul, ol) { margin-block: 0; }
+.study-body > blockquote > :is(p, ul, ol) + :is(p, ul, ol) { margin-block-start: var(--space-8); }
+.study-body > blockquote > :is(ul, ol) { padding-inline-start: 1.25rem; }
+.study-body > blockquote li > p + p { margin-block-start: var(--space-4); }
+/* Lists in the text, never the lists figures are built from. */
+:is(.study-body, .study-body > blockquote) > :is(ul, ol) > li + li { margin-block-start: var(--space-8); }
 .study-examples { display: grid; gap: var(--space-24); }
 /* The question bank pulls code into its card padding; a Study page has no card, so the box keeps to
    the column. A rare long line scrolls inside the box instead of wrapping mid-statement. */
@@ -156,6 +187,8 @@
 @media (width < 60rem) {
   .study-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
   .study-nav { padding: var(--space-16); border-block-start: 1px solid var(--divider); }
+  /* A touch target at least 44px tall. */
+  .study-jump a { display: inline-block; padding-block: var(--space-12); }
 }
 
 @media (width < 36rem) {
@@ -163,4 +196,12 @@
   .study-page-card { gap: var(--space-12); }
   .study-summary { font-size: var(--type-16); }
   .study-start { justify-items: start; }
+}
+
+/* With enlarged text on a phone, the number sits above a page's text and Read below it, so the text
+   keeps the card's width. The list is only this narrow in em when text is larger than 100%. */
+.study-page-list { container-type: inline-size; }
+@container (inline-size < 16em) {
+  .study-page-card { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .study-page-card > .status-chip:empty { display: none; }
 }

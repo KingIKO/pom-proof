@@ -2,16 +2,17 @@
   "meta": {
     "title": "POM Proof Study section topic map",
     "researched": "2026-11-27",
-    "source_rule": "The initial research re-checked 135 unique source URLs on 2026-11-27. All returned HTTP 200 after redirects. type is 'primary' (official docs, specs, standards, syllabus, or the originator's own description of a pattern) or 'practitioner' (Fowler, Google, Kent C. Dodds and similar). An archived copy keeps the type of its original.",
+    "source_rule": "Use 'primary' for official tool docs, specifications, standards, syllabuses, government guidance within its remit, and an originator's description of a pattern. An employer's hiring page is primary for that employer's own process. Use 'practitioner' for career centres, engineering handbooks and other guidance about practice. An archived copy keeps the type of its original. The initial 135 source URLs returned HTTP 200 after redirects on 2026-11-27.",
     "istqb_note": "The ISTQB CTFL v4.0.1 syllabus is a PDF (dated 2024-09-15). It was downloaded and read with pdftotext; section numbers in notes refer to it.",
     "stages": [
       {"stage": "A. Foundations", "modules": ["m1", "m2"]},
       {"stage": "B. Automation craft", "modules": ["m3", "m4"]},
       {"stage": "C. Tools", "modules": ["m5", "m6", "m7"]},
-      {"stage": "D. Running at scale and beyond", "modules": ["m8", "m9", "m10"]}
+      {"stage": "D. Running at scale and beyond", "modules": ["m8", "m9", "m10"]},
+      {"stage": "E. The interview", "modules": ["m11", "m12"]}
     ],
-    "levels": "level 'core' marks the 31 pages to launch first; 'extended' pages can follow. The core/extended split is the researcher's judgement, not taken from a source.",
-    "counts": {"modules": 10, "concepts": 64, "core": 31}
+    "levels": "level 'core' marks the 40 pages to write first; 'extended' pages can follow. The core/extended split is the researcher's judgement, not taken from a source.",
+    "counts": {"modules": 12, "concepts": 84, "core": 39}
   },
   "modules": [
     {"id": "m1", "slug": "testing-foundations", "order": 1, "module": "Testing foundations", "summary": "Why testing exists, the vocabulary interviewers use, and how to decide where effort goes.", "prerequisites": []},
@@ -23,7 +24,9 @@
     {"id": "m7", "slug": "api-and-data", "order": 7, "module": "API, contract and database testing", "summary": "HTTP rules, API test design, REST Assured and Playwright requests, schemas, contracts, service doubles, SQL.", "prerequisites": ["m1", "m3"]},
     {"id": "m8", "slug": "ci-and-scale", "order": 8, "module": "CI and running at scale", "summary": "Running suites in a pipeline: parallelism, sharding, retry policy, reports, hermetic environments.", "prerequisites": ["m3", "m5 or m6"]},
     {"id": "m9", "slug": "accessibility-performance-security", "order": 9, "module": "Accessibility, performance and security", "summary": "Non-functional testing a QA or SDET is expected to speak to.", "prerequisites": ["m1"]},
-    {"id": "m10", "slug": "ai-assisted-testing", "order": 10, "module": "AI-assisted testing", "summary": "Test agents, browser control over MCP, reviewing generated tests, and testing LLM features.", "prerequisites": ["m5"]}
+    {"id": "m10", "slug": "ai-assisted-testing", "order": 10, "module": "AI-assisted testing", "summary": "Test agents, browser control over MCP, reviewing generated tests, and testing LLM features.", "prerequisites": ["m5"]},
+    {"id": "m11", "slug": "coding-and-algorithms", "order": 11, "module": "Coding and algorithms", "summary": "Solving a small coding problem in an interview: clarifying, counting with a map, Big O, edge cases, async code and equality.", "prerequisites": []},
+    {"id": "m12", "slug": "interview-technique", "order": 12, "module": "Interview technique", "summary": "Reading the question, telling a story from your own work and defending your choices.", "prerequisites": []}
   ],
   "concepts": [
     {
@@ -112,6 +115,36 @@
         {"url": "https://martinfowler.com/bliki/TestCoverage.html", "type": "practitioner"}
       ]
     },
+    {
+      "id": "m1-c7", "slug": "test-process", "module": "Testing foundations", "order": 7, "level": "core",
+      "concept": "The test process for a feature",
+      "definition": "The test process takes a feature from requirements to a completion report. The activities can repeat or overlap.",
+      "practice": "Use the ISTQB activities: planning, monitoring and control, analysis, design, implementation, execution and completion. Analysis answers what to test and design answers how to test. The syllabus says the activities are often run iteratively or in parallel. End with a completion report, so what was learned is not lost.",
+      "tradeoffs": {"use_when": "Explaining how you would test a new feature from start to finish.", "avoid_when": "Reciting the activities as one straight line. Show where they repeat."},
+      "outcomes": ["Walk a feature through analysis, design, execution and completion.", "Say what analysis decides and what design decides.", "Show where the activities can repeat or overlap."],
+      "prerequisites": ["m1-c1"],
+      "sources": [
+        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 1.4.1"}
+      ]
+    },
+    {
+      "id": "m1-c8", "slug": "delivery-models", "module": "Testing foundations", "order": 8, "level": "extended",
+      "concept": "Delivery models: sequential, Scrum and Kanban",
+      "definition": "A delivery model shapes when a team tests and when it gets feedback.",
+      "practice": "In a sequential model, running the software to test it usually comes late. Reviews of requirements and designs can happen earlier. Agile teams test in short cycles and use regular feedback to adapt as needs change. Scrum uses sprints of one month or less. Kanban limits work in progress and does not require sprints.",
+      "tradeoffs": {"use_when": "Comparing how fast needs change and when the team can get feedback.", "avoid_when": "Treating guidance for one kind of project as a rule for every project."},
+      "outcomes": ["Compare when teams run tests in a sequential model and in a sprint.", "Explain how Scrum uses sprints and Kanban limits work in progress.", "Compare delivery models by how fast needs change and when feedback arrives."],
+      "prerequisites": ["m1-c7"],
+      "sources": [
+        {"url": "https://glossary.istqb.org/en_US/term/sequential-development-model", "type": "primary", "note": "Definition"},
+        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 2.1.1"},
+        {"url": "https://agilemanifesto.org/principles.html", "type": "primary"},
+        {"url": "https://scrumguides.org/scrum-guide.html", "type": "primary", "note": "Sprints are fixed length events of one month or less"},
+        {"url": "https://kanbanguides.org/english/", "type": "primary", "note": "Flow and work in progress. Redirects to the current edition."},
+        {"url": "https://www.gov.uk/service-manual/agile-delivery/agile-government-services-introduction", "type": "primary", "note": "Feedback in government digital services. Its waterfall examples are bridges and buildings."},
+        {"url": "https://martinfowler.com/bliki/WaterfallProcess.html", "type": "practitioner", "note": "One activity for all features, against all activities for one feature"}
+      ]
+    },
 
     {
       "id": "m2-c1", "slug": "equivalence-and-boundaries", "module": "Test design and manual testing", "order": 1, "level": "core",
@@ -121,7 +154,8 @@
       "tradeoffs": {"use_when": "Inputs are ranges, sizes, dates, counts or enumerations.", "avoid_when": "The behaviour depends on combinations of conditions or on history. Use decision tables or state transition testing there."},
       "prerequisites": ["m1-c1"],
       "sources": [
-        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Sections 4.2.1 and 4.2.2"}
+        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Sections 4.2.1 and 4.2.2"},
+        {"url": "https://glossary.istqb.org/en_US/term/negative-testing", "type": "primary", "note": "Definition"}
       ]
     },
     {
@@ -156,7 +190,8 @@
       "prerequisites": ["m1-c5"],
       "sources": [
         {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 4.5"},
-        {"url": "https://cucumber.io/docs/bdd/", "type": "primary", "note": "Discovery, Formulation, Automation"}
+        {"url": "https://cucumber.io/docs/bdd/", "type": "primary", "note": "Discovery, Formulation, Automation"},
+        {"url": "https://playwright.dev/docs/locators", "type": "primary", "note": "Test ids as an explicit testing contract"}
       ]
     },
     {
@@ -178,7 +213,10 @@
       "tradeoffs": {"use_when": "After every fix and every change.", "avoid_when": "Rerunning everything blindly on a large suite. Choose by impact and risk."},
       "prerequisites": ["m1-c4"],
       "sources": [
-        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 2.2.3"}
+        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 2.2.3"},
+        {"url": "https://glossary.istqb.org/en_US/term/smoke-testing", "type": "primary", "note": "Definition"},
+        {"url": "https://glossary.istqb.org/en_US/term/confirmation-testing", "type": "primary", "note": "Definition"},
+        {"url": "https://glossary.istqb.org/en_US/term/regression-testing", "type": "primary", "note": "Definition"}
       ]
     },
     {
@@ -189,7 +227,41 @@
       "tradeoffs": {"use_when": "Release planning, regulated work, or a new team that needs an agreed approach.", "avoid_when": "Writing a heavy plan nobody reads for a small change."},
       "prerequisites": ["m1-c4"],
       "sources": [
-        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 5.1"}
+        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 5.1"},
+        {"url": "https://glossary.istqb.org/en_US/term/test-strategy", "type": "primary", "note": "Definition"},
+        {"url": "https://glossary.istqb.org/en_US/term/test-plan", "type": "primary", "note": "Definition"}
+      ]
+    },
+    {
+      "id": "m2-c8", "slug": "test-a-login-page", "module": "Test design and manual testing", "order": 8, "level": "core",
+      "concept": "Testing a login page",
+      "definition": "A login test set starts from the rules, then covers the valid case, each single mistake, and how a failure behaves.",
+      "practice": "Ask about fields, lengths, lockout and password reset. Sign in with valid data, then break one rule per test. Check that unknown users and wrong passwords get the same message, repeated failures are throttled, and long passwords work. Expect the same reset reply for any address and a link that works once and also expires after a set time. Check that remember me keeps the session without storing the password in the browser.",
+      "tradeoffs": {"use_when": "Any sign-in, sign-up or reset form, and the interview task built on one.", "avoid_when": "Listing inputs before you know the rules. Without a rule there is no expected result."},
+      "outcomes": ["Ask for the rules before you choose cases.", "Choose the valid case and one case for each mistake.", "Check that a failed login does not say which half was wrong.", "Check how the remembered session and reset link expire."],
+      "prerequisites": ["m1-c7", "m2-c1"],
+      "sources": [
+        {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html", "type": "primary", "note": "Generic error messages, login throttling, password length"},
+        {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html", "type": "primary", "note": "Same reply for every address, single-use tokens"},
+        {"url": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/04-Authentication_Testing/05-Testing_for_Vulnerable_Remember_Password/", "type": "primary", "note": "Remember me"},
+        {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html", "type": "primary", "note": "Persistent cookies and session expiry"},
+        {"url": "https://pages.nist.gov/800-63-4/sp800-63b.html", "type": "primary", "note": "Password length numbers"},
+        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 1.4.1"}
+      ]
+    },
+    {
+      "id": "m2-c9", "slug": "localisation-testing", "module": "Test design and manual testing", "order": 9, "level": "extended",
+      "concept": "Localisation testing",
+      "definition": "Localisation testing checks what changes when a product is adapted to a language and market, beyond the translated words.",
+      "practice": "Test shared logic once if it behaves the same in every locale. Per locale, check text fit, dates, numbers and error messages. Short labels can grow by a larger percentage in translation. This can cut off words in buttons and field labels. Use pseudolocalisation, or simulated translation, to look for layout problems early.",
+      "tradeoffs": {"use_when": "A product ships in more than one language or region.", "avoid_when": "Repeating the whole functional set in every language."},
+      "outcomes": ["Choose the small set of checks each locale needs.", "Explain why a translated label may no longer fit.", "Use simulated translations to find layout problems early."],
+      "prerequisites": ["m2-c1"],
+      "sources": [
+        {"url": "https://www.w3.org/International/questions/qa-i18n", "type": "primary", "note": "What localisation covers"},
+        {"url": "https://www.w3.org/International/articles/article-text-size", "type": "primary", "note": "Text length in translation"},
+        {"url": "https://glossary.istqb.org/en_US/term/localization", "type": "primary", "note": "Definition"},
+        {"url": "https://learn.microsoft.com/en-us/globalization/methodology/pseudolocalization", "type": "primary"}
       ]
     },
 
@@ -235,7 +307,9 @@
         {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/avoid_sharing_state/", "type": "primary"},
         {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/fresh_browser_per_test/", "type": "primary"},
         {"url": "https://www.selenium.dev/documentation/test_practices/discouraged/test_dependency/", "type": "primary"},
-        {"url": "https://docs.cypress.io/app/core-concepts/best-practices", "type": "primary"}
+        {"url": "https://docs.cypress.io/app/core-concepts/best-practices", "type": "primary"},
+        {"url": "https://fakerjs.dev/guide/usage", "type": "primary", "note": "Set a seed to reproduce generated values"},
+        {"url": "https://fakerjs.dev/guide/unique", "type": "primary", "note": "Generated values are not guaranteed unique"}
       ]
     },
     {
@@ -260,13 +334,14 @@
       "id": "m3-c5", "slug": "waiting-and-synchronisation", "module": "Automation fundamentals", "order": 5, "level": "core",
       "concept": "Waiting and synchronisation",
       "definition": "Synchronisation makes the test act only when the application is ready.",
-      "practice": "Wait for a condition, never for a fixed time. Playwright runs actionability checks (visible, stable, enabled, receives events) before each action. Selenium offers implicit and explicit waits and warns 'Do not mix implicit and explicit waits'. Cypress lists arbitrary cy.wait(Number) as an anti-pattern.",
+      "practice": "Wait for a condition. Never add a fixed wait, even for debugging. Playwright checks whether an element is ready for the requested action. Selenium offers implicit and explicit waits and warns against mixing them. To inspect a Playwright run, pause in the Inspector with `page.pause()` or open a recorded trace.",
       "tradeoffs": {"use_when": "Explicit condition waits whenever the tool does not wait for you.", "avoid_when": "Sleep calls, and raising global timeouts to hide a slow or racing page."},
       "prerequisites": ["m3-c4"],
       "sources": [
         {"url": "https://playwright.dev/docs/actionability", "type": "primary"},
         {"url": "https://www.selenium.dev/documentation/webdriver/waits/", "type": "primary"},
-        {"url": "https://docs.cypress.io/app/core-concepts/best-practices", "type": "primary", "note": "Unnecessary waiting"}
+        {"url": "https://docs.cypress.io/app/core-concepts/best-practices", "type": "primary", "note": "Unnecessary waiting"},
+        {"url": "https://playwright.dev/docs/debug", "type": "primary", "note": "Inspector, page.pause() and Trace Viewer"}
       ]
     },
     {
@@ -293,6 +368,7 @@
       "sources": [
         {"url": "https://docs.pytest.org/en/stable/explanation/flaky.html", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-retries", "type": "primary"},
+        {"url": "https://playwright.dev/docs/test-cli", "type": "primary", "note": "Repeat each test with --repeat-each"},
         {"url": "https://playwright.dev/docs/clock", "type": "primary"},
         {"url": "https://martinfowler.com/articles/nonDeterminism.html", "type": "practitioner", "note": "14 April 2011"},
         {"url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html", "type": "practitioner", "note": "About 1.5% of runs flaky; almost 16% of tests show some flakiness"}
@@ -310,6 +386,8 @@
         {"url": "https://web.archive.org/web/20261103091028/http://xunitpatterns.com/Test%20Double.html", "type": "primary", "note": "Archived copy of the originator's description"},
         {"url": "https://web.archive.org/web/20261116003915/http://xunitpatterns.com/Mocks,%20Fakes,%20Stubs%20and%20Dummies.html", "type": "primary", "note": "Archived copy of the role table"},
         {"url": "https://playwright.dev/docs/mock", "type": "primary"},
+        {"url": "https://docs.cypress.io/app/guides/network-requests", "type": "primary", "note": "Real responses on critical paths and the limits of stubs"},
+        {"url": "https://glossary.istqb.org/en_US/term/end-to-end-testing", "type": "primary", "note": "Definition"},
         {"url": "https://playwright.dev/docs/best-practices", "type": "primary", "note": "Avoid testing third-party dependencies"},
         {"url": "https://martinfowler.com/bliki/TestDouble.html", "type": "practitioner"},
         {"url": "https://martinfowler.com/articles/mocksArentStubs.html", "type": "practitioner", "note": "2 January 2007"},
@@ -375,6 +453,8 @@
       "sources": [
         {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/generating_application_state/", "type": "primary"},
         {"url": "https://playwright.dev/docs/best-practices", "type": "primary", "note": "Testing with a database"},
+        {"url": "https://docs.cypress.io/app/guides/network-requests", "type": "primary", "note": "Trade-offs between real responses and stubs"},
+        {"url": "https://docs.cypress.io/app/end-to-end-testing/testing-your-app", "type": "primary", "note": "Seed test data through a task or an HTTP request"},
         {"url": "http://www.natpryce.com/articles/000714.html", "type": "primary", "note": "Originator's description of test data builders"},
         {"url": "https://web.archive.org/web/20250207051618/http://www.natpryce.com/articles/000714.html", "type": "practitioner", "note": "Archived copy, because natpryce.com refuses HTTPS"},
         {"url": "https://martinfowler.com/bliki/ObjectMother.html", "type": "practitioner"}
@@ -407,7 +487,12 @@
         {"url": "https://12factor.net/config", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-projects", "type": "primary"},
         {"url": "https://playwright.dev/docs/auth", "type": "primary"},
-        {"url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets", "type": "primary"}
+        {"url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets", "type": "primary"},
+        {"url": "https://git-scm.com/docs/gitignore", "type": "primary", "note": "Files already tracked are not affected"},
+        {"url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning", "type": "primary"},
+        {"url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository", "type": "primary", "note": "Revoke or rotate the secret first"},
+        {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html", "type": "primary"},
+        {"url": "https://cwe.mitre.org/data/definitions/798.html", "type": "primary", "note": "Use of hard-coded credentials"}
       ]
     },
     {
@@ -429,6 +514,21 @@
         {"url": "https://automationpanda.com/2017/07/26/bdd-automation-without-collaboration/", "type": "practitioner", "note": "Andy Knight, 26 July 2017"}
       ]
     },
+    {
+      "id": "m4-c8", "slug": "framework-anatomy", "module": "Framework design", "order": 8, "level": "extended",
+      "concept": "What a test framework is made of",
+      "definition": "A test framework gives a suite shared ways to set up tests, run them and clean up after them.",
+      "practice": "Fixtures provide setup and cleanup. Page objects hold locators and actions that tests reuse. Configuration holds settings such as the site's base URL, and data helpers build test records. Show how a new test uses these parts, and explain a choice you made about each one.",
+      "tradeoffs": {"use_when": "Joining a suite, reviewing one, or explaining your own in an interview.", "avoid_when": "Adding a part before two tests need it."},
+      "outcomes": ["Name the parts of a framework and what each one owns.", "Say where the setup, locators, data and base address of a new test live.", "Give the reason for one choice in each part."],
+      "prerequisites": ["m4-c1", "m4-c3"],
+      "sources": [
+        {"url": "https://playwright.dev/docs/test-fixtures", "type": "primary", "note": "Setup and teardown in one place"},
+        {"url": "https://playwright.dev/docs/pom", "type": "primary", "note": "Locators in one place"},
+        {"url": "https://playwright.dev/docs/test-configuration", "type": "primary", "note": "Runner settings and baseURL"},
+        {"url": "https://playwright.dev/docs/best-practices", "type": "primary", "note": "Isolation and shared setup"}
+      ]
+    },
 
     {
       "id": "m5-c1", "slug": "locators-and-auto-waiting", "module": "Playwright with TypeScript", "order": 1, "level": "core",
@@ -442,7 +542,8 @@
         {"url": "https://playwright.dev/docs/locators", "type": "primary"},
         {"url": "https://playwright.dev/docs/actionability", "type": "primary"},
         {"url": "https://playwright.dev/docs/codegen", "type": "primary"},
-        {"url": "https://playwright.dev/docs/release-notes", "type": "primary"}
+        {"url": "https://playwright.dev/docs/release-notes", "type": "primary"},
+        {"url": "https://www.selenium.dev/documentation/webdriver/troubleshooting/errors/", "type": "primary", "note": "Stale elements, for the contrast with locators"}
       ]
     },
     {
@@ -521,7 +622,8 @@
       "sources": [
         {"url": "https://playwright.dev/docs/trace-viewer", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-reporters", "type": "primary"},
-        {"url": "https://playwright.dev/docs/test-retries", "type": "primary"}
+        {"url": "https://playwright.dev/docs/test-retries", "type": "primary"},
+        {"url": "https://playwright.dev/docs/api/class-test", "type": "primary", "note": "test.step"}
       ]
     },
     {
@@ -612,7 +714,9 @@
       "sources": [
         {"url": "https://docs.pytest.org/en/stable/how-to/fixtures.html", "type": "primary"},
         {"url": "https://docs.pytest.org/en/stable/how-to/parametrize.html", "type": "primary"},
-        {"url": "https://docs.junit.org/current/writing-tests/parameterized-classes-and-tests.html", "type": "primary"}
+        {"url": "https://docs.junit.org/current/writing-tests/parameterized-classes-and-tests.html", "type": "primary"},
+        {"url": "https://docs.pytest.org/en/stable/how-to/assert.html", "type": "primary"},
+        {"url": "https://docs.pytest.org/en/stable/how-to/mark.html", "type": "primary"}
       ]
     },
 
@@ -625,7 +729,8 @@
       "prerequisites": [],
       "changed": "RFC 9110 (June 2022) is the current HTTP semantics standard and obsoletes RFC 7231.",
       "sources": [
-        {"url": "https://www.rfc-editor.org/rfc/rfc9110.html", "type": "primary"}
+        {"url": "https://www.rfc-editor.org/rfc/rfc9110.html", "type": "primary"},
+        {"url": "https://www.rfc-editor.org/rfc/rfc5789.html", "type": "primary", "note": "PATCH"}
       ]
     },
     {
@@ -638,7 +743,10 @@
       "sources": [
         {"url": "https://spec.openapis.org/oas/latest.html", "type": "primary"},
         {"url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/", "type": "primary"},
-        {"url": "https://playwright.dev/docs/api-testing", "type": "primary"}
+        {"url": "https://playwright.dev/docs/api-testing", "type": "primary"},
+        {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html", "type": "primary"},
+        {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html", "type": "primary", "note": "Validate the permissions on every request"},
+        {"url": "https://json-schema.org/learn/getting-started-step-by-step", "type": "primary"}
       ]
     },
     {
@@ -724,6 +832,21 @@
         {"url": "https://www.postgresql.org/docs/current/tutorial-transactions.html", "type": "primary"}
       ]
     },
+    {
+      "id": "m7-c9", "slug": "debugging-a-server-error", "module": "API, contract and database testing", "order": 9, "level": "extended",
+      "concept": "Debugging a server error",
+      "definition": "HTTP 500 means an unexpected condition stopped the server from completing the request.",
+      "practice": "In production, reduce harm first. Keep the request, response and time, then look for clues in the logs and recent changes. If a controlled repeat would help, repeat the request once in a test environment and only for a safe or idempotent method. A repeated `POST` can create another record. Isolate and test one suspected cause at a time.",
+      "tradeoffs": {"use_when": "An API or page returns a 500 and you must report it well.", "avoid_when": "Sending a failed POST again to see what happens."},
+      "outcomes": ["Keep the evidence before anything else changes.", "Decide whether a controlled repeat is safe.", "Isolate a suspected cause and test whether it produces the error."],
+      "prerequisites": ["m7-c1", "m2-c5"],
+      "sources": [
+        {"url": "https://www.rfc-editor.org/rfc/rfc9110.html", "type": "primary", "note": "Sections 9.2.2 and 15.6.1"},
+        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 1.1.2 testing and debugging"},
+        {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html", "type": "primary", "note": "Generic response, detail in the server log"},
+        {"url": "https://sre.google/sre-book/effective-troubleshooting/", "type": "practitioner", "note": "Reduce the harm first, ask what changed, prove the cause"}
+      ]
+    },
 
     {
       "id": "m8-c1", "slug": "tests-in-ci", "module": "CI and running at scale", "order": 1, "level": "core",
@@ -735,7 +858,10 @@
       "sources": [
         {"url": "https://playwright.dev/docs/ci", "type": "primary"},
         {"url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations", "type": "primary"},
-        {"url": "https://martinfowler.com/articles/continuousIntegration.html", "type": "practitioner"}
+        {"url": "https://martinfowler.com/articles/continuousIntegration.html", "type": "practitioner"},
+        {"url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches", "type": "primary", "note": "Required status checks"},
+        {"url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets", "type": "primary", "note": "Required status checks in a ruleset"},
+        {"url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue", "type": "primary"}
       ]
     },
     {
@@ -777,7 +903,9 @@
       "sources": [
         {"url": "https://playwright.dev/docs/test-reporters", "type": "primary"},
         {"url": "https://playwright.dev/docs/trace-viewer", "type": "primary"},
-        {"url": "https://playwright.dev/docs/ci", "type": "primary"}
+        {"url": "https://playwright.dev/docs/ci", "type": "primary"},
+        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 5.3 test monitoring, control and completion"},
+        {"url": "https://allurereport.org/docs/history-and-retries/", "type": "primary", "note": "Trends need the history of earlier runs"}
       ]
     },
     {
@@ -819,7 +947,13 @@
       "sources": [
         {"url": "https://grafana.com/docs/k6/latest/testing-guides/test-types/", "type": "primary"},
         {"url": "https://grafana.com/docs/k6/latest/using-k6/thresholds/", "type": "primary"},
-        {"url": "https://www.selenium.dev/documentation/test_practices/discouraged/", "type": "primary"}
+        {"url": "https://www.selenium.dev/documentation/test_practices/discouraged/", "type": "primary"},
+        {"url": "https://glossary.istqb.org/en_US/term/performance-testing", "type": "primary", "note": "Definition"},
+        {"url": "https://glossary.istqb.org/en_US/term/load-testing", "type": "primary", "note": "Definition"},
+        {"url": "https://glossary.istqb.org/en_US/term/stress-testing", "type": "primary", "note": "Definition"},
+        {"url": "https://grafana.com/docs/k6/latest/testing-guides/test-types/load-testing/", "type": "primary"},
+        {"url": "https://grafana.com/docs/k6/latest/testing-guides/test-types/stress-testing/", "type": "primary"},
+        {"url": "https://grafana.com/docs/k6/latest/testing-guides/test-types/breakpoint-testing/", "type": "primary"}
       ]
     },
     {
@@ -859,6 +993,21 @@
         {"url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/", "type": "primary"}
       ]
     },
+    {
+      "id": "m9-c6", "slug": "input-validation", "module": "Accessibility, performance and security", "order": 6, "level": "extended",
+      "concept": "Input validation in the browser and on the server",
+      "definition": "Input validation checks whether input follows the application's rules. The server must check even when the browser checks too.",
+      "practice": "The browser gives quick feedback. Check that the server rejects invalid input with a `4xx` response and saves nothing. A name with an apostrophe can be valid, so use the field's rules to decide what to expect. Whether the field accepts or rejects a quote, it should never expose database error details. Use parameterised queries to keep input separate from SQL instructions.",
+      "tradeoffs": {"use_when": "Every form or endpoint that stores or searches with user input.", "avoid_when": "Calling a form validated because the browser shows an error."},
+      "outcomes": ["Explain what the browser and server checks each do.", "Check that the server rejects invalid input without saving it.", "Check that a quote follows the field's rules without exposing database details."],
+      "prerequisites": ["m2-c1", "m7-c1"],
+      "sources": [
+        {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html", "type": "primary", "note": "Validate on the server, allow what is accepted"},
+        {"url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html", "type": "primary", "note": "Parameterised queries"},
+        {"url": "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html", "type": "primary", "note": "Generic response, detail in the server log"},
+        {"url": "https://playwright.dev/docs/api-testing", "type": "primary", "note": "Requests sent without loading a page"}
+      ]
+    },
 
     {
       "id": "m10-c1", "slug": "ai-test-agents", "module": "AI-assisted testing", "order": 1, "level": "core",
@@ -870,7 +1019,9 @@
       "changed": "Playwright Test Agents were introduced in v1.56, released 6 October 2025.",
       "sources": [
         {"url": "https://playwright.dev/docs/test-agents", "type": "primary"},
-        {"url": "https://playwright.dev/docs/release-notes", "type": "primary"}
+        {"url": "https://playwright.dev/docs/release-notes", "type": "primary"},
+        {"url": "https://code.claude.com/docs/en/best-practices", "type": "primary", "note": "Questions first, written up as a spec"},
+        {"url": "https://code.claude.com/docs/en/permission-modes", "type": "primary", "note": "Plan mode"}
       ]
     },
     {
@@ -882,7 +1033,9 @@
       "prerequisites": ["m5-c1"],
       "sources": [
         {"url": "https://github.com/microsoft/playwright-mcp", "type": "primary"},
-        {"url": "https://playwright.dev/docs/aria-snapshots", "type": "primary"}
+        {"url": "https://playwright.dev/docs/aria-snapshots", "type": "primary"},
+        {"url": "https://playwright.dev/mcp/introduction", "type": "primary", "note": "Accessibility snapshots"},
+        {"url": "https://playwright.dev/agent-cli/introduction", "type": "primary", "note": "CLI compared with MCP"}
       ]
     },
     {
@@ -895,7 +1048,9 @@
       "sources": [
         {"url": "https://playwright.dev/docs/best-practices", "type": "primary"},
         {"url": "https://playwright.dev/docs/codegen", "type": "primary"},
-        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 6.2 risks of test automation"}
+        {"url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "type": "primary", "note": "Section 6.2 risks of test automation"},
+        {"url": "https://google.github.io/eng-practices/review/reviewer/looking-for.html", "type": "practitioner", "note": "Look at every line you are asked to review"},
+        {"url": "https://docs.github.com/en/copilot/get-started/best-practices", "type": "primary", "note": "Understand suggested code before you use it"}
       ]
     },
     {
@@ -906,7 +1061,228 @@
       "tradeoffs": {"use_when": "Any feature that sends user input to a model or lets a model call tools.", "avoid_when": "Exact-string assertions on model output, which fail for harmless variation."},
       "prerequisites": ["m9-c4"],
       "sources": [
-        {"url": "https://genai.owasp.org/llm-top-10/", "type": "primary"}
+        {"url": "https://genai.owasp.org/llm-top-10/", "type": "primary"},
+        {"url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents", "type": "primary", "note": "Tasks, repeated trials, graders, outcome and transcript"},
+        {"url": "https://developers.openai.com/api/docs/guides/agent-evals", "type": "primary", "note": "Trace grading only. The separate hosted evals product closes on 30 November 2026, so do not cite its page."},
+        {"url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/", "type": "primary", "note": "Measure 1.3, independent assessors"}
+      ]
+    },
+    {
+      "id": "m10-c5", "slug": "agent-instructions-and-skills", "module": "AI-assisted testing", "order": 5, "level": "extended",
+      "concept": "Agent instructions and skills",
+      "definition": "An instruction file gives the agent context at the start of a session. A skill supplies a procedure on demand. Use separate controls to enforce rules.",
+      "practice": "Put short rules that can be checked in the instruction file, such as role locators only. Put long procedures in skills, because the file is loaded every session and costs tokens. Put any rule that must always hold in a hook, a permission rule or a scanner. An agent definition is a set of instructions plus the tools it may use.",
+      "tradeoffs": {"use_when": "A team uses a coding agent on its tests and repeats the same corrections.", "avoid_when": "Trusting the file to stop a secret or a bad locator. Enforce those outside the model."},
+      "outcomes": ["Tell an instruction file, a skill and an agent definition apart.", "Write a rule concrete enough to check.", "Choose where to enforce a rule that must always hold."],
+      "prerequisites": ["m10-c1"],
+      "sources": [
+        {"url": "https://code.claude.com/docs/en/memory", "type": "primary", "note": "Context, not enforced configuration"},
+        {"url": "https://code.claude.com/docs/en/sub-agents", "type": "primary"},
+        {"url": "https://code.claude.com/docs/en/skills", "type": "primary", "note": "A skill loads only when it is used"},
+        {"url": "https://code.claude.com/docs/en/hooks-guide", "type": "primary", "note": "Rules that always run"},
+        {"url": "https://agents.md/", "type": "primary", "note": "The open instruction file format"},
+        {"url": "https://playwright.dev/docs/test-agents", "type": "primary", "note": "What an agent definition is"},
+        {"url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection", "type": "primary", "note": "A scanner that blocks a push"}
+      ]
+    },
+    {
+      "id": "m10-c6", "slug": "workflows-agents-and-guardrails", "module": "AI-assisted testing", "order": 6, "level": "extended",
+      "concept": "Workflows, agents and guardrails",
+      "definition": "In a workflow the code sets the steps, in an agent the model sets them, and guardrails are limits set outside the model.",
+      "practice": "Start with the simplest design, which may be no agent. Use a workflow when the path is known, such as fetch a ticket, draft a test, run it and report. Use an agent when the path cannot be written down, such as investigating an unknown failure. Limit the tools, the permissions, the approvals and the number of loops. Tokens grow with context, so load only what the task needs and cap usage.",
+      "tradeoffs": {"use_when": "Choosing how much control to give a model in a test pipeline.", "avoid_when": "An open-ended agent for steps that code can fix in advance."},
+      "outcomes": ["Choose a workflow or an agent for a given task and say why.", "Name the limits that sit outside the model.", "Explain what drives token cost."],
+      "prerequisites": ["m10-c1"],
+      "sources": [
+        {"url": "https://www.anthropic.com/research/building-effective-agents", "type": "primary", "note": "Workflows and agents, stopping conditions"},
+        {"url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/", "type": "primary", "note": "Too much functionality, permission or autonomy"},
+        {"url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/", "type": "primary", "note": "Rate limits and quotas"},
+        {"url": "https://code.claude.com/docs/en/permissions", "type": "primary", "note": "Deny rules are checked first"},
+        {"url": "https://code.claude.com/docs/en/costs", "type": "primary", "note": "Cost grows with context"}
+      ]
+    },
+    {
+      "id": "m10-c7", "slug": "tracker-api-helpers", "module": "AI-assisted testing", "order": 7, "level": "extended",
+      "concept": "API helpers for issue and test trackers",
+      "definition": "A tracker helper is one module that wraps a tracker's API, so sign-in, logging and error handling sit in one place.",
+      "practice": "Give the helper four jobs: connect, read, act and update. In Jira Cloud, edit fields and change status with separate calls. The allowed status changes depend on the current status. TestRail uses `POST` for writes and `GET` for reads, and Azure DevOps expects `api-version` on each request. For simple Jira scripts that use basic authentication, plan to replace the API token before it expires.",
+      "tradeoffs": {"use_when": "A script or agent reads tickets and writes results back.", "avoid_when": "Treating trackers as interchangeable. Their request rules differ."},
+      "outcomes": ["Describe the four jobs of a tracker helper.", "Explain why a status change is a separate call in Jira.", "Plan for a token that expires and an update that fails."],
+      "prerequisites": ["m4-c6", "m7-c1"],
+      "sources": [
+        {"url": "https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/", "type": "primary", "note": "Edit and transition are separate operations"},
+        {"url": "https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/", "type": "primary", "note": "Authentication and Atlassian Document Format"},
+        {"url": "https://developer.atlassian.com/cloud/jira/platform/basic-auth-for-rest-apis/", "type": "primary", "note": "Basic authentication with a token"},
+        {"url": "https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/", "type": "primary", "note": "API token expiry"},
+        {"url": "https://support.testrail.com/hc/en-us/articles/7077039051284-Accessing-the-TestRail-API", "type": "primary", "note": "POST for writes, GET for reads"},
+        {"url": "https://learn.microsoft.com/en-us/rest/api/azure/devops/?view=azure-devops-rest-7.2", "type": "primary", "note": "api-version on every request"}
+      ]
+    },
+
+    {
+      "id": "m11-c1", "slug": "solving-a-coding-problem", "module": "Coding and algorithms", "order": 1, "level": "core",
+      "concept": "Solving a coding problem in an interview",
+      "definition": "A live coding task gives you a chance to show how you understand a problem and check your solution.",
+      "practice": "Some skill demonstrations ask you to write code. As practitioner advice, clarify the problem, agree an approach, explain your code as you write it, test it by hand, then state its cost. For the first non-repeating character, ask what counts as a character, whether case matters and what to return if none qualifies. Trace a usual and an unusual input, then describe how time and memory grow. Follow the format given for your interview.",
+      "tradeoffs": {"use_when": "Practising a live coding task where you can discuss the approach.", "avoid_when": "Treating one employer's process or one suggested step order as universal."},
+      "outcomes": ["Ask the questions that fix the input, the output and the no-answer case.", "Agree an approach before you write code.", "Test your code by hand and state its cost."],
+      "prerequisites": [],
+      "sources": [
+        {"url": "https://www.careeronestop.org/JobSearch/Interview/types-of-interviews.aspx", "type": "primary", "note": "A skill demonstration may ask you to write code"},
+        {"url": "https://careers.microsoft.com/v2/global/en/hiring-tips/interview-tips.html", "type": "primary", "note": "This employer's guidance on clarifying questions and explaining an approach"},
+        {"url": "https://amazon.jobs/content/en/how-we-hire/sde-ii-interview-prep", "type": "primary", "note": "This employer's SDE II process and coding expectations"},
+        {"url": "https://xlinux.nist.gov/dads/HTML/bigOnotation.html", "type": "primary", "note": "For the step that states the cost"},
+        {"url": "https://www.techinterviewhandbook.org/coding-interview-cheatsheet/", "type": "practitioner", "note": "The order of steps"},
+        {"url": "https://www.techinterviewhandbook.org/coding-interview-rubrics/", "type": "practitioner", "note": "What interviewers score"}
+      ]
+    },
+    {
+      "id": "m11-c2", "slug": "counting-with-a-map", "module": "Coding and algorithms", "order": 2, "level": "core",
+      "concept": "Counting with a map",
+      "definition": "Count each item in a map. Scan the input again to find the first item that appears once.",
+      "practice": "First show a nested scan that counts matches for each item. Then store each count in a map and scan the input again to preserve its order. Java's `HashMap` has constant-time reads and writes when hashes spread keys well. JavaScript `Map` promises only access faster than linear on average. The two-pass solution takes linear time on average if map reads and writes take constant time on average.",
+      "tradeoffs": {"use_when": "First, most common, duplicate or anagram questions.", "avoid_when": "Saying a map lookup is always constant time."},
+      "outcomes": ["Write the nested scan and the two-pass version.", "Explain how walking the input again preserves its order.", "State what your map implementation promises about lookup time."],
+      "prerequisites": ["m11-c1"],
+      "sources": [
+        {"url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html", "type": "primary", "note": "Constant time, assuming the hash function spreads the elements"},
+        {"url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html", "type": "primary", "note": "getOrDefault"},
+        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map", "type": "primary"},
+        {"url": "https://tc39.es/ecma262/multipage/keyed-collections.html", "type": "primary", "note": "JavaScript Map requires sublinear access on average"},
+        {"url": "https://docs.python.org/3/library/collections.html", "type": "primary", "note": "Counter"},
+        {"url": "https://docs.python.org/3/faq/design.html", "type": "primary", "note": "CPython dictionary lookup and its hash assumption"},
+        {"url": "https://docs.python.org/3/glossary.html", "type": "primary", "note": "CPython is the standard implementation"},
+        {"url": "https://xlinux.nist.gov/dads/HTML/hashtab.html", "type": "primary", "note": "Hash table and collision"},
+        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/Symbol.iterator", "type": "primary", "note": "String iteration yields Unicode code points"},
+        {"url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html", "type": "primary", "note": "String codePoints produces a stream of code point values"}
+      ]
+    },
+    {
+      "id": "m11-c3", "slug": "big-o", "module": "Coding and algorithms", "order": 3, "level": "core",
+      "concept": "Big O: how work grows",
+      "definition": "Big O gives an upper bound on how fast time or memory needs grow as the input grows.",
+      "practice": "Say what input size means and which case you are measuring. Doubling the input roughly doubles linear work and quadruples quadratic work, when those terms describe the growth closely. Two passes take linear time on average if map reads and writes take constant time on average. The count map holds one entry per distinct character, so a fixed alphabet gives it a fixed space ceiling. Big O leaves out constant factors.",
+      "tradeoffs": {"use_when": "Comparing two correct solutions, or stating the cost of yours.", "avoid_when": "Quoting exact operation counts as if the notation gave them."},
+      "outcomes": ["Compare how doubling the input affects linear and quadratic work.", "State the time and space cost of counting and the assumptions behind it.", "Explain why Big O cannot tell you which of two linear solutions runs faster."],
+      "prerequisites": ["m11-c2"],
+      "sources": [
+        {"url": "https://xlinux.nist.gov/dads/HTML/bigOnotation.html", "type": "primary"}
+      ]
+    },
+    {
+      "id": "m11-c4", "slug": "edge-cases-and-no-answer", "module": "Coding and algorithms", "order": 4, "level": "extended",
+      "concept": "Edge cases and the no-answer result",
+      "definition": "An edge case is an input at the limit of the problem, and the no-answer result is the value returned when nothing qualifies.",
+      "practice": "Test empty and missing inputs separately, then try one character, all repeats and text outside the assumed alphabet. Choose a marker that cannot also be a real answer, since `-` is a valid answer for `a-a`. The `indexOf` method uses `-1` to mean no match. JavaScript and Java use UTF-16 code units for string indices. JavaScript string iteration gives Unicode code points.",
+      "tradeoffs": {"use_when": "Before you write the code, and again when you test it.", "avoid_when": "A marker such as a dash that can be a real answer."},
+      "outcomes": ["List the edge cases before you code.", "Choose a no-answer value that can never be a real answer.", "Say what counts as a character in your language."],
+      "prerequisites": ["m11-c1"],
+      "sources": [
+        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/indexOf", "type": "primary", "note": "Returns -1 when nothing is found"},
+        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/charCodeAt", "type": "primary", "note": "UTF-16 code units"},
+        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/Symbol.iterator", "type": "primary", "note": "Code points"},
+        {"url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html", "type": "primary", "note": "UTF-16 and surrogate pairs"},
+        {"url": "https://docs.python.org/3/library/stdtypes.html", "type": "primary", "note": "Python strings are sequences of Unicode code points"}
+      ]
+    },
+    {
+      "id": "m11-c5", "slug": "arrays-and-ordered-maps", "module": "Coding and algorithms", "order": 5, "level": "extended",
+      "concept": "Counting with an array or an ordered map",
+      "definition": "A small known alphabet allows a fixed array of counts, and an insertion-ordered map remembers who came first.",
+      "practice": "ASCII has 128 code points, so use 128 slots and check that each input fits. Updating a key in an insertion-ordered map leaves it in its first position. Count the input, then scan the map in order. A later character can overturn a positive answer, as the final `a` in `abca` shows. With a fixed alphabet, you can return none early if every possible character has already appeared twice.",
+      "tradeoffs": {"use_when": "The alphabet is fixed, or the input is a stream you can read only once.", "avoid_when": "Claiming that one pass can return a character early, or that the array is faster without measuring."},
+      "outcomes": ["Say why 128 slots cover ASCII.", "Explain why the ordered-map version still scans the map.", "Show why a positive answer can change before the input ends."],
+      "prerequisites": ["m11-c2", "m11-c3"],
+      "sources": [
+        {"url": "https://www.unicode.org/glossary/", "type": "primary", "note": "ASCII: 7 bits, 128 characters"},
+        {"url": "https://www.rfc-editor.org/rfc/rfc20.html", "type": "primary", "note": "7-bit ASCII in an 8-bit byte"},
+        {"url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html", "type": "primary", "note": "A re-inserted key keeps its place"},
+        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map", "type": "primary", "note": "Insertion order"},
+        {"url": "https://docs.python.org/3/library/stdtypes.html", "type": "primary", "note": "Dictionaries preserve insertion order. Redirects within docs.python.org."},
+        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/charCodeAt", "type": "primary", "note": "Reading a numbered UTF-16 unit for the ASCII range check"},
+        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/Symbol.iterator", "type": "primary", "note": "String iteration yields Unicode code points"},
+        {"url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html", "type": "primary", "note": "String charAt reads one UTF-16 unit, and codePoints reads whole code points"}
+      ]
+    },
+    {
+      "id": "m11-c6", "slug": "sync-and-async", "module": "Coding and algorithms", "order": 6, "level": "core",
+      "concept": "Synchronous and asynchronous code",
+      "definition": "Synchronous code waits for a step to finish. Asynchronous code allows other work to continue while an operation finishes.",
+      "practice": "In JavaScript or TypeScript, Playwright's locator `click()` returns a promise. Without `await`, the next step can run before the click finishes. The `await` keyword pauses the surrounding async function until the promise settles. Cypress queues its commands, and WebdriverIO removed synchronous commands in version 8. Playwright for Python offers synchronous and asynchronous APIs.",
+      "tradeoffs": {"use_when": "Explaining a test that passes or fails before the page has changed.", "avoid_when": "Saying Playwright is asynchronous without naming the language."},
+      "outcomes": ["Say what `await` pauses.", "Find a missing `await` on a Playwright click and explain its effect.", "Compare how Playwright, Cypress and WebdriverIO handle browser commands."],
+      "prerequisites": ["m3-c5"],
+      "sources": [
+        {"url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS/Introducing", "type": "primary"},
+        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await", "type": "primary", "note": "await pauses the surrounding function until the promise settles"},
+        {"url": "https://playwright.dev/docs/best-practices", "type": "primary", "note": "Checking for missing awaits on asynchronous calls"},
+        {"url": "https://playwright.dev/docs/api/class-locator", "type": "primary", "note": "Locator click returns a promise"},
+        {"url": "https://playwright.dev/docs/test-assertions", "type": "primary", "note": "Locator text assertions read the value again until it matches or time runs out"},
+        {"url": "https://playwright.dev/python/docs/library", "type": "primary", "note": "Synchronous and asynchronous API"},
+        {"url": "https://docs.cypress.io/app/core-concepts/introduction-to-cypress", "type": "primary", "note": "Commands are queued"},
+        {"url": "https://webdriver.io/blog/2022/12/01/webdriverio-v8-released/", "type": "primary", "note": "Synchronous mode removed"}
+      ]
+    },
+    {
+      "id": "m11-c7", "slug": "javascript-equality", "module": "Coding and algorithms", "order": 7, "level": "extended",
+      "concept": "JavaScript equality: == and ===",
+      "definition": "The `===` operator compares without converting values. The `==` operator can convert values when their types differ.",
+      "practice": "Compare `5 == \"5\"`, which is true, with `5 === \"5\"`, which is false. When types match, both operators give the same result. `null == undefined` is true without conversion. Both operators return false when comparing `NaN` with itself. Prefer `===` when a test needs to check the type as well as the value.",
+      "tradeoffs": {"use_when": "Comparing a value read from a page or a response.", "avoid_when": "Assuming loose comparison always converts values of different types."},
+      "outcomes": ["Predict the result of `==` and `===` for a string and a number.", "Give an example where `==` converts a value and one where it does not.", "Choose strict comparison in test code and say why."],
+      "prerequisites": [],
+      "sources": [
+        {"url": "https://tc39.es/ecma262/multipage/abstract-operations.html", "type": "primary", "note": "IsLooselyEqual and IsStrictlyEqual"},
+        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness", "type": "primary"},
+        {"url": "https://playwright.dev/docs/api/class-genericassertions", "type": "primary", "note": "toBe uses Object.is and compares objects by reference"}
+      ]
+    },
+
+    {
+      "id": "m12-c1", "slug": "reading-the-question", "module": "Interview technique", "order": 1, "level": "core",
+      "concept": "Reading the interview question",
+      "definition": "A situational question asks what you would do. Answer the situation first, then name the idea behind your answer.",
+      "practice": "If asked about a broken locator, explain how you would check the failure and where you would fix the locator. Interview rounds vary. A screen can check basic qualifications, and an in-depth interview can ask for examples. A panel may debrief after the interviews. On a video call, look at the camera and keep any notes brief.",
+      "tradeoffs": {"use_when": "Any question that starts with a problem in place of a definition.", "avoid_when": "Reciting a definition that does not deal with the situation."},
+      "outcomes": ["Find the concept behind a question about a situation.", "Answer the situation first and then name the concept."],
+      "prerequisites": [],
+      "sources": [
+        {"url": "https://playwright.dev/docs/pom", "type": "primary", "note": "Locators in one place"},
+        {"url": "https://www.opm.gov/policy-data-oversight/assessment-and-selection/structured-interviews/", "type": "primary", "note": "Past behaviour and hypothetical situations"},
+        {"url": "https://www.gov.uk/government/publications/success-profiles/success-profiles-civil-service-behaviours", "type": "primary", "note": "What you have done or would do"},
+        {"url": "https://www.careeronestop.org/JobSearch/Interview/types-of-interviews.aspx", "type": "primary", "note": "Interview types"},
+        {"url": "https://www.aboutamazon.com/news/workplace/amazon-interview-guide", "type": "primary", "note": "Example of a panel debrief in this employer's process"},
+        {"url": "https://www.careeronestop.org/JobSearch/Interview/virtual-interviews.aspx", "type": "primary", "note": "Camera and equipment"},
+        {"url": "https://careerservices.fas.harvard.edu/resources/interviewing/", "type": "practitioner", "note": "Past behaviour as a predictor"}
+      ]
+    },
+    {
+      "id": "m12-c2", "slug": "star-stories", "module": "Interview technique", "order": 2, "level": "core",
+      "concept": "STAR stories",
+      "definition": "STAR is a structure for an example: the situation, the task, the action you took and the result.",
+      "practice": "Spend most of the answer on what you did, then give a concrete result and say what you learned. For a disagreement over a bug, give the setting and your task first. Under Action, explain how you listened, found the other person's concern, agreed on a next step and followed up. Manager guidance offers ideas for this example. To show a strength, name one and back it up with a short example.",
+      "tradeoffs": {"use_when": "Questions that ask for an example, a conflict or a strength.", "avoid_when": "A plain definition question. Give the definition first."},
+      "outcomes": ["Tell one example in four parts.", "Put most of the time on what you did.", "Describe a disagreement and how it was settled.", "Prove one strength with one example."],
+      "prerequisites": ["m12-c1"],
+      "sources": [
+        {"url": "https://nationalcareers.service.gov.uk/careers-advice/interview-advice/the-star-method", "type": "primary", "note": "The four parts, and what you learned"},
+        {"url": "https://www.naceweb.org/career-readiness/competencies/career-readiness-defined/", "type": "primary", "note": "Qualities employers name"},
+        {"url": "https://capd.mit.edu/resources/the-star-method-for-behavioral-interviews/", "type": "practitioner", "note": "How to split the time"},
+        {"url": "https://hr.berkeley.edu/hr-network/central-guide-managing-hr/managing-hr/interaction/conflict/resolving", "type": "practitioner", "note": "Conflict, written for managers"}
+      ]
+    },
+    {
+      "id": "m12-c3", "slug": "defending-your-choices", "module": "Interview technique", "order": 3, "level": "extended",
+      "concept": "Defending your choices",
+      "definition": "Defending a choice means saying why you made it, what it cost and what you would do instead.",
+      "practice": "A structured interviewer may ask a prepared follow-up, called a probe. If asked why your framework has no page objects, explain the decision and what it costs. Give an alternative and say when you would choose it.",
+      "tradeoffs": {"use_when": "A take-home task, a portfolio or a framework you describe.", "avoid_when": "Defending a choice as the only right one."},
+      "outcomes": ["Give the reason, the cost and the alternative for one choice.", "Answer a follow-up question by naming the trade-off.", "Say when you would choose the other way."],
+      "prerequisites": ["m12-c1"],
+      "sources": [
+        {"url": "https://playwright.dev/docs/pom", "type": "primary", "note": "Locators in one place"},
+        {"url": "https://www.opm.gov/policy-data-oversight/assessment-and-selection/other-assessment-methods/structured-interviews/", "type": "primary", "note": "Probe questions"},
+        {"url": "https://www.techinterviewhandbook.org/coding-interview-rubrics/", "type": "practitioner", "note": "Rationale and trade-offs"}
       ]
     }
   ],
