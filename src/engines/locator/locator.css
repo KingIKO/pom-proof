@@ -101,7 +101,7 @@
 .locator-html-head :is(h4, p) { margin: 0; font-size: var(--type-14); }
 .locator-html-head .button { margin-inline-start: auto; }
 
-/* Fixture HTML scrolls sideways and never wraps: a wrapped tag is hard to read (owner, 2026-11-27). */
+/* Fixture HTML scrolls sideways and never wraps: a wrapped tag is hard to read (owner, 2026-11-30). */
 .locator-code {
   margin: 0;
   padding: var(--space-12) 0;

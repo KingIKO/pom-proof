@@ -39,4 +39,15 @@ Forced colours: the open tab keeps a Highlight bar and the marks differ by borde
 | HTML never wraps; it scrolls sideways | A tag wrapped mid-token reads as two elements; owner's instruction, exception to the readable-code rule. |
 | `translate="no"` on the HTML | Browser translation would change the text a text locator must match. |
 
+### Walkthrough of the top task, 2026-11-30
+
+`find-backup-status` with `//ul/li[1]/span`, fresh load, keyboard only, nothing scrolled by the script. The four questions are: will the user try this, will they notice the control, will they connect it with the effect, and will they see progress.
+
+| Step | 1280 x 800 | 360 x 760 |
+|---|---|---|
+| Type a locator | Yes to all four: the field and the original's preview are both in view. | The field is in view, and the live matches in the preview are in view below it. |
+| Submit | Yes to all four: the result, the tabs and 104 of 145 px of the open preview are in view. | Progress is seen in the result panel only. The tabs and the preview are off screen, and nothing on screen says they are below. |
+| Find what failed | The open tab and its Fail text are in view. The HTML is off screen. | The learner has to scroll past the result panel. |
+| Compare the HTML | Tab goes to the open tab, Compare, then the HTML, and each scrolls into view. | The same. |
+
 Nothing here has been tested with real users.

@@ -34,6 +34,7 @@ One full-width card shows one fixture at a time.
 - Variants are only visible after a submit, as before. The learner must submit once to see the tabs.
 - `tests/e2e/locator-variants.spec.ts` opens every locator problem (30 problems, 91 fixtures) and checks that the HTML on show parses to the same document as the fixture.
 - Tab labels are plain words ("Nested status caption") while the result panel still names the variant by its content id (`nested-status-caption`). Results were kept unchanged on purpose; making them match would change the grading output.
+- On a phone the tabs and the preview are below the first screen after a failing submit, because the result panel comes first.
 - At 320 and 360 px the tabs stack into rows, and Compare is 44 px tall. Submit and the input keep the app's 36 px control height.
 
 Run `npx playwright test tests/e2e/locator-variants.spec.ts` and `npx vitest run tests/unit/locator-markup.test.ts` for the focused checks. The full suite runs them through `npm run verify`.
