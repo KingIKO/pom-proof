@@ -35,7 +35,7 @@ Existing tests: headings/word counts unaffected (`withoutFences` strips the mark
 
 ## 2. Data model
 
-Built on 2026-11-28 for all six kinds. A page lists its figures in the frontmatter field `diagrams` and places each one with a ```diagram fence that holds its id (section 1). The schemas are in `src/lib/`: `diagram-schema.ts` (the layer stack and the list of kinds), `diagram-number-line.ts`, `diagram-matrix.ts`, `diagram-timeline.ts`, `diagram-blocks.ts` and `diagram-levels.ts`, with the fields every kind shares in `diagram-base.ts`. Each example below is a whole `diagrams` field from a built page or a test fixture, so it passes the schema as written. Where an example comes from a test fixture, this section names the sources it follows, and a writer still cites them on the page that uses it.
+Built on 2026-11-28 for all six kinds. A page lists its figures in the frontmatter field `diagrams` and places each one with a ```diagram fence that holds its id (section 1). The schemas are in `src/lib/`: `diagram-schema.ts` (the layer stack and the list of kinds), `diagram-number-line.ts`, `diagram-matrix.ts`, `diagram-timeline.ts`, `diagram-blocks.ts` and `diagram-levels.ts`, with the fields every kind shares in `diagram-base.ts`. Each example below is the data of figures on built pages, so it passes the schema as written.
 
 Fields of every kind:
 
@@ -120,7 +120,7 @@ diagrams:
 
 ### Matrix
 
-Two uses, told apart by `kind`. `risk` is on the Risk-based testing page, and `doubles` is from the test fixture. The test double answers follow Meszaros's own table (xunitpatterns.com, "Mocks, Fakes, Stubs and Dummies") and Fowler ("TestDouble"), and the note says where they differ on a cell. They also differ on whether a dummy is a test double, so the page says that. ISTQB publishes no mapping of likelihood and impact to a risk level, so the levels and the two placed risks are examples. The note says so, and the page gives both as example ratings, in words that match the grid.
+Two uses, told apart by `kind`. `risk` is on the Risk-based testing page, and `double-roles` is on the Test doubles page. The test double answers follow Meszaros's own table (xunitpatterns.com, "Mocks, Fakes, Stubs and Dummies") and Fowler ("TestDouble"), and the page says, after the figure, where they differ on a cell. They also differ on whether a dummy is a test double, which the page says before it. ISTQB publishes no mapping of likelihood and impact to a risk level, so the levels and the two placed risks are examples. The note and the sentences before the figure say so, in words that match the grid.
 
 ```yaml
 diagrams:
@@ -128,7 +128,7 @@ diagrams:
     type: matrix
     kind: levels
     title: Likelihood and impact set the risk level
-    note: Example ratings and mapping. Each team sets its own.
+    note: Example ratings and risk levels. A team can choose its own.
     columnAxis: Impact
     rowAxis: Likelihood
     columns: [Low, Medium, High]
@@ -139,12 +139,12 @@ diagrams:
     placed:
       - { label: Receipt layout, row: Medium, column: Low }
       - { label: Double charge, row: Medium, column: High }
-  - id: doubles
+  - id: double-roles
     type: matrix
     kind: answers
     title: What each test double does
-    note: Can means it may do this, which Meszaros calls optional. For Fowler a spy is a kind of stub, so a spy's answer under Returns prepared answers would be Yes.
-    columns: [Returns prepared answers, Stores calls for the test, Checks expected calls, Has a simpler working version]
+    note: Can means it may do this, but need not.
+    columns: [Returns prepared answers, Stores calls for the test, Checks expected calls, Is a simpler working version]
     entries:
       - { head: Dummy, cells: [No, No, No, No] }
       - { head: Stub, cells: [Yes, No, No, No] }
@@ -155,7 +155,7 @@ diagrams:
 
 - At least 2 `columns` and 2 `entries`. Each entry has one cell per column, and no column or row head repeats.
 - `levels`: every cell is Low, Medium or High. `columnAxis` and `rowAxis` are required. The row axis name is drawn up the side of the row heads. `placed` is optional, and each item names a row and a column the matrix has, once.
-- `answers`: cells are Yes, No and at most one other single word, which the note defines (Can above). That word is drawn on the tint of Yes, so use it only for a limited yes. Yes and No start with a capital, and the build says so when they do not. No axis names and no placed items. A question may be 5 words.
+- `answers`: cells are Yes, No and at most one other single word, which the note defines (Can above). The note holds it as a whole word, so Can't does not count. That word is drawn on the tint of Yes, so use it only for a limited yes. Yes and No start with a capital, and the build says so when they do not. No axis names and no placed items. A question may be 5 words.
 - `description` is optional, because the table is the text.
 
 ### Timeline
@@ -183,32 +183,31 @@ diagrams:
           - { name: Condition wait, spans: [{ from: 0, to: 8 }], strong: true }
 ```
 
-A labelled scale with workers running at the same time, from the test fixture. It follows the Playwright fixture, parallelism and retry docs and the pytest and pytest-xdist fixture docs. The worker bars hold only while no test fails, because Playwright ends a worker when one of its tests fails and sets its worker fixtures up again in a new one, so the note says none fails.
+A labelled scale with workers running at the same time, from the fixtures page. It follows the Playwright fixture, parallelism and retry docs and the pytest and pytest-xdist fixture docs. The worker bars hold only while no test fails, because Playwright ends a worker when one of its tests fails and sets its worker fixtures up again in a new one, so the note says none fails. Playwright has no session scope, which the page says.
 
 ```yaml
 diagrams:
-  - id: scope
+  - id: fixture-lifetimes
     type: timeline
     title: Scope sets how long a fixture lives
-    note: Each bar is one copy, from setup to teardown. Four tests run on two workers and none fails.
-    description: The two workers run at the same time.
+    note: Each bar is one copy, from setup to teardown. No test fails here.
+    description: The gap between the two workers means they share no copy.
     ticks: { name: Test, labels: ['1', '2', '3', '4'] }
     groups:
       - { label: Worker 1, from: 0, to: 2 }
       - { label: Worker 2, from: 2, to: 4 }
-    parallel: true
     lanes:
       - entries:
-          - { name: Test, detail: or function in pytest, spans: [{ from: 0, to: 1 }, { from: 1, to: 2 }, { from: 2, to: 3 }, { from: 3, to: 4 }] }
+          - { name: Test, detail: or function, spans: [{ from: 0, to: 1 }, { from: 1, to: 2 }, { from: 2, to: 3 }, { from: 3, to: 4 }] }
           - { name: Worker, detail: Playwright, spans: [{ from: 0, to: 2 }, { from: 2, to: 4 }] }
-          - { name: Session, detail: pytest with xdist, spans: [{ from: 0, to: 2 }, { from: 2, to: 4 }] }
+          - { name: Session, detail: pytest-xdist, spans: [{ from: 0, to: 2 }, { from: 2, to: 4 }] }
 ```
 
 - The scale is `steps` (equal columns of time, drawn without labels), `ticks` (labelled columns, with the `name` that heads the row names) or `states` (below), and only one of them. A position counts column edges: 0 is the start and the number of columns is the end, so a span from 0 to 2 covers the first two columns.
-- `groups` is optional and stands over `ticks` only: at least 2, in order, covering the whole scale. Groups run at the same time, so a gap is drawn between them. `parallel: true` may say so and changes nothing. Groups that would follow one another in time fail, because `states` draws that.
+- `groups` is optional and stands over `ticks` only: at least 2, in order, covering the whole scale. Groups run at the same time, so a gap is drawn between them. Groups that would follow one another in time fail, because `states` draws that.
 - Every lane has at least one row in `entries`, and a `name` when there is more than one lane. A lane with no ticks or `mark` cannot say where a bar starts, so it fails.
 - A row has a `name`, an optional second line `detail`, at least one span, an optional `outcome` of 1 to 3 words after its last bar, and `strong: true` on at most one row per lane. Spans run in order without overlap, each ends after it starts, and none passes the end of the scale. An outcome needs room after the last bar.
-- A row with an `outcome` ends its last bar by half way, so the words have room beside the bar on a phone.
+- On `steps` and `ticks`, a row with an `outcome` ends its last bar by half way, so the words have room beside the bar on a phone. The build does not check this, and the fit and drawing checks report words that do not fit.
 - `mark` is one moment per lane, at a position on the scale. Its label sits on the side of the line with more room. Each bar says where it starts and ends against it, as in "from the start, ends before App ready".
 - On a time scale and under states no text gives a duration (500 ms, 2 s, 30-second). Lengths are relative, and positions such as App ready at 3 and 8 are illustrative.
 
@@ -219,17 +218,17 @@ diagrams:
   - id: retry
     type: timeline
     title: Reading again sees the change
-    note: Both check for Order saved. The top row is what the page shows.
+    note: Both check the status text for Order saved. Lengths are not measured.
     description: The retrying assertion starts at the same point as the one-time assertion. It ends after the status text changes to Order saved.
     states: { name: Status text, labels: [Draft, Saving, Order saved] }
     lanes:
       - entries:
-          - { name: One-time assertion, spans: [{ from: 1, to: 2 }], words: 'Reads once, during Saving', outcome: No match, result: fails }
+          - { name: One-time assertion, spans: [{ from: 1, to: 2 }], words: 'One read, during Saving', outcome: No match, result: fails }
           - { name: Retrying assertion, spans: [{ from: 1, to: 3 }], strong: true, words: Reads again and again, outcome: Match, result: passes }
 ```
 
-- `states` is what the page shows: exactly 3 `labels` in order, and the `name` of their row. A line runs through every row where the state changes.
-- One lane with no name and no `mark`, and no `groups`. A row has one span and no `detail`.
+- `states` is what the page shows: exactly 3 different `labels` in order, and the `name` of their row. A line runs through every row where the state changes.
+- One lane with at least 2 rows, no name and no `mark`, and no `groups`. A row has one span and no `detail`.
 - A span names the states a row reads in, and its bar is drawn inside them. It starts at 1, early in the second state. `to: 2` ends in that state (a short bar) and `to: 3` ends early in the last one (a long bar).
 - Every row needs `words` (at most 4), an `outcome` of 1 to 3 words and a `result` of 1 word, which is drawn bold. A long bar shows its words. A short bar shows them only where the rows stack, and a screen reader hears them at every size.
 - `words` and `result` belong to this drawing only.
@@ -261,19 +260,19 @@ diagrams:
         result: 1 edit
 ```
 
-One drawing, from the test fixture. Its data is made up.
+One drawing, from the test independence page.
 
 ```yaml
 diagrams:
-  - id: database
+  - id: shared-database
     type: blocks
-    title: Separate contexts, one shared database
-    note: Each test gets its own browser context. Both tests reach the same database.
-    description: The two tests stand side by side, above the one database they share.
+    title: Separate contexts, one server database
+    note: A fresh browser context leaves both orders in place.
+    description: The server database is outside both browser contexts.
     tiers:
-      - - { title: Test A, parts: [{ name: Browser context, items: [Cookies, Storage] }], linkTo: { label: saves to, target: database } }
-        - { title: Test B, parts: [{ name: Browser context, items: [Cookies, Storage] }], linkTo: { label: saves to, target: database } }
-      - - { id: database, title: Server database, strong: true, parts: [{ name: Order for Test A }, { name: Order for Test B }] }
+      - - { title: Test A, parts: [{ name: Browser context, items: [Cookies, Storage] }], linkTo: { label: uses, target: server-database } }
+        - { title: Test B, parts: [{ name: Browser context, items: [Cookies, Storage] }], linkTo: { label: uses, target: server-database } }
+      - - { id: server-database, title: Server database, strong: true, parts: [{ name: Order for Test A }, { name: Order for Test B }] }
 ```
 
 - `tiers` (one drawing) or `panels` (exactly 2, before then after, each with a `name`, its `tiers` and a `result` such as "3 edits"), never both.
@@ -284,29 +283,29 @@ diagrams:
 
 ### Levels
 
-From the test levels page. The drawing is fixed (one booking form that grows over four steps, and a person set apart from them), so the data holds its words. ISTQB CTFL 4.0.1 section 2.2 lists five peer levels and supports no containment, so the page says that none contains another.
+From the test levels page. The drawing is fixed (one booking form that grows over four steps, and a person set apart from them), so the data holds its words. ISTQB CTFL 4.0.1 section 2.2 lists five peer levels and supports no containment, so the page says that ISTQB keeps the levels distinct and that a bigger drawing does not include a smaller one's checks.
 
 ```yaml
 diagrams:
   - id: levels
     type: levels
     title: What each test level tests
-    note: Size shows how much is under test.
+    note: Above the line, size shows how much takes part.
     description: Each of the first four drawings is bigger than the one before. Acceptance stands apart, under a line.
     app: { title: Book a visit, first: 12 June, second: { label: Price, value: $40 }, button: Book }
     other: { title: Email, message: Visit booked }
     entries:
       - { name: Component, words: one part on its own, shows: The price field. }
-      - { name: Component integration, words: how two parts connect, shows: The date field joined to the price field. }
+      - { name: Component integration, words: how parts work together, shows: 'The date field, with an arrow to the price field.' }
       - { name: System, words: the whole app, shows: 'The Book a visit form, with the date field, the price field and the Book button.' }
-      - { name: System integration, words: how two systems connect, shows: The Book a visit form joined to an email that says Visit booked. }
+      - { name: System integration, words: how two systems connect, shows: 'The Book a visit form, with an arrow to its email provider, shown as an email that says Visit booked.' }
     apart: { name: Acceptance, words: whether it meets user needs, person: Reception staff, question: 'Can I manage a full day’s schedule?' }
 ```
 
 - `app` is the form: its window `title`, the text in its `first` field, its `second` field with a label and a value, and its `button`. `other` is the system it connects to.
 - Exactly 4 `entries`, in the order they are drawn: the second field alone, the first field joined to it, the form, and the form joined to `other`. `shows` is the sentence a screen reader hears in place of the drawing.
 - `apart` is the level under the line, with a `person` and the `question` they ask. The drawing adds the quote marks.
-- A level `name` is 1 to 3 words and appears in the page body. `words`, what the level tests, is at most 5 words.
+- A level `name` is 1 to 3 words, differs from every other and appears in the page body. `words`, what the level tests, is at most 5 words.
 
 ## 3. Components
 
@@ -328,7 +327,8 @@ Where the timeline, blocks and levels change with the figure's width (its conten
 
 - Below 40.75rem: panels of boxes side by side take the narrow paddings (box 8px, part 4px), because a word such as locator no longer keeps its part's 12px padding (iko-palette measured 11 widths; at 1024px it came within 0.8px of the edge). The drawing check holds every word inside its part's own padding, except with the text-spacing overrides.
 - Below 34rem: the timeline's name column narrows to 5.25rem, and names and outcomes wrap. Blocks keep their boxes side by side with the narrow gaps and paddings, and two panels stack, before first.
-- Below 14.5rem, which needs enlarged text on a phone: a timeline row's name and outcome take their own lines and its bars keep the whole width. A row's lines stand 4px apart and two rows 12px. Each group head starts where its group does, on one line, and each takes a line of its own only below 8.5rem. Boxes and parts stack, a ↓ is drawn in place of each →, and the ↓ arrows stand together under the last box.
+- Below 14.5rem, which needs enlarged text on a phone: a timeline row's name and outcome take their own lines and its bars keep the whole width. A row's lines stand 4px apart and two rows 12px. Each group head starts where its group does, and the heads share one line down to 8.5rem. Below that the last one takes a line of its own, at the end of the scale. Boxes and parts stack, a ↓ is drawn in place of each →, and the ↓ arrows stand together under the last box.
+- A hyphenated word in a timeline row's second line may break, because with the text-spacing overrides pytest-xdist is 13px wider than its 5.25rem column allows.
 - Timeline with states: below 34rem each name stands above its row, on a white patch over the lines. Below 14.5rem the states and the rows stack, every row shows its words, and the lines and "Time →" go.
 - Levels: four across from 35rem (larger fields from 42.5rem), two by two from 17rem, then the two small steps side by side and the other two on rows of their own, and below 14rem one step to a row with the email under the form.
 - Risk matrix: below 34rem the side name's column is 1.125rem (1.75rem before), down to .75rem only when the table would otherwise scroll. Below 16rem the level cells take 2px side padding.
@@ -348,9 +348,9 @@ study.test.ts `pageProblems`: unique slug ids, ≤2 per page; each id named by e
 
 study.spec.ts: one `figure[data-diagram]` per entry, each a direct child of `.study-body` that follows body content other than a heading (the same rule as study.test.ts); caption matches frontmatter; no `language-diagram` left.
 
-study-diagrams.spec.ts (scrollbars shown, text enlarged through the browser's default font size): at 1280, 1024, 768, 360 and 320 px no horizontal scroll and no figure part overflows; at those widths and 641 px (the tightest wide layout), at 360 and 320 px with 150% and 200% text or the SC 1.4.12 overrides, at 1280 px with 200% text or the overrides, and at 320 px with both, nothing crosses the card edge and bars draw strictly in the order of their widths across the figure; bars with the same width draw equal, within the differences the spec accepts (1.8 px at 1024, 10 px at 1280 with 200% text, 3.3 px at 1280 with the overrides; not checked at 641 px, or at 320 px with 200% text and the overrides together). Plants for each check, and a check that the scrollbar is showing. Not fit states, so recorded only: width 1 bars differ by 3.9 px at 1008 px and 6.1 px at 992 px (2026-11-28). The same page load per state runs the drawing check of every timeline, blocks, number line, levels and risk matrix figure (`tests/support/diagram-drawing.ts`), and at 320 px with 100% and 200% text an axe scan of every figure. A fit failure names only the innermost part that overflows. The states, the scrollbar setup and the fit checks are in `tests/support/diagrams.ts`. The specs of each kind check what a screen reader gets and that every drawing check reports a planted fault. The fixture sites for the matrix and for timeline and blocks figures no page has yet are built by `tests/support/fixture-site.ts`, once per worker into a folder of its own, and run the fit and drawing checks in the same states.
+study-diagrams.spec.ts (scrollbars shown, text enlarged through the browser's default font size): at 1280, 1024, 768, 360 and 320 px no horizontal scroll and no figure part overflows; at those widths and 641 px (the tightest wide layout), at 360 and 320 px with 150% and 200% text or the SC 1.4.12 overrides, at 1280 px with 200% text or the overrides, and at 320 px with both, nothing crosses the card edge and bars draw strictly in the order of their widths across the figure; bars with the same width draw equal, within the differences the spec accepts (1.8 px at 1024, 10 px at 1280 with 200% text, 3.3 px at 1280 with the overrides; not checked at 641 px, or at 320 px with 200% text and the overrides together). Plants for each check, and a check that the scrollbar is showing. Not fit states, so recorded only: width 1 bars differ by 3.9 px at 1008 px and 6.1 px at 992 px (2026-11-28). The same page load per state runs the drawing check of every timeline, blocks, number line, levels and risk matrix figure (`tests/support/diagram-drawing.ts`), checks which matrices scroll in their own box and that the keyboard scrolls them, and at 320 px with 100% and 200% text an axe scan of every figure. A fit failure names only the innermost part that overflows. The states, the scrollbar setup and the fit checks are in `tests/support/diagrams.ts`. The specs of each kind check what a screen reader gets and that every drawing check reports a planted fault. The fixture site for timeline and blocks figures no page has yet is built by `tests/support/fixture-site.ts`, once per worker into a folder of its own, and runs the fit and drawing checks in the same states. A figure leaves it once a page has it.
 
-a11y.spec.ts: test shapes page at desktop and 320 px, the number line page at 320 px, and the pages of the timeline with states, the risk matrix and the levels at desktop.
+a11y.spec.ts: test shapes page at desktop and 320 px, the number line page at 320 px, and the pages of the timeline with states, the risk matrix, the levels, the shared database, the test doubles and the fixture lifetimes at desktop. slop-guard.spec.ts scans every page that has a figure.
 
 ## 5. Batch 1 content
 
@@ -358,14 +358,14 @@ a11y.spec.ts: test shapes page at desktop and 320 px, the number line page at 32
 |---|---|---|---|
 | test-shapes, after What it is ¶1 | layer-stack. Pyramid: UI, Service, **Unit**. Trophy: End-to-end, **Integration**, Unit, Static. Honeycomb: Integrated, **Integration**, Implementation detail. | "The pyramid has a wide unit base and a narrow end-to-end top." and "The original pyramid puts service tests between…" | Layer names from Fowler, Dodds, Spotify. Prose says "end-to-end top", Cohn's label is UI: pick one. Note says widths are not measured. |
 | test-levels-and-types, after the intro to the five levels | levels, variant A (built) | the list keeps one check per level, and the price replaces the cutoff | Settled: ISTQB CTFL 4.0.1 section 2.2 describes five peer levels and supports no containment |
-| risk-based-testing, after "Combine the ratings…" | matrix 3×3, Likelihood rows High on top, Impact columns, level word per cell, two risks placed (built) | "a grid with likelihood on one side and impact on the other" | Settled: no source gives a 3×3 mapping, so the note and the sentence before the figure say "example ratings" |
+| risk-based-testing, after "Combine the ratings…" | matrix 3×3, Likelihood rows High on top, Impact columns, level word per cell, two risks placed (built) | "a grid with likelihood on one side and impact on the other" | Settled: no source gives a 3×3 mapping, so the note says "Example ratings and risk levels" and the sentences before the figure say "In this example" |
 | equivalence-and-boundaries, after the BVA paragraph | number-line 5 to 25, bands Reject/Accept/Reject, lines at 9\|10 and 20\|21, filled 9,10,20,21, hollow 8,11,19,22 | none | nothing |
-| test-independence, after "A fresh context clears…" | blocks: Test A and Test B contexts (cookies, storage) over one Server database holding both orders | none | nothing |
-| waiting-and-synchronisation, after Why it helps ¶1 | timeline Fast run / Slow run; same fixed pause on both; condition wait ends at the state | the "since they can be too short…" clause | no ms values |
+| test-independence, after How it works ¶2 ("By default, a fresh context…") | blocks: Test A and Test B contexts (cookies, storage) over one Server database holding both orders (built) | none | nothing |
+| waiting-and-synchronisation, after Why it helps ¶1 | timeline Fast run / Slow run; same fixed pause on both; condition wait ends at the state (built) | the "since they can be too short…" clause | no ms values |
 | assertions-that-retry, after How it works ¶2 | timeline with states: Draft, Saving, Order saved; one-time read fails on Saving; repeated reads continue to match (built) | none | Settled: every word is the page's, and no 150 ms, 5 s or retry interval is drawn |
-| test-doubles, after the five-item list | matrix: five doubles × four questions, cells as words | none | every cell against Meszaros/Fowler; spy and mock under "returns prepared answers" may need "Can" |
-| page-object-model, after How it works ¶1 | blocks before/after, "3 edits" vs "1 edit" | "Every test that uses it keeps working." | three tests is an example |
-| fixtures-and-setup, after the scope paragraphs | timeline: four tests in two workers, lanes per scope | none | Playwright has no session scope; pytest session scope under xdist is per worker; name lanes by tool, check both docs |
+| test-doubles, after the five-item list | matrix: five doubles × four questions, cells as words (built) | in the list, the clause that repeats a double's row | Settled: the cells follow Meszaros, with a spy and a mock Can under "Returns prepared answers". The page says after the figure that Fowler differs on the spy |
+| page-object-model, after How it works ¶1 | blocks before/after, "3 edits" vs "1 edit" (built) | "Every test that uses it keeps working." | three tests is an example |
+| fixtures-and-setup, after the scope paragraphs | timeline: four tests in two workers, a row per scope (built) | none | Settled: Playwright has no session scope, which the page says, and a pytest session fixture under pytest-xdist runs once per worker. Each row names its tool |
 
 ## 6. Build order
 

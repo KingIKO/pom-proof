@@ -32,7 +32,7 @@ Added later on 2026-11-28, after Kingsley approved B2: the timeline, blocks and 
 - `data-diagram` names the kind: `layer-stack`, `number-line`, `matrix` (risk levels or yes/no answers), `timeline` (with or without states), `blocks` and `levels`, and later kinds as they are specified. (The first B2 mockup used older names, `test-shapes` and `risk-matrix`; these names replace them.) The diagram tokens are scoped to `figure[data-diagram]`.
 - Every kind except the matrix carries a visually hidden description after the figcaption. It says only what the drawing's own words leave to the eye, such as position, length, width or what lines up, and does not repeat the title, the note or a label. A matrix needs none: the table is the structured version.
 - The figure is a card (`data-card`: white surface, 1px `borderCard`, 10px radius). It is the only rounded thing in a diagram.
-- Narrow layouts switch on the figure's own width (a container query at 34rem, 544px), not the viewport, so a figure in a narrower column behaves the same. Further switches at 40.75rem (paired blocks), 14.5rem (timeline, blocks), 12rem (layer stack), 10rem (number line) and 8.5rem (timeline group heads). The levels kind has its own five (42.5, 35, 24, 17 and 14rem), and the risk matrix has one more at 16rem.
+- Narrow layouts switch on the figure's own width (a container query at 34rem, 544px), not the viewport, so a figure in a narrower column behaves the same. Further switches at 40.75rem (paired blocks), 14.5rem (timeline, blocks), 12rem (layer stack), 10rem (number line) and 8.5rem (the last timeline group head). The levels kind has its own five (42.5, 35, 24, 17 and 14rem), and the risk matrix has one more at 16rem.
 - Everything a sighted reader learns from the picture must be in the figure's text for a screen reader. Filled and hollow boxes are visual only, so each boxed value has a visually hidden label: "9, 2-value BVA" and "8, added by 3-value BVA". iko-flow owns that markup.
 
 ## Tokens
@@ -126,7 +126,7 @@ Sample: the five test doubles against four questions.
 
 - A real table: one row per item, one column per question. Every cell holds a word: Yes or No, and at most one other single word per matrix (such as Can), defined by the note. It means a limited yes, because it shares Yes's fill, and is short enough not to scroll the turned table at 320 px. Never a tick, a cross or an empty cell.
 - Yes: `--dg-part` fill, ink, bold. Can: `--dg-part` fill, ink, regular. No: `--dg-low` fill, `--text2`, regular. Words centred. The fill only helps the eye find the yeses; the word carries the answer.
-- Row heads are the items, 14px medium ink, left aligned. Column heads are the questions, 13px medium `--text2`, centred, bottom aligned, wrapping at spaces. The corner cell stays empty and unfilled.
+- Row heads are the items, 14px medium ink, left aligned. Column heads are the questions, 13px medium `--text2`, centred, bottom aligned, wrapping at spaces into balanced lines (`text-wrap: balance`, as in every matrix). The corner cell stays empty and unfilled.
 - Cells 4px apart, 8px padding, at least 44px tall. No grid lines.
 - Questions use the page's verbs ("Returns prepared answers", "Stores calls for the test"), at most five words each.
 
@@ -135,7 +135,7 @@ Sample: the five test doubles against four questions.
 Samples: a fixed pause against a condition wait (waiting and synchronisation), and fixture lifetimes per scope (fixtures and setup).
 
 - One time scale per figure, shared by every lane, running left to right at every width. Below 34rem the bars get shorter; the layout does not turn.
-- A row has a name in the left column, its bars, and an optional outcome. The name is 13px medium ink, with an optional second line in `--text2` for a tool or a qualifier ("Playwright", "pytest with xdist"). The outcome is one to three words in 13px `--text2`, placed right after the bar it describes ("Wastes time", "Too short"). It starts 10px after the bar (8px and the bar's own 2px clear) and keeps 4px clear at its own end. The words wrap first, and only then does the gap shrink to 6px.
+- A row has a name in the left column, its bars, and an optional outcome. The name is 13px medium ink, with an optional second line in `--text2` for a tool or a qualifier ("Playwright", "pytest-xdist"). The outcome is one to three words in 13px `--text2`, placed right after the bar it describes ("Wastes time", "Too short"). It starts 10px after the bar (8px and the bar's own 2px clear) and keeps 4px clear at its own end. The words wrap first, and only then does the gap shrink to 6px.
 - Bar: `--dg-part` fill, 1px `--dg-part-edge` (its length carries meaning), 0 radius, at least 32px tall, 2px clear at each end, no text inside (the one exception is the long bar in "Timeline with states"). The one recommended or emphasised row gets `--dg-part-strong` and a bold row name.
 - A lane groups rows under a 14px medium heading ("Fast run"). Lanes sit 24px apart, rows 8px apart.
 - A moment is a 2px `--dg-edge` line through all of its lane's rows, labelled at the top in 13px medium `--text2` ("App ready"). The label sits on the side of the line with more room: after it, or before it when the line is past the middle.
@@ -185,7 +185,7 @@ Kingsley picked A, "bars over time", with no changes. B, "what each read sees", 
 
 For the Assertions that retry page, after the second paragraph of How it works ("If you read the text first"). It replaced the first test drawing, where nothing marked where each state begins and ends, the names sat too close to the first lane name, and a stacked outcome was not under its bar. Files: `retry-timeline.css` (the `.rt-a` and shared rules; `.rt-b` is B), `retry-timeline-bars.html` (A) and `retry-timeline-reads.html` (B) in the real page, their `retry-timeline-{bars,reads}-*.png` files, and `compare-retry-timeline.png`. The mockups sit on the built page and CSS at 4c1092b. The class names are for the mockup only. Nothing else in the Timeline rules above changes, so the waiting and fixtures figures stay as they are.
 
-Caption: title "Reading again sees the change", note "Both check for Order saved. The top row is what the page shows."
+Caption: title "Reading again sees the change", note "Both check the status text for Order saved. Lengths are not measured."
 
 Parts:
 
@@ -207,7 +207,7 @@ Layout and gaps:
 | Columns: Draft, Saving, Order saved | 5.5rem, then two equal shares | 3.5rem, then two equal shares | One column |
 | Between rows, and strip to first row | 16px | 12px | 12px |
 | State strip | One band | One band | Draft, Saving and Order saved as three boxes in that order, start aligned, 8px side padding, 1px edge each, 2px apart |
-| Bars | On the time scale | On the time scale | Full width, 4px by 8px padding. The short bar shows "Reads once, during Saving" |
+| Bars | On the time scale | On the time scale | Full width, 4px by 8px padding. The short bar shows "One read, during Saving" |
 | Outcomes | After their bars | After their bars | Under their bars, 4px padding above, on one line where it fits |
 | State lines, "Time →" | Shown | Shown | Hidden |
 
@@ -216,7 +216,7 @@ From 14.5rem up the drawing never turns: time runs left to right.
 Hidden text, so a screen reader gets what the picture shows:
 
 - After the figcaption: "The retrying assertion starts at the same point as the one-time assertion. It ends after the status text changes to Order saved." The mockup's longer text also said the states in order, what each row reads and how it ends. Those are real text in the drawing, so as built it would have been heard twice.
-- Inside the short bar: "Reads once, during Saving." It is visually hidden from 14.5rem up. Below that the visible words replace it, so it is never read twice.
+- Inside the short bar: "One read, during Saving." It is visually hidden from 14.5rem up. Below that the visible words replace it, so it is never read twice.
 - The state lines and "Time →" are `aria-hidden`. The states are an ordered list named Status text, and the two assertion rows are an ordered list named by the figure's title (both `role="list"`). The state names, bar words and outcomes are real text.
 
 Measured on 2026-11-28 (figure border box, default text):
@@ -239,7 +239,7 @@ Kingsley picked B, "likelihood up the side", with no changes. A, "both on the to
 
 On the matrix as first built one line read "LIKELIHOOD Low Medium High", so likelihood looked like the name of the columns, most of all on a phone. Only the row axis name and the note changed. Files: `risk-axis.css` (the `.rx-b` rules; `.rx-a` is A), `risk-axis-arrows.html` (A) and `risk-axis-side.html` (B) in the real page, their `risk-axis-{arrows,side}-*.png` files, and `compare-risk-axis.png` (the picture Kingsley chose from, with B's side name as it was before the fix below).
 
-Note: "Example ratings and mapping. Each team sets its own." No source gives a 3 by 3 mapping, so the cells are an example. The old "Test the high cells first" goes, because the paragraph above the figure already says to run the highest risks first.
+Note: "Example ratings and risk levels. A team can choose its own." No source gives a 3 by 3 mapping, so the cells are an example. The old "Test the high cells first" goes, because the paragraph above the figure already says to run the highest risks first.
 
 Parts and markup:
 
@@ -274,7 +274,7 @@ Measured on 2026-11-28: 449 px tall at 1280, 410 px at 360 and 320 px, the same 
 
 Accepted: the 28 px at 320 px with the overrides and the scroll with enlarged text, all inside the table's own box. A .5rem column was tried: it saves 4 px more at 320 px with the overrides, and the name then crowds the row heads with enlarged text. Nothing scrolls with the overrides at 1280, 1024, 768, 641, 600, 480 or 360 px, or with 200% text at 1280 and 768 px. The figure adds no sideways scroll to its page. Contrast: axis names 5.54, heads 6.28, level words 13.76 to 16.09, items 5.01 (High), 5.35 (Medium) and 5.86 (Low). Guard: 0 violations at 1280, 360 and 320 px.
 
-As built: the same heights, contrast and scroll as the "Now" column, measured again on the Risk-based testing page. That page states the two ratings as example ratings, right before the figure. Every matrix of risk levels has the side name.
+As built: the same heights, contrast and scroll as the "Now" column, measured again on the Risk-based testing page. Right before the figure, that page gives the two ratings with "In this example". Every matrix of risk levels has the side name.
 
 ### Test levels, growing pictures (approved 2026-11-28, version A)
 
@@ -282,13 +282,13 @@ Kingsley picked A, "says what it tests", with no changes. B was shown beside it 
 
 The third drawing, after Kingsley's answer on the rows version below: "Still not clear", because "Too abstract overall: It doesn't feel like a picture of anything". He asked for "Boxes growing in size: One part, then joined parts, then the whole app, then the app plus another system, with Acceptance separate". Files: `test-levels-growing.css`, `test-levels-growing-words.html` (variant A) and `test-levels-growing-questions.html` (variant B), their `test-levels-growing-{words,questions}-*.png` files, and `compare-test-levels-growing.png`.
 
-The idea: one booking form, "Book a visit", drawn at the same scale at each step, so a bigger drawing has more under test. Plain HTML, no SVG and no new tokens.
+The idea: one booking form, "Book a visit", drawn at the same scale at each step, so a bigger drawing has more taking part. Plain HTML, no SVG and no new tokens.
 
-- Steps: Component is the price field. Component integration is the date field joined to the price field. System is the whole form, with those two fields and the Book button in it. System integration is the form joined to an email message ("Visit booked"). Acceptance sits under a line, as Reception staff and their question, "Can I manage a full day's schedule?"
+- Steps: Component is the price field. Component integration is the date field, with an arrow to the price field. System is the whole form, with those two fields and the Book button in it. System integration is the form, with an arrow to its email provider, drawn as an email message ("Visit booked"). Acceptance sits under a line, as Reception staff and their question, "Can I manage a full day's schedule?"
 - The connection: a solid `--dg-part-edge` block (3.26:1 on white) with ↓ or → in ink (5.28:1). It appears only at the two integration steps. The email box has the `--dg-low` title, so it reads as another system.
 - Form parts: fields on `--surface`, window title and Book button on `--dg-part-strong`, all with a 1px `--dg-part-edge` edge and radius 0. The Book button is drawn pale because solid `--primary` is reserved for the one real button on a page. Text 13px, level name 14px medium, words 13px `--text2`.
 - Placement: drawings stand on one line at the foot of their row. Each label sits right above its own drawing, so the labels rise with the drawings.
-- Caption note: "Size shows how much is under test." The sentence before the figure adds that no level contains another. The form contains the price field; System testing does not contain Component testing.
+- Caption note: "Above the line, size shows how much takes part." The sentence before the figure adds that ISTQB keeps the levels distinct, so a bigger drawing does not include a smaller one's checks. The form contains the price field; System testing does not contain Component testing.
 - Four across from 35rem of content (larger fields from 42.5rem). Two by two between 17rem and 35rem, which covers a 360 px phone. Below 17rem (320 px) System and System integration take a row each. Below 14rem (large text on a phone) every step takes the full width and the email sits under the form with ↓.
 - Screen readers: the drawings are `aria-hidden`. Each step has its name and words, then one hidden sentence for the drawing. The reception staff question is real text.
 
@@ -297,7 +297,7 @@ The two variants share the drawing. They differ in the words under each name and
 | Level | A, what it tests | B, the question it asks |
 |---|---|---|
 | Component | one part on its own | Is the price right? |
-| Component integration | how two parts connect | Do date and price agree? |
+| Component integration | how parts work together | Do date and price agree? |
 | System | the whole app | Can you book? |
 | System integration | how two systems connect | Can it send an email request? |
 | Acceptance | whether it meets user needs | Does it meet user needs? |
@@ -306,11 +306,11 @@ A is the approved one. Its words define the level, so the name, the words and th
 
 The example changes from the cutoff calculation to the price, because a newcomer knows what a price is. Page text that goes with it:
 
-- Intro, both: "…describes five levels, and none contains another. A booking app gives each level a different target."
-- List A, "One check at each level:" Component, also called unit: the price comes out right. / Component integration: inside the same system, the price changes with the date. / System: a customer can make a booking and see it in their account. / System integration: the booking app can send a request to its email provider. / Acceptance: the product meets the needs that decide if it's ready to use.
+- Intro, both: "…describes five levels. A booking app gives each level a different target. ISTQB keeps the levels distinct, so a bigger drawing does not include a smaller one's checks."
+- List A, "One check at each level:" Component, also called unit: the price is correct. / Component integration: inside the same system, the price changes with the date. / System: a customer can make a booking and see it in their account. / System integration: the booking app can send a request to its email provider. / Acceptance: reception staff can manage a full day's schedule, so the product meets the needs that decide if it's ready to use.
 - List B, "What each level covers:" Component testing, also called unit testing, checks one part on its own. / Component integration testing checks how parts of the same system work together. / System testing checks the whole app, for example whether a customer can see a booking in their account. / System integration testing checks a connection to another system, here the email provider. / Acceptance testing checks whether the product meets the needs that decide if it's ready to use.
 - Later on the page: "how the booking and cutoff code work together" becomes "how the date and price code work together".
-- "Ask reception staff to manage a full day's schedule" moves into the figure. The cutoff examples are replaced by the price. Every other fact stays, in the list or the figure.
+- "Ask reception staff to manage a full day's schedule" becomes the figure's question and the Acceptance item of list A. The cutoff examples are replaced by the price. Every other fact stays, in the list or the figure.
 
 Measured on 2026-11-28 (figure border box, default text, variant A; B is the same except 582 px at 320 px):
 
@@ -324,7 +324,7 @@ Contrast: level name 17.24, words 6.28, field text 17.24, field label 6.28, wind
 
 This is a kind of its own, `levels`. It does not fit `blocks`. The form, its fields and the email are drawn parts of this one figure and not inputs, so they carry no control roles and take no focus.
 
-As built: the heights and the contrast above, measured again on the page with the scrollbar shown. The hidden sentences are "The price field.", "The date field joined to the price field.", "The Book a visit form, with the date field, the price field and the Book button." and "The Book a visit form joined to an email that says Visit booked." After the figcaption: "Each of the first four drawings is bigger than the one before. Acceptance stands apart, under a line." The email box grows to its longest word, so with the overrides at 360 px the box and not just its words runs 6.2 px into the card padding. With 200% text and the overrides together at 320 px, level names run up to 11.3 px into it and stay inside the card. In a high-contrast theme the connections lose their fill and keep their arrows.
+As built: the height at 1280 px and the contrast above, measured again on the page with the scrollbar shown. The figure is 442 px tall at 360 px and 621 px at 320 px, 20 px more than above, because its note now takes two lines there. The hidden sentences are "The price field.", "The date field, with an arrow to the price field.", "The Book a visit form, with the date field, the price field and the Book button." and "The Book a visit form, with an arrow to its email provider, shown as an email that says Visit booked." After the figcaption: "Each of the first four drawings is bigger than the one before. Acceptance stands apart, under a line." The email box grows to its longest word, so with the overrides at 360 px the box and not just its words runs 6.2 px into the card padding. With 200% text and the overrides together at 320 px, level names run up to 11.3 px into it and stay inside the card. In a high-contrast theme the connections lose their fill and keep their arrows.
 
 ### Test levels, rows over one picture (not approved)
 
@@ -397,7 +397,7 @@ Figtree only; no JetBrains Mono in a diagram (numerals use `tabular-nums` instea
 | Matrix heads | 13px medium | `--text2` | 1.3 |
 | Matrix level words | 14px medium, High bold (13px below 34rem) | `--text` | 1.3 |
 | Matrix items | 13px regular | `--text2` | 1.25 |
-| Axis names | 13px bold, all small caps, 0.06em tracking (the site's `.section-label` values) | `--text3` | 1.3 |
+| Axis names | 13px bold, all small caps, 0.06em tracking (the site's `.section-label` values) | `--text3` | 1.3; 1.25rem for "Time →" under the state strip |
 | Lane and panel names | 14px medium | `--text` | 1.3 |
 | Timeline row names | 13px medium, bold when strong; second line regular | `--text`; second line `--text2` | 1.3 |
 | Outcomes | 13px regular | `--text2` | 1.25 |
@@ -412,7 +412,7 @@ Figtree only; no JetBrains Mono in a diagram (numerals use `tabular-nums` instea
 | Yes/no answers | 14px (13px below 34rem): Yes bold, Can and No regular | Yes and Can `--text`; No `--text2` | 1.3 |
 | Yes/no row heads | 14px medium (13px below 34rem, as column heads) | `--text` | 1.3 |
 
-Inside a figure, words wrap at spaces only. The prose column's `overflow-wrap: anywhere` must not reach labels.
+Inside a figure, words wrap at spaces only, and a hyphenated word stays whole. The one exception is a timeline row's second line, where a hyphenated word may break: with the text-spacing overrides pytest-xdist is 13px wider than its 5.25rem column allows. The prose column's `overflow-wrap: anywhere` must not reach labels.
 
 ## Spacing and shape
 
@@ -458,7 +458,7 @@ Inside a figure, words wrap at spaces only. The prose column's `overflow-wrap: a
 | Number line | Two segments of six values, one around each edge (7 to 12 and 18 to 23), headed Lower edge and Upper edge, each with its own two bands and boundary line. The legend stays on top. Below 10rem each segment turns upright: values down the side, bands beside them, boundary lines across. The reading order stays bands first, then values, although the values then stand to the left of the bands. Each segment is a group named by its heading. |
 | Matrix | The first column narrows to 3.25rem, cell gaps to 2px, cell padding to 4px, and level words to 13px. Columns size to their longest word. Likelihood runs up the side in its own 1.125rem column, which shrinks to .75rem before the table scrolls. Below 16rem the level cells take 2px side padding. If text still does not fit, the table scrolls inside its own box rather than spilling, as it does with enlarged text. |
 | Yes/no matrix | A second rendering, turned: the items become the columns (13px medium ink) and each question heads its own row of answers (13px medium `--text2`, left aligned, a `th scope="rowgroup"`). Columns size to their words; cells 2px apart with 4px by 2px padding. Only one rendering is visible at a time, as with the number line. With enlarged text the table scrolls inside its own box, and each question stays in view at the start of the box while its answers scroll. |
-| Timeline | Same layout: the name column narrows to 5.25rem, names and outcomes wrap to two lines, bars get shorter. Time still runs left to right. Below 14.5rem the name sits above its bars and the outcome below, 4px apart, with rows 12px apart; the moment line passes behind the words; group heads share a line down to 8.5rem. The timeline with states puts each name above its row instead, and stacks below 14.5rem (its own section). |
+| Timeline | Same layout: the name column narrows to 5.25rem, names and outcomes wrap to two lines, bars get shorter. Time still runs left to right. Below 14.5rem the name sits above its bars and the outcome below, 4px apart, with rows 12px apart; the moment line passes behind the words; group heads share a line down to 8.5rem, and below that the last one takes a line of its own, unbroken, at the end of the scale. The timeline with states puts each name above its row instead, and stacks below 14.5rem (its own section). |
 | Blocks | Rows keep their columns side by side (two or three). Gaps, box padding and part padding shrink as in the spacing table. A before and after pair stacks, before first, each panel with its own result line. Its panels already take the 8px and 4px paddings below 40.75rem. Below 14.5rem boxes and parts stack, and each → becomes ↓. |
 
 Measured on 2026-11-28: no part overflows its box at 1280, 360 or 320 px, and nothing overflows with the SC 1.4.12 text-spacing overrides on at 1280 and 360 px. The one exception is 320 px with those overrides on, where the risk matrix scrolls inside its box (26px as first built, 28px with its approved axis names). The timeline, blocks and yes/no matrix figures do not overflow or scroll at any of the three widths, with or without the overrides, at default text only. With enlarged text both matrices scroll in their own box. No figure ever widens the page.
@@ -513,11 +513,12 @@ These rules follow the approach the request named from the Kubernetes documentat
 
 ## Open items
 
-- Built, nothing open: the three fixes from the 2026-11-28 review. Paired blocks switch paddings at 40.75rem, stacked timeline rows sit 12px apart with names and outcomes 4px from their bars, and group heads share a line down to 8.5rem.
+- Built, nothing open: the three fixes from the 2026-11-28 review. Paired blocks switch paddings at 40.75rem, stacked timeline rows sit 12px apart with names and outcomes 4px from their bars, and group heads share a line down to 8.5rem, below which the last one takes a line of its own.
 - Tests (owner to be assigned): the SVG allowance and its plants.
-- Sourced (plan section 2): ISTQB publishes no 3 by 3 mapping, so the mapping and the two placements (a double charge rated medium likelihood and high impact, the receipt layout medium likelihood and low impact) are examples. The note says so, and the Risk-based testing page states both as example ratings.
-- Sourced (plan section 2): the test-doubles cells follow Meszaros. A spy and a mock are Can under "Returns prepared answers", and a mock is No under "Stores calls for the test". Fowler differs on the spy, which the note says. The two also differ on whether a dummy is a test double: the page does not say so yet, and the writer adds it with the figure.
-- Sourced (plan section 2): under pytest-xdist a session-scoped fixture runs once per worker, so the "pytest with xdist" lane stays. The worker bars hold only while no test fails, and the note says none fails.
+- Sourced (plan section 2): ISTQB publishes no 3 by 3 mapping, so the mapping and the two placements (a double charge rated medium likelihood and high impact, the receipt layout medium likelihood and low impact) are examples. The note says so, and the Risk-based testing page gives both with "In this example".
+- Sourced (plan section 2): the test-doubles cells follow Meszaros. A spy and a mock are Can under "Returns prepared answers", and a mock is No under "Stores calls for the test". Fowler differs on the spy, which the page says after the figure. The two also differ on whether a dummy is a test double, which the page says before it.
+- Built: the fixtures figure, 285 px tall at 1280 px, 281 px at 360 px and 302 px at 320 px, measured on 2026-11-29. With 200% text on a phone "Worker 1" breaks over two lines in its own columns, and "Worker 2" stays on one.
+- Sourced (plan section 2): under pytest-xdist a session-scoped fixture runs once per worker, so the "pytest-xdist" row stays. The worker bars hold only while no test fails, and the note says none fails.
 - Built, nothing open: "Timeline with states" (A), "Risk matrix axis names" (B) and the test levels growing pictures (A), each on its page with the page text that goes with it.
 - Decided: the Why we test page keeps its booking cutoff and the Test levels page uses the price. Neither page refers to the other's example, and each example stands alone.
 - Not yet tested with real learners.
