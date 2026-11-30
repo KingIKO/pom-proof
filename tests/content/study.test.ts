@@ -321,9 +321,23 @@ function cycleProblems(nodes: Array<{ id: string; prerequisites: unknown }>): st
   return found;
 }
 
-/** Problems with the map itself: slugs, prerequisites that exist and do not loop, one type per source. */
+/**
+ * Problems with the map itself: counts, stages that hold every module once, slugs, outcomes,
+ * prerequisites that exist and do not loop, a primary source per concept, one type per source.
+ */
 function mapProblems(map: TopicMap): string[] {
   const found: string[] = [];
+  const counted = { modules: map.modules.length, concepts: map.concepts.length, core: map.concepts.filter(({ level }) => level === 'core').length };
+  for (const key of ['modules', 'concepts', 'core'] as const) {
+    if (map.meta.counts[key] !== counted[key]) found.push(`meta.counts.${key} is ${map.meta.counts[key]}; the map has ${counted[key]}`);
+  }
+  map.meta.stages.forEach(({ stage }, index) => {
+    const letter = String.fromCharCode(65 + index);
+    if (!stage.startsWith(`${letter}. `)) found.push(`stage ${index + 1} is "${stage}"; it must start with "${letter}. "`);
+  });
+  const staged = map.meta.stages.flatMap(({ modules: ids }) => ids);
+  const inOrder = [...map.modules].sort((a, b) => a.order - b.order).map(({ id }) => id);
+  if (staged.join() !== inOrder.join()) found.push(`the stages list ${staged.join(', ')}; the modules in order are ${inOrder.join(', ')}`);
   const moduleSlugs = new Set<string>();
   for (const { id, slug: name } of map.modules) {
     if (!slug.test(name ?? '')) found.push(`module ${id} needs a slug of lowercase words joined by hyphens`);
@@ -334,8 +348,13 @@ function mapProblems(map: TopicMap): string[] {
   const pageIds = new Set<string>();
   for (const page of plannedPages(map).keys()) pageIds.add(page);
   if (pageIds.size !== map.concepts.length) found.push(`${map.concepts.length} concepts give only ${pageIds.size} distinct pages; a slug repeats within a module`);
-  for (const { id, slug: name, module, prerequisites } of map.concepts) {
+  for (const { id, slug: name, module, outcomes, prerequisites, sources } of map.concepts) {
     if (!slug.test(name ?? '')) found.push(`concept ${id} needs a slug of lowercase words joined by hyphens`);
+    // A page needs a primary source and may cite only the map, so a concept without one could not be written.
+    if (!sources.some(({ type }) => type === 'primary')) found.push(`concept ${id} has no primary source`);
+    if (outcomes && (outcomes.length < 2 || outcomes.length > 4 || !outcomes.every(isSentence))) {
+      found.push(`concept ${id} outcomes must be 2 to 4 items of one sentence each`);
+    }
     if (!map.modules.some((candidate) => candidate.module === module)) found.push(`concept ${id} names module "${module}", which the map does not list`);
     for (const needed of prerequisites) if (!ids.has(needed)) found.push(`concept ${id} needs ${needed}, which the map does not list`);
   }
@@ -557,6 +576,29 @@ describe('the Study checks catch planted mistakes', () => {
     expect(found).toContain(`concept ${first.id} needs a slug`);
     expect(found).toContain('a slug repeats within a module');
     expect(found).toContain(`${second.sources[0].url} is both`);
+  });
+
+  it('reports wrong counts, a module outside every stage, a stage out of order, and a concept without a primary source or with loose outcomes', () => {
+    const last = map.concepts.at(-1)!;
+    const planted: TopicMap = {
+      ...map,
+      meta: {
+        counts: { ...map.meta.counts, concepts: 1 },
+        stages: map.meta.stages.map((entry, index) => index === map.meta.stages.length - 1
+          ? { stage: `A. ${entry.stage.slice(3)}`, modules: entry.modules.slice(1) } : entry),
+      },
+      concepts: [...map.concepts.slice(0, -1), {
+        ...last,
+        outcomes: ['Only one outcome.'],
+        sources: last.sources.filter(({ type }) => type !== 'primary'),
+      }],
+    };
+    const found = mapProblems(planted).join('\n');
+    expect(found).toContain(`meta.counts.concepts is 1; the map has ${map.concepts.length}`);
+    expect(found).toContain(`must start with "${map.meta.stages.at(-1)!.stage.slice(0, 2)} "`);
+    expect(found).toContain('the modules in order are');
+    expect(found).toContain(`concept ${last.id} has no primary source`);
+    expect(found).toContain(`concept ${last.id} outcomes must be 2 to 4 items`);
   });
 
   describe('diagrams', () => {

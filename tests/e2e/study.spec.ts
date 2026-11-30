@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { showStudyInNav, siteSections } from '../../src/lib/site-nav';
 import { discoverProblems } from '../support/problems';
-import { discoverStudyModules, discoverStudyPages } from '../support/study';
+import { discoverStudyModules, discoverStudyPages, readTopicMap } from '../support/study';
 
 // The Study section from the practice and study plan, section 3: landing, module page, left nav,
 // the page order with the recap at the top, Mark as read, pager, Practice this and the header.
@@ -9,6 +9,7 @@ import { discoverStudyModules, discoverStudyPages } from '../support/study';
 const prefix = '/pom-proof/';
 const modules = discoverStudyModules().sort((a, b) => Number(a.data.order) - Number(b.data.order));
 const pages = discoverStudyPages();
+const stages = readTopicMap().meta.stages.map(({ stage }) => stage);
 const pageObjects = 'study/framework-design/page-object-model/';
 const parameterised = 'study/framework-design/parameterised-tests/';
 /** Written pages in reading order: module order, then page order. */
@@ -24,10 +25,12 @@ async function expectHeaderStudy(page: Page, current: 'page' | 'location') {
   else await expect(link).toHaveCount(0);
 }
 
-test('the landing lists four stages and every module, with Coming soon for modules without pages', async ({ page }) => {
+test('the landing lists five stages and every module, with Coming soon for modules without pages', async ({ page }) => {
   await page.goto('study/');
   await expect(page.getByRole('heading', { level: 1, name: 'Study' })).toBeVisible();
-  await expect(page.locator('.study-stage > h2')).toHaveText(['A. Foundations', 'B. Automation craft', 'C. Tools', 'D. Running at scale and beyond']);
+  await expect(page.getByText(/in five stages\./)).toBeVisible();
+  expect(stages).toHaveLength(5);
+  await expect(page.locator('.study-stage > h2')).toHaveText(stages);
   const cards = page.locator('[data-study-module]');
   await expect(cards).toHaveCount(modules.length);
   for (const { id, data } of modules) {
@@ -48,6 +51,22 @@ test('the landing lists four stages and every module, with Coming soon for modul
   await expect(page).toHaveURL(`${prefix}${reading[0].path}`);
 });
 
+for (const width of [1280, 320]) {
+  test(`the link under the intro goes to stage E, clear of the header, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('study/');
+    const link = page.getByRole('link', { name: 'Go to stage E, The interview' });
+    if (width === 320) expect((await link.boundingBox())!.height, 'a 44px tall target').toBeGreaterThanOrEqual(44);
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(`${prefix}study/#study-stage-E`);
+    const heading = page.getByRole('heading', { level: 2, name: 'E. The interview' });
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    const headerBottom = await page.getByRole('banner').evaluate((element) => element.getBoundingClientRect().bottom);
+    expect((await heading.boundingBox())!.y, 'the sticky header does not cover the heading').toBeGreaterThanOrEqual(headerBottom);
+  });
+}
+
 test('the module page lists its pages in order and the left nav opens only the current module', async ({ page }) => {
   await page.goto('study/framework-design/');
   await expect(page.locator('[data-study-pages] h2')).toHaveText(reading.filter(({ folder }) => folder === 'framework-design')
@@ -55,6 +74,9 @@ test('the module page lists its pages in order and the left nav opens only the c
   // One list carries the name "Pages in Framework design": the one in the module nav.
   await expect(page.getByRole('list', { name: /Framework design/ })).toHaveCount(1);
   const nav = page.getByRole('navigation', { name: 'Study modules' });
+  await expect(nav.locator('.study-nav-group > .section-label')).toHaveText(stages);
+  await expect(nav.locator('.study-nav-links > li')).toContainText(modules.map(({ data }) => String(data.title)));
+  await expect(nav.getByRole('list', { name: 'E. The interview' }).locator(':scope > li')).toContainText(['Coding and algorithms', 'Interview technique']);
   await expect(nav.locator('.study-nav-pages')).toHaveCount(1);
   await expect(nav.getByRole('link', { name: 'Framework design' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('complementary')).toHaveCount(0);
@@ -347,6 +369,18 @@ test.describe('at 360px', () => {
 
 test.describe('at 320px', () => {
   test.use({ viewport: { width: 320, height: 760 } });
+
+  test('the landing and the open module list fit without sideways scroll', async ({ page }) => {
+    await page.goto('study/');
+    await expect(page.locator('[data-study-module]')).toHaveCount(modules.length);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), 'the landing').toBe(320);
+    await page.goto(pageObjects);
+    await page.locator('details[data-study-nav] > summary').click();
+    const items = page.locator('.study-nav-links > li');
+    await expect(items).toHaveCount(modules.length);
+    await expect(items.last()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), 'the open module list').toBe(320);
+  });
 
   test('a lone Next or Previous link takes the whole pager row', async ({ page }) => {
     for (const [path, rel] of [[reading[0].path, 'next'], [reading.at(-1)!.path, 'prev']] as const) {

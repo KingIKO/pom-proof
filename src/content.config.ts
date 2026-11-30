@@ -89,7 +89,7 @@ export const collections = {
     loader: load('study-modules', 'yaml'),
     schema: z.strictObject({
       title: textSchema,
-      stage: z.enum(['A', 'B', 'C', 'D']),
+      stage: z.enum(['A', 'B', 'C', 'D', 'E']),
       order: z.number().int().positive(),
       summary: textSchema,
     }),

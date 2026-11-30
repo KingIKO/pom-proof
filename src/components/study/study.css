@@ -156,6 +156,8 @@
 @media (width < 60rem) {
   .study-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
   .study-nav { padding: var(--space-16); border-block-start: 1px solid var(--divider); }
+  /* A touch target at least 44px tall. */
+  .study-jump a { display: inline-block; padding-block: var(--space-12); }
 }
 
 @media (width < 36rem) {
