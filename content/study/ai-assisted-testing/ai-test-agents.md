@@ -33,7 +33,7 @@ An AI test agent uses a large language model to choose actions, such as opening 
 
 Settle the rules before you ask for tests:
 
-> Read the guest checkout spec. Ask what's missing about declined payments and add my answers to the spec. Show me a plan before you edit.
+> Read the guest checkout spec. Ask me questions until every rule about declined payments is clear, then add my answers to the spec. Show me a plan before you write tests.
 
 Claude Code's Plan mode lets the agent explore and propose changes without editing source. Review the plan before you approve edits.
 
@@ -41,7 +41,7 @@ Run `npx playwright init-agents --loop=claude` to add the three definitions for 
 
 1. The planner takes a request and a seed test, a small test that sets up the app and shows the suite's conventions. It explores the app and writes a Markdown plan, a text file with cases and expected results. Check it against the rules.
 2. The generator turns the plan into runnable tests. It tries the steps in the app to check locators, which find elements, and assertions, which check results. The draft can still contain errors. Match each expected result to an assertion.
-3. The healer takes a failing test's name. It tries a change to a locator, a wait or test data and repeats until the test passes or a guardrail stops it. It may skip the test if it thinks the feature is broken. Check the patch against the plan.
+3. The healer takes a failing test's name. It tries a change to a locator, a wait or test data. It repeats until the test passes or a guardrail, a limit on the loop, stops it. It may skip the test if it thinks the feature is broken. Check the patch against the plan.
 
 ## Why it helps
 

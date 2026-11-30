@@ -52,7 +52,7 @@ whatChanged:
 ---
 ## What it is
 
-A generated test is a draft. If you accept it, you own what it claims to cover. Google's review guide says to read every line in general. You can sometimes skim generated code, but you still need to understand it all. Read an AI draft and its setup in full before you run it.
+A generated test is a draft. If you accept it, you own what it claims to cover. Google's review guide says to look at every line in the general case. It lets reviewers scan some generated code, but still expects them to understand all the code. Go further with an AI draft and read it and its setup in full before you run it.
 
 ## How it works
 

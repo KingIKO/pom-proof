@@ -1028,7 +1028,7 @@
       "id": "m10-c2", "slug": "browser-control-through-mcp", "module": "AI-assisted testing", "order": 2, "level": "extended",
       "concept": "Browser control through MCP",
       "definition": "The Playwright MCP server lets an LLM drive a browser through the Model Context Protocol.",
-      "practice": "Know how it works: the model receives structured accessibility snapshots of the page, not screenshots, so it needs no vision model. This is the same accessibility tree that role locators and ARIA snapshots use, so accessible markup helps both people and agents.",
+      "practice": "Know how it works: the model receives structured accessibility snapshots of the page, so it needs no vision model. Screenshots come from a separate tool. This is the same accessibility tree that role locators and ARIA snapshots use, so accessible markup helps both people and agents.",
       "tradeoffs": {"use_when": "Exploration, reproducing a bug from a description, drafting tests with an assistant.", "avoid_when": "Using a live agent session as the regression suite. It costs tokens, and the model chooses the steps on each run."},
       "prerequisites": ["m5-c1"],
       "sources": [
@@ -1062,7 +1062,7 @@
       "tradeoffs": {"use_when": "Any feature that sends user input to a model or lets a model call tools.", "avoid_when": "Exact-string assertions on model output, which fail for harmless variation."},
       "prerequisites": ["m9-c4"],
       "sources": [
-        {"url": "https://genai.owasp.org/top-10-for-llm-applications-2026/", "type": "primary"},
+        {"url": "https://genai.owasp.org/top-10-for-llm-applications-2026/", "type": "primary"}, {"url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/", "type": "primary", "note": "Definition"}, {"url": "https://genai.owasp.org/llm2026/llm032026-excessive-agency/", "type": "primary", "note": "Definition"},
         {"url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents", "type": "primary", "note": "Tasks, repeated trials, graders, outcome and transcript"},
         {"url": "https://developers.openai.com/api/docs/guides/agent-evals", "type": "primary", "note": "Trace grading only. The separate hosted evals product closes on 30 November 2026, so do not cite its page."},
         {"url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/", "type": "primary", "note": "Measure 1.3, independent assessors"}
@@ -1072,7 +1072,7 @@
       "id": "m10-c5", "slug": "agent-instructions-and-skills", "module": "AI-assisted testing", "order": 5, "level": "extended",
       "concept": "Agent instructions and skills",
       "definition": "An instruction file gives the agent context at the start of a session. A skill supplies a procedure on demand. Use separate controls to enforce rules.",
-      "practice": "Put short rules that can be checked in the instruction file, such as role locators only. Put long procedures in skills, because the file is loaded every session and costs tokens. Put any rule that must always hold in a hook, a permission rule or a scanner. An agent definition is a set of instructions plus the tools it may use.",
+      "practice": "Put short rules that can be checked in the instruction file, such as role locators only. Put long procedures in skills, because the file is loaded every session and costs tokens. Put any rule that must always hold outside the model, in a hook, a permission rule or a scanner. An edit hook does not cover shell commands, so check the final change too. An agent definition is a set of instructions plus the tools it may use.",
       "tradeoffs": {"use_when": "A team uses a coding agent on its tests and repeats the same corrections.", "avoid_when": "Trusting the file to stop a secret or a bad locator. Enforce those outside the model."},
       "outcomes": ["Tell an instruction file, a skill and an agent definition apart.", "Write a rule concrete enough to check.", "Choose where to enforce a rule that must always hold."],
       "prerequisites": ["m10-c1"],
@@ -1106,9 +1106,9 @@
       "id": "m10-c7", "slug": "tracker-api-helpers", "module": "AI-assisted testing", "order": 7, "level": "extended",
       "concept": "API helpers for issue and test trackers",
       "definition": "A tracker helper is one module that wraps a tracker's API, so sign-in, logging and error handling sit in one place.",
-      "practice": "Give the helper four jobs: connect, read, act and update. In Jira Cloud, edit fields and change status with separate calls. The allowed status changes depend on the current status. TestRail uses `POST` for writes and `GET` for reads. Microsoft says every Azure DevOps request should include `api-version`. For simple Jira scripts that use basic authentication, plan to replace the API token before it expires.",
+      "practice": "Split the work into four jobs: connect, read, act and update. The test runner does the act, and the helper does the rest. In Jira Cloud, edit fields and change status with separate calls. The allowed status changes depend on the current status. TestRail uses `POST` for writes and `GET` for reads. Microsoft says every Azure DevOps request should include `api-version`. For simple Jira scripts that use basic authentication, plan to replace the API token before it expires.",
       "tradeoffs": {"use_when": "A script or agent reads tickets and writes results back.", "avoid_when": "Treating trackers as interchangeable. Their request rules differ."},
-      "outcomes": ["Describe the four jobs of a tracker helper.", "Explain why a status change is a separate call in Jira.", "Plan for a token that expires and an update that fails."],
+      "outcomes": ["Describe the four jobs of a tracker update.", "Explain why a status change is a separate call in Jira.", "Plan for a token that expires and an update that fails."],
       "prerequisites": ["m4-c6", "m7-c1"],
       "sources": [
         {"url": "https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/", "type": "primary", "note": "Edit and transition are separate operations"},

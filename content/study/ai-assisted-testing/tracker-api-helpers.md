@@ -52,11 +52,11 @@ A tracker helper makes requests to an issue or test tracker for a script or agen
 
 ## How it works
 
-A Jira Cloud ticket asks you to check the delivery fee. Give the helper four jobs:
+A Jira Cloud ticket asks you to check the delivery fee. Split the work into four jobs:
 
 1. Connect. Use the tracker address and credentials. For simple scripts, Atlassian recommends basic authentication with an email and API token. It says this is less secure than other methods.
 2. Read. Fetch the issue and read the requirement. Jira Cloud's version 3 API uses Atlassian Document Format, a structured document, for the description.
-3. Act. Run the test against the delivery rule and keep the result.
+3. Act. The test runner checks the delivery rule and keeps the result.
 4. Update. Write the result to the agreed field and leave the description intact. If the write fails, report that separately.
 
 Jira's edit operation ignores transitions, or status changes. List the transitions the caller can make from the current status. An empty list can mean none are available or the account lacks permission. If the change you want is listed, make it with the separate transition request and read the status back.
@@ -65,7 +65,7 @@ Jira's edit operation ignores transitions, or status changes. List the transitio
 
 The script can ask the helper to read the ticket and record the result without making each request itself. If the test passes and the update fails, report both: "Delivery fee test passed. SHOP-42 was not updated." The team knows to fix the tracker problem.
 
-New Atlassian tokens expire after one year by default. Choose a shorter lifetime if the job allows it. Record the expiry date and replace the token before then. Have the helper report a failed sign-in separately.
+New Atlassian tokens expire after one year by default. You can set it from one day to one year. Record the expiry date and replace the token before then. Have the helper report a failed sign-in separately.
 
 ## When not to use it
 

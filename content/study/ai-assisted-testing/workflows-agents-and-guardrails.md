@@ -19,7 +19,7 @@ examples:
   - title: Permission rules for the repair agent in Claude Code
     variants:
       - lang: json
-        label: settings.json
+        label: .claude/settings.json
         code: |
           {
             "permissions": {
@@ -53,7 +53,7 @@ For a known ticket process, have code read the ticket, call a model once to draf
 
 OWASP gives three reasons an agent can do too much:
 
-- Too many tools: let the agent read logs and edit tests. Leave out the deploy tool.
+- Too much functionality: let the agent read logs and edit tests. Leave out the deploy tool.
 - Too much permission: use a test account that cannot read secrets.
 - Too much autonomy: ask a person to approve edits to shared test files.
 
@@ -63,7 +63,7 @@ Set the maximum number of attempts in code. In the example, Claude Code's file t
 
 The ticket workflow takes the same steps even when the draft varies. The repair agent can follow different clues, but one bad guess can throw off later steps.
 
-Tokens are pieces of text a model processes. Each repair attempt can add calls, and long logs can add tokens to each call. Claude Code's guide shows how returning only error lines from a 10,000-line log can cut tens of thousands of tokens to hundreds. Use a request quota to cap usage too.
+Tokens are pieces of text a model processes, and using more of them costs more. Each repair attempt can add calls, and long logs can add tokens to each call. Claude Code's guide shows how returning only error lines from a 10,000-line log can cut tens of thousands of tokens to hundreds. Use a request quota to cap usage too.
 
 ## When not to use it
 

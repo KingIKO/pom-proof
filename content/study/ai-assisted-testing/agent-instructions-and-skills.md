@@ -25,7 +25,7 @@ sources:
 whatChanged:
   checked: 2026-11-30
   items:
-    - Claude Code added direct `AGENTS.md` support in version 2.1.277. By default, project and local Claude instruction files in or above the working directory take priority.
+    - Claude Code added direct `AGENTS.md` support in version 2.1.277. By default, it skips `AGENTS.md` if a project or local Claude instruction file is in or above the working directory.
 ---
 ## What it is
 

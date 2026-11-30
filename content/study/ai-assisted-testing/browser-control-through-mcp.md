@@ -57,7 +57,7 @@ Say a report claims a catalog forgets its language filter. Record the selected f
 A named control lets the agent act without guessing where it is on screen. Playwright also offers a CLI, or command-line interface, that an agent runs as shell commands. Playwright compares the tools by token use. Tokens are pieces of text a model processes.
 
 - Playwright recommends MCP for exploration, where the agent looks at the page before choosing an action. Tool descriptions and snapshots can use more tokens.
-- Playwright recommends the CLI for coding agents in large codebases. Short output and skills that load on demand can use fewer tokens.
+- Playwright recommends the CLI for coding agents in large codebases. Short output can use fewer tokens, and so can skills, saved instructions that load on demand.
 
 Both can keep a browser open between calls. Either can return a link to a snapshot file. Playwright's comparison gives no speed measurements.
 
