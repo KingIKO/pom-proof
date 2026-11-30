@@ -33,16 +33,11 @@ Performance testing measures how efficiently a system works. Load and stress tes
 
 Suppose a ticket site expects a sale peak of 300 requests per second.
 
-<div style="overflow-x: auto" role="region" aria-label="Ticket test comparison" tabindex="0">
-<table style="overflow-wrap: normal">
-<thead><tr><th scope="col">Test</th><th scope="col">Traffic</th><th scope="col">Question</th></tr></thead>
-<tbody>
-<tr><th scope="row">Load</th><td>300 requests per second</td><td>Does it meet its targets?</td></tr>
-<tr><th scope="row">Stress</th><td>500 requests per second</td><td>How much does it slow down? Does it stay up?</td></tr>
-<tr><th scope="row">Breakpoint</th><td>Raise traffic gradually</td><td>When does it first miss a target?</td></tr>
-</tbody>
-</table>
-</div>
+| Test | Traffic | Question |
+| --- | --- | --- |
+| Load | 300 requests per second | Does it meet its targets? |
+| Stress | 500 requests per second | How much does it slow down? Does it stay up? |
+| Breakpoint | Raise traffic gradually | When does it first miss a target? |
 
 A load test checks whether the service meets its targets at the traffic you expect. ISTQB says it usually covers low, typical and peak use. Grafana k6, a performance testing tool, calls the test at typical traffic an average-load test.
 
