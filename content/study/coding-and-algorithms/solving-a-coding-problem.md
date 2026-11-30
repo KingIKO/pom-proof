@@ -14,10 +14,11 @@ useWhen:
   - You can discuss your choices during a live coding task.
 avoidWhen:
   - The interview instructions call for a different format.
+practiceTopics: [test-data, parsing]
 questionTopics: [javascript-typescript, java, python]
 sources:
   - { label: "CareerOneStop: Types of interviews", url: "https://www.careeronestop.org/JobSearch/Interview/types-of-interviews.aspx", type: primary }
-  - { label: "An employer's interview guidance", url: "https://careers.microsoft.com/v2/global/en/hiring-tips/interview-tips.html", type: primary }
+  - { label: "Microsoft: Interview tips (one employer)", url: "https://careers.microsoft.com/v2/global/en/hiring-tips/interview-tips.html", type: primary }
   - { label: "Tech Interview Handbook: Coding interview tips", url: "https://www.techinterviewhandbook.org/coding-interview-cheatsheet/", type: practitioner }
   - { label: "Tech Interview Handbook: Interview rubrics", url: "https://www.techinterviewhandbook.org/coding-interview-rubrics/", type: practitioner }
   - { label: "NIST: Big O notation", url: "https://xlinux.nist.gov/dads/HTML/bigOnotation.html", type: primary }
@@ -33,10 +34,10 @@ Suppose the task asks for the first non-repeating character in a piece of text. 
 This order is practitioner advice for a live conversation:
 
 1. Ask what counts as one character and how long the text can be. Can it include spaces, punctuation or emoji? Do uppercase and lowercase count separately? Should you return the character or its position? What should the code return if nothing qualifies?
-2. Pick a small example and agree on the expected result. In `paper`, `a` comes first among the characters that appear once. One approach is to count each character, then read the text from the start until you find a count of one. Explain your plan and agree on it before coding.
+2. Pick a small example and agree on the expected result. In `paper`, the letter `a` comes first among the characters that appear once. Count each character, then read from the start to find the first count of one. Explain your plan and agree on it before coding.
 3. Use names that tell the reader what each value holds. Explain the choices that affect the result as you write, such as why you start the second read at the beginning.
 4. Test by hand. Follow the code line by line for `paper`, then for an unusual input such as `aabb`, where every character repeats. Write down how the counts change and compare each result with what you agreed.
-5. Say how the work and extra memory grow as the text gets longer. Explain why you kept counts instead of searching the whole text again for each character.
+5. State the cost in Big O, which sets a limit on how fast work or memory grows. If reading or updating a count has a fixed average cost, say `O(n)` time on average for `n` characters. Say `O(k)` extra memory for `k` different characters. Keeping counts uses memory but avoids searching the whole text again for each character.
 
 ## Why it helps
 

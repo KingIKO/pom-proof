@@ -13,7 +13,7 @@ outcomes:
 useWhen:
   - A page value or a response field needs to match your expectation exactly.
 avoidWhen:
-  - You expect every loose comparison to convert one of its inputs.
+  - The value may correctly arrive as text or as a number.
 questionTopics: [javascript-typescript]
 examples:
   - title: Compare the same inputs both ways
@@ -21,6 +21,7 @@ examples:
       - lang: ts
         label: TypeScript
         code: |
+          // TypeScript rejects 5 == '5'.
           function compare(actual: unknown, expected: unknown) {
             return {
               loose: actual == expected,
@@ -28,14 +29,20 @@ examples:
             };
           }
 
-          console.log(compare(5, '5'));           // true, false
-          console.log(compare(5, 5));             // true, true
-          console.log(compare(null, undefined));  // true, false
-          console.log(compare(NaN, NaN));         // false, false
-          console.log(compare(0, ''));            // true, false
+          console.log(compare(5, '5'));
+          // {loose: true, strict: false}
+          console.log(compare(5, 5));
+          // {loose: true, strict: true}
+          console.log(compare(null, undefined));
+          // {loose: true, strict: false}
+          console.log(compare(NaN, NaN));
+          // {loose: false, strict: false}
+          console.log(compare(0, ''));
+          // {loose: true, strict: false}
 sources:
   - { label: "ECMAScript: Rules for both equality operators", url: "https://tc39.es/ecma262/multipage/abstract-operations.html", type: primary }
   - { label: "MDN: Equality comparisons", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness", type: primary }
+  - { label: "Playwright: Generic assertions", url: "https://playwright.dev/docs/api/class-genericassertions", type: primary }
 ---
 ## What it is
 
@@ -43,14 +50,30 @@ JavaScript's strict equality operator `===` compares two values without changing
 
 ## How it works
 
-For example, `5 == "5"` is true because JavaScript turns the string `"5"` into the number `5` for that comparison. The expression `5 === "5"` is false because the types differ. When the types already match, loose and strict equality use the same rule.
+Try the same two values with each operator:
 
-Some outcomes need no conversion. For example, `null == undefined` is true by a special rule for those two values, which both signal absence. Strict equality treats them as different types. `NaN`, the number value for an invalid numeric result, compares unequal to itself with either operator.
+<div class="dg-scroll" role="group" aria-label="Results of each comparison" tabindex="0">
+
+| <span class="dg-word">Values</span> | <code class="dg-word">==</code> | <code class="dg-word">===</code> |
+| --- | --- | --- |
+| `5` and <span class="dg-word">`"5"`</span> | <span class="dg-word">true</span> | <span class="dg-word">false</span> |
+| `5` and `5` | <span class="dg-word">true</span> | <span class="dg-word">true</span> |
+| <code class="dg-word">null</code> and <code class="dg-word">undefined</code> | <span class="dg-word">true</span> | <span class="dg-word">false</span> |
+| <code class="dg-word">NaN</code> and <code class="dg-word">NaN</code> | <span class="dg-word">false</span> | <span class="dg-word">false</span> |
+| `0` and <span class="dg-word">`""`</span> | <span class="dg-word">true</span> | <span class="dg-word">false</span> |
+
+</div>
+
+Loose equality converts `"5"` to a number. Strict equality returns false because the types differ. When both types match, the operators use the same rule.
+
+The values `null` and `undefined` both signal absence. Loose equality treats them as equal by a special rule without converting either one. `NaN`, the value for an invalid numeric result, compares unequal to itself with either operator.
 
 ## Why it helps
 
 Suppose a response should return the number `5` for an item count. If it sends the string `"5"` instead, a strict comparison catches the wrong type. A loose comparison would pass and hide the change from the test.
 
+In Playwright, `expect(count).toBe(5)` compares with `Object.is`, which does no type conversion. With either `==` or `===`, two objects are equal only if both values refer to the same object. Two separate objects can have identical fields and still compare unequal.
+
 ## When not to use it
 
-If the task accepts numbers written as text, decide which text counts and convert it before comparing. Loose equality makes choices you may not want. For example, `0 == ""` is true because it treats the empty string as zero in that comparison.
+If the task accepts numbers written as text, decide which text counts and convert it before comparing. In the table, loose equality treats the empty string as zero. That could hide a missing value.
