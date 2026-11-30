@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
+import { practiceContextKey } from '../../src/lib/practice-context';
 import { discoverProblems, type DiscoveredProblem } from '../support/problems';
 import { submitStructured } from '../support/workspace';
 
@@ -34,6 +35,16 @@ function watchErrors(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   return errors;
+}
+
+/** Keeps every script file from loading until `release`, so a page shows before its scripts run. */
+async function holdScripts(page: Page) {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  // A request the page gave up by leaving can no longer go on, which is expected here.
+  const hold = (route: Route) => held.then(() => route.continue()).catch(() => {});
+  await page.route('**/*.js', hold);
+  return { release: () => { release(); } };
 }
 
 /** Opens the list, checks the two most common topics, and returns their on-screen names. */
@@ -224,32 +235,148 @@ test('coming back to a row that has left the list points at the next row, or the
 test.describe('at 360px', () => {
   test.use({ viewport: { width: 360, height: 800 } });
 
-  test('the folded filter summary and the title band count show a filter the header link restored', async ({ page }) => {
-    const errors = watchErrors(page);
-    const summary = page.locator('.filter-disclosure > summary');
-    const count = page.locator('.title-band .page-meta');
+  // A click can come before the page's script has given the link its filters. Holding the script back
+  // makes that click happen every time.
+  for (const early of [false, true]) {
+    test(`the folded filter summary and the title band count show a filter the header link restored, clicked ${early ? 'before' : 'after'} its script runs`, async ({ page }) => {
+      const errors = watchErrors(page);
+      const summary = page.locator('.filter-disclosure > summary');
+      const count = page.locator('.title-band .page-meta');
+      await page.goto(`?${query}`);
+      await expect(rows(page)).toHaveCount(listed.length);
+      // The folded disclosure hides the form from role queries, so its option names are read by CSS.
+      const names: string[] = [];
+      for (const topic of pair) {
+        const option = page.locator('.filter-body label.check-row', { has: page.locator(`input[value="${topic}"]`) });
+        names.push((await option.locator('span').first().textContent())!.trim());
+      }
+      const scripts = early ? await holdScripts(page) : undefined;
+      await rows(page).first().getByRole('link').click();
+      await expect(heading(page, listed[0])).toBeVisible();
+      await expect(headerPractice(page)).toHaveAttribute('href', early ? prefix : `${prefix}?${query}`);
+
+      await headerPractice(page).click();
+      scripts?.release();
+      await expect(page).toHaveURL(`${prefix}?${query}`);
+      await expect(rows(page)).toHaveCount(listed.length);
+      await expect(summary).toBeVisible();
+      await expect(summary).toHaveText(`Filters: ${names.join(', ')}`);
+      await expect(count).toHaveText(`${listed.length} of ${catalog.length} problems`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scroll at 360px').toBe(360);
+
+      await page.getByRole('banner').getByRole('link', { name: 'POM Proof', exact: true }).click();
+      await expect(rows(page)).toHaveCount(catalog.length);
+      await expect(summary).toHaveText('Filters');
+      await expect(count).toHaveText(`${catalog.length} problems`);
+      expect(errors, 'page errors').toEqual([]);
+    });
+  }
+});
+
+test('an early click keeps every problem when the list had no filters, and the built link when there is no list', async ({ page }) => {
+  for (const [first, target] of [['', `${prefix}?view=all`], [null, prefix]] as const) {
+    if (first !== null) {
+      await page.goto(first);
+      await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+      await expect(rows(page)).toHaveCount(catalog.length);
+    } else {
+      await page.goto(listed[0].path);
+      await page.evaluate(() => sessionStorage.clear());
+    }
+    const scripts = await holdScripts(page);
+    await page.goto(listed[0].path, { waitUntil: 'commit' });
+    await expect(heading(page, listed[0])).toBeVisible();
+    await expect(headerPractice(page)).toHaveAttribute('href', prefix);
+    await headerPractice(page).focus();
+    await page.keyboard.press('Enter');
+    scripts.release();
+    await expect(page).toHaveURL(target);
+    await expect(rows(page)).toHaveCount(catalog.length);
+  }
+});
+
+/** Opens a problem page whose script files never load until `release`, so its links are the built ones. */
+async function openEarly(page: Page, problem: DiscoveredProblem) {
+  const scripts = await holdScripts(page);
+  await page.goto(problem.path, { waitUntil: 'commit' });
+  await expect(heading(page, problem)).toBeVisible();
+  await expect(back(page)).toBeVisible();
+  return scripts;
+}
+
+test('an early click on the way back or the breadcrumb goes to the filtered list and the row', async ({ page }) => {
+  for (const link of [back, crumb]) {
     await page.goto(`?${query}`);
     await expect(rows(page)).toHaveCount(listed.length);
-    // The folded disclosure hides the form from role queries, so its option names are read by CSS.
-    const names: string[] = [];
-    for (const topic of pair) {
-      const option = page.locator('.filter-body label.check-row', { has: page.locator(`input[value="${topic}"]`) });
-      names.push((await option.locator('span').first().textContent())!.trim());
-    }
-    await rows(page).first().getByRole('link').click();
-    await expect(heading(page, listed[0])).toBeVisible();
-
-    await headerPractice(page).click();
+    const scripts = await openEarly(page, listed[1]);
+    await expect(link(page)).toHaveAttribute('href', prefix);
+    await link(page).focus();
+    await page.keyboard.press('Enter');
+    scripts.release();
+    await expect(page).toHaveURL(`${prefix}?${query}#${rowId(listed[1])}`);
+    await expect(row(page, listed[1])).toHaveAttribute('data-current', '');
     await expect(rows(page)).toHaveCount(listed.length);
-    await expect(summary).toBeVisible();
-    await expect(summary).toHaveText(`Filters: ${names.join(', ')}`);
-    await expect(count).toHaveText(`${listed.length} of ${catalog.length} problems`);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scroll at 360px').toBe(360);
+  }
+});
 
-    await page.getByRole('banner').getByRole('link', { name: 'POM Proof', exact: true }).click();
+test('an early click on the way back or the breadcrumb of a problem outside the list goes to the plain list', async ({ page }) => {
+  const outside = catalog.find(({ data }) => !pair.includes(data.topic))!;
+  for (const link of [back, crumb]) {
+    await page.goto(`?${query}`);
+    await expect(rows(page)).toHaveCount(listed.length);
+    const scripts = await openEarly(page, outside);
+    await link(page).click();
+    scripts.release();
+    await expect(page).toHaveURL(prefix);
     await expect(rows(page)).toHaveCount(catalog.length);
-    await expect(summary).toHaveText('Filters');
-    await expect(count).toHaveText(`${catalog.length} problems`);
-    expect(errors, 'page errors').toEqual([]);
+  }
+});
+
+test('an early middle click on the header Practice link opens the filtered list in a new tab', async ({ page, context }) => {
+  await page.goto(`?${query}`);
+  await expect(rows(page)).toHaveCount(listed.length);
+  const scripts = await openEarly(page, listed[0]);
+  const opened = context.waitForEvent('page');
+  await headerPractice(page).click({ button: 'middle' });
+  const tab = await opened;
+  await expect(tab).toHaveURL(`${prefix}?${query}`);
+  await expect(rows(tab)).toHaveCount(listed.length);
+  scripts.release();
+  await expect(page).toHaveURL(`${prefix}${listed[0].path}`);
+  await expect(back(page), 'the built links are still known once the script runs').not.toHaveText('Back to practice');
+});
+
+// The early click reads the stored list by the same rules as the page's script.
+for (const early of [false, true]) {
+  test(`a stored value that is not a list keeps the header link plain, clicked ${early ? 'before' : 'after'} its script runs`, async ({ page }) => {
+    const items = [[listed[0].id, listed[0].data.title]];
+    for (const stored of [{ v: 1, query, label: '', items: [['../other', 'x']] }, { v: 1, query, label: '', items: [[listed[0].id]] }, { v: 1, query, label: '' },
+      { v: 1, query, items }, { v: 2, query, label: '', items }, 'topic=api', null]) {
+      await page.goto(listed[0].path);
+      await page.evaluate(([key, value]) => sessionStorage.setItem(key, value), [practiceContextKey, JSON.stringify(stored)]);
+      const scripts = early ? await openEarly(page, listed[0]) : undefined;
+      if (!early) {
+        await page.reload();
+        await expect(headerPractice(page)).toHaveAttribute('data-practice-ready', '');
+      }
+      await headerPractice(page).click();
+      scripts?.release();
+      await expect(page, JSON.stringify(stored)).toHaveURL(prefix);
+      await expect(rows(page)).toHaveCount(catalog.length);
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+    }
   });
+}
+
+test('with session storage full the header Practice link follows the list on screen, not the stored one', async ({ page }) => {
+  await page.goto(`?${query}`);
+  await expect(rows(page)).toHaveCount(listed.length);
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('The quota has been exceeded.', 'QuotaExceededError'); }; });
+  await topicBox(page, pair[1]).uncheck();
+  await expect(headerPractice(page)).toHaveAttribute('href', `${prefix}?topic=${pair[0]}`);
+  await page.evaluate(() => { document.documentElement.dataset.before = ''; });
+  await headerPractice(page).click();
+  await expect(page.locator('html[data-before]')).toHaveCount(0);
+  await expect(page).toHaveURL(`${prefix}?topic=${pair[0]}`);
+  await expect(rows(page)).toHaveCount(counts.get(pair[0])!);
 });
