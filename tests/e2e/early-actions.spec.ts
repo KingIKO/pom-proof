@@ -1,0 +1,219 @@
+import { expect, test, type Page } from '@playwright/test';
+import { uiProblemPerKind } from '../support/answers';
+import { holdScripts } from '../support/hold-scripts';
+import { onePerKind } from '../support/problems';
+import { discoverQuestions } from '../support/questions';
+import { discoverStudyModules, discoverStudyPages } from '../support/study';
+import { discoverTracks } from '../support/tracks';
+
+// On a slow connection a page is on screen before its scripts run. What a reader does then must not be lost or
+// leave a control showing something the page does not know. Every test holds the scripts back, so the early
+// action happens every time.
+const picks = uiProblemPerKind();
+const mutation = 'practice/test-design/delivery-fee-mutants/';
+const locator = 'practice/locator/find-backup-status/';
+const code = 'practice/code/balanced-log-brackets/';
+const question = discoverQuestions()[0];
+const lesson = discoverStudyPages()[0];
+
+const workspace = (page: Page) => page.getByRole('region', { name: 'Workspace' });
+const controls = (page: Page) => workspace(page).locator(':is(input, select, textarea, button)');
+const live = ':is(input, select, textarea, button):enabled:visible';
+const loading = (page: Page) => workspace(page).getByText('Loading. Reload if stuck.', { exact: true });
+const table = (page: Page) => workspace(page).getByRole('table', { name: 'Test rows' });
+const editor = (page: Page) => workspace(page).locator('.cm-content');
+const radio = (page: Page, name: string) => workspace(page).getByRole('radio', { name, exact: true });
+
+/** Opens a page whose scripts are held. The whole page is there and nothing has run. */
+async function openHeld(page: Page, path: string) {
+  const scripts = await holdScripts(page);
+  await page.goto(path, { waitUntil: 'commit' });
+  await page.waitForFunction(() => document.readyState === 'interactive');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  return scripts;
+}
+
+const ready = (page: Page) => expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+
+for (const problem of picks) {
+  test(`${problem.kind}: no workspace control takes an action before the script runs, and the page says so`, async ({ page }) => {
+    const scripts = await openHeld(page, problem.path);
+    expect(await controls(page).count(), 'controls in the built page').toBeGreaterThan(0);
+    await expect(workspace(page).locator(live)).toHaveCount(0);
+    await expect(loading(page)).toBeVisible();
+    const heading = await workspace(page).getByRole('heading', { name: 'Workspace' }).boundingBox();
+
+    scripts.release();
+    await ready(page);
+    await expect(workspace(page).locator(live).first()).toBeVisible();
+    await expect(loading(page)).toBeHidden();
+    expect(await workspace(page).getByRole('heading', { name: 'Workspace' }).evaluate((h2) => h2.getBoundingClientRect().height),
+      'the heading row keeps its height').toBe(heading!.height);
+  });
+}
+
+test('an early click on Code leaves the table shown and Table checked, and a later click opens the editor', async ({ page }) => {
+  const scripts = await openHeld(page, mutation);
+  await radio(page, 'Code').click({ force: true });
+  scripts.release();
+  await ready(page);
+  await expect(radio(page, 'Table')).toBeChecked();
+  await expect(table(page)).toBeVisible();
+
+  await radio(page, 'Code').check();
+  await expect(editor(page)).toBeEditable();
+  await expect(table(page)).toHaveCount(0);
+});
+
+test('early typing and Submit in the test table do not reload the page, and a field shows only what is graded', async ({ page }) => {
+  const scripts = await openHeld(page, mutation);
+  const url = page.url();
+  const field = table(page).getByRole('spinbutton').first();
+  await field.click({ force: true });
+  await page.keyboard.type('12');
+  await page.keyboard.press('Enter');
+  await workspace(page).getByRole('button', { name: 'Submit', exact: true }).click({ force: true });
+  scripts.release();
+  await ready(page);
+  expect(page.url()).toBe(url);
+  await expect(field).toHaveValue('');
+
+  await field.fill('12');
+  await workspace(page).getByRole('button', { name: 'Submit', exact: true }).click();
+  await expect(workspace(page).getByRole('status').filter({ hasText: 'Not graded:' })).toContainText('Delivery zone');
+});
+
+test('early typing and Enter in the locator field do not reload the page, and a field shows only what is graded', async ({ page }) => {
+  const scripts = await openHeld(page, locator);
+  const url = page.url();
+  const field = workspace(page).getByRole('textbox', { name: 'Locator expression' });
+  await field.click({ force: true });
+  await page.keyboard.type('//li');
+  await page.keyboard.press('Enter');
+  await workspace(page).getByRole('button', { name: 'Submit', exact: true }).click({ force: true });
+  scripts.release();
+  await ready(page);
+  expect(page.url()).toBe(url);
+  await expect(field).toHaveValue('');
+
+  await field.fill('//li');
+  await expect(workspace(page).locator('.locator-reading')).toContainText('2 matches');
+});
+
+test('an early language choice and Run leave the first language, its hint and its code together', async ({ page }) => {
+  const scripts = await openHeld(page, code);
+  const language = workspace(page).getByRole('combobox', { name: 'Language' });
+  await language.press('ArrowDown');
+  await workspace(page).getByRole('button', { name: 'Run', exact: true }).click({ force: true });
+  scripts.release();
+  await ready(page);
+  await expect(editor(page)).toContainText('export function balancedLogBrackets');
+  await expect(language).toHaveValue('js');
+  await expect(workspace(page).locator('.engine-hint')).toContainText('Export the function');
+
+  await language.selectOption('python');
+  await expect(workspace(page).locator('.engine-hint')).toContainText('Define the function');
+});
+
+test.describe('going back to a workspace', () => {
+  test('the answer format shown is the one checked', async ({ page }) => {
+    await page.goto(mutation);
+    await ready(page);
+    await radio(page, 'Code').check();
+    await expect(editor(page)).toBeEditable();
+    await page.goto('tracks/');
+    await page.goBack();
+    await ready(page);
+    await expect(radio(page, 'Table')).toBeChecked();
+    await expect(table(page)).toBeVisible();
+  });
+
+  test('the language shown is the one its hint and code are for', async ({ page }) => {
+    await page.goto(code);
+    await ready(page);
+    const language = workspace(page).getByRole('combobox', { name: 'Language' });
+    await language.selectOption('python');
+    await page.goto('tracks/');
+    await page.goBack();
+    await ready(page);
+    await expect(workspace(page).locator('.engine-hint')).toContainText('Export the function');
+    await expect(language).toHaveValue('js');
+  });
+
+  test('no field or option holds what will not be graded', async ({ page }) => {
+    const field = workspace(page).locator(':is(input[type=number], textarea)').first();
+    const option = workspace(page).locator('.structured-option input').first();
+    for (const path of [mutation, picks.find(({ kind }) => kind === 'scenario')!.path]) {
+      await page.goto(path);
+      await ready(page);
+      await field.fill('12');
+      if (path !== mutation) await option.check();
+      await page.goto('tracks/');
+      await page.goBack();
+      await ready(page);
+      await expect(field, path).toHaveValue('');
+      if (path !== mutation) await expect(option).not.toBeChecked();
+    }
+  });
+});
+
+// Outside the workspaces the controls that need a script are hidden or disabled until it runs. What works
+// without one is a link or a disclosure.
+const pages = [
+  '', 'progress/', 'tracks/', `tracks/${discoverTracks()[0].role}/`, 'questions/', question.path,
+  'study/', `study/${discoverStudyModules()[0].id}/`, lesson.path, `editorials/${onePerKind()[0].slug}/`,
+];
+for (const path of pages) {
+  test(`/${path}: no control takes an action before the scripts run`, async ({ page }) => {
+    await openHeld(page, path);
+    await expect(page.locator(live)).toHaveCount(0);
+  });
+}
+
+test('a question opened early gets its answer and its rating buttons', async ({ page }) => {
+  const scripts = await openHeld(page, 'questions/');
+  const card = page.locator('details.question-card').first();
+  await card.locator('summary').click();
+  await expect(card).toHaveAttribute('open');
+  scripts.release();
+  const rate = card.getByRole('button', { name: 'Solid' });
+  await expect(rate).toBeEnabled();
+  await rate.click();
+  await expect(card.locator('[data-question-feedback]')).toContainText('Rated Solid.');
+});
+
+test('an answer shown early on a question page stays open and gets its rating buttons', async ({ page }) => {
+  const scripts = await openHeld(page, question.path);
+  const answer = page.locator('[data-answer]');
+  await answer.locator('summary').first().click();
+  await expect(answer).toHaveAttribute('open');
+  await expect(answer.getByRole('group', { name: 'Rate your answer' })).toBeHidden();
+  scripts.release();
+  await expect(answer.getByRole('group', { name: 'Rate your answer' })).toBeVisible();
+  await expect(answer).toHaveAttribute('open');
+});
+
+test('study stages opened and closed early stay that way', async ({ page }) => {
+  const scripts = await openHeld(page, lesson.path);
+  const open = page.locator('details[data-study-stage][open]');
+  const closed = page.locator('details[data-study-stage]:not([open])').last();
+  const opened = await closed.getAttribute('data-study-stage');
+  const shut = await open.getAttribute('data-study-stage');
+  await closed.locator('summary').click();
+  await page.locator(`details[data-study-stage="${shut}"] > summary`).click();
+  scripts.release();
+  await expect(page.locator('[data-study-read-control]')).toBeVisible();
+  await expect(open).toHaveCount(1);
+  await expect(open).toHaveAttribute('data-study-stage', opened!);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('a workspace says what it needs instead of that it is loading', async ({ page }) => {
+    await page.goto(mutation);
+    await expect(workspace(page).getByText('The workspace needs JavaScript.', { exact: true })).toBeVisible();
+    await expect(loading(page)).toBeHidden();
+    await expect(workspace(page).locator(live)).toHaveCount(0);
+  });
+});

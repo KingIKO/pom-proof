@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { GradeResult, Problem, StructuredKind } from '../../lib/contracts';
-import { recordResult, useGradeHook } from '../../lib/workspace';
+import { recordResult, useGradeHook, useReady } from '../../lib/workspace';
 import ResultPanel from '../../components/shell/ResultPanel';
 import { budgetSpent, grade } from './grade';
 import type { MarkedCode } from './highlight';
@@ -180,7 +180,7 @@ function Controls({ item, name, value, reference, onChange, code }: {
 export default function Structured({ problem, markedCode }: { problem: StructuredProblem; markedCode: MarkedCode }) {
   useGradeHook<StructuredKind>(problem, grade);
   const id = useId();
-  const [ready, setReady] = useState(false);
+  const ready = useReady();
   const [values, setValues] = useState(() => initialValues(problem.items));
   const [scratch, setScratch] = useState('');
   const [result, setResult] = useState<GradeResult<StructuredKind> | null>(null);
@@ -194,8 +194,6 @@ export default function Structured({ problem, markedCode }: { problem: Structure
       return !passed && note && item ? [`${item.prompt} ${note}`] : [];
     })
     : undefined;
-
-  useLayoutEffect(() => setReady(true), []);
 
   useLayoutEffect(() => {
     if (result !== null) resultRef.current?.focus();
@@ -226,9 +224,10 @@ export default function Structured({ problem, markedCode }: { problem: Structure
   }
 
   return (
-    <form
+    <fieldset class="workspace-controls" role="none" disabled={!ready}><form
       class="structured-workspace"
       data-engine="structured"
+      autoComplete="off"
       onSubmit={(event) => event.preventDefault()}
     >
       {problem.kind === 'scenario' && (
@@ -241,7 +240,6 @@ export default function Structured({ problem, markedCode }: { problem: Structure
             aria-describedby={`${id}-scratch-hint`}
             rows={4}
             value={scratch}
-            disabled={!ready}
             onInput={(event) => setScratch(event.currentTarget.value)}
           />
         </div>
@@ -252,7 +250,7 @@ export default function Structured({ problem, markedCode }: { problem: Structure
           const reference = graded ? problem.reference[item.id] : undefined;
           return (
             <div key={item.id} class="structured-item" data-card>
-              <fieldset disabled={!ready || graded} aria-describedby={item.type === 'budgeted-pick' ? `${name}-budget` : undefined}>
+              <fieldset disabled={graded} aria-describedby={item.type === 'budgeted-pick' ? `${name}-budget` : undefined}>
                 <legend>{item.prompt}</legend>
                 <Controls
                   item={item}
@@ -271,7 +269,7 @@ export default function Structured({ problem, markedCode }: { problem: Structure
         })}
       </div>
       {!graded && <div class="engine-actions">
-        <button class="button primary" type="button" disabled={!ready} onClick={submit}>Submit</button>
+        <button class="button primary" type="button" onClick={submit}>Submit</button>
       </div>}
       {result !== null && (
         <div ref={resultRef} tabIndex={-1}>
@@ -281,6 +279,6 @@ export default function Structured({ problem, markedCode }: { problem: Structure
       {graded && <div class="engine-actions">
         <button class="button outline" type="button" onClick={retry}>Try again</button>
       </div>}
-    </form>
+    </form></fieldset>
   );
 }

@@ -54,7 +54,11 @@ const markedCode = 'items' in problem ? await highlightMarkedCode(problem.items)
       <Fragment slot="editorial">{Editorial && <Editorial />}</Fragment>
     </ProblemStatement>
     <section aria-labelledby="workspace-heading" class="workspace">
-      <h2 id="workspace-heading">Workspace</h2>
+      <div class="workspace-head">
+        <h2 id="workspace-heading">Workspace</h2>
+        <p class="workspace-loading muted" role="status">Loading. Reload if stuck.</p>
+        <noscript><p class="muted">The workspace needs JavaScript.</p></noscript>
+      </div>
       {problem.kind === 'test-design' ? <Mutation client:load problem={problem} />
         : problem.kind === 'locator' ? <Locator client:load problem={problem} />
         : problem.kind === 'sql' ? <Sql client:load problem={problem} />
