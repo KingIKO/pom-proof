@@ -77,7 +77,7 @@ Page template, top to bottom: title band with module breadcrumb and minutes, sum
 - `Mark as read` is the page's one filled primary. Once clicked: `Read on 27 Nov` with a `Mark as unread` text button.
 - Read state: localStorage `pom-proof:study` as `{ version: 1, read: { "<module>/<page>": date } }`.
 
-Landing: five stage headings, twelve module cards (one-line summary, page count, minutes, pages read), one `Start here` link to the first unread page, and one text link under the intro to stage E.
+Landing: five stage headings, twelve module cards (one-line summary, page count, minutes, pages read), one `Start here` link to the first unread page, and one text link under the intro to stage E, shown once stage E has a page.
 Module page: ordered page list with summary, minutes and read state.
 Left nav: all modules listed, only the current one open. Narrow screens: one `<details>` above the content.
 Header: five links, Practice, Study, Questions, Tracks, Progress, once `showStudyInNav` is on (decision (a) below). The header and the 404 page both read the section list in `src/lib/site-nav.ts`. The nav-count checks in `foundation.spec.ts` and `links.spec.ts` read the switch, so they expect 4 while it is off and 5 after. Check the header at 360px.
