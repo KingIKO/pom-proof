@@ -88,6 +88,8 @@ export interface TopicMapConcept {
   order: number;
   level: string;
   concept: string;
+  /** What the page lets a reader do. Every concept added after the first research lists these. */
+  outcomes?: string[];
   prerequisites: string[];
   sources: Array<{ url: string; type: string }>;
 }
@@ -102,7 +104,10 @@ export interface TopicMapModule {
 
 export interface TopicMap {
   modules: TopicMapModule[];
-  meta: { stages: Array<{ stage: string; modules: string[] }> };
+  meta: {
+    stages: Array<{ stage: string; modules: string[] }>;
+    counts: { modules: number; concepts: number; core: number };
+  };
   concepts: TopicMapConcept[];
 }
 

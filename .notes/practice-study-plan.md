@@ -67,9 +67,9 @@ Tests: `tests/unit/practice-sets.test.ts` (decode, duplicate names, export round
 Routes: `/study/`, `/study/<module>/`, `/study/<module>/<page>/`. Word slugs, so reordering never breaks a URL or a read mark.
 
 Content:
-- `content/study-modules/<module>.yaml`: `title`, `stage` (A to D), `order`, `summary`.
+- `content/study-modules/<module>.yaml`: `title`, `stage` (A to E), `order`, `summary`.
 - `content/study/<module>/<page>.md`: frontmatter as in the example in section 4, plus optional `expertsDisagree: [{ question, note, positions: [{ view, holdsWhen, source }] }]` with at least two positions. `source` is one URL or a list, and each URL must also be in the page's `sources`.
-- The file name is the concept's `slug` in `.notes/study/topic-map.json`, and the folder is the module's `slug`. A page beyond the 64 planned concepts first gets its own concept entry in the map.
+- The file name is the concept's `slug` in `.notes/study/topic-map.json`, and the folder is the module's `slug`. A page beyond the 84 planned concepts first gets its own concept entry in the map.
 - `examples` reuses `exampleSchema` (`src/content.config.ts`); `CodeExamples.astro` only needs its props type widened.
 
 Page template, top to bottom: title band with module breadcrumb and minutes, summary, "Read first" (only prerequisites whose pages are written; hidden when none are), then "After this page, you can" beside a short recap ("Use it when" and "Avoid it when"), body, example, what changed (with the date checked), experts disagree, Sources, Practice this, `Mark as read`, pager (Previous, Next, Module overview). Decision (b) below.
@@ -77,12 +77,12 @@ Page template, top to bottom: title band with module breadcrumb and minutes, sum
 - `Mark as read` is the page's one filled primary. Once clicked: `Read on 27 Nov` with a `Mark as unread` text button.
 - Read state: localStorage `pom-proof:study` as `{ version: 1, read: { "<module>/<page>": date } }`.
 
-Landing: four stage headings, ten module cards (one-line summary, page count, minutes, pages read), one `Start here` link to the first unread page.
+Landing: five stage headings, twelve module cards (one-line summary, page count, minutes, pages read), one `Start here` link to the first unread page, and one text link under the intro to stage E, shown once stage E has a page.
 Module page: ordered page list with summary, minutes and read state.
 Left nav: all modules listed, only the current one open. Narrow screens: one `<details>` above the content.
 Header: five links, Practice, Study, Questions, Tracks, Progress, once `showStudyInNav` is on (decision (a) below). The header and the 404 page both read the section list in `src/lib/site-nav.ts`. The nav-count checks in `foundation.spec.ts` and `links.spec.ts` read the switch, so they expect 4 while it is off and 5 after. Check the header at 360px.
 
-Launch scope: the 31 core pages, so every module has at least one page. Extended pages appear only when written; no placeholder pages. Adding a page later = one file named after its concept's slug, with an `order` value that only sorts it within the module.
+Launch scope: 31 core pages in stages A to D, with at least one per module. The expanded plan has 39 core pages, including 8 additions. Framework anatomy is extended because it brings together material from the existing framework pages. A module without a page shows "Coming soon". Extended pages appear only when written, with no placeholder pages. Each new page uses its concept's slug as the file name and an `order` value that sorts it within the module.
 
 Decisions after the first review (owner, 2026-11-27):
 - (a) Study stays out of the header until the first 18 core pages are written and reviewed: stages A and B, which are testing foundations, test design, automation fundamentals and framework design. The shell merges with the Study link hidden. `showStudyInNav` in `src/lib/site-nav.ts` is the one switch, and a later one-line PR flips it. The routes still build and work by URL for writers and reviewers. The 404 page follows the same switch.
