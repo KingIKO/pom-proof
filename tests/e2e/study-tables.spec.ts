@@ -22,7 +22,7 @@ const tables = () => [...document.querySelectorAll<HTMLElement>('.study-body > .
       if (new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1) split.push(word);
     }
   }
-  return { split, named: Boolean(box.getAttribute('aria-label')), role: box.getAttribute('role'), scrolls: box.scrollWidth > box.clientWidth,
+  return { split, named: Boolean(box.getAttribute('aria-label')), name: box.getAttribute('aria-label'), role: box.getAttribute('role'), scrolls: box.scrollWidth > box.clientWidth,
     stop: box.tabIndex === 0, above: box.scrollHeight > box.clientHeight };
 });
 
@@ -45,6 +45,7 @@ for (const study of withTables) {
       const found = await page.evaluate(tables);
       expect(found.length).toBeGreaterThan(0);
       for (const table of found) expect(table).toMatchObject({ split: [], named: true, role: 'group', above: false });
+      expect(new Set(found.map(({ name }) => name)).size, 'no two tables share a name').toBe(found.length);
       expect(await page.evaluate(sidewaysScroll)).toBe(0);
       await expectNoViolations(page, '.study-table', stateLabel(state));
     });
