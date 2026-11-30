@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { practiceContextKey } from '../../src/lib/practice-context';
 import { discoverProblems, type DiscoveredProblem } from '../support/problems';
 import { submitStructured } from '../support/workspace';
 
@@ -292,4 +293,90 @@ test('an early click keeps every problem when the list had no filters, and the b
     await expect(page).toHaveURL(target);
     await expect(rows(page)).toHaveCount(catalog.length);
   }
+});
+
+/** Opens a problem page whose script files never load until `release`, so its links are the built ones. */
+async function openEarly(page: Page, problem: DiscoveredProblem) {
+  const scripts = await holdScripts(page);
+  await page.goto(problem.path, { waitUntil: 'commit' });
+  await expect(heading(page, problem)).toBeVisible();
+  await expect(back(page)).toBeVisible();
+  return scripts;
+}
+
+test('an early click on the way back or the breadcrumb goes to the filtered list and the row', async ({ page }) => {
+  for (const link of [back, crumb]) {
+    await page.goto(`?${query}`);
+    await expect(rows(page)).toHaveCount(listed.length);
+    const scripts = await openEarly(page, listed[1]);
+    await expect(link(page)).toHaveAttribute('href', prefix);
+    await link(page).focus();
+    await page.keyboard.press('Enter');
+    scripts.release();
+    await expect(page).toHaveURL(`${prefix}?${query}#${rowId(listed[1])}`);
+    await expect(row(page, listed[1])).toHaveAttribute('data-current', '');
+    await expect(rows(page)).toHaveCount(listed.length);
+  }
+});
+
+test('an early click on the way back or the breadcrumb of a problem outside the list goes to the plain list', async ({ page }) => {
+  const outside = catalog.find(({ data }) => !pair.includes(data.topic))!;
+  for (const link of [back, crumb]) {
+    await page.goto(`?${query}`);
+    await expect(rows(page)).toHaveCount(listed.length);
+    const scripts = await openEarly(page, outside);
+    await link(page).click();
+    scripts.release();
+    await expect(page).toHaveURL(prefix);
+    await expect(rows(page)).toHaveCount(catalog.length);
+  }
+});
+
+test('an early middle click on the header Practice link opens the filtered list in a new tab', async ({ page, context }) => {
+  await page.goto(`?${query}`);
+  await expect(rows(page)).toHaveCount(listed.length);
+  const scripts = await openEarly(page, listed[0]);
+  const opened = context.waitForEvent('page');
+  await headerPractice(page).click({ button: 'middle' });
+  const tab = await opened;
+  await expect(tab).toHaveURL(`${prefix}?${query}`);
+  await expect(rows(tab)).toHaveCount(listed.length);
+  scripts.release();
+  await expect(page).toHaveURL(`${prefix}${listed[0].path}`);
+  await expect(back(page), 'the built links are still known once the script runs').not.toHaveText('Back to practice');
+});
+
+// The early click reads the stored list by the same rules as the page's script.
+for (const early of [false, true]) {
+  test(`a stored value that is not a list keeps the header link plain, clicked ${early ? 'before' : 'after'} its script runs`, async ({ page }) => {
+    const items = [[listed[0].id, listed[0].data.title]];
+    for (const stored of [{ v: 1, query, label: '', items: [['../other', 'x']] }, { v: 1, query, label: '', items: [[listed[0].id]] }, { v: 1, query, label: '' },
+      { v: 1, query, items }, { v: 2, query, label: '', items }, 'topic=api', null]) {
+      await page.goto(listed[0].path);
+      await page.evaluate(([key, value]) => sessionStorage.setItem(key, value), [practiceContextKey, JSON.stringify(stored)]);
+      const scripts = early ? await openEarly(page, listed[0]) : undefined;
+      if (!early) {
+        await page.reload();
+        await expect(headerPractice(page)).toHaveAttribute('data-practice-ready', '');
+      }
+      await headerPractice(page).click();
+      scripts?.release();
+      await expect(page, JSON.stringify(stored)).toHaveURL(prefix);
+      await expect(rows(page)).toHaveCount(catalog.length);
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+    }
+  });
+}
+
+test('with session storage full the header Practice link follows the list on screen, not the stored one', async ({ page }) => {
+  await page.goto(`?${query}`);
+  await expect(rows(page)).toHaveCount(listed.length);
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('The quota has been exceeded.', 'QuotaExceededError'); }; });
+  await topicBox(page, pair[1]).uncheck();
+  await expect(headerPractice(page)).toHaveAttribute('href', `${prefix}?topic=${pair[0]}`);
+  await page.evaluate(() => { document.documentElement.dataset.before = ''; });
+  await headerPractice(page).click();
+  await expect(page.locator('html[data-before]')).toHaveCount(0);
+  await expect(page).toHaveURL(`${prefix}?topic=${pair[0]}`);
+  await expect(rows(page)).toHaveCount(counts.get(pair[0])!);
 });
