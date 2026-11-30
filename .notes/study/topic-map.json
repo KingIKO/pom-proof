@@ -236,7 +236,7 @@
       "id": "m2-c8", "slug": "test-a-login-page", "module": "Test design and manual testing", "order": 8, "level": "core",
       "concept": "Testing a login page",
       "definition": "A login test set starts from the rules, then covers the valid case, each single mistake, and how a failure behaves.",
-      "practice": "Ask about fields, lengths, lockout and password reset. Sign in with valid data, then break one rule per test. Check that unknown users and wrong passwords get the same message, repeated failures are throttled, and long passwords work. Expect the same reset reply for any address and a link that expires after a single use or a set time. Check that remember me keeps the session without storing the password in the browser.",
+      "practice": "Ask about fields, lengths, lockout and password reset. Sign in with valid data, then break one rule per test. Check that unknown users and wrong passwords get the same message, repeated failures are throttled, and long passwords work. Expect the same reset reply for any address and a link that works once and also expires after a set time. Check that remember me keeps the session without storing the password in the browser.",
       "tradeoffs": {"use_when": "Any sign-in, sign-up or reset form, and the interview task built on one.", "avoid_when": "Listing inputs before you know the rules. Without a rule there is no expected result."},
       "outcomes": ["Ask for the rules before you choose cases.", "Choose the valid case and one case for each mistake.", "Check that a failed login does not say which half was wrong.", "Check how the remembered session and reset link expire."],
       "prerequisites": ["m1-c7", "m2-c1"],
@@ -1186,7 +1186,7 @@
       "concept": "Counting with an array or an ordered map",
       "definition": "A small known alphabet allows a fixed array of counts, and an insertion-ordered map remembers who came first.",
       "practice": "ASCII has 128 code points, so use 128 slots and check that each input fits. Updating a key in an insertion-ordered map leaves it in its first position. Count the input, then scan the map in order. A later character can overturn a positive answer, as the final `a` in `abca` shows. With a fixed alphabet, you can return none early if every possible character has already appeared twice.",
-      "tradeoffs": {"use_when": "The alphabet is fixed, or the input is a stream you can read only once.", "avoid_when": "Claiming that one pass can return early, or that the array is faster without measuring."},
+      "tradeoffs": {"use_when": "The alphabet is fixed, or the input is a stream you can read only once.", "avoid_when": "Claiming that one pass can return a character early, or that the array is faster without measuring."},
       "outcomes": ["Say why 128 slots cover ASCII.", "Explain why the ordered-map version still scans the map.", "Show why a positive answer can change before the input ends."],
       "prerequisites": ["m11-c2", "m11-c3"],
       "sources": [
