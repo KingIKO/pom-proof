@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { drawingProblems, type FigureData, type MatrixData } from '../support/diagram-drawing';
 import { expectNoViolations, figureOverflow, fitStates, openAt, overlappingHeads, sidewaysScroll, stateLabel, tightestWide, withScrollbars, type FitState } from '../support/diagrams';
 import { discoverStudyPages } from '../support/study';
@@ -73,7 +73,7 @@ const unequal = (figures: Figures, gap: number) => figures.flatMap(({ bars }) =>
 
 /**
  * Kinds whose parts may use the card padding with the text-spacing overrides: a bar grows to its longest
- * word, a matrix scrolls, and the other system of a levels figure takes 6px at 360px (spec, Test levels).
+ * word, a matrix may scroll, and the other system of a levels figure takes 6px at 360px (spec, Test levels).
  */
 const roomy = new Set(['layer-stack', 'matrix', 'levels']);
 
@@ -84,6 +84,81 @@ const scrolled = () => [...document.querySelectorAll('figure[data-diagram] .dg-s
 /** A matrix may scroll in its own box with enlarged text on a phone, and a risk matrix at 320px with the overrides (spec, narrow layouts). */
 const mayScroll = (figure: FigureData, { width, text, spacing }: FitState) => figure.type === 'matrix' && width <= 360
   && (text > 100 || Boolean(spacing) && width === 320 && (figure as MatrixData).kind === 'levels');
+
+/**
+ * Words of a matrix that a reader cannot get to: out of their own cell, cut off, or not enlarged with the
+ * reader's text size. figureOverflow leaves what sits inside a scrolling box to that box, so this checks the
+ * inside in every state. A word past the end of a box that scrolls sideways is in reach. Runs in the page, so
+ * it uses nothing from this module.
+ */
+function lostWords() {
+  const root = getComputedStyle(document.documentElement);
+  const smallest = parseFloat(root.fontSize) * parseFloat(root.getPropertyValue('--type-13'));
+  return [...document.querySelectorAll('figure[data-diagram="matrix"]')].flatMap((figure) => {
+    const id = figure.querySelector('figcaption')!.id.replace('dg-', '');
+    const found: string[] = [];
+    const add = (problem: string) => found.push(`${id}: ${problem}`);
+    const boxes = [...figure.querySelectorAll('.dg-scroll')].filter((box) => box.getClientRects().length);
+    if (boxes.length !== 1) add(`${boxes.length} tables show`);
+    for (const part of [figure, ...figure.querySelectorAll('*')]) {
+      if (part.closest('.visually-hidden') || part.matches('.dg-scroll') || !part.clientWidth) continue;
+      const { overflowX, overflowY } = getComputedStyle(part);
+      const [across, down] = [part.scrollWidth - part.clientWidth, part.scrollHeight - part.clientHeight];
+      if (overflowX !== 'visible' && across > 1 || overflowY !== 'visible' && down > 1) add(`"${part.textContent!.trim().slice(0, 30)}" is cut off`);
+    }
+    for (const box of boxes) {
+      const wider = box.scrollWidth - box.clientWidth;
+      if (wider > 0 && !['auto', 'scroll'].includes(getComputedStyle(box).overflowX)) add(`its table is ${wider}px wider than a box that does not scroll`);
+      if (box.scrollHeight - box.clientHeight > 1) add(`its table is ${box.scrollHeight - box.clientHeight}px taller than its box`);
+      const start = box.getBoundingClientRect().left - box.scrollLeft;
+      const words = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+      let count = 0;
+      while (words.nextNode()) {
+        const word = words.currentNode.textContent!.trim();
+        const cell = words.currentNode.parentElement!.closest('th, td');
+        // The side name of a risk matrix is turned and out of flow, and its drawing check holds it in its rows.
+        if (!word || !cell || cell.matches('.dg-axis-side')) continue;
+        count += 1;
+        const style = getComputedStyle(words.currentNode.parentElement!);
+        if (parseFloat(style.fontSize) < smallest - 0.01) add(`"${word}" is ${style.fontSize}, under the smallest text of ${smallest}px`);
+        const range = document.createRange();
+        range.selectNode(words.currentNode);
+        const { left, right } = range.getBoundingClientRect();
+        // Letter spacing adds a blank after the last letter.
+        const end = right - (parseFloat(style.letterSpacing) || 0);
+        if (left < start - 0.5) add(`"${word}" starts ${(start - left).toFixed(1)}px before its box`);
+        for (let holder: Element = words.currentNode.parentElement!; box.contains(holder); holder = holder.parentElement!) {
+          const rect = holder.getBoundingClientRect();
+          const over = Math.max(rect.left - left, end - rect.right);
+          if (getComputedStyle(holder).display !== 'inline' && over > 0.5) {
+            add(`"${word}" runs ${over.toFixed(1)}px out of its ${holder === cell ? 'cell' : 'place in the cell'}`);
+            break;
+          }
+          if (holder === cell) break;
+        }
+      }
+      if (!count) add('its table holds no words');
+    }
+    return found;
+  });
+}
+
+/** Figures that scroll where they may not, and words of a matrix that a reader cannot get to. */
+async function matrixProblems(page: Page, listed: FigureData[], state: FitState) {
+  const allowed = listed.filter((figure) => mayScroll(figure, state)).map(({ id }) => id);
+  const scrolls = await page.evaluate(scrolled);
+  return [...scrolls.filter((id) => !allowed.includes(id)).map((id) => `${id}: scrolls`), ...await page.evaluate(lostWords)];
+}
+
+/** A box that scrolls takes focus and scrolls by keyboard. */
+async function expectKeyboardScroll(page: Page, id: string) {
+  const box = page.locator(`figure[data-diagram]:has(> #dg-${id})`).getByRole('group');
+  await expect(box).toHaveCount(1);
+  await box.focus();
+  await expect(box, `${id} takes focus`).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => box.evaluate((element) => element.scrollLeft), `a keyboard scrolls ${id}`).toBeGreaterThan(0);
+}
 
 for (const study of withDiagrams) {
   const listed = study.frontmatter.diagrams as FigureData[];
@@ -96,17 +171,10 @@ for (const study of withDiagrams) {
       expect(await page.evaluate(figureOverflow, strict), 'nothing crosses the card edge').toEqual([]);
       expect(await page.evaluate(overlappingHeads)).toEqual([]);
       for (const figure of listed) expect(await drawingProblems(page, figure), figure.id).toEqual([]);
-      const scrolls = listed.filter((figure) => mayScroll(figure, state)).map(({ id }) => id);
-      expect(await page.evaluate(scrolled), 'boxes that scroll').toEqual(scrolls);
+      expect(await matrixProblems(page, listed, state), 'a matrix shows every word, and scrolls only where it may').toEqual([]);
       // Axe where a figure changes most: on the narrowest phone, at both ends of the text sizes.
       if (state.width === 320 && state.text !== 150 && !state.spacing) await expectNoViolations(page, 'figure[data-diagram]', stateLabel(state));
-      for (const id of scrolls) {
-        const box = page.locator(`figure[data-diagram]:has(> #dg-${id})`).getByRole('group');
-        await expect(box).toHaveCount(1);
-        await box.focus();
-        await page.keyboard.press('ArrowRight');
-        await expect.poll(() => box.evaluate((element) => element.scrollLeft), `a keyboard scrolls ${id}`).toBeGreaterThan(0);
-      }
+      for (const id of await page.evaluate(scrolled)) await expectKeyboardScroll(page, id);
       const figures = await page.evaluate(drawnBars);
       const gap = sameWidthGap(state);
       expect(outOfOrder(figures), 'bars draw in the order of their widths').toEqual([]);
@@ -147,3 +215,77 @@ test('with 200% text, a bar drawn past the card edge is reported', async ({ page
   await page.addStyleTag({ content: 'figure[data-diagram] .dg-layers { max-inline-size: none; inline-size: calc(100% + 4rem); margin-inline: 0; }' });
   expect((await page.evaluate(figureOverflow, false)).join('\n')).toMatch(/the card edge by [\d.]+px/);
 });
+
+/** Adds a planted fault and takes it away again after its check, so one page load carries every plant. */
+async function withPlant(page: Page, css: string, check: () => Promise<void>) {
+  const plant = await page.addStyleTag({ content: css });
+  await check();
+  await plant.evaluate((style) => (style as Element).remove());
+}
+
+// Wider than the card at every width, so the table has to scroll.
+const wideTable = '.dg-matrix { min-inline-size: 60rem !important; }';
+
+for (const kind of ['levels', 'answers']) {
+  const isKind = (figure: FigureData) => figure.type === 'matrix' && (figure as MatrixData).kind === kind;
+  const study = withDiagrams.find(({ frontmatter }) => (frontmatter.diagrams as FigureData[]).some(isKind));
+  const listed = (study?.frontmatter.diagrams ?? []) as FigureData[];
+  const matrix = listed.find(isKind);
+  const open = async (page: Page, state: FitState) => {
+    expect(study, `a page with a matrix of ${kind}`).toBeDefined();
+    await openAt(page, study!.path, state);
+    expect(await matrixProblems(page, listed, state), 'before the plant').toEqual([]);
+  };
+
+  test(`a matrix of ${kind} may scroll with enlarged text on a phone, and a keyboard scrolls it`, async ({ page }) => {
+    const state: FitState = { width: 360, text: 150 };
+    await open(page, state);
+    await page.addStyleTag({ content: wideTable });
+    expect(await page.evaluate(scrolled)).toContain(matrix!.id);
+    expect(await page.evaluate(figureOverflow, false)).toEqual([]);
+    expect(await matrixProblems(page, listed, state)).toEqual([]);
+    await expectKeyboardScroll(page, matrix!.id);
+  });
+
+  test(`a matrix of ${kind} that scrolls where it may not is reported`, async ({ page }) => {
+    // Every width at the default text size, then enlarged text off a phone, and a phone with the overrides.
+    const plain = fitStates.filter(({ text, spacing }) => text === 100 && !spacing);
+    await open(page, plain[0]);
+    for (const state of plain) {
+      await page.setViewportSize({ width: state.width, height: 900 });
+      await withPlant(page, wideTable, async () => {
+        expect(await matrixProblems(page, listed, state), stateLabel(state)).toContain(`${matrix!.id}: scrolls`);
+      });
+    }
+    for (const state of [{ width: 1280, text: 200 }, { width: 360, text: 100, spacing: true }] satisfies FitState[]) {
+      await open(page, state);
+      await page.addStyleTag({ content: wideTable });
+      expect(await matrixProblems(page, listed, state), stateLabel(state)).toContain(`${matrix!.id}: scrolls`);
+    }
+  });
+
+  test(`a matrix of ${kind} that passes its card, loses words or does not enlarge is reported`, async ({ page }) => {
+    // A state where it may scroll, so a scroll by itself is no fault.
+    const state: FitState = { width: 320, text: 200 };
+    await open(page, state);
+    expect(await page.evaluate(figureOverflow, false)).toEqual([]);
+    await withPlant(page, '.dg-scroll { inline-size: calc(100% + 6rem) !important; }', async () => {
+      expect((await page.evaluate(figureOverflow, false)).join('\n')).toMatch(/^div\.dg-scroll .* passes the card edge by [\d.]+px$/m);
+    });
+    for (const [name, css, message] of [
+      ['spills out of its box', `${wideTable} .dg-scroll { overflow: visible !important; }`, /its table is \d+px wider than a box that does not scroll/],
+      ['cut off at the end', `${wideTable} .dg-scroll { overflow: hidden !important; }`, /its table is \d+px wider than a box that does not scroll/],
+      ['cut off at the start', '.dg-matrix { margin-inline-start: -4rem !important; }', /starts [\d.]+px before its box/],
+      ['cut off at the bottom', '.dg-scroll { block-size: 4rem !important; }', /its table is \d+px taller than its box/],
+      ['words out of their cells', '.dg-matrix { table-layout: fixed !important; inline-size: 6rem !important; }', /runs [\d.]+px out of its cell/],
+      ['words shortened', '.dg-matrix :is(th, td) { max-inline-size: 1.5rem !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }', /is cut off/],
+      ['text that does not enlarge', '.dg-matrix :is(th, td, span) { font-size: 13px !important; }', /is 13px, under the smallest text of 26px/],
+      ['no table', '.dg-scroll { display: none !important; }', /0 tables show/],
+    ] as const) {
+      await withPlant(page, css, async () => {
+        expect((await matrixProblems(page, listed, state)).filter((problem) => problem.startsWith(`${matrix!.id}: `)).join('\n'), name).toMatch(message);
+      });
+    }
+    expect(await matrixProblems(page, listed, state), 'with every plant taken away').toEqual([]);
+  });
+}
