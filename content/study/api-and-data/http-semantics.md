@@ -7,7 +7,7 @@ summary: HTTP methods say what a request asks the server to do. Their meaning he
 minutes: 3
 prerequisites: []
 outcomes:
-  - Sort HTTP methods by safety and by what happens after a repeat.
+  - Say which HTTP methods are safe and which are idempotent.
   - Explain when retrying the same request could duplicate its effect.
   - Tell a request's URL apart from its body.
   - Explain why sensitive data should stay out of the URL even over HTTPS.
@@ -22,11 +22,11 @@ diagrams:
     type: matrix
     kind: answers
     title: What HTTP says about each method
-    note: An individual POST or PATCH operation can still be idempotent.
+    note: Same intended effect means idempotent. An individual POST or PATCH operation can still be idempotent.
     columns: [GET, PUT, DELETE, POST, PATCH]
     entries:
       - { head: Safe, cells: ['Yes', 'No', 'No', 'No', 'No'] }
-      - { head: Idempotent, cells: ['Yes', 'Yes', 'Yes', 'No', 'No'] }
+      - { head: Same intended effect, cells: ['Yes', 'Yes', 'Yes', 'No', 'No'] }
 sources:
   - { label: "IETF: HTTP semantics (RFC 9110)", url: "https://www.rfc-editor.org/rfc/rfc9110.html", type: primary }
   - { label: "IETF: PATCH (RFC 5789)", url: "https://www.rfc-editor.org/rfc/rfc5789.html", type: primary }
