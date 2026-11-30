@@ -16,7 +16,6 @@ export interface TimelineData {
   ticks?: { name: string; labels: string[] };
   states?: { name: string; labels: string[] };
   groups?: Array<Span & { label: string }>;
-  parallel?: boolean;
   lanes: Array<{
     name?: string;
     mark?: { label: string; at: number };
@@ -33,7 +32,17 @@ export interface LevelsData {
   apart: { name: string; words: string; person: string; question: string };
 }
 
-interface MatrixData { id: string; type: string; kind: string; rowAxis: string }
+export interface MatrixData {
+  id: string;
+  type: string;
+  kind: string;
+  title: string;
+  columnAxis: string;
+  rowAxis: string;
+  columns: string[];
+  entries: Array<{ head: string; cells: string[] }>;
+  placed: Array<{ label: string; row: string; column: string }>;
+}
 
 interface BoxData {
   id?: string;
@@ -175,16 +184,21 @@ function timelineDrawing({ id, steps, ticks, groups = [], lanes }: TimelineData)
     if (mark.at > columns / 2 ? text.right > rect.left : text.left < rect.right) found.push(`the label "${mark.label}" is on the wrong side of its line`);
   });
 
-  // Heads stand over their columns. Stacked, each group head starts where its group does, on one line from 8.5rem.
+  // Heads stand over their columns. Stacked, each group head starts where its group does, and the heads share
+  // one line from 8.5rem. Below that the last head has a line to itself, unbroken at the end of the scale.
   const heads = [...figure.querySelectorAll('.dg-time-head')];
   const [groupHeads, tickHeads] = [heads.filter((head) => head.matches('.dg-time-group')), heads.filter((head) => !head.matches('.dg-time-group'))];
   if (groupHeads.length !== groups.length || tickHeads.length !== (ticks?.labels.length ?? 0)) found.push('a head is missing');
+  const shared = content.right - content.left >= 8.5 * rem;
   groupHeads.forEach((head, index) => {
     const { label, from: start, to: end } = groups[index];
     const text = words(head);
-    if (stacked ? !near(text.left, x(start, 'start')) : !near((text.left + text.right) / 2, (x(start, 'start') + x(end, 'end')) / 2)) found.push(`"${label}" is not over its columns`);
+    if (!shared && index === groups.length - 1) {
+      if (!near(text.right, x(columns, 'end'))) found.push(`"${label}" does not end where the scale does`);
+      if (text.height > 1.5 * parseFloat(getComputedStyle(head).lineHeight)) found.push(`"${label}" breaks over two lines`);
+    } else if (stacked ? !near(text.left, x(start, 'start')) : !near((text.left + text.right) / 2, (x(start, 'start') + x(end, 'end')) / 2)) found.push(`"${label}" is not over its columns`);
   });
-  if (groups.length && (new Set(groupHeads.map((head) => Math.round(box(head).top))).size === 1) !== content.right - content.left >= 8.5 * rem) found.push('the group heads share one line only from 8.5rem');
+  if (groups.length && (new Set(groupHeads.map((head) => Math.round(box(head).top))).size === 1) !== shared) found.push('the group heads share one line only from 8.5rem');
   tickHeads.forEach((head, index) => {
     const text = words(head);
     if (!near((text.left + text.right) / 2, (x(index, 'start') + x(index + 1, 'end')) / 2)) found.push(`tick ${index + 1} is not over its column`);

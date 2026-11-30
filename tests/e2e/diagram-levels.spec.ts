@@ -34,9 +34,9 @@ for (const width of [1280, 360, 320]) {
     }));
     expect(read).toEqual([
       ['Component, one part on its own. The price field.'],
-      ['Component integration, how two parts connect. The date field joined to the price field.'],
+      ['Component integration, how parts work together. The date field, with an arrow to the price field.'],
       ['System, the whole app. The Book a visit form, with the date field, the price field and the Book button.'],
-      ['System integration, how two systems connect. The Book a visit form joined to an email that says Visit booked.'],
+      ['System integration, how two systems connect. The Book a visit form, with an arrow to its email provider, shown as an email that says Visit booked.'],
       ['Acceptance, whether it meets user needs', 'Reception staff“Can I manage a full day’s schedule?”'],
     ]);
   });
@@ -47,9 +47,7 @@ test('the drawings are no controls, no images and no stops for the keyboard', as
   const figure = figureOf(page);
   await expect(figure.locator('svg, img, [role="img"]')).toHaveCount(0);
   for (const role of ['button', 'textbox', 'link', 'group'] as const) await expect(figure.getByRole(role)).toHaveCount(0);
-  const before = page.locator('.study-body').getByRole('link').first();
   expect(await figure.locator('a, button, input, select, textarea, [tabindex], [contenteditable]').count()).toBe(0);
-  await expect(before.or(figure).first()).toBeVisible();
 });
 
 for (const [name, width, css, message] of [

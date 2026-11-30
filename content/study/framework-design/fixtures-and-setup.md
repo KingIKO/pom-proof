@@ -21,22 +21,17 @@ diagrams:
   - id: fixture-lifetimes
     type: timeline
     title: Scope sets how long a fixture lives
-    note: Each bar is one copy, from setup to teardown. The Playwright worker bars show what happens when no test fails.
-    description: A gap separates the two workers' columns.
+    note: Each bar is one copy, from setup to teardown. No test fails here.
+    description: The gap between the two workers means they share no copy.
     ticks: { name: Test, labels: ['1', '2', '3', '4'] }
     groups:
       - { label: Worker 1, from: 0, to: 2 }
       - { label: Worker 2, from: 2, to: 4 }
-    parallel: true
     lanes:
-      - name: Playwright
-        entries:
-          - { name: Test, spans: [{ from: 0, to: 1 }, { from: 1, to: 2 }, { from: 2, to: 3 }, { from: 3, to: 4 }] }
-          - { name: Worker, spans: [{ from: 0, to: 2 }, { from: 2, to: 4 }] }
-      - name: pytest-xdist
-        entries:
-          - { name: Function, spans: [{ from: 0, to: 1 }, { from: 1, to: 2 }, { from: 2, to: 3 }, { from: 3, to: 4 }] }
-          - { name: Session, spans: [{ from: 0, to: 2 }, { from: 2, to: 4 }] }
+      - entries:
+          - { name: Test, detail: or function, spans: [{ from: 0, to: 1 }, { from: 1, to: 2 }, { from: 2, to: 3 }, { from: 3, to: 4 }] }
+          - { name: Worker, detail: Playwright, spans: [{ from: 0, to: 2 }, { from: 2, to: 4 }] }
+          - { name: Session, detail: pytest-xdist, spans: [{ from: 0, to: 2 }, { from: 2, to: 4 }] }
 examples:
   - title: Open a fresh browser resource and close it after the test
     variants:

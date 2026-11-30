@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { diagramSchema } from '../../src/lib/diagram-schema';
 import { gridColumn, markPlace, outcomeSpan, scaleTracks, spanText, timeline } from '../../src/lib/diagram-timeline';
-import { match, scope, states } from '../fixtures/timeline-blocks/figures';
-import { discoverStudyPages } from '../support/study';
+import { match, states } from '../fixtures/timeline-blocks/figures';
+import type { TimelineData } from '../support/diagram-drawing';
+import { studyFigure } from '../support/study';
 
 // A timeline whose data does not hold together fails the build: the collection schema rejects it. The
 // rest is the grid maths and the words a screen reader hears for each bar.
 
 type Data = Record<string, unknown>;
-const published = discoverStudyPages().flatMap(({ frontmatter }) => (Array.isArray(frontmatter.diagrams) ? frontmatter.diagrams as Data[] : []));
-const [waits, retry] = ['pause-and-condition', 'retry'].map((name) => published.find(({ id }) => id === name) ?? {});
-const problems = (figure: Data) => {
+const [waits, retry, scope] = ['pause-and-condition', 'retry', 'fixture-lifetimes'].map((id) => studyFigure<TimelineData>(id));
+const problems = (figure: object) => {
   const result = diagramSchema.safeParse(figure);
   return result.success ? '' : result.error.issues.map(({ path, message }) => `${path.join('.')} ${message}`.trim()).join('\n');
 };
@@ -18,13 +18,11 @@ const mark = { label: 'App ready', at: 3 };
 const entry = { name: 'Fixed pause', spans: [{ from: 0, to: 5 }], outcome: 'Wastes time' };
 const lane = { name: 'Fast run', mark, entries: [entry] };
 const row = (changes: Data) => ({ lanes: [{ ...lane, entries: [{ ...entry, ...changes }] }] });
-const read = { name: 'One-time assertion', spans: [{ from: 1, to: 2 }], words: 'Reads once, during Saving', outcome: 'No match', result: 'fails' };
+const read = { name: 'One-time assertion', spans: [{ from: 1, to: 2 }], words: 'One read, during Saving', outcome: 'No match', result: 'fails' };
 const readRow = (changes: Data) => ({ lanes: [{ entries: [{ ...read, ...changes }] }] });
 
 describe('the timeline schema', () => {
-  it('accepts the figures on the waiting and retry pages and every fixture', () => {
-    expect(waits.type, 'the timeline on the waiting page').toBe('timeline');
-    expect(retry.type, 'the timeline on the retry page').toBe('timeline');
+  it('accepts the figures on the waiting, retry and fixtures pages and every fixture', () => {
     for (const figure of [waits, retry, scope, match, states]) expect(problems(figure)).toBe('');
   });
 
@@ -35,10 +33,6 @@ describe('the timeline schema', () => {
 
   it('accepts a bar across both groups, for a run on one worker', () => {
     expect(problems({ ...scope, lanes: [{ entries: [{ name: 'Session', spans: [{ from: 0, to: 4 }] }] }] })).toBe('');
-  });
-
-  it('accepts groups whether or not the data says they are parallel, because they always are', () => {
-    expect(problems({ ...scope, parallel: undefined })).toBe('');
   });
 
   it.each([
@@ -66,7 +60,7 @@ describe('the timeline schema', () => {
     ['groups that follow one another in time', { groups: [{ label: 'Draft', from: 0, to: 4 }, { label: 'Saved', from: 4, to: 10 }] }, 'groups groups on a time scale would follow one another in time, which has no drawing. Give states, or ticks under the groups'],
     ['words for a bar with no states', row({ words: 'Waits too long' }), '"Fixed pause" has words or a result, which only a timeline with states draws'],
     ['a result with no states', row({ result: 'fails' }), '"Fixed pause" has words or a result, which only a timeline with states draws'],
-    ['a parallel scale with no groups', { parallel: true }, 'only groups run in parallel, and this timeline has none'],
+    ['groups that say they run in parallel, which groups always do', { parallel: true }, 'parallel'],
     ['no description', { description: undefined }, 'description'],
     ['an unknown field', { marks: [] }, 'marks'],
     ['rows in place of entries', { lanes: [{ name: 'Fast run', mark, rows: [entry] }] }, 'lanes.0'],
@@ -90,6 +84,8 @@ describe('the timeline schema', () => {
   it.each([
     ['two states', { states: { name: 'Status text', labels: ['Saving', 'Order saved'] } }, 'states.labels'],
     ['four states', { states: { name: 'Status text', labels: ['Draft', 'Saving', 'Order saved', 'Order sent'] } }, 'states.labels'],
+    ['a state listed twice', { states: { name: 'Status text', labels: ['Draft', 'Saving', 'Draft'] } }, 'states.labels the state "Draft" is listed twice'],
+    ['one row', readRow({}), 'lanes.0.entries a timeline with states compares two rows or more'],
     ['no name for its states', { states: { labels: ['Draft', 'Saving', 'Order saved'] } }, 'states.name'],
     ['groups over its states', { groups: [{ label: 'Before', from: 0, to: 2 }, { label: 'After', from: 2, to: 3 }] }, 'a timeline with states has no groups'],
     ['a second lane', { lanes: [{ name: 'Fast', entries: [read] }, { name: 'Slow', entries: [read] }] }, 'a timeline with states has one lane'],
@@ -119,7 +115,6 @@ describe('the timeline grid', () => {
     const [time, workers] = parsed();
     expect(scaleTracks(time)).toBe('repeat(10, minmax(0, 1fr))');
     expect(scaleTracks(workers)).toBe('repeat(2, minmax(0, 1fr)) var(--space-16) repeat(2, minmax(0, 1fr))');
-    expect(scaleTracks({ ...workers, parallel: undefined })).toBe(scaleTracks(workers));
   });
 
   it('keeps a bar on its own side of a gap', () => {
@@ -145,7 +140,7 @@ describe('the timeline grid', () => {
 });
 
 describe('the words for a bar', () => {
-  const texts = (figure: Data) => {
+  const texts = (figure: object) => {
     const data = timeline.parse(figure);
     return data.lanes.map((each) => each.entries.map(({ spans }) => spans.map((span) => spanText(data, each, span))));
   };

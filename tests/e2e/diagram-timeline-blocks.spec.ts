@@ -14,7 +14,9 @@ const figures = discoverStudyPages().flatMap(({ path, frontmatter }) =>
 const drawn = figures.filter(({ figure }) => figure.type === 'timeline' || figure.type === 'blocks');
 const waiting = 'study/automation-fundamentals/waiting-and-synchronisation/';
 const retrying = 'study/automation-fundamentals/assertions-that-retry/';
+const fixtures = 'study/framework-design/fixtures-and-setup/';
 const pageObjects = 'study/framework-design/page-object-model/';
+const independence = 'study/automation-fundamentals/test-independence/';
 
 const tidy = (texts: string[]) => texts.map((text) => text.replace(/\s+/g, ' ').replace(/ ,/g, ',').trim());
 
@@ -49,13 +51,44 @@ for (const width of [1280, 320]) {
       // Read once at each size. Only where the rows stack do the words of the short bar show.
       const stop = width === 320 && text === 200 ? '' : '.';
       expect(await read('Reading again sees the change')).toEqual([
-        `One-time assertion Reads once, during Saving${stop} No match, fails`,
+        `One-time assertion One read, during Saving${stop} No match, fails`,
         'Retrying assertion Reads again and again Match, passes',
       ]);
       await expect(figure.locator('svg, img, [role="img"], [tabindex], a, button')).toHaveCount(0);
       await expect(figure.getByText('Time →')).toHaveAttribute('aria-hidden', 'true');
       expect(await figure.textContent(), 'no duration').not.toMatch(/\d/);
     }
+  });
+
+  test(`the fixtures page timeline says the worker and tests of every bar at ${width}px`, async ({ page }) => {
+    await open(page, fixtures, width);
+    const figure = page.locator('figure[data-diagram="timeline"]');
+    await expect(figure.getByRole('list')).toHaveCount(1);
+    // The lane has no name of its own, so the figure's title names its list.
+    const rows = figure.getByRole('list', { name: 'Scope sets how long a fixture lives', exact: true }).getByRole('listitem');
+    expect(tidy(await rows.allTextContents())).toEqual([
+      'Test or function, Worker 1, Test 1 only, Worker 1, Test 2 only, Worker 2, Test 3 only, Worker 2, Test 4 only',
+      'Worker Playwright, Worker 1, from Test 1 to Test 2, Worker 2, from Test 3 to Test 4',
+      'Session pytest-xdist, Worker 1, from Test 1 to Test 2, Worker 2, from Test 3 to Test 4',
+    ]);
+    // The heads are drawn for the eye: every bar already says its worker and tests.
+    await expect(figure.locator('.dg-time-heads')).toHaveAttribute('aria-hidden', 'true');
+    await expect(figure.getByText('Time →')).toHaveCount(0);
+    await expect(figure.locator('svg, img, [role="img"], [tabindex], a, button')).toHaveCount(0);
+  });
+
+  test(`the shared database blocks say each box, its parts and its link at ${width}px`, async ({ page }) => {
+    await open(page, independence, width);
+    const figure = page.locator('figure[data-diagram="blocks"]');
+    expect(tidy(await figure.locator('.dg-box-title').allTextContents())).toEqual(['Test A, uses Server database', 'Test B, uses Server database', 'Server database']);
+    expect(tidy(await figure.locator('.dg-part > span').allTextContents())).toEqual(['Browser context', 'Browser context', 'Order for Test A', 'Order for Test B']);
+    expect(tidy(await figure.locator('.dg-part-items > li').allTextContents())).toEqual(['Cookies', 'Storage', 'Cookies', 'Storage']);
+    // Containment is in the markup: each box is a list item that holds the list of its parts.
+    const boxes = await figure.locator('.dg-box').evaluateAll((elements) => elements.map((element) => ({
+      role: element.tagName, parts: [...element.querySelectorAll('.dg-part')].every((part) => part.closest('ul')!.closest('li') === element),
+    })));
+    expect(boxes).toEqual(Array(3).fill({ role: 'LI', parts: true }));
+    await expect(figure.locator('svg, img, [role="img"]')).toHaveCount(0);
   });
 
   test(`the page object blocks say each panel, box and link at ${width}px`, async ({ page }) => {
@@ -104,6 +137,10 @@ test.describe('the drawing checks', () => {
     ['bars under 40px', retrying, 1280, '.dg-read { min-block-size: 1rem !important; align-self: center; }', /the bar of "One-time assertion" is \d+px tall/],
     ['a strong assertion told apart by nothing but its fill', retrying, 1280, '.dg-state-row > .dg-state-name { font-weight: 500 !important; }', /"Retrying assertion" has the wrong weight/],
     ['a result told apart by nothing', retrying, 1280, '.dg-read-outcome > b { font-weight: 400 !important; }', /"fails" is not bold/],
+    ['a group head off its columns', fixtures, 1280, '.dg-time-group { translate: 40px; }', /"Worker 1" is not over its columns/],
+    ['a tick off its column', fixtures, 1280, '.dg-time-head:not(.dg-time-group) { translate: 10px; }', /tick 1 is not over its column/],
+    ['groups with no gap between them', fixtures, 320, '.dg-timeline { --dg-scale: repeat(4, minmax(0, 1fr)) !important; }', /a bar of "\w+" (?:starts|ends) -?\d+px off the scale/],
+    ['a part that does not stand out in its strong box', independence, 1280, '.dg-box[data-strong] .dg-part { background: none !important; }', /"Order for Test A" in "Server database" has the wrong emphasis/],
     ['a box wider than its neighbours', pageObjects, 1280, '.dg-box:first-child { margin-inline-end: 12px !important; }', /row 1 has uneven boxes/],
     ['a part outside its box', pageObjects, 1280, '.dg-part { translate: 0 60px; }', /"Button locator" is not inside "Test 1"/],
     ['a word past its part, with the wide paddings in the tightest wide layout', pageObjects, tightestWide.width, '.dg-box { padding: 12px !important; } .dg-part { padding: 8px 12px !important; }', /"Button locator" runs out of its part in "Test 1"/],
@@ -115,9 +152,26 @@ test.describe('the drawing checks', () => {
     ['a strong part told apart by nothing but its fill', pageObjects, 1280, '.dg-part, .dg-part * { font-weight: 400 !important; }', /"Button locator" in "Test 1" has the wrong emphasis/],
   ] as const) {
     test(`report ${name}`, async ({ page }) => {
-      const type = path === pageObjects ? 'blocks' : 'timeline';
+      const type = path === pageObjects || path === independence ? 'blocks' : 'timeline';
       const { figure } = drawn.find((entry) => entry.path === path && entry.figure.type === type)!;
       await open(page, path, width);
+      expect(await drawingProblems(page, figure)).toEqual([]);
+      await page.addStyleTag({ content: css });
+      expect((await drawingProblems(page, figure)).join('\n')).toMatch(message);
+    });
+  }
+
+  for (const [name, width, text, css, message] of [
+    ['heads that overlap', 320, 200, '.dg-time-grid > .dg-time-group { grid-area: 1 / 1 !important; justify-self: start !important; }', /the group heads share one line only from 8.5rem[\s\S]*"Worker 1" overlaps "Worker 2"/],
+    ['a last head over its own columns below 8.5rem', 320, 200, '.dg-time-group:last-child { justify-self: start !important; }', /"Worker 2" does not end where the scale does/],
+    ['a last head that breaks below 8.5rem', 320, 200, '.dg-time-group:last-child { white-space: normal !important; inline-size: min-content; }', /"Worker 2" breaks over two lines/],
+    ['a last head on a line of its own from 8.5rem', 360, 150, '.dg-time-grid > .dg-time-group:last-child { grid-column: 1 / -1 !important; }', /"Worker 2" is not over its columns[\s\S]*the group heads share one line only from 8.5rem/],
+    ['a name that touches its bars', 320, 200, '.dg-lane-rows > li { row-gap: 0 !important; }', /"Worker" stands 0px over its bars/],
+    ['rows as close as their own lines', 320, 200, '.dg-lane-rows { gap: 4px !important; }', /"Worker" stands 4px over the next row/],
+  ] as const) {
+    test(`report ${name} in the stacked layout`, async ({ page }) => {
+      const { figure } = drawn.find((entry) => entry.path === fixtures)!;
+      await openAt(page, fixtures, { width, text });
       expect(await drawingProblems(page, figure)).toEqual([]);
       await page.addStyleTag({ content: css });
       expect((await drawingProblems(page, figure)).join('\n')).toMatch(message);

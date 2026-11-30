@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { stringify } from 'yaml';
-import { doubles, risk } from '../fixtures/diagrams/matrices';
-import { database, match, pipeline, scope, states } from '../fixtures/timeline-blocks/figures';
+import { match, pipeline, states } from '../fixtures/timeline-blocks/figures';
 import { kindProblems } from '../support/diagram-rules';
 import { scanProse } from '../support/plain-language';
-import { discoverStudyPages } from '../support/study';
+import { discoverStudyPages, studyFigure } from '../support/study';
 
 // The authoring rules and the plain-language scan for each diagram kind that has its own rules. The
 // rules run on every Study page in study.test.ts; here each one is shown to fail on a planted mistake.
@@ -12,19 +11,19 @@ import { discoverStudyPages } from '../support/study';
 type Data = Record<string, unknown>;
 const pages = discoverStudyPages();
 const page = pages.find(({ id }) => id === 'test-design/equivalence-and-boundaries');
-/** A figure on a Study page, by its id. */
-const figureOf = (figureId: string) => pages.flatMap(({ frontmatter }) => (Array.isArray(frontmatter.diagrams) ? frontmatter.diagrams as Data[] : []))
-  .find(({ id }) => id === figureId) ?? {};
-const line = figureOf('boundary-values');
-const waits = figureOf('pause-and-condition');
-const retry = figureOf('retry');
-const levels = figureOf('levels');
-const locators = figureOf('locator-change');
+const line = studyFigure('boundary-values');
+const risk = studyFigure('risk');
+const doubles = studyFigure('double-roles');
+const waits = studyFigure('pause-and-condition');
+const retry = studyFigure('retry');
+const scope = studyFigure('fixture-lifetimes');
+const levels = studyFigure('levels');
+const locators = studyFigure('locator-change');
+const database = studyFigure('shared-database');
 const problems = (figure: Data, body = page?.body ?? '') => kindProblems(figure, body).join('\n');
 
 describe('the number line authoring rules', () => {
   it('accept the figure on the equivalence and boundaries page', () => {
-    expect(line.type, 'the number line on the equivalence and boundaries page').toBe('number-line');
     expect(problems(line)).toBe('');
   });
 
@@ -45,13 +44,9 @@ describe('the number line authoring rules', () => {
 });
 
 describe('the matrix authoring rules', () => {
-  it('accept both fixture figures', () => {
+  it('accept the figures on the Risk-based testing and Test doubles pages', () => {
     expect(problems(risk)).toBe('');
     expect(problems(doubles)).toBe('');
-  });
-
-  it('cover the risk matrix on the Risk-based testing page, which the fixture repeats', () => {
-    expect(risk).toEqual(figureOf('risk'));
   });
 
   it.each([
@@ -69,11 +64,9 @@ describe('the timeline authoring rules', () => {
   const lane = { name: 'Fast run', mark: { label: 'App ready', at: 3 }, entries: [{ name: 'Fixed pause', spans: [{ from: 0, to: 5 }], outcome: 'Wastes time' }] };
   const lanes = (changes: Data) => ({ lanes: [{ ...lane, ...changes }] });
   const row = (changes: Data) => lanes({ entries: [{ ...lane.entries[0], ...changes }] });
-  const readRow = (changes: Data) => ({ lanes: [{ entries: [{ name: 'One-time assertion', spans: [{ from: 1, to: 2 }], words: 'Reads once, during Saving', outcome: 'No match', result: 'fails', ...changes }] }] });
+  const readRow = (changes: Data) => ({ lanes: [{ entries: [{ name: 'One-time assertion', spans: [{ from: 1, to: 2 }], words: 'One read, during Saving', outcome: 'No match', result: 'fails', ...changes }] }] });
 
-  it('accept the figures on the waiting and retry pages and every fixture', () => {
-    expect(waits.type, 'the timeline on the waiting page').toBe('timeline');
-    expect(retry.type, 'the timeline on the retry page').toBe('timeline');
+  it('accept the figures on the waiting, retry and fixtures pages and every fixture', () => {
     for (const figure of [waits, retry, scope, match, states]) expect(problems(figure)).toBe('');
   });
 
@@ -116,8 +109,7 @@ describe('the timeline authoring rules', () => {
 describe('the blocks authoring rules', () => {
   const box = (changes: Data) => ({ tiers: [[{ title: 'Test A', ...changes }]] });
 
-  it('accept the figure on the page object page and both fixtures', () => {
-    expect(locators.type, 'the blocks on the page object page').toBe('blocks');
+  it('accept the figures on the page object and test independence pages and the fixture', () => {
     for (const figure of [locators, database, pipeline]) expect(problems(figure)).toBe('');
   });
 
@@ -145,7 +137,6 @@ describe('the levels authoring rules', () => {
   const level = (changes: Data) => ({ entries: [{ ...first, ...changes }, ...others] });
 
   it('accept the figure on the test levels page', () => {
-    expect(levels.type, 'the levels figure on the test levels page').toBe('levels');
     expect(problems(levels, body)).toBe('');
   });
 
@@ -203,6 +194,6 @@ describe('the plain-language scan', () => {
 
   it('would skip a matrix whose rows were keyed rows, so the key is entries', () => {
     const { entries, ...rest } = risk;
-    expect(scan({ ...rest, rows: [{ head: 'One part; another part.' }, ...entries] })).toEqual([]);
+    expect(scan({ ...rest, rows: [{ head: 'One part; another part.' }, ...entries as Data[]] })).toEqual([]);
   });
 });

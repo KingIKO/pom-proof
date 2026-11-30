@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { blocks, linkDirection, partsAcross } from '../../src/lib/diagram-blocks';
 import { diagramSchema } from '../../src/lib/diagram-schema';
-import { database, pipeline } from '../fixtures/timeline-blocks/figures';
-import { discoverStudyPages } from '../support/study';
+import { pipeline } from '../fixtures/timeline-blocks/figures';
+import { studyFigure } from '../support/study';
 
 // Blocks whose data does not hold together fail the build: the collection schema rejects them.
 
 type Data = Record<string, unknown>;
-const locators = discoverStudyPages().flatMap(({ frontmatter }) => (Array.isArray(frontmatter.diagrams) ? frontmatter.diagrams as Data[] : []))
-  .find(({ id }) => id === 'locator-change') ?? {};
+const locators = studyFigure<Data>('locator-change');
+const database = studyFigure<Data>('shared-database');
 const problems = (figure: Data) => {
   const result = diagramSchema.safeParse(figure);
   return result.success ? '' : result.error.issues.map(({ path, message }) => `${path.join('.')} ${message}`.trim()).join('\n');
@@ -18,8 +18,7 @@ const link = (target: string) => ({ label: 'starts', target });
 const single = (...tiers: Data[][]) => ({ tiers, panels: undefined });
 
 describe('the blocks schema', () => {
-  it('accepts the figure on the page object page and both fixtures', () => {
-    expect(locators.type, 'the blocks on the page object page').toBe('blocks');
+  it('accepts the figures on the page object and test independence pages and the fixture', () => {
     for (const figure of [locators, database, pipeline]) expect(problems(figure)).toBe('');
   });
 

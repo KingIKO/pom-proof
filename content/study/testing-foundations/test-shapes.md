@@ -8,7 +8,7 @@ minutes: 2
 prerequisites: [testing-foundations/test-levels-and-types]
 outcomes:
   - Compare what the pyramid, trophy and honeycomb ask a team to test most.
-  - Use Google's SMURF checklist to explain the cost of a broader test.
+  - Use Google’s SMURF checklist to explain the cost of a broader test.
 useWhen:
   - You want to review the mix of checks in an automated suite.
 avoidWhen:
@@ -53,10 +53,10 @@ sources:
 whatChanged:
   checked: 2026-11-27
   items:
-    - Mike Cohn described the pyramid in his 2009 book. Martin Fowler explained it in 2012. Google's Testing Blog suggested 70/20/10 as a starting mix in 2015.
+    - Mike Cohn described the pyramid in his 2009 book. Martin Fowler explained it in 2012. Google’s Testing Blog suggested 70/20/10 as a starting mix in 2015.
     - Spotify published its honeycomb in January 2018. Kent C. Dodds posted the trophy on 6 February 2018 and explained its scope on 3 June 2021.
     - On 2 June 2021, Fowler argued that some of the disagreement comes from different meanings of unit and integration.
-    - On 15 October 2024, Google's Testing Blog published SMURF to help teams weigh trade-offs their pyramid alone cannot show.
+    - On 15 October 2024, Google’s Testing Blog published SMURF to help teams weigh trade-offs their pyramid alone cannot show.
 expertsDisagree:
   - question: Which tests should get most of the effort?
     note: The authors use different meanings of unit. The cited articles give reasons and examples, but they do not compare the shapes on the same suite.
