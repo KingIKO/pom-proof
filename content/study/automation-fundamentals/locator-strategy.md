@@ -75,7 +75,9 @@ A locator identifies an element, such as a button, that a test can use or check.
 
 Decide which part of the element matters to the test. Playwright's `getByRole` locator can find a button by its role and name. When an action needs one target, Playwright fails if its locator matches more than one element. This rule is called strict mode. The example searches inside the delivery address group so only one Save button matches.
 
-If the label may change without breaking the behaviour, agree on a dedicated attribute with the developers. Cypress can find that same button with `cy.get('[data-cy="save-delivery"]')`, a lookup by its test attribute.
+If the label may change without breaking the behaviour, agree on a test ID with the developers. The agreement is a contract: the app keeps that attribute and value for the test to use. Playwright's `getByTestId` reads `data-testid` by default.
+
+The example uses `data-cy` on the Save button. In Playwright, set `testIdAttribute` to use that attribute instead. Cypress can find the same button with `cy.get('[data-cy="save-delivery"]')`.
 
 ## Why it helps
 
@@ -83,4 +85,4 @@ A locator tied to a role and name can catch a change in how the control is expos
 
 ## When not to use it
 
-Avoid picking an element by its position if the order can change. A long chain through the page structure can also break when developers move a button. This applies to both CSS selectors, which can match attributes or structure, and XPath, a language that can describe paths through the page.
+Avoid picking an element by its position if the order can change. A long chain through the page structure can also break when developers move a button. This applies to both CSS selectors, which can match attributes or structure, and XPath, a language that can describe paths through the page. Playwright recommends role and name for controls. In Playwright, fall back to CSS or XPath when user-facing locators and test IDs do not fit.
