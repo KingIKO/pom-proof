@@ -245,6 +245,23 @@ test('the pager walks the pages in reading order and links the module overview',
   await expect(pager.locator('a[rel="next"]')).toHaveCount(0);
 });
 
+test('at a module edge, Previous and Next both name the other module', async ({ page }) => {
+  const title = (folder: string) => String(modules.find(({ id }) => id === folder)!.data.title);
+  const edges = reading.slice(1).map((next, index) => [reading[index], next]).filter(([last, next]) => last.folder !== next.folder);
+  expect(edges.length).toBeGreaterThan(0);
+  const pager = page.getByRole('navigation', { name: 'Study pages' });
+  for (const [last, next] of edges) {
+    await page.goto(last.path);
+    await expect(pager.locator('.next > span')).toHaveText(`Next, in ${title(next.folder)}`);
+    await page.goto(next.path);
+    await expect(pager.locator('.previous > span')).toHaveText(`Previous, in ${title(last.folder)}`);
+  }
+  const [first, second] = reading;
+  expect(first.folder, 'the first two pages share a module').toBe(second.folder);
+  await page.goto(second.path);
+  await expect(pager.locator('.previous > span')).toHaveText('Previous');
+});
+
 test('Practice this opens the practice list filtered to the page topics', async ({ page }) => {
   const study = pages.find(({ path }) => path === parameterised)!;
   const topics = study.frontmatter.practiceTopics as string[];
