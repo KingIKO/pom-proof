@@ -8,7 +8,7 @@ import { fixtureSite } from '../support/fixture-site';
 import { root } from '../support/problems';
 
 // Timeline and blocks figures that no Study page has yet: a moment at the end of the scale, states over
-// three rows with the strong one first, and the arrow between boxes in one row.
+// three rows with the strong one first, ticks that are words, and the arrow between boxes in one row.
 
 const test = fixtureSite('timeline-blocks');
 test.use(withScrollbars);
@@ -83,6 +83,10 @@ test('the checks report planted faults', async ({ page, open }) => {
   for (const [width, text, css, message] of [
     [1280, 100, '.dg-arrow-across { translate: 0 300px; }', 'pipeline: no arrow runs from "Build" to "Test"'],
     [1280, 100, '.dg-arrow-across { display: none; }', 'pipeline: no arrow runs from "Build" to "Test"'],
+    [320, 200, '.dg-time-grid[data-words] > .dg-time-head { grid-row: 2 !important; }', 'stages: tick 2 shares a line with tick 1'],
+    [320, 200, '.dg-time-grid[data-words] > .dg-time-head { justify-self: center !important; }', 'stages: tick 2 is not over its column'],
+    [320, 200, '.dg-time-grid[data-words] > .dg-time-head { white-space: normal !important; inline-size: 1em; overflow-wrap: anywhere; }', 'stages: tick 2 breaks over two lines'],
+    [320, 150, '.dg-time-grid[data-words] > .dg-time-head:last-child { grid-row: 3; }', 'stages: tick 3 is not on the line of tick 2'],
     [320, 200, '.dg-arrow-across > :first-child { display: inline !important; } .dg-arrow-across > :last-child { display: none !important; }', 'pipeline: the arrow from "Build" points the wrong way'],
   ] as const) {
     await open(width, { text });

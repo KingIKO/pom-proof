@@ -49,6 +49,9 @@ const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
   <StudyShell modules={modules} current={module.id} page={entry.id}>
     <article class="study-article">
       <p class="study-summary prose">{data.summary}</p>
+      {data.examples && (
+        <p class="study-jump study-example-link"><a href="#study-example">{data.examples.length > 1 ? 'See the examples' : 'See the example'}</a></p>
+      )}
 
       <div class="study-intro" data-card>
         {prerequisites.length > 0 && (
@@ -79,7 +82,7 @@ const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
 
       {data.examples && (
         <section class="study-section">
-          <h2 id="study-example">{data.examples.length > 1 ? 'Examples' : 'Example'}</h2>
+          <h2 id="study-example" tabindex="-1">{data.examples.length > 1 ? 'Examples' : 'Example'}</h2>
           <div class="study-examples"><CodeExamples examples={data.examples} /></div>
         </section>
       )}
@@ -174,9 +177,10 @@ const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
 
 <script>
   import { setupCodeExamples } from '../../../components/questions/code-examples';
-  import { setupReadMarks, setupReadToggle } from '../../../components/study/study-client';
+  import { setupReadMarks, setupReadToggle, setupTables } from '../../../components/study/study-client';
 
   setupCodeExamples();
   setupReadMarks();
   setupReadToggle();
+  setupTables();
 </script>

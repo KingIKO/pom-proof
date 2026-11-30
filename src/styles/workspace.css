@@ -43,6 +43,9 @@
   .workspace-grid:has(.structured-code) {
     grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
   }
+  .workspace-grid:has(.locator-workspace) {
+    grid-template-columns: minmax(min(20rem, 40%), 3fr) minmax(0, 7fr);
+  }
 }
 
 .statement, .workspace { min-inline-size: 0; }

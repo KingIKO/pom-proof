@@ -40,6 +40,9 @@ export function discoverStudyModules(): DiscoveredStudyModule[] {
   }));
 }
 
+/** A page's Markdown without its code blocks, which can hold lists and tables that are only text. */
+export const outsideCode = (body: string) => body.replace(/^```[\s\S]*?^```/gm, '');
+
 /**
  * Reads every Study page with the frontmatter parser the Astro loader uses, unvalidated, so the
  * Study test checks the plan's rules independently of the collection schema.

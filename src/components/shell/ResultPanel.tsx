@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import type { GradeResult } from '../../lib/contracts';
 import '../../styles/results.css';
 
@@ -20,8 +21,8 @@ function checks<T>(items: T[], passed: (item: T) => boolean) {
   return `${items.filter(passed).length} of ${items.length} checks passed`;
 }
 
-export default function ResultPanel(props: { result: GradeResult | null; busy?: boolean; misses?: string[] }) {
-  const { result, busy, misses } = props;
+export default function ResultPanel(props: { result: GradeResult | null; busy?: boolean; misses?: string[]; children?: ComponentChildren }) {
+  const { result, busy, misses, children } = props;
   if (result === null) return null;
 
   const status = result.status === 'graded' ? (result.score === 1 ? 'pass' : 'fail') : 'warn';
@@ -39,6 +40,7 @@ export default function ResultPanel(props: { result: GradeResult | null; busy?: 
         </p>
         {!!misses?.length && <ul>{misses.map((miss, index) => <li key={index}>{miss}</li>)}</ul>}
       </div>
+      {children}
     </section>
   );
 }

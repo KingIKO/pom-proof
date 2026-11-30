@@ -104,9 +104,9 @@
   .dg-moment { white-space: normal; }
 }
 /* Below this the columns no longer hold a word, so each head keeps to one line, as far as the end of the scale,
-   and the last one has that line to itself, at the end of the scale. Above it every head keeps its own columns,
-   and they share one line. */
+   and the last one has that line to itself, at the end of the scale. Ticks that are words do the same, a line
+   each. Above it every head keeps its own columns, and they share one line. */
 @container (width < 8.5rem) {
-  .dg-time-grid > .dg-time-group { grid-column-end: -1; white-space: nowrap; }
-  .dg-time-grid > .dg-time-group:last-child { grid-column: 1 / -1; justify-self: end; }
+  :is(.dg-time-grid > .dg-time-group, .dg-time-grid[data-words] > .dg-time-head) { grid-column-end: -1; text-align: start; white-space: nowrap; }
+  :is(.dg-time-grid > .dg-time-group, .dg-time-grid[data-words] > .dg-time-head):last-child { grid-column: 1 / -1; justify-self: end; }
 }

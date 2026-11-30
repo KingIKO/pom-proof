@@ -17,6 +17,8 @@ interface Props {
 // eye only. The moment's label stays text, because the bars refer to it.
 const { diagram, idPrefix, titleId } = Astro.props;
 const { ticks, groups } = diagram;
+// A tick of one or two letters fits its column at any size. A word needs a line of its own where the columns are narrow.
+const wordTicks = ticks?.labels.some((text) => text.length > 2);
 const place = (columns: string) => `--dg-columns: ${columns}`;
 const between = (from: number, to: number) => place(gridColumn(diagram, { from, to }));
 const lanes = diagram.lanes.map((lane, index) => ({
@@ -35,7 +37,7 @@ const lanes = diagram.lanes.map((lane, index) => ({
         </div>
       )}
       {ticks && (
-        <div class="dg-time-grid">
+        <div class="dg-time-grid" data-words={wordTicks ? '' : undefined}>
           <span class="section-label" set:html={label(ticks.name)} />
           {ticks.labels.map((text, index) => <span class="dg-time-head" style={between(index, index + 1)} set:html={label(text)} />)}
         </div>
