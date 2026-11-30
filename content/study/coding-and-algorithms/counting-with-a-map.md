@@ -117,6 +117,7 @@ sources:
   - { label: "ECMAScript: Keyed collections", url: "https://tc39.es/ecma262/multipage/keyed-collections.html", type: primary }
   - { label: "Python: Counter and other collections", url: "https://docs.python.org/3/library/collections.html", type: primary }
   - { label: "Python: Dictionary implementation", url: "https://docs.python.org/3/faq/design.html", type: primary }
+  - { label: "Python: Glossary", url: "https://docs.python.org/3/glossary.html", type: primary }
   - { label: "NIST: Hash table", url: "https://xlinux.nist.gov/dads/HTML/hashtab.html", type: primary }
   - { label: "MDN: Iterating a string", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/Symbol.iterator", type: primary }
   - { label: "Java: String", url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html", type: primary }
@@ -156,6 +157,6 @@ When no character qualifies, the nested scan reads the whole text once for each 
 
 Do not depend on the order of a map that offers none, such as Java's `HashMap`. It is a hash table. A rule turns each key into a number called a hash value, which picks where to store it. A collision happens when two keys land in the same place.
 
-Java documents constant-time reads and writes when keys spread well. Many keys with the same hash value can slow lookups. CPython, one version of Python, describes constant-time map lookup for keys with different hash values.
+Java documents constant-time reads and writes when keys spread well. Many keys with the same hash value can slow lookups. CPython, the standard Python from python.org, describes constant-time map lookup for keys with different hash values.
 
 JavaScript only requires sublinear average access, meaning the average access time grows more slowly than the number of keys.

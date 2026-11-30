@@ -1151,6 +1151,7 @@
         {"url": "https://tc39.es/ecma262/multipage/keyed-collections.html", "type": "primary", "note": "JavaScript Map requires sublinear access on average"},
         {"url": "https://docs.python.org/3/library/collections.html", "type": "primary", "note": "Counter"},
         {"url": "https://docs.python.org/3/faq/design.html", "type": "primary", "note": "CPython dictionary lookup and its hash assumption"},
+        {"url": "https://docs.python.org/3/glossary.html", "type": "primary", "note": "CPython is the standard implementation"},
         {"url": "https://xlinux.nist.gov/dads/HTML/hashtab.html", "type": "primary", "note": "Hash table and collision"},
         {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/Symbol.iterator", "type": "primary", "note": "String iteration yields Unicode code points"},
         {"url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html", "type": "primary", "note": "String codePoints produces a stream of code point values"}

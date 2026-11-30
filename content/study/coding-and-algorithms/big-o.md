@@ -15,12 +15,13 @@ useWhen:
 avoidWhen:
   - You need an exact operation count or a measured running time.
 questionTopics: [java]
+practiceTopics: [test-data]
 sources:
   - { label: "NIST: Big O notation", url: "https://xlinux.nist.gov/dads/HTML/bigOnotation.html", type: primary }
 ---
 ## What it is
 
-Take a text of 10 characters. Reading it twice takes 20 visits. Checking each character against all 10 takes 100 comparisons. In the table, `n` is the number of characters.
+Take a text of 10 characters. Reading it twice takes up to 20 visits. Checking each character against all 10 takes 100 comparisons. In the table, `n` is the number of characters.
 
 <div class="dg-scroll" role="group" aria-label="Work at each input size" tabindex="0">
 
@@ -32,7 +33,7 @@ Take a text of 10 characters. Reading it twice takes 20 visits. Checking each ch
 
 </div>
 
-When the text doubles, two passes do twice the work. The nested scan's worst case does four times as much. Big O drops the `2` in `2n`, because reading twice makes each row larger by the same factor. These numbers show growth, not running time.
+When the text doubles, two passes do twice the work. The nested scan's worst case does four times as much. Big O drops the `2` in `2n`, It doubles every row, so it does not change how the work grows. These numbers show growth, not running time.
 
 ## How it works
 

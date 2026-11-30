@@ -23,7 +23,7 @@ diagrams:
     description: After the synchronous call, the other work starts at the result. During the awaited call, it starts before the result.
     steps: 4
     lanes:
-      - name: Sync call
+      - name: Synchronous call
         mark: { label: Result, at: 3 }
         entries:
           - { name: Call, spans: [{ from: 0, to: 3 }] }
@@ -48,8 +48,8 @@ examples:
             `);
             const save = page.getByRole('button', { name: 'Save' });
 
-            // Bug: save.click();
-            // The next line can run before the click ends.
+            // Wrong: save.click();
+            // Without await, the check below can run first.
             await save.click();
             await expect(page.locator('output')).toHaveText('Saved');
           });
