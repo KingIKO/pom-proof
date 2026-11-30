@@ -623,7 +623,8 @@
         {"url": "https://playwright.dev/docs/trace-viewer", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-reporters", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-retries", "type": "primary"},
-        {"url": "https://playwright.dev/docs/api/class-test", "type": "primary", "note": "test.step"}
+        {"url": "https://playwright.dev/docs/api/class-test", "type": "primary", "note": "test.step"},
+        {"url": "https://playwright.dev/docs/release-notes", "type": "primary", "note": "Version 1.59 added retain-on-failure-and-retries."}
       ]
     },
     {
