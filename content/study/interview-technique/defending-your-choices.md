@@ -11,10 +11,10 @@ outcomes:
   - Answer a follow-up question by naming the trade-off.
   - Say when you would choose the other way.
 useWhen:
-  - An interviewer asks about a decision in your test project or interview assignment.
+  - An interviewer asks about a decision in a test project you’ve worked on.
 avoidWhen:
   - Your answer would claim one design fits every project.
-questionTopics: [behavioral, automation-strategy]
+questionTopics: [automation-strategy, behavioral]
 sources:
   - { label: "Playwright: Page object models", url: "https://playwright.dev/docs/pom", type: primary }
   - { label: "US Office of Personnel Management: Structured interview follow-ups", url: "https://www.opm.gov/policy-data-oversight/assessment-and-selection/other-assessment-methods/structured-interviews/", type: primary }
@@ -22,22 +22,26 @@ sources:
 ---
 ## What it is
 
-Defending a choice means explaining why it suited the job, what it cost and when another approach would fit better. That comparison is the trade-off. A probe is a follow-up question. Some structured interviews use the same prepared probes for every candidate.
+Defending a choice means explaining why it suited the job and when another approach would fit better. The trade-off is what you gained and what you gave up. A probe is a follow-up question. Some structured interviews use the same prepared probes for every candidate.
 
 ## How it works
 
-Pick a decision in a test project you can explain. Describe what mattered at the time. Name one drawback and compare it with a real alternative. Say what would make you switch.
+Describe what mattered when you made the choice. Name one drawback and compare your choice with a real alternative. Say what would make you switch. Before the interview, practise with each main choice, such as which tool you used, what data you tested with and how your tests find buttons.
 
-For example, suppose you wrote two checkout tests for an interview assignment. The interviewer asks, “Why didn’t you use a page object?” For these tests, that would be a class for checkout actions and locators, the rules the tests use to find buttons and other controls.
+For example, suppose you wrote two checkout tests in a sample project. The interviewer asks, “Why didn’t you use a page object?” For these tests, that would be a class for the checkout actions and locators. A locator is the rule a test uses to find a button or other control.
 
-One answer you could give:
+Example answer:
 
-> I kept the actions in each test because the two paths shared little code. That let me read each path without opening another file. Both tests had their own locator for the payment button’s label. If the label changed, I’d have two places to fix. If more tests needed the same checkout steps, I’d put those actions and locators in a checkout page object.
+> I kept the actions in each test because the two paths shared little code. A reader can follow each test without opening another file. The cost is that both tests have their own locator for the payment button. If it stopped matching, I’d have two places to fix.
+
+A probe might be, “What if ten tests needed those steps?” You could answer:
+
+> Then I’d add the page object. A reader has one more file to open, but one locator fix reaches all ten tests that use it.
 
 ## Why it helps
 
-A practitioner scoring guide for coding interviews looks for clear reasons and comparisons between approaches. In this example, the interviewer can tell what would make the extra class worth adding.
+One engineer’s guide to coding interviews at large tech companies looks for clear reasons and comparisons between approaches. In this example, the interviewer can tell what would make the extra class worth adding.
 
 ## When not to use it
 
-Avoid calling either design right for every test suite. If the interviewer changes an important detail, explain how that changes your answer. For example, if ten tests already share the payment steps, the reason for keeping separate copies is weaker.
+Avoid calling either design right for every test suite. If the interviewer changes an important detail, explain how that changes your answer.
