@@ -120,6 +120,8 @@
 /* The article sets the one reading width at body text size, so the larger summary, the code and
    the boxes all end at the same right edge as the prose. */
 .study-article { min-inline-size: 0; max-inline-size: var(--prose); }
+/* The summary's link, 8px below its text. */
+.study-example-link { margin: calc(-1 * var(--space-16)) 0 var(--space-16); font-size: var(--type-14); }
 .study-intro {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
@@ -228,6 +230,7 @@
 @media (width < 60rem), (pointer: coarse) {
   .study-nav { --row: 2.75rem; }
   .study-jump a { display: inline-block; padding-block: var(--space-12); }
+  .study-example-link { margin-block: calc(-1 * var(--space-24)) var(--space-8); }
 }
 
 @media (width < 36rem) {

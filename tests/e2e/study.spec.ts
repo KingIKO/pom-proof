@@ -139,6 +139,47 @@ test('a reading page opens with outcomes and the recap, and ends with sources, p
   await expect(readFirst.getByRole('link').first()).toHaveAttribute('href', /\/study\/test-design\/equivalence-and-boundaries\/$/);
 });
 
+const withExamples = pages.filter(({ frontmatter }) => Array.isArray(frontmatter.examples));
+const exampleLink = (page: Page) => page.getByRole('link', { name: /^See the examples?$/ });
+
+test('a page has a link to its example under the summary only when it has one', async ({ page }) => {
+  expect(withExamples.length, 'pages with an example').toBeGreaterThan(0);
+  expect(withExamples.length, 'pages without one').toBeLessThan(pages.length);
+  for (const study of pages) {
+    const count = (study.frontmatter.examples as unknown[] | undefined)?.length ?? 0;
+    const html = await (await page.request.get(study.path)).text();
+    const links = [...html.matchAll(/<p class="study-summary prose"[^>]*>[^<]*<\/p>\s*<p [^>]*><a href="#study-example"[^>]*>([^<]*)<\/a>/g)].map(([, text]) => text);
+    expect(links, study.path).toEqual(count ? [count > 1 ? 'See the examples' : 'See the example'] : []);
+    expect(html.match(/href="#study-example"/g) ?? [], study.path).toHaveLength(links.length);
+    expect(html.match(/id="study-example"/g) ?? [], study.path).toHaveLength(links.length);
+  }
+});
+
+for (const { width, height } of [{ width: 1280, height: 720 }, { width: 360, height: 760 }]) {
+  test(`at ${width}px the link to the example is on screen at load and moves focus to its heading`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(withExamples[0].path);
+    const link = exampleLink(page);
+    const heading = page.getByRole('heading', { level: 2, name: /^Examples?$/ });
+    await expect(link).toBeInViewport({ ratio: 1 });
+    await expect(heading).not.toBeInViewport();
+    if (width < 960) expect((await link.boundingBox())!.height, 'a 44px tall target').toBeGreaterThanOrEqual(44);
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(heading).toBeFocused();
+    // Scrolling stops at whole pixels, so a fraction of one can stay outside.
+    await expect(heading).toBeInViewport({ ratio: 0.95 });
+    const covered = await heading.evaluate((element) => {
+      const header = document.querySelector('.site-header')!;
+      return getComputedStyle(header).position === 'sticky' && element.getBoundingClientRect().top < header.getBoundingClientRect().bottom;
+    });
+    expect(covered, 'the header covers the heading').toBe(false);
+    // The next Tab goes on from the heading, into the example.
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.study-examples')))).toBe(true);
+  });
+}
+
 test('the summary, code and boxes share one right edge, and a long code line scrolls inside its box', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(pageObjects);
