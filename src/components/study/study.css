@@ -238,6 +238,9 @@
   .study-page-card { gap: var(--space-12); }
   .study-summary { font-size: var(--type-16); }
   .study-start { justify-items: start; }
+  .study-pager { grid-template-columns: minmax(0, 1fr); }
+  .study-pager :is(.previous, .next) { grid-column: 1; text-align: start; }
+  .study-overview { justify-self: start; }
 }
 
 /* With enlarged text on a phone, the number sits above a page's text and Read below it, so the text

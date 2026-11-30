@@ -87,9 +87,9 @@ test('in forced colors only the current module and page have a bar in the module
 });
 
 /** Words of two letters or more that run over two lines, outside figures and code boxes, which have their own rules. */
-const brokenWords = () => {
+const brokenWords = (part: string) => {
   const found: string[] = [];
-  const walker = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(document.querySelector(part)!, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (node.parentElement!.closest('figure, pre')) continue;
     for (const { 0: word, index } of node.textContent!.matchAll(/\p{L}{2,}/gu)) {
@@ -112,7 +112,7 @@ for (const path of ['study/', ...new Set(pages.map(({ folder }) => `study/${fold
     for (const width of [1280, 320]) {
       await openAt(page, path, { width, text: 100, height: 480 });
       if (await page.locator('details[data-study-nav]').count()) await openModules(page);
-      expect(await page.evaluate(brokenWords), `${width}px`).toEqual([]);
+      expect(await page.evaluate(brokenWords, 'main'), `${width}px`).toEqual([]);
     }
   });
 }
@@ -132,6 +132,19 @@ test('a page card keeps the number beside its text at normal size and gives the 
   expect(large.beside).toBe(false);
   expect(large.share).toBeGreaterThan(0.99);
 });
+
+for (const study of pages) {
+  test(`/${study.path} keeps the words of its pager whole at 320px with 200% text`, async ({ page }) => {
+    await openAt(page, study.path, { width: 320, text: 200 });
+    const found = await page.locator('.study-pager').evaluate((pager) => {
+      const boxes = [...pager.querySelectorAll('p')].map((part) => part.getBoundingClientRect());
+      return { room: pager.clientWidth, widths: boxes.map(({ width }) => Math.round(width)), overlap: boxes.length > 1 && boxes[0].bottom > boxes[1].top };
+    });
+    expect(found.widths.every((width) => width === found.room), 'each link has the whole row').toBe(true);
+    expect(found.overlap).toBe(false);
+    expect(await page.evaluate(brokenWords, '.study-pager')).toEqual([]);
+  });
+}
 
 const codeBlocks = () => ({
   text: [...document.querySelectorAll<HTMLElement>('.study-body pre')].map((block) => ({ scrolls: block.scrollWidth > block.clientWidth, stop: block.tabIndex >= 0 })),
