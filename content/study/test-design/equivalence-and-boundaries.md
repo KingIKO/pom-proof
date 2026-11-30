@@ -43,7 +43,7 @@ Read the rule and write the expected result for each group. Pick at least one va
 
 Suppose a temperature setting takes whole degrees and accepts 10 through 20, including both ends.
 
-Start with the happy path, the normal flow with valid input: enter 15 and check that the app accepts it. Then run negative tests, which check how the app handles invalid input. Try 5 and 25 in separate tests. If a form has several fields, keep the other fields valid so one rejection cannot hide a fault in another check.
+Start with the happy path, the normal flow with valid input: enter 15 and check that the app accepts it. Then run negative tests. These use the app in an unintended way, such as entering invalid input. Try 5 and 25 in separate tests. If a form has several fields, keep the other fields valid so one rejection cannot hide a fault in another check.
 
 | Partition | One value | Expected result |
 | --- | --- | --- |

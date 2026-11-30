@@ -79,17 +79,22 @@ Test data includes the values you pass into code and the records an app needs be
 
 In Nat Pryce's test data builder pattern, a helper makes a new object from sensible defaults. The test overrides the fields that matter to its case. An object mother gives standard examples names, such as `anArchivedReport()`. Its methods make fresh objects from familiar recipes.
 
-Pick how to set up data based on what the test must prove. An API lets code send requests directly to the app. To test report creation through the browser, create the report there and use the API for other records the flow needs. To set up a report before a different check, use the API to skip the form and still run the API's creation rules.
+An API lets code send requests directly to the app. Choose by what the test must prove:
 
-For a full page of old reports, direct database seeding can set up many records quickly. Writing straight to the database bypasses the app's creation rules, so check that the data could occur in real use. If you only need to check how the screen handles a particular reply, supply that reply from the test.
+- Browser form: use it to test report creation. Other form steps can fail, so create supporting records through the API.
+- App API: if it can create the report, use it before testing another screen. It applies its creation rules without the form.
+- Direct database seeding: insert a page of old reports directly. This skips the app's creation rules, so check that the records could occur in real use.
+- Supplied reply: check how the screen handles a reply chosen by the test. This tells you nothing about what the server would send.
 
-In the example, `POST /api/reports` creates the report and returns its ID. The test uses that ID to open the report and delete only that record afterwards.
+Cypress warns that setting up and clearing server data for every test can slow the suite.
+
+The example assumes a test app where `POST /api/reports` creates a report and returns its ID. The test uses that ID to open the report and delete only that record afterwards.
 
 ## Why it helps
 
 A builder keeps the detail under test visible. In the example, `status: 'archived'` explains why the test expects to see `Archived`. A named recipe can be clearer when a whole scenario has a name the team already knows.
 
-Selenium recommends using existing APIs to prepare data. Skipping unrelated form steps removes places where a browser test can fail before it reaches the behaviour it checks. Playwright recommends that each test have its own data and that you control the database state in the test environment.
+Selenium recommends using existing APIs to prepare data. Skipping unrelated form steps saves time and removes places where a browser test can fail before it reaches the behaviour it checks. Playwright recommends that each test have its own data and that you control the database state in the test environment.
 
 ## When not to use it
 

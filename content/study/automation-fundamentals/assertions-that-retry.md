@@ -24,15 +24,20 @@ examples:
           import { expect, test } from '@playwright/test';
 
           test('saving confirms the order', async ({ page }) => {
+            // Reply as the order server would after a successful save.
+            await page.route('https://shop.example/orders', route => route.fulfill({
+              status: 201,
+              headers: { 'access-control-allow-origin': '*' },
+            }));
             await page.setContent(`
               <button>Save order</button>
               <p role="status">Draft</p>
               <script>
-                document.querySelector('button').onclick = () => {
-                  document.querySelector('[role="status"]').textContent = 'Saving';
-                  setTimeout(() => {
-                    document.querySelector('[role="status"]').textContent = 'Order saved';
-                  }, 150);
+                const status = document.querySelector('[role="status"]');
+                document.querySelector('button').onclick = async () => {
+                  status.textContent = 'Saving';
+                  const reply = await fetch('https://shop.example/orders', { method: 'POST' });
+                  status.textContent = reply.ok ? 'Order saved' : 'Not saved';
                 };
               </script>
             `);
@@ -65,7 +70,9 @@ An assertion compares an actual result with an expected one. A retrying assertio
 
 Choose the result a user can observe, such as the text that confirms an order was saved. In Playwright, pass a locator, which tells the tool how to find an element, to `expect`. The `toHaveText` check reads the element again if the text does not match. Playwright calls this a web-first assertion.
 
-If you read the text first and pass that string to a one-time assertion, it can only compare the value you already read. Adding `await` to the read does not turn it into a retrying check. The example passes the locator itself, so the assertion can see the status text change from Saving to Order saved.
+If you read the text first and pass that string to a one-time assertion, it can only compare the value you already read. Adding `await` to the read does not turn it into a retrying check.
+
+In the example, `page.route` intercepts the request and supplies the server's reply. The page says Saving until the reply arrives, then shows Order saved on success. The figure shows what happens when both checks start while the page still says Saving.
 
 ```diagram
 retry

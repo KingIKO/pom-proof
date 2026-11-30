@@ -42,20 +42,25 @@ A flaky test passes in some runs and fails in others without a code change. Its 
 
 ## How it works
 
-Save the first failure's output and compare it with a passing run. Group what could have changed between runs:
+Compare the first failure with a passing run. Group what could have changed between runs:
 
 - Shared state: if two tests write to the same account, run them on separate accounts and compare.
 - Timing: a page can redraw after data arrives. A test that reads the old status before the redraw can fail. Wait for the status you expect.
 - Dependencies and resources: a remote service can fail, or one test can leave a connection open that affects another.
-- Time: a test near midnight may read a different date on its next run. Playwright's `page.clock.setFixedTime` method lets you set the date the browser reads.
+- Time: a test near midnight may read a different date on its next run. If the test needs a known date, use Playwright's `page.clock.setFixedTime` method to fix the date the browser reads.
 
 Tests that call an API directly can also flake. They skip the browser, but they can still share data, rely on a remote service or check a result before the server finishes updating it.
 
-Run the same test repeatedly with retries off. In Playwright Test, `--repeat-each` sets the number of runs. Divide the failed runs by all runs to get the observed failure rate. Change one suspected cause and repeat under the same conditions to compare.
+To reproduce a rare failure and check a fix:
+
+1. Pick the test that failed and save its first error.
+2. Run it repeatedly with retries off. For example, use `--repeat-each=200 --workers=1 --retries=0` in Playwright Test. The 200 runs go one at a time, so copies cannot overlap and clash over shared data.
+3. Divide failures by runs. If 4 of 200 runs fail, the observed failure rate is 2%.
+4. Change one suspected cause. Repeat under the same conditions and compare the rates.
 
 ## Why it helps
 
-When failures often vanish on a rerun, people learn to ignore them. They can miss a real problem with the next code change. Counting only the final result hides failures that pass on retry. Playwright Test labels those tests flaky.
+When failures often vanish on a rerun, people learn to ignore them. They can miss a real problem with the next code change. Keeping the first failure gives you something to investigate even when the next attempt passes. Playwright Test labels a test flaky if it fails first and passes on a retry.
 
 ## When not to use it
 

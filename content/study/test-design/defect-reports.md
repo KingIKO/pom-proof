@@ -28,7 +28,10 @@ Record the report ID, its status, who saw the failure and when it happened. Incl
 
 Severity describes the impact, such as an instructor losing sight of a booked class. Priority describes how soon it needs a fix.
 
-A crash that loses work in a rarely used export tool can be high severity but low priority. A typo in a launch page headline can be low severity but high priority if customers will see it tomorrow.
+The two can point in opposite directions:
+
+- High severity, low priority: the annual bookings export fails for every account. Finance can still use the app and needs the export only at year-end, months away.
+- Low severity, high priority: the sign-in page shows the old logo on launch day, but customers can still sign in.
 
 For example, a report could read like this:
 

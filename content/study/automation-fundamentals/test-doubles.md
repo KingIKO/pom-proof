@@ -106,6 +106,6 @@ A supplied reply is usually faster than calling the real service, but it proves 
 
 ## When not to use it
 
-Keep a test with the real service if you need to know whether your app and the service can talk to each other. An end-to-end test runs a business process from start to finish in a setup like production. For that test, keep every part of the path under test real.
+Keep a test with the real service if you need to know whether your app and the service can talk to each other. An end-to-end test runs a business process from start to finish in a setup like production. Cypress reserves “true end-to-end” for tests with no stubbed replies, which rules out the shipping example. It suggests keeping these tests for critical paths such as login and billing.
 
 A stub can keep returning an old response after the provider has changed its format. Too many mocks also make tests harder to read and maintain. A test can break when the calls change even though the customer still gets the right result.

@@ -179,7 +179,7 @@ Fowler records a second dispute: whether an action that opens another screen sho
 
 A selector change costs one edit instead of one edit per test. Tests read as a list of user steps, so a reviewer can check the intent without reading locators. New tests reuse the same methods and stay short. Playwright documents page objects as one way to structure a large suite.
 
-If sign-in tests fail, read the error and check what the page does. If the label changed as intended and sign-in still works, fix the shared locator once. If sign-in itself breaks, report the product defect. If the whole suite fails, compare errors for a shared cause, such as a failing call to `signIn`, before editing individual tests.
+Suppose a whole suite fails after a change. Read the errors first and look for a step they share, such as the call to `signIn`. Check what happens on the page. If sign-in still works and the button label changed as intended, fix the shared locator once. If users cannot sign in, report the product defect.
 
 ## When not to use it
 
