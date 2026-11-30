@@ -4,7 +4,7 @@ module: framework-design
 order: 1
 level: core
 summary: A page object wraps a screen, or a part of one, in a class. Tests call its methods instead of using selectors.
-minutes: 3
+minutes: 4
 prerequisites: [automation-fundamentals/locator-strategy]
 outcomes:
   - Move the selectors and actions for one screen out of a test and into a page object.
@@ -178,6 +178,8 @@ Fowler records a second dispute: whether an action that opens another screen sho
 ## Why it helps
 
 A selector change costs one edit instead of one edit per test. Tests read as a list of user steps, so a reviewer can check the intent without reading locators. New tests reuse the same methods and stay short. Playwright documents page objects as one way to structure a large suite.
+
+When a sign-in test fails after a change, read the error and check what happens on the page. If a whole suite fails, first look for a step the errors share, such as the call to `signIn`. If sign-in still works and the button label changed as intended, fix the shared locator once. If users cannot sign in, report the product defect.
 
 ## When not to use it
 

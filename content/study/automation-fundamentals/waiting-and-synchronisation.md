@@ -13,7 +13,7 @@ useWhen:
   - The next step needs something that may still be loading.
 avoidWhen:
   - Your tool already checks that the action is safe to take.
-  - A longer delay would only hide the reason the page never becomes ready.
+  - A longer timeout would only hide the reason the page never becomes ready.
 practiceTopics: [selenium]
 questionTopics: [locators-waits]
 diagrams:
@@ -38,6 +38,7 @@ sources:
   - { label: "Playwright: Actionability and assertions", url: "https://playwright.dev/docs/actionability", type: primary }
   - { label: "Selenium: Waiting strategies", url: "https://www.selenium.dev/documentation/webdriver/waits/", type: primary }
   - { label: "Cypress: Best practices", url: "https://docs.cypress.io/app/core-concepts/best-practices", type: primary }
+  - { label: "Playwright: Debugging tests", url: "https://playwright.dev/docs/debug", type: primary }
 ---
 ## What it is
 
@@ -61,4 +62,6 @@ pause-and-condition
 
 ## When not to use it
 
-Skip a separate wait if the action already checks the same condition. Avoid pauses of a fixed length, because one length can be too short on a slow run and waste time on a fast run. Cypress gives the same advice about arbitrary calls to its `cy.wait()` command with a number.
+Skip a separate wait if the action already checks the same condition. Never use a fixed pause, such as Java's `Thread.sleep`, even when debugging. One length can be too short on a slow run and waste time on a fast run. Wait for a condition, such as the success message. Cypress also advises against passing a number to `cy.wait()`.
+
+To inspect a stuck test, run it with the browser window open and call `page.pause()` before the failing step. The test stops in the Inspector, Playwright's interactive debugger, until you resume it. The trace viewer shows a recorded run step by step. Open the recording there and look at the failing step.

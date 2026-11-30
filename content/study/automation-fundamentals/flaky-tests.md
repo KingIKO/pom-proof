@@ -4,7 +4,7 @@ module: automation-fundamentals
 order: 7
 level: core
 summary: A flaky test sometimes passes and sometimes fails on unchanged code. The first failure can help you find what changed between runs.
-minutes: 2
+minutes: 3
 prerequisites: [automation-fundamentals/test-independence, automation-fundamentals/waiting-and-synchronisation]
 outcomes:
   - Use first-attempt evidence to investigate an intermittent failure.
@@ -19,6 +19,7 @@ questionTopics: [flaky-tests]
 sources:
   - { label: "pytest: Flaky tests", url: "https://docs.pytest.org/en/stable/explanation/flaky.html", type: primary }
   - { label: "Playwright: Retries", url: "https://playwright.dev/docs/test-retries", type: primary }
+  - { label: "Playwright: Test command options", url: "https://playwright.dev/docs/test-cli", type: primary }
   - { label: "Playwright: Clock", url: "https://playwright.dev/docs/clock", type: primary }
   - { label: "Martin Fowler: Non-deterministic tests", url: "https://martinfowler.com/articles/nonDeterminism.html", type: practitioner }
 expertsDisagree:
@@ -41,13 +42,35 @@ A flaky test passes in some runs and fails in others without a code change. Its 
 
 ## How it works
 
-Save the first failure's output and compare it with a passing run. If two tests write to the same account, run them on separate accounts and compare. If the test checks a status before the app updates it, wait for the status you expect. Compare runs before and after changing one cause.
+Compare the first failure with a passing run. Group what could have changed between runs:
 
-Other causes include an unreliable remote service and resources left open between tests. A clock can cause trouble too. For example, a test near midnight may read a different date on its next run. Set the time the app reads if the case needs a known date. Playwright's `page.clock.setFixedTime` method gives browser date reads a fixed value.
+- Shared state: if two tests write to the same account, run them on separate accounts and compare.
+- Timing: a page can redraw after data arrives. A test that reads the old status before the redraw can fail. Wait for the status you expect.
+- Dependencies and resources: a remote service can fail, or one test can leave a connection open that affects another.
+- Clock: a test near midnight may read a different date on its next run. If the test needs a known date, use Playwright's `page.clock.setFixedTime` method to fix the date the browser reads.
+
+Tests that call an API directly can also flake. They skip the browser, but they can still share data, rely on a remote service or check a result before the server finishes updating it.
+
+To reproduce a rare failure and check a fix:
+
+1. Pick the test that failed and save its first error.
+2. Run it repeatedly with retries off. For example, if `tests/sign-in.spec.ts` contains only that test, run this in Bash:
+
+   ```sh
+   npx playwright test \
+     tests/sign-in.spec.ts \
+     --repeat-each=200 \
+     --workers=1 \
+     --retries=0
+   ```
+
+   The 200 runs go one at a time, so copies cannot overlap. Data left by one run can still fail the next.
+3. Divide failures by runs. If 4 of 200 runs fail, the observed failure rate is 2%. If none fail, the cause may be a clash with another test, so run it with the test you suspect.
+4. Change one suspected cause. Repeat under the same conditions and compare the rates.
 
 ## Why it helps
 
-When failures often vanish on a rerun, people learn to ignore them. They can miss a real problem with the next code change. Keeping the first failure gives you something to investigate even when the next attempt passes.
+When failures often vanish on a rerun, people learn to ignore them. They can miss a real problem with the next code change. Keeping the first failure gives you something to investigate even when the next attempt passes. Playwright Test labels a test flaky if it fails first and passes on a retry.
 
 ## When not to use it
 
