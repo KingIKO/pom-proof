@@ -42,16 +42,47 @@
 .study-nav-disclosure > summary .muted { font-weight: var(--weight-regular); }
 /* A word wider than its row, such as "synchronisation" on a phone with 200% text, breaks instead of
    pushing the page sideways: the columns may be narrower than a word, and the word wraps inside. */
-.study-nav { display: grid; gap: var(--space-16); overflow-wrap: anywhere; }
+.study-nav { --row: 1.75rem; display: grid; gap: 2px; overflow-wrap: anywhere; }
 .study-nav, .study-nav-links, .study-nav-pages { grid-template-columns: minmax(0, 1fr); }
-.study-nav-group > .section-label { display: block; margin: 0 0 var(--space-4) var(--space-12); }
+/* A stage row: its name and progress, then the chevron beside the first line. */
+.study-nav-group > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 0 var(--space-12);
+  min-block-size: var(--row);
+  padding: var(--space-4) var(--space-12);
+  line-height: 1.3;
+  list-style: none;
+  cursor: pointer;
+}
+.study-nav-group > summary::-webkit-details-marker { display: none; }
+.study-nav-group > summary:hover { background: var(--surfaceHover); }
+/* The middle of the first line, then half the shift a chevron has anywhere else, where its row centers it. */
+.study-nav .study-nav-group > summary > .chevron {
+  --shift: -.09375rem;
+  margin-block-start: calc((1lh - .4375rem) / 2 + var(--shift));
+  color: var(--text3);
+  font-size: var(--type-14);
+}
+.study-nav .study-nav-group[open] > summary > .chevron { --shift: .09375rem; }
+.study-nav-stage-name { color: var(--text); font-size: var(--type-14); font-weight: var(--weight-bold); }
+/* A closed stage with the current module in it is the current row of the list. */
+.study-nav-group:not([open]):has([aria-current]) > summary {
+  padding-inline-start: calc(var(--space-12) - 3px);
+  border-inline-start: 3px solid var(--primary);
+  background: var(--badgeBg);
+}
+.study-nav-group:not([open]):has([aria-current]) .study-nav-stage-name { color: var(--badgeText); }
+.study-nav-group[open] { padding-block-end: var(--space-8); }
+.study-nav-stage { display: flex; justify-content: space-between; align-items: baseline; gap: 0 var(--space-8); }
 .study-nav-links, .study-nav-pages { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
 .study-nav-links a, .study-nav-soon {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
-  min-block-size: var(--control-height);
+  min-block-size: var(--row);
   padding: var(--space-4) var(--space-12);
   color: var(--text2);
   font-size: var(--type-14);
@@ -70,14 +101,14 @@
 .study-nav-soon { color: var(--text3); font-weight: var(--weight-regular); }
 /* The title wraps inside its own space first; the note or Read goes below only when the title's longest
    word cannot fit beside it. That word sets the basis, so the title keeps the narrower word breaking. */
-:is(.study-nav-soon, .study-nav-pages a) { flex-wrap: wrap; }
-:is(.study-nav-soon, .study-nav-pages a) > :first-child {
+:is(.study-nav-stage, .study-nav-soon, .study-nav-pages a) { flex-wrap: wrap; }
+:is(.study-nav-stage, .study-nav-soon, .study-nav-pages a) > :first-child {
   flex: 1 1 auto;
   inline-size: min-content;
   min-inline-size: 0;
   overflow-wrap: break-word;
 }
-.study-nav-note { flex: none; font-size: var(--type-13); }
+.study-nav-note { flex: none; color: var(--text3); font-size: var(--type-13); font-weight: var(--weight-regular); }
 .study-nav-pages { margin-block: 2px var(--space-8); padding-inline-start: var(--space-12); }
 .study-nav-pages a { font-weight: var(--weight-regular); }
 .study-nav-pages a[aria-current] { font-weight: var(--weight-medium); }
@@ -105,6 +136,8 @@
 /* The article sets the one reading width at body text size, so the larger summary, the code and
    the boxes all end at the same right edge as the prose. */
 .study-article { min-inline-size: 0; max-inline-size: var(--prose); }
+/* The summary's link, 8px below its text. */
+.study-example-link { margin: calc(-1 * var(--space-16)) 0 var(--space-16); font-size: var(--type-14); }
 .study-intro {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
@@ -129,10 +162,15 @@
 .study-body > blockquote :is(p, ul, ol) { margin-block: 0; }
 .study-body > blockquote > :is(p, ul, ol) + :is(p, ul, ol) { margin-block-start: var(--space-8); }
 .study-body > blockquote > :is(ul, ol) { padding-inline-start: 1.25rem; }
-.study-body > blockquote li > p + p { margin-block-start: var(--space-4); }
-/* Lists in the text, never the lists figures are built from. */
+/* Lists in the text, never the lists figures are built from. Paragraphs and code in an item lose their own
+   margins, which would show between items, so the parts of an item stay closer together than two items. */
 :is(.study-body, .study-body > blockquote) > :is(ul, ol) > li + li { margin-block-start: var(--space-8); }
-.study-examples { display: grid; gap: var(--space-24); }
+:is(.study-body, .study-body > blockquote) > :is(ul, ol) > li > :is(p, pre) { margin-block: 0; }
+:is(.study-body, .study-body > blockquote) > :is(ul, ol) > li > :is(p, pre) + :is(p, pre) { margin-block-start: var(--space-4); }
+/* A table wider than the text scrolls in its own box, so the text's word breaking never splits a cell's words. */
+.study-table { overflow: auto hidden; }
+.study-table > table { overflow-wrap: normal; }
+.study-examples { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
 /* The question bank pulls code into its card padding; a Study page has no card, so the box keeps to
    the column. A rare long line scrolls inside the box instead of wrapping mid-statement. */
 .study-examples .question-example > pre { margin-inline: 0; padding-inline: var(--space-12); overflow-x: auto; }
@@ -184,11 +222,33 @@
 .study-pager > .next:first-child, .study-pager > .previous:has(+ .study-overview) { grid-column: 1 / -1; }
 .study-overview { grid-column: 1 / -1; justify-self: center; font-size: var(--type-14); }
 
+/* The list stays beside the text and scrolls itself when it is taller than the window has room for.
+   Its room comes from StudyShell's script; without it, the whole list shows. The padding keeps focus
+   rings inside the scrolling box, which would clip them, and the scrollbar stands in the column gap. */
+@media (width >= 60rem) {
+  .study-sidebar {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-24));
+    max-block-size: max(12rem, var(--study-nav-room) - var(--space-4));
+    margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-16)) calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
+    padding: var(--space-4);
+    overflow: hidden auto;
+    scrollbar-color: var(--borderControl) transparent;
+    scrollbar-width: thin;
+  }
+  .study-nav-disclosure { inline-size: var(--rail-width); }
+}
+
 @media (width < 60rem) {
   .study-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
   .study-nav { padding: var(--space-16); border-block-start: 1px solid var(--divider); }
-  /* A touch target at least 44px tall. */
+}
+
+/* Touch targets at least 44px tall. */
+@media (width < 60rem), (pointer: coarse) {
+  .study-nav { --row: 2.75rem; }
   .study-jump a { display: inline-block; padding-block: var(--space-12); }
+  .study-example-link { margin-block: calc(-1 * var(--space-24)) var(--space-8); }
 }
 
 @media (width < 36rem) {
@@ -196,12 +256,22 @@
   .study-page-card { gap: var(--space-12); }
   .study-summary { font-size: var(--type-16); }
   .study-start { justify-items: start; }
+  .study-pager { grid-template-columns: minmax(0, 1fr); }
+  .study-pager :is(.previous, .next) { grid-column: 1; text-align: start; }
+  .study-overview { justify-self: start; }
 }
 
 /* With enlarged text on a phone, the number sits above a page's text and Read below it, so the text
-   keeps the card's width. The list is only this narrow in em when text is larger than 100%. */
-.study-page-list { container-type: inline-size; }
+   keeps the card's width, and the module list gives its words the width of its padding. Both lists are
+   only this narrow in em when text is larger than 100%. */
+.study-page-list, .study-nav-disclosure { container-type: inline-size; }
 @container (inline-size < 16em) {
   .study-page-card { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .study-page-card > .status-chip:empty { display: none; }
+  .study-nav { padding: var(--space-8); }
+  .study-nav-group > summary, .study-nav-links a, .study-nav-soon { padding-inline: var(--space-4); }
+  :is(.study-nav-group:not([open]):has([aria-current]) > summary, .study-nav-links a[aria-current]) { padding-inline-start: calc(var(--space-4) - 3px); }
+  .study-nav-stage { display: contents; }
+  .study-nav-group .study-nav-stage > .study-nav-stage-name { grid-column: 1 / -1; inline-size: auto; }
+  .study-nav-pages { padding-inline-start: var(--space-4); }
 }

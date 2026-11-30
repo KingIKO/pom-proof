@@ -1,4 +1,5 @@
 ---
+import { practiceContextKey, practiceListHref, practiceRowId, problemId } from '../lib/practice-context';
 import { siteSections, type SectionId } from '../lib/site-nav';
 import { url } from '../lib/url';
 import figtreeLatin from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
@@ -13,6 +14,7 @@ interface Props {
 
 const { title, section, wide } = Astro.props;
 const nav = siteSections.map(({ id, label, path }) => ({ id, label, href: url(path) }));
+const practice = { key: practiceContextKey, list: practiceListHref(), everyProblem: practiceListHref(''), row: practiceRowId(''), problem: problemId.source };
 ---
 <!doctype html>
 <html lang="en">
@@ -21,6 +23,30 @@ const nav = siteSections.map(({ id, label, path }) => ({ id, label, href: url(pa
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" href={figtreeLatin} as="font" type="font/woff2" crossorigin="anonymous" />
     <title>{title} | POM Proof</title>
+    {/* A page script gives the links to the Practice list their filters, and a click can come first. This one
+        runs before the links exist, so it also catches that click, and leaves a link alone once its script
+        has marked it. `data-practice-list` holds the problem whose row a link goes back to, or nothing. The
+        checks are those of `decodePracticeContext`. */}
+    <script is:inline define:vars={{ practice }}>
+      const keepFilters = (event) => {
+        const link = event.target.closest?.('a[data-practice-list]');
+        if (!link || 'practiceReady' in link.dataset) return;
+        try {
+          const { v, query, label, items } = JSON.parse(sessionStorage.getItem(practice.key));
+          const problem = new RegExp(practice.problem);
+          if (v !== 1 || typeof query !== 'string' || typeof label !== 'string') return;
+          if (!items.every((item) => item.length === 2 && problem.test(item[0]) && typeof item[1] === 'string')) return;
+          const id = link.dataset.practiceList;
+          if (id && !items.some(([item]) => item === id)) return;
+          const search = new URLSearchParams(query).toString();
+          link.href = (search ? `${practice.list}?${search}` : practice.everyProblem) + (id && `#${practice.row}${id.replace('/', '-')}`);
+        } catch {
+          // Without storage, or a list in it, the link keeps its target.
+        }
+      };
+      addEventListener('click', keepFilters, true);
+      addEventListener('auxclick', keepFilters, true);
+    </script>
   </head>
   <body>
     <a class="skip-link" href={url('#main')}>Skip to content</a>
@@ -34,7 +60,7 @@ const nav = siteSections.map(({ id, label, path }) => ({ id, label, href: url(pa
                 <a
                   href={href}
                   aria-current={id === section ? (Astro.url.pathname === href ? 'page' : 'location') : undefined}
-                  data-practice-home={id === 'practice' ? '' : undefined}
+                  data-practice-list={id === 'practice' ? '' : undefined}
                 >
                   {label}
                 </a>
@@ -58,10 +84,11 @@ const nav = siteSections.map(({ id, label, path }) => ({ id, label, href: url(pa
 
   // The header Practice link reopens the list with the filters last used in this tab.
   // The brand link stays plain. A plain visit opens the active practice set, or every problem when none is active.
-  const home = document.querySelector<HTMLAnchorElement>('a[data-practice-home]');
+  const home = document.querySelector<HTMLAnchorElement>('a[data-practice-list=""]');
   if (home) {
     const update = (context = readPracticeContext()) => {
       home.href = practiceListHref(context?.query);
+      home.dataset.practiceReady = '';
     };
     update();
     window.addEventListener(practiceContextEvent, (event) => update((event as CustomEvent<PracticeContext>).detail));
@@ -116,13 +143,13 @@ const nav = siteSections.map(({ id, label, path }) => ({ id, label, href: url(pa
     font-weight: var(--weight-medium);
   }
   .site-nav a:is(:hover, [aria-current]) { color: var(--surface); }
+  /* A border, because forced colors drop backgrounds. */
   .site-nav a[aria-current]::after {
     content: "";
     position: absolute;
     inset-inline: 0;
     inset-block-end: calc(-1 * var(--space-4));
-    block-size: 3px;
-    background: var(--accent);
+    border-block-end: 3px solid var(--accent);
   }
   .page-content { --container-width: var(--read-width); padding-block: var(--space-32) var(--space-48); }
   .page-content.wide { --container-width: var(--page-width); }

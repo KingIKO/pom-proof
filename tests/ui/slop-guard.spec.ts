@@ -653,6 +653,26 @@ for (const kind of ['scenario', 'diagnosis', 'bug-report'] as const) {
   });
 }
 
+test('locator result states (fail, compared, pass) have no slop', async ({ page }) => {
+  await settle(page, 'practice/locator/find-backup-status/', 200);
+  const input = page.getByRole('textbox', { name: 'Locator expression' });
+  const html = page.getByRole('region', { name: /^HTML, / });
+  await input.fill('//ul/li[1]/span');
+  await input.press('Enter');
+  await expect(html.getByText('Missed target', { exact: true })).toBeVisible();
+  expect(grouped(await scan(page)), 'fail').toEqual([]);
+  await page.getByRole('button', { name: 'Compare with original' }).click();
+  await expect(html.locator('del').first()).toBeVisible();
+  expect(grouped(await scan(page)), 'compared').toEqual([]);
+  const visited: string[] = [];
+  expect(grouped(await scanFocusStates(page, { within: page.locator('.locator-fixtures'), visited })), 'focus states').toEqual([]);
+  expect(visited.join('\n'), 'the walk reached the open tab, the toggle and the HTML').toMatch(/Changed sort and spacing[\s\S]*Compare with original[\s\S]*\npre "/);
+  await input.fill("//span[normalize-space(.)='Waiting for storage']");
+  await input.press('Enter');
+  await expect(resultPanel(page, 'Pass')).toBeVisible();
+  expect(grouped(await scan(page)), 'pass').toEqual([]);
+});
+
 test('the not-graded result state has no slop', async ({ page }) => {
   // An empty scenario submit leaves its single-choice item unanswered, which is an invalid answer.
   const scenario = structured.find((candidate) => candidate.kind === 'scenario');

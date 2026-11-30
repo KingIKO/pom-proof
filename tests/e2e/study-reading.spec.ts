@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { encodeStudy, studyKey } from '../../src/components/study/read-state';
 import { expectNoViolations, openAt, sidewaysScroll, stateLabel, withScrollbars, type FitState } from '../support/diagrams';
-import { discoverStudyPages } from '../support/study';
+import { discoverStudyPages, outsideCode } from '../support/study';
+import { openStages } from '../support/study-nav';
 
 // How a Study page reads: model answers (quotes), lists in the text, and the module list with large
 // text and in forced colors, where the browser drops tints and draws every border it finds.
@@ -9,8 +10,8 @@ import { discoverStudyPages } from '../support/study';
 test.use(withScrollbars);
 
 const pages = discoverStudyPages();
-const withAnswers = pages.filter(({ body }) => /^> /m.test(body));
-const withLists = pages.filter(({ body }) => /^(?:[-*]|\d+\.) /m.test(body));
+const withAnswers = pages.filter(({ body }) => /^> /m.test(outsideCode(body)));
+const withLists = pages.filter(({ body }) => /^(?:[-*]|\d+\.) /m.test(outsideCode(body)));
 const states: FitState[] = [{ width: 1280, text: 100 }, { width: 360, text: 100 }, { width: 320, text: 100 }, { width: 320, text: 200 }];
 
 /** Each quote: its sides against the text column, the space its text adds to the padding above and below, its edge. */
@@ -28,9 +29,11 @@ const quotes = () => [...document.querySelectorAll('.study-body blockquote')].ma
   };
 });
 
+/** Opens the module list and every stage in it. */
 async function openModules(page: Page) {
   const modules = page.locator('details[data-study-nav]');
-  if (await modules.getAttribute('open') === null) await modules.locator('summary').click();
+  if (await modules.getAttribute('open') === null) await modules.locator(':scope > summary').click();
+  await openStages(page);
   await expect(page.locator('.study-nav-links > li').last()).toBeVisible();
 }
 
@@ -71,29 +74,52 @@ for (const study of withLists) {
   });
 }
 
+test('a list whose items hold paragraphs and code keeps the same space between items, and less between the parts of one', async ({ page }) => {
+  await page.goto(withAnswers[0].path);
+  const gaps = await page.evaluate(() => {
+    const gap = (part: Element) => Math.round(part.getBoundingClientRect().top - part.previousElementSibling!.getBoundingClientRect().bottom);
+    return [...document.querySelectorAll('.study-body, .study-body > blockquote')].slice(0, 2).map((holder) => {
+      holder.insertAdjacentHTML('beforeend', '<ol><li><p>One.</p></li><li><p>Two.</p><pre class="astro-code"><code><span class="line">npx playwright test</span></code></pre><p>Then this.</p></li><li><p>Three.</p></li><li><p>Four.</p><pre class="astro-code"><code><span class="line">exit</span></code></pre></li><li><p>Five.</p></li></ol>');
+      const list = holder.lastElementChild!;
+      return { items: [...list.querySelectorAll('li + li')].map(gap), parts: [...list.querySelectorAll('li > * + *')].map(gap) };
+    });
+  });
+  expect(gaps).toEqual([{ items: [8, 8, 8, 8], parts: [4, 4, 4] }, { items: [8, 8, 8, 8], parts: [4, 4, 4] }]);
+});
+
 test('in forced colors only the current module and page have a bar in the module list', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
   await page.goto(withAnswers[0].path);
-  const rows = await page.locator('.study-nav-links a, .study-nav-soon').evaluateAll((elements) => elements.map((element) => {
+  const bars = async () => (await page.locator('.study-nav-group > summary, .study-nav-links a, .study-nav-soon').evaluateAll((elements) => elements.map((element) => {
     const { borderInlineStartWidth, borderInlineStartColor, color } = getComputedStyle(element);
-    return { name: element.textContent!.trim(), current: element.hasAttribute('aria-current'), bar: borderInlineStartWidth !== '0px', seen: borderInlineStartColor === color };
-  }));
-  expect(rows.filter(({ current }) => current), 'the module and the page').toHaveLength(2);
-  expect(rows.filter(({ bar }) => bar).map(({ name }) => name)).toEqual(rows.filter(({ current }) => current).map(({ name }) => name));
-  expect(rows.filter(({ current, seen }) => current && !seen), 'bars in a color that is not the text color').toEqual([]);
+    return { name: element.textContent!.trim(), current: element.hasAttribute('aria-current'), bar: borderInlineStartWidth !== '0px', seen: borderInlineStartColor === color, shown: element.checkVisibility() };
+  }))).filter(({ bar, current }) => bar || current);
+  const open = await bars();
+  expect(open, 'the module and the page').toHaveLength(2);
+  for (const row of open) expect(row).toMatchObject({ bar: true, current: true, seen: true, shown: true });
+  // Closed, the stage they are in has the only bar there is to see.
+  const stage = page.locator('.study-nav-group[open] > summary');
+  const name = (await stage.textContent())!.trim();
+  await stage.click();
+  expect((await bars()).filter(({ shown }) => shown)).toEqual([{ name, current: false, bar: true, seen: true, shown: true }]);
 });
 
-/** Words of two letters or more that run over two lines, outside figures and code boxes, which have their own rules. */
-const brokenWords = () => {
+/**
+ * Words of two letters or more that run over two lines, outside figures and code boxes, which have their
+ * own rules. A word wider than the whole column has to break, so it is left out.
+ */
+const brokenWords = (part: string) => {
   const found: string[] = [];
-  const walker = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT);
+  const column = document.querySelector('.title-copy')!.clientWidth;
+  const walker = document.createTreeWalker(document.querySelector(part)!, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (node.parentElement!.closest('figure, pre')) continue;
     for (const { 0: word, index } of node.textContent!.matchAll(/\p{L}{2,}/gu)) {
       const range = document.createRange();
       range.setStart(node, index);
       range.setEnd(node, index + word.length);
-      if (new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1) found.push(word);
+      const lines = [...range.getClientRects()];
+      if (new Set(lines.map(({ top }) => Math.round(top))).size > 1 && lines.reduce((sum, { width }) => sum + width, 0) <= column) found.push(word);
     }
   }
   return found;
@@ -107,9 +133,9 @@ for (const path of ['study/', ...new Set(pages.map(({ folder }) => `study/${fold
     if (await page.locator('details[data-study-nav]').count()) await openModules(page);
     expect(await page.evaluate(sidewaysScroll)).toBe(0);
     for (const width of [1280, 320]) {
-      await openAt(page, path, { width, text: 100 });
+      await openAt(page, path, { width, text: 100, height: 480 });
       if (await page.locator('details[data-study-nav]').count()) await openModules(page);
-      expect(await page.evaluate(brokenWords), `${width}px`).toEqual([]);
+      expect(await page.evaluate(brokenWords, 'main'), `${width}px`).toEqual([]);
     }
   });
 }
@@ -128,6 +154,51 @@ test('a page card keeps the number beside its text at normal size and gives the 
   const large = await card();
   expect(large.beside).toBe(false);
   expect(large.share).toBeGreaterThan(0.99);
+});
+
+for (const study of pages) {
+  test(`/${study.path} keeps the words of its pager whole at 320px with 200% text`, async ({ page }) => {
+    await openAt(page, study.path, { width: 320, text: 200 });
+    const found = await page.locator('.study-pager').evaluate((pager) => {
+      const boxes = [...pager.querySelectorAll('p')].map((part) => part.getBoundingClientRect());
+      return { room: pager.clientWidth, widths: boxes.map(({ width }) => Math.round(width)), overlap: boxes.length > 1 && boxes[0].bottom > boxes[1].top };
+    });
+    expect(found.widths.every((width) => width === found.room), 'each link has the whole row').toBe(true);
+    expect(found.overlap).toBe(false);
+    expect(await page.evaluate(brokenWords, '.study-pager')).toEqual([]);
+  });
+}
+
+const codeBlocks = () => ({
+  text: [...document.querySelectorAll<HTMLElement>('.study-body pre')].map((block) => ({ scrolls: block.scrollWidth > block.clientWidth, stop: block.tabIndex >= 0 })),
+  example: [...document.querySelectorAll<HTMLElement>('.study-examples pre')].map((block) => ({ stop: block.tabIndex === 0, named: block.getAttribute('role') === 'region' && Boolean(block.getAttribute('aria-label')) })),
+});
+// A block in the text is checked on each page that has one; study-body-html.test.ts plants one.
+for (const study of pages.filter(({ body, frontmatter }) => /^ *```(?!diagram)\w/m.test(body) || Array.isArray(frontmatter.examples))) {
+  test(`/${study.path}: a code block in the text never scrolls and is no focus stop, and one in an example has a role and a name`, async ({ page }) => {
+    for (const state of [{ width: 1280, text: 100 }, { width: 320, text: 200 }] as FitState[]) {
+      await openAt(page, study.path, state);
+      const { text, example } = await page.evaluate(codeBlocks);
+      expect(text.length + example.length, 'code blocks').toBeGreaterThan(0);
+      for (const block of text) expect(block, stateLabel(state)).toEqual({ scrolls: false, stop: false });
+      for (const block of example) expect(block, stateLabel(state)).toEqual({ stop: true, named: true });
+    }
+  });
+}
+
+test('a long unbreakable example title or breadcrumb breaks instead of widening the page', async ({ page }) => {
+  const example = pages.find(({ frontmatter }) => Array.isArray(frontmatter.examples) && (frontmatter.examples as Array<{ title?: string }>).some(({ title }) => title))!;
+  const places = ['.question-example-heading strong', '.breadcrumb [aria-current="page"]'];
+  for (const state of [{ width: 320, text: 200 }, { width: 320, text: 100 }, { width: 1280, text: 100 }] as FitState[]) {
+    for (const place of places) {
+      await openAt(page, example.path, state);
+      await page.locator(place).first().evaluate((element) => { element.textContent = 'playwright.authenticated.config.ts'.repeat(8); });
+      expect(await page.evaluate(sidewaysScroll), `${place} at ${stateLabel(state)}`).toBe(0);
+      // The words run to the end of the box, and nothing of them is cut off.
+      const cut = await page.locator(place).first().evaluate((element) => element.getBoundingClientRect().right - element.closest('figure, nav')!.getBoundingClientRect().right);
+      expect(cut, `${place} at ${stateLabel(state)}`).toBeLessThanOrEqual(0.5);
+    }
+  }
 });
 
 test('in forced colors the pressed example language is drawn in the selected colors', async ({ page }) => {
