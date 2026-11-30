@@ -1152,7 +1152,10 @@
         {"url": "https://tc39.es/ecma262/multipage/keyed-collections.html", "type": "primary", "note": "JavaScript Map requires sublinear access on average"},
         {"url": "https://docs.python.org/3/library/collections.html", "type": "primary", "note": "Counter"},
         {"url": "https://docs.python.org/3/faq/design.html", "type": "primary", "note": "CPython dictionary lookup and its hash assumption"},
-        {"url": "https://xlinux.nist.gov/dads/HTML/hashtab.html", "type": "primary", "note": "Hash table and collision"}
+        {"url": "https://docs.python.org/3/glossary.html", "type": "primary", "note": "CPython is the standard implementation"},
+        {"url": "https://xlinux.nist.gov/dads/HTML/hashtab.html", "type": "primary", "note": "Hash table and collision"},
+        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/Symbol.iterator", "type": "primary", "note": "String iteration yields Unicode code points"},
+        {"url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html", "type": "primary", "note": "String codePoints produces a stream of code point values"}
       ]
     },
     {
@@ -1179,7 +1182,8 @@
         {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/indexOf", "type": "primary", "note": "Returns -1 when nothing is found"},
         {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/charCodeAt", "type": "primary", "note": "UTF-16 code units"},
         {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/Symbol.iterator", "type": "primary", "note": "Code points"},
-        {"url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html", "type": "primary", "note": "UTF-16 and surrogate pairs"}
+        {"url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html", "type": "primary", "note": "UTF-16 and surrogate pairs"},
+        {"url": "https://docs.python.org/3/library/stdtypes.html", "type": "primary", "note": "Python strings are sequences of Unicode code points"}
       ]
     },
     {
@@ -1195,7 +1199,10 @@
         {"url": "https://www.rfc-editor.org/rfc/rfc20.html", "type": "primary", "note": "7-bit ASCII in an 8-bit byte"},
         {"url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html", "type": "primary", "note": "A re-inserted key keeps its place"},
         {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map", "type": "primary", "note": "Insertion order"},
-        {"url": "https://docs.python.org/3/library/stdtypes.html", "type": "primary", "note": "Dictionaries preserve insertion order. Redirects within docs.python.org."}
+        {"url": "https://docs.python.org/3/library/stdtypes.html", "type": "primary", "note": "Dictionaries preserve insertion order. Redirects within docs.python.org."},
+        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/charCodeAt", "type": "primary", "note": "Reading a numbered UTF-16 unit for the ASCII range check"},
+        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/Symbol.iterator", "type": "primary", "note": "String iteration yields Unicode code points"},
+        {"url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html", "type": "primary", "note": "String charAt reads one UTF-16 unit, and codePoints reads whole code points"}
       ]
     },
     {
@@ -1211,6 +1218,7 @@
         {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await", "type": "primary", "note": "await pauses the surrounding function until the promise settles"},
         {"url": "https://playwright.dev/docs/best-practices", "type": "primary", "note": "Checking for missing awaits on asynchronous calls"},
         {"url": "https://playwright.dev/docs/api/class-locator", "type": "primary", "note": "Locator click returns a promise"},
+        {"url": "https://playwright.dev/docs/test-assertions", "type": "primary", "note": "Locator text assertions read the value again until it matches or time runs out"},
         {"url": "https://playwright.dev/python/docs/library", "type": "primary", "note": "Synchronous and asynchronous API"},
         {"url": "https://docs.cypress.io/app/core-concepts/introduction-to-cypress", "type": "primary", "note": "Commands are queued"},
         {"url": "https://webdriver.io/blog/2022/12/01/webdriverio-v8-released/", "type": "primary", "note": "Synchronous mode removed"}
@@ -1226,7 +1234,8 @@
       "prerequisites": [],
       "sources": [
         {"url": "https://tc39.es/ecma262/multipage/abstract-operations.html", "type": "primary", "note": "IsLooselyEqual and IsStrictlyEqual"},
-        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness", "type": "primary"}
+        {"url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness", "type": "primary"},
+        {"url": "https://playwright.dev/docs/api/class-genericassertions", "type": "primary", "note": "toBe uses Object.is and compares objects by reference"}
       ]
     },
 
