@@ -1238,6 +1238,7 @@
       "outcomes": ["Find the concept behind a question about a situation.", "Answer the situation first and then name the concept."],
       "prerequisites": [],
       "sources": [
+        {"url": "https://playwright.dev/docs/pom", "type": "primary", "note": "Locators in one place"},
         {"url": "https://www.opm.gov/policy-data-oversight/assessment-and-selection/structured-interviews/", "type": "primary", "note": "Past behaviour and hypothetical situations"},
         {"url": "https://www.gov.uk/government/publications/success-profiles/success-profiles-civil-service-behaviours", "type": "primary", "note": "What you have done or would do"},
         {"url": "https://www.careeronestop.org/JobSearch/Interview/types-of-interviews.aspx", "type": "primary", "note": "Interview types"},
@@ -1270,6 +1271,7 @@
       "outcomes": ["Give the reason, the cost and the alternative for one choice.", "Answer a follow-up question by naming the trade-off.", "Say when you would choose the other way."],
       "prerequisites": ["m12-c1"],
       "sources": [
+        {"url": "https://playwright.dev/docs/pom", "type": "primary", "note": "Locators in one place"},
         {"url": "https://www.opm.gov/policy-data-oversight/assessment-and-selection/other-assessment-methods/structured-interviews/", "type": "primary", "note": "Probe questions"},
         {"url": "https://www.techinterviewhandbook.org/coding-interview-rubrics/", "type": "practitioner", "note": "Rationale and trade-offs"}
       ]

@@ -15,6 +15,7 @@ avoidWhen:
   - The interviewer asks for a definition on its own.
 questionTopics: [behavioral]
 sources:
+  - { label: "Playwright: Page object models", url: "https://playwright.dev/docs/pom", type: primary }
   - { label: "US Office of Personnel Management: Structured interviews", url: "https://www.opm.gov/policy-data-oversight/assessment-and-selection/structured-interviews/", type: primary }
   - { label: "UK Civil Service: How behaviours are assessed", url: "https://www.gov.uk/government/publications/success-profiles/success-profiles-civil-service-behaviours", type: primary }
   - { label: "CareerOneStop: Types of interviews", url: "https://www.careeronestop.org/JobSearch/Interview/types-of-interviews.aspx", type: primary }

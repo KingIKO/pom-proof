@@ -16,6 +16,7 @@ avoidWhen:
   - Your answer would claim one design fits every project.
 questionTopics: [behavioral, automation-strategy]
 sources:
+  - { label: "Playwright: Page object models", url: "https://playwright.dev/docs/pom", type: primary }
   - { label: "US Office of Personnel Management: Structured interview follow-ups", url: "https://www.opm.gov/policy-data-oversight/assessment-and-selection/other-assessment-methods/structured-interviews/", type: primary }
   - { label: "Tech Interview Handbook: Coding interview scoring guide", url: "https://www.techinterviewhandbook.org/coding-interview-rubrics/", type: practitioner }
 ---
