@@ -1,5 +1,5 @@
 ---
-title: Load a page object in Selenium
+title: Page objects and LoadableComponent in Selenium
 module: selenium
 order: 4
 level: extended
@@ -18,11 +18,16 @@ examples:
   - title: Open the catalog if it is not loaded yet
     variants:
       - lang: java
-        label: Selenium with Java
+        label: Selenium with JUnit
         code: |
+          import static org.junit.jupiter.api.Assertions.assertEquals;
+
           import java.time.Duration;
+          import org.junit.jupiter.api.Test;
           import org.openqa.selenium.By;
           import org.openqa.selenium.WebDriver;
+          import org.openqa.selenium.chrome.ChromeDriver;
+          import org.openqa.selenium.chrome.ChromeOptions;
           import org.openqa.selenium.support.ui.ExpectedConditions;
           import org.openqa.selenium.support.ui.LoadableComponent;
           import org.openqa.selenium.support.ui.WebDriverWait;
@@ -53,6 +58,21 @@ examples:
               return driver.findElement(heading).getText();
             }
           }
+
+          class CatalogPageTest {
+            @Test
+            void showsCatalogHeading() {
+              var options = new ChromeOptions().addArguments("--headless");
+              var driver = new ChromeDriver(options);
+              try {
+                String url = System.getenv("CATALOG_URL");
+                var catalog = new CatalogPage(driver, url).get();
+                assertEquals("Catalog", catalog.headingText());
+              } finally {
+                driver.quit();
+              }
+            }
+          }
 sources:
   - { label: "Selenium: Page object models", url: "https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/", type: primary }
   - { label: "Selenium: Loadable component design", url: "https://www.selenium.dev/documentation/test_practices/design_strategies/", type: primary }
@@ -64,7 +84,7 @@ Selenium's Java `LoadableComponent` gives a page object a standard way to get it
 
 ## How it works
 
-The catalog example expects a heading with the unique ID `catalog-heading`. The test asks for the page by calling `get()` on its page object.
+Set `CATALOG_URL` to a test page with a heading named Catalog and the unique ID `catalog-heading`. The test calls `get()` on its page object.
 
 | Method | Job |
 | --- | --- |
@@ -73,6 +93,10 @@ The catalog example expects a heading with the unique ID `catalog-heading`. The 
 | `isLoaded()` | Throw an `Error` if the catalog marker is missing. |
 
 Result: from a blank browser, `get()` opens the catalog. If the marker never appears, the test gets a timeout.
+
+The example ends `load()` with a [condition-based wait](../selenium-waits/) for the marker. `load()` returns once the marker is present.
+
+Keep that wait out of `isLoaded()`, which `get()` calls before it opens the page. A timeout throws an exception, but `get()` only handles an `Error` from that first readiness check. The page would never open.
 
 If clicking a catalog item opens a product page, Selenium's guide suggests returning that page object from the action. A repeated part, such as a product card, can have its own component object.
 
@@ -83,7 +107,3 @@ The readiness check tells you which page failed to load. Tests can ask the page 
 ## When not to use it
 
 Selenium's guide allows the page object to check that it loaded. Keep checks such as whether a discount was applied in the test.
-
-If the marker appears later, end `load()` with a [condition-based wait](../selenium-waits/) for it. `load()` should return once the page is fully loaded.
-
-Keep that wait out of `isLoaded()`, which `get()` calls before it opens the page. A Selenium wait that times out throws an exception, and `get()` handles only an `Error` from that first readiness check. The page would never open.

@@ -87,7 +87,7 @@ A protocol sets the rules for how programs send messages. WebDriver Classic repl
 | Topic | Classic | BiDi |
 | --- | --- | --- |
 | Sends first | The test sends a command. | The test sends commands. Browser events need no new command. |
-| Link | One HTTP request and reply per command. | A WebSocket stays open for messages both ways. |
+| Link | One HTTP request and reply per command | A WebSocket stays open for messages both ways. |
 | Use | Click and check the page. | Watch logs or network events. Control matching requests. |
 
 When starting the browser session, request the `webSocketUrl` capability, a setting the driver receives at startup. In Python, the `enable_bidi` option sets it for you. A session that accepts the request returns the address of its WebSocket.

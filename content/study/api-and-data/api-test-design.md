@@ -67,8 +67,8 @@ Authentication checks identity. Authorisation checks permission to take an actio
 | Request | Expected reply |
 | --- | --- |
 | No token or an invalid token | `401` |
-| Valid token without permission | `403`, or `404` if the record is hidden. |
-| Read another user's order | Denied, using the code the contract sets. |
+| Valid token without permission | `403`, or `404` if the record is hidden |
+| Read another user's order | Denied, using the code the contract sets |
 
 Check that each denial exposes no protected data and changes nothing.
 

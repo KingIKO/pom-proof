@@ -1,11 +1,11 @@
 ---
 title: Selenium Grid and clean browser sessions
 module: selenium
-order: 5
+order: 6
 level: extended
 summary: Send sessions to remote browsers and give each test its own session and data.
 minutes: 3
-prerequisites: [automation-fundamentals/test-independence]
+prerequisites: [automation-fundamentals/test-independence, selenium/pytest-and-junit-runners]
 outcomes:
   - Explain what Grid routes and what the test runner schedules.
   - Show how two parallel tests can avoid sharing browser or server state.
@@ -92,19 +92,17 @@ Suppose two tests update a cart at the same time. They ask for different browser
 
 | Case | Requests | Owns |
 | --- | --- | --- |
-| Cart in Chrome | A new Chrome session. | Account A and cart A. |
-| Cart in Firefox | A new Firefox session. | Account B and cart B. |
+| Cart in Chrome | A new Chrome session | Account A and cart A |
+| Cart in Firefox | A new Firefox session | Account B and cart B |
+
+In hub and node mode, the hub takes requests and nodes run browsers on other machines. In standalone mode, one command runs all of Grid on one machine.
 
 1. Start Grid and set `GRID_URL` to its address, such as `http://localhost:4444`. Create the driver with `RemoteWebDriver` in Java or `webdriver.Remote` in Python, and pass the browser options.
 2. Let Grid match the request to a free slot on a node, which manages the browsers on its machine. A slot holds one session. If every matching slot is busy, the request waits in a queue and can time out.
 3. Turn on parallel running in the test runner, for example with `pytest -n auto` from pytest-xdist. JUnit runs tests one after another by default.
 4. Quit the driver after each case, even if a check fails. Selenium recommends starting a new driver for every test.
 
-In standalone mode, one command runs all of Grid on one machine. In hub and node mode, the hub takes requests and nodes on other machines run the browsers.
-
-Result: each test uses its own browser session and can change its own cart. The order the two tests run in does not decide which cart they see.
-
-Example result: the remote Chrome session reports `Cart` as the page title, then quits.
+Result: each test gets its own browser and cart regardless of run order. The code example checks for the title `Cart`, then closes the remote Chrome session.
 
 ## Why it helps
 

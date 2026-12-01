@@ -33,8 +33,8 @@ For a shop that records orders and adjusts stock, define the rules before testin
 | Every order has an ID that identifies only that row. | `PRIMARY KEY` |
 | Every order has a receipt reference. | `NOT NULL` |
 | No two orders use the same receipt reference. | `UNIQUE` |
-| An order's product must exist. | `FOREIGN KEY` with a required product ID. |
-| Stock cannot fall below zero. | `CHECK` on the stock value, with `NOT NULL` to require it. |
+| An order's product must exist. | `FOREIGN KEY` with a required product ID |
+| Stock cannot fall below zero. | `CHECK` on the stock value, with `NOT NULL` to require it |
 
 Input: item `1` has one unit in stock and there are no orders. These tables carry the rules above.
 
