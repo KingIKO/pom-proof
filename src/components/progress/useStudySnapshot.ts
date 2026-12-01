@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'preact/hooks';
 import { onProgressChange, readProgress } from '../../lib/progress';
+import { savedStudy, studyKey } from '../../lib/read-state';
 import { reviewSnapshot } from '../../lib/review';
 
 export const reviewStorageKey = 'pom-proof:review';
 
 function readStudySnapshot() {
-  return { attempts: readProgress().attempts, cards: reviewSnapshot() };
+  return { attempts: readProgress().attempts, cards: reviewSnapshot(), read: savedStudy() };
 }
 
 export function useStudySnapshot() {
@@ -13,7 +14,7 @@ export function useStudySnapshot() {
   useEffect(() => {
     const update = () => setSnapshot(readStudySnapshot());
     const onStorage = (event: StorageEvent) => {
-      if (event.key === reviewStorageKey) update();
+      if (event.key === reviewStorageKey || event.key === studyKey) update();
     };
     update();
     const unsubscribe = onProgressChange(update);

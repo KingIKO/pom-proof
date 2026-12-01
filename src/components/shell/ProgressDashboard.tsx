@@ -3,6 +3,7 @@ import type { CatalogProblem } from '../../lib/catalog';
 import { progressStorageKey, type Kind } from '../../lib/contracts';
 import { difficultyLabel, kindLabel } from '../../lib/labels';
 import { bestScores, createProgressStore, notifyProgressChange } from '../../lib/progress';
+import { isNewerStudy, storedStudy, studyKey, type ReadMap } from '../../lib/read-state';
 import { calculateReadiness } from '../../lib/readiness';
 import { dueIds } from '../../lib/review';
 import { problemUrl, url } from '../../lib/url';
@@ -14,8 +15,39 @@ const difficulties = Object.keys(difficultyLabel) as CatalogProblem['difficulty'
 const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
 const scoreFormat = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 });
 const storageMessage = 'Progress could not be saved. Check your browser’s storage settings and try again.';
+const listFormat = new Intl.ListFormat('en', { type: 'conjunction' });
+const plural = (total: number, word: string) => `${total} ${word}${total === 1 ? '' : 's'}`;
 
-export default function ProgressDashboard({ problems, questionIds }: { problems: CatalogProblem[]; questionIds: string[] }) {
+/** What Export says: whether the read marks in this browser are in the file, and if not, why. */
+function exportMessage(marks: string | null) {
+  if (storedStudy(marks)) return 'Progress exported.';
+  return isNewerStudy(marks)
+    ? 'Progress exported without read marks. A newer version of this site saved them. Reload the page, then export again.'
+    : 'Progress exported without read marks. The saved marks are damaged. Mark the pages as read again.';
+}
+
+/**
+ * The Study line: pages read of the total and a link to the first unread page in reading order.
+ * Before the marks are read, or when a newer version of the site saved them, it shows the page
+ * count and links to Study. Marks for pages that no longer exist count for nothing.
+ */
+function studyLine(pages: readonly string[], read: ReadMap | null | undefined) {
+  if (!read) return { text: plural(pages.length, 'page'), href: url('/study/'), label: 'Open Study' };
+  const done = pages.filter((id) => Object.hasOwn(read, id)).length;
+  const next = pages.find((id) => !Object.hasOwn(read, id));
+  return {
+    text: `${done} of ${plural(pages.length, 'page')} read`,
+    href: url(next ? `/study/${next}/` : '/study/'),
+    label: next ? (done ? 'Continue reading' : 'Start reading') : 'Open Study',
+  };
+}
+
+export default function ProgressDashboard({ problems, questionIds, studyPages }: {
+  problems: CatalogProblem[];
+  questionIds: string[];
+  /** Study page ids in reading order; empty while Study is not in the site's sections. */
+  studyPages: string[];
+}) {
   const snapshot = useStudySnapshot();
   const loaded = snapshot !== null;
   const attempts = snapshot?.attempts ?? [];
@@ -32,7 +64,7 @@ export default function ProgressDashboard({ problems, questionIds }: { problems:
       link.download = 'pom-proof-progress.json';
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
-      setMessage('Progress exported.');
+      setMessage(exportMessage(window.localStorage.getItem(studyKey)));
     } catch {
       setMessage('Could not export progress. Check your browser’s storage settings and try again.');
     }
@@ -52,13 +84,12 @@ export default function ProgressDashboard({ problems, questionIds }: { problems:
         setMessage(imported.message);
         return;
       }
-      const count = imported.snapshot.attempts.length;
-      const attemptsText = `${count} ${count === 1 ? 'attempt' : 'attempts'}`;
-      const sets = imported.sets;
+      const { sets, readMarks } = imported;
+      const parts = [plural(imported.snapshot.attempts.length, 'attempt')];
+      if (sets !== undefined) parts.push(plural(sets, 'practice set'));
+      if (readMarks !== undefined) parts.push(plural(readMarks, 'read mark'));
       notifyProgressChange();
-      setMessage(sets === undefined
-        ? `Imported ${attemptsText}.`
-        : `Imported ${attemptsText} and ${sets} ${sets === 1 ? 'practice set' : 'practice sets'}.`);
+      setMessage(`Imported ${listFormat.format(parts)}.`);
     } catch {
       setMessage(storageMessage);
     }
@@ -70,7 +101,7 @@ export default function ProgressDashboard({ problems, questionIds }: { problems:
       window.localStorage.removeItem(progressStorageKey);
       window.localStorage.removeItem(reviewStorageKey);
       notifyProgressChange();
-      setMessage('Progress reset.');
+      setMessage('Attempts and question ratings deleted.');
     } catch {
       setMessage(storageMessage);
     }
@@ -87,6 +118,7 @@ export default function ProgressDashboard({ problems, questionIds }: { problems:
   const unseen = queue.length - due;
   const counts = (rows: CatalogProblem[]) =>
     difficulties.map((difficulty) => rows.filter((problem) => problem.difficulty === difficulty).length);
+  const study = studyLine(studyPages, snapshot?.read);
 
   return (
     <div class="progress-dashboard">
@@ -104,13 +136,24 @@ export default function ProgressDashboard({ problems, questionIds }: { problems:
           <dd class="num"><strong>{attempts.length}</strong></dd>
         </div>
       </dl>
-      <section class="callout review-overview" data-card aria-labelledby="review-heading">
-        <div>
-          <h2 id="review-heading">Review queue</h2>
-          {loaded && <p class="muted num">{due} due for review, {unseen} new</p>}
-        </div>
-        <a class="button outline" href={url('/questions/#review')}>Start review</a>
-      </section>
+      <div class="progress-callouts">
+        <section class="callout progress-callout" data-card aria-labelledby="review-heading">
+          <div>
+            <h2 id="review-heading">Review queue</h2>
+            {loaded && <p class="muted num">{due} due for review, {unseen} new</p>}
+          </div>
+          <a class="button outline" href={url('/questions/#review')}>Start review</a>
+        </section>
+        {studyPages.length > 0 && (
+          <section class="callout progress-callout" data-card aria-labelledby="study-heading">
+            <div>
+              <h2 id="study-heading">Study</h2>
+              <p class="muted num">{study.text}</p>
+            </div>
+            <a class="button outline" href={study.href}>{study.label}</a>
+          </section>
+        )}
+      </div>
       <div class="progress-layout">
         <RoundReadiness rounds={rounds} questions={questions} loaded={loaded} />
         <div class="progress-rail">
@@ -128,14 +171,14 @@ export default function ProgressDashboard({ problems, questionIds }: { problems:
                 }} />
               <button class="button danger" type="button" disabled={!loaded} onClick={() => resetDialog.current?.showModal()}>Reset</button>
             </div>
-            <p class="muted">This browser saves your progress. Importing a file replaces your attempts. If the file includes question ratings or practice sets, it replaces those too.</p>
+            <p class="muted">This browser saves your progress. Importing a file replaces your attempts. If the file includes question ratings, practice sets, or read marks, it replaces those too.</p>
             <p class="progress-message" role="status">{message}</p>
           </section>
         </div>
       </div>
       <dialog ref={resetDialog} class="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
         <h2 id="reset-title">Reset progress?</h2>
-        <p id="reset-description">Reset deletes all attempts and question ratings in this browser. It does not delete exported files. Practice sets stay.</p>
+        <p id="reset-description">Reset deletes all attempts and question ratings in this browser. Practice sets, read marks, and exported files stay.</p>
         <div class="progress-actions">
           <button class="button outline" type="button" autoFocus onClick={() => resetDialog.current?.close()}>Keep progress</button>
           <button class="button danger" type="button" onClick={resetProgress}>Reset progress</button>

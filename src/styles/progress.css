@@ -21,7 +21,13 @@
   line-height: 1.15;
 }
 
-.review-overview {
+/* The review queue and Study side by side; one alone takes the whole row. */
+.progress-callouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-16);
+}
+.progress-callout {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -29,9 +35,9 @@
   gap: var(--space-12) var(--space-24);
   padding: var(--space-16) var(--space-24);
 }
-.review-overview h2 { margin: 0; }
-.review-overview p { margin: var(--space-4) 0 0; font-size: var(--type-14); }
-.review-overview .button { background: var(--surface); }
+.progress-callout h2 { margin: 0; }
+.progress-callout p { margin: var(--space-4) 0 0; font-size: var(--type-14); }
+.progress-callout .button { background: var(--surface); }
 
 .progress-layout {
   display: grid;
@@ -130,7 +136,7 @@
   .progress-totals { gap: var(--space-8); }
   .progress-tile { padding: var(--space-12); }
   .progress-tile strong { font-size: var(--type-24); }
-  .review-overview, .progress-section-heading { padding: var(--space-16); }
+  .progress-callout, .progress-section-heading { padding: var(--space-16); }
   .progress-rail { grid-template-columns: minmax(0, 1fr); }
   .progress-section table { font-size: var(--type-13); }
   .progress-section :is(th, td) { padding-inline: var(--space-8); }

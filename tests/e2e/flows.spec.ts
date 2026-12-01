@@ -201,7 +201,7 @@ test('progress exports, resets after a confirm, and imports', async ({ page }) =
 
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await dialog.getByRole('button', { name: 'Reset progress' }).click();
-  await expect(page.getByRole('status')).toHaveText('Progress reset.');
+  await expect(page.getByRole('status')).toHaveText('Attempts and question ratings deleted.');
   await page.reload();
   await expect(solved).toHaveText(`0 of ${problems.length} solved`);
   await expect(page.getByText('No attempts yet')).toBeVisible();

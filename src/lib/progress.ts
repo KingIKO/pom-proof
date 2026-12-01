@@ -1,5 +1,8 @@
 import { progressStorageKey, type CreateProgressStore, type ProgressAttempt, type ProgressSnapshot } from './contracts';
 import { decodePracticeSets, noPracticeSets, practiceSetsKey, type PracticeSets } from './practice-sets';
+import {
+  decodeImportedStudy, encodeStudy, isNewerStudy, isNewerStudyValue, storedStudy, studyKey, type ReadMap,
+} from './read-state';
 import type { CardState } from './review';
 
 const reviewStorageKey = 'pom-proof:review';
@@ -8,7 +11,7 @@ const failure = (message: string) => ({ ok: false as const, message });
 
 type ReviewSnapshot = Record<string, CardState>;
 type Decoded =
-  | { ok: true; snapshot: ProgressSnapshot; review?: ReviewSnapshot; sets?: PracticeSets }
+  | { ok: true; snapshot: ProgressSnapshot; review?: ReviewSnapshot; sets?: PracticeSets; study?: ReadMap }
   | ReturnType<typeof failure>;
 
 function decodeReview(value: unknown): ReviewSnapshot | undefined {
@@ -69,7 +72,16 @@ function decode(json: string): Decoded {
   if ('sets' in value && sets === undefined) {
     return failure('The practice set data is invalid. Choose a POM Proof export.');
   }
-  return { ok: true, snapshot: { version: 1, attempts }, review, sets };
+  // Study read marks are optional as well. A mark for a page that no longer exists is kept: no
+  // count or link uses it, and it applies again if the page comes back.
+  const study = 'study' in value ? decodeImportedStudy(value.study) : undefined;
+  if ('study' in value && isNewerStudyValue(value.study)) {
+    return failure('This file has read marks from a newer version of this site. Reload the page, then import the file again.');
+  }
+  if ('study' in value && study === undefined) {
+    return failure('The Study read marks are invalid. Choose a POM Proof export.');
+  }
+  return { ok: true, snapshot: { version: 1, attempts }, review, sets, study };
 }
 
 /**
@@ -84,6 +96,17 @@ function exportedSets(storage: Pick<Storage, 'getItem'>) {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * The Study read marks for an export, as they are stored. Left out when this browser never saved a
+ * mark, or the stored value is damaged or from a newer version, so importing the file elsewhere
+ * keeps the marks there.
+ */
+function exportedStudy(storage: Pick<Storage, 'getItem'>) {
+  const stored = storage.getItem(studyKey);
+  const read = stored === null ? undefined : storedStudy(stored);
+  return read && { version: 1, read };
 }
 
 /** The storage a progress store needs. `removeItem` is used, when present, to undo a failed import. */
@@ -113,16 +136,20 @@ export const createProgressStore = ((storage: ProgressStorage) => {
       } catch {
         review = undefined;
       }
-      return JSON.stringify({ ...read(), review, sets: exportedSets(storage) }, null, 2);
+      return JSON.stringify({ ...read(), review, sets: exportedSets(storage), study: exportedStudy(storage) }, null, 2);
     },
     importJson(json) {
       const decoded = decode(json);
       if (!decoded.ok) return decoded;
-      // Review cards and sets the file leaves out stay as they are. When one write fails, the ones
-      // before it are put back, so a failed import changes nothing.
+      if (decoded.study !== undefined && isNewerStudy(storage.getItem(studyKey))) {
+        return failure('A newer version of this site saved your read marks. Reload the page, then import the file again.');
+      }
+      // Review cards, sets and read marks the file leaves out stay as they are. When one write
+      // fails, the ones before it are put back, so a failed import changes nothing.
       const writes: [key: string, value: string, empty: string][] = [];
       if (decoded.sets !== undefined) writes.push([practiceSetsKey, JSON.stringify(decoded.sets), JSON.stringify(noPracticeSets())]);
       if (decoded.review !== undefined) writes.push([reviewStorageKey, JSON.stringify(decoded.review), '{}']);
+      if (decoded.study !== undefined) writes.push([studyKey, encodeStudy(decoded.study), encodeStudy({})]);
       writes.push([progressStorageKey, JSON.stringify(decoded.snapshot), JSON.stringify(empty())]);
       const done: [key: string, previous: string | null, empty: string][] = [];
       try {
@@ -144,7 +171,12 @@ export const createProgressStore = ((storage: ProgressStorage) => {
         }
         return failure('Progress could not be saved. Check your browser’s storage settings and try again.');
       }
-      return { ok: true as const, snapshot: decoded.snapshot, sets: decoded.sets?.sets.length };
+      return {
+        ok: true as const,
+        snapshot: decoded.snapshot,
+        sets: decoded.sets?.sets.length,
+        readMarks: decoded.study && Object.keys(decoded.study).length,
+      };
     },
   };
 }) satisfies CreateProgressStore;

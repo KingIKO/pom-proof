@@ -51,7 +51,7 @@ test('the landing lists five stages and every module, with Coming soon for modul
     }
   }
   await expectHeaderStudy(page, 'page');
-  await page.getByRole('link', { name: 'Start here' }).click();
+  await page.getByRole('link', { name: 'Start reading', exact: true }).click();
   await expect(page).toHaveURL(`${prefix}${reading[0].path}`);
 });
 
@@ -230,7 +230,7 @@ test('Mark as read survives a reload, shows on the module and landing, and Mark 
   await expect(card).toContainText(`1 of ${written} read`);
   const next = reading.find(({ id }) => id !== 'framework-design/page-object-model');
   if (next) {
-    await expect(page.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', `${prefix}${next.path}`);
+    await expect(page.getByRole('link', { name: 'Continue reading', exact: true })).toHaveAttribute('href', `${prefix}${next.path}`);
   }
 
   await page.goto(pageObjects);
@@ -240,7 +240,7 @@ test('Mark as read survives a reload, shows on the module and landing, and Mark 
   await expect(page.getByRole('button', { name: 'Mark as read' })).toBeVisible();
   await page.goto('study/');
   await expect(card.locator('[data-study-count]')).toBeHidden();
-  await expect(page.getByRole('link', { name: 'Start here' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Start reading', exact: true })).toBeVisible();
 });
 
 test('focus stays on the read control when another tab marks the page unread', async ({ page, context }) => {

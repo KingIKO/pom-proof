@@ -15,7 +15,7 @@ const first = pages[0];
     {first && (
       <div slot="actions" class="study-start">
         <a class="button primary" href={studyPageUrl(first.id)} data-study-start data-base={studyHomeUrl}
-          data-ids={pages.map(({ id }) => id).join(' ')}>Start here</a>
+          data-ids={pages.map(({ id }) => id).join(' ')}>Start reading</a>
         <p class="muted" data-study-finished hidden>You have read every page.</p>
       </div>
     )}
