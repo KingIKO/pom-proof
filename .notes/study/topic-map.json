@@ -642,7 +642,9 @@
       "sources": [
         {"url": "https://playwright.dev/docs/test-snapshots", "type": "primary"},
         {"url": "https://playwright.dev/docs/aria-snapshots", "type": "primary"},
-        {"url": "https://playwright.dev/docs/release-notes", "type": "primary"}
+        {"url": "https://playwright.dev/docs/api/class-locatorassertions", "type": "primary", "note": "Masking elements in locator screenshots"},
+        {"url": "https://playwright.dev/docs/release-notes", "type": "primary"},
+        {"url": "https://github.com/microsoft/playwright/releases/tag/v1.49.0", "type": "primary", "note": "Release date"}
       ]
     },
 
