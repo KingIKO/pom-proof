@@ -99,7 +99,7 @@ You need to get the checkout suite back to a useful feedback time. You can split
 
 ## How it works
 
-1. Save the workflow as `.github/workflows/checkout-shards.yml`. In GitHub Actions, a matrix creates one run of the same job for each shard number.
+1. Save the workflow as `.github/workflows/shards.yml`. In GitHub Actions, a matrix creates one run of the same job for each shard number.
 2. Give the first job `--shard=1/2` and the second `--shard=2/2`. Both use the same test selection. Each writes a blob report, a file with its results and attachments.
 3. Upload each job's blob report, even if its tests fail. In a separate job, download both into `all-blob-reports` and run the merge command. That job only builds the report, so keep the shard jobs as the required checks.
 4. Decide what happens after a failure. With `fail-fast: true`, GitHub cancels matrix jobs still running or queued. Use that if one failure is enough to stop the change. Set it to `false` to see every shard's results.
