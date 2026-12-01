@@ -675,7 +675,9 @@
       "prerequisites": ["m3-c4"],
       "sources": [
         {"url": "https://www.selenium.dev/documentation/webdriver/elements/locators/", "type": "primary"},
-        {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/locators/", "type": "primary"}
+        {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/locators/", "type": "primary"},
+        {"url": "https://www.selenium.dev/documentation/webdriver/elements/finders/", "type": "primary", "note": "Lookups scoped to an element"},
+        {"url": "https://www.w3.org/TR/1999/REC-xpath-19991116/", "type": "primary", "note": "Text nodes and parent or ancestor axes"}
       ]
     },
     {
@@ -699,7 +701,8 @@
       "prerequisites": ["m4-c1"],
       "sources": [
         {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/", "type": "primary"},
-        {"url": "https://www.selenium.dev/documentation/test_practices/design_strategies/", "type": "primary"}
+        {"url": "https://www.selenium.dev/documentation/test_practices/design_strategies/", "type": "primary"},
+        {"url": "https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/support/ui/LoadableComponent.html", "type": "primary", "note": "Java load and readiness methods"}
       ]
     },
     {
@@ -711,7 +714,13 @@
       "prerequisites": ["m3-c3"],
       "sources": [
         {"url": "https://www.selenium.dev/documentation/grid/", "type": "primary"},
-        {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/fresh_browser_per_test/", "type": "primary"}
+        {"url": "https://www.selenium.dev/documentation/grid/components/", "type": "primary", "note": "Session queue and matching browser slots"},
+        {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/fresh_browser_per_test/", "type": "primary"},
+        {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/avoid_sharing_state/", "type": "primary", "note": "Separate drivers and test data"},
+        {"url": "https://www.selenium.dev/documentation/grid/getting_started/", "type": "primary", "note": "Standalone, hub and node, and firewall guidance"},
+        {"url": "https://www.selenium.dev/documentation/webdriver/drivers/remote_webdriver/", "type": "primary", "note": "Java and Python remote sessions"},
+        {"url": "https://docs.junit.org/current/writing-tests/parallel-execution.html", "type": "primary", "note": "Sequential by default"},
+        {"url": "https://pytest-xdist.readthedocs.io/en/stable/distribution.html", "type": "primary", "note": "Parallel workers with -n auto"}
       ]
     },
     {
@@ -773,7 +782,9 @@
         {"url": "https://rest-assured.io/", "type": "primary"},
         {"url": "https://rest-assured.io/docs/usage/specification-reuse/", "type": "primary"},
         {"url": "https://rest-assured.io/docs/usage/examples/", "type": "primary"},
-        {"url": "https://playwright.dev/docs/api-testing", "type": "primary"}
+        {"url": "https://playwright.dev/docs/api-testing", "type": "primary"},
+        {"url": "https://playwright.dev/docs/api/class-testoptions", "type": "primary", "note": "Extra headers on every request"},
+        {"url": "https://playwright.dev/docs/api/class-apirequest", "type": "primary", "note": "Isolated request clients and base URL resolution"}
       ]
     },
     {
@@ -786,7 +797,10 @@
       "changed": "The latest OpenAPI Specification is v3.2.1, dated 10 September 2026.",
       "sources": [
         {"url": "https://spec.openapis.org/oas/latest.html", "type": "primary"},
-        {"url": "https://json-schema.org/learn/getting-started-step-by-step", "type": "primary"}
+        {"url": "https://json-schema.org/learn/getting-started-step-by-step", "type": "primary"},
+        {"url": "https://ajv.js.org/guide/getting-started.html", "type": "primary", "note": "Compile a schema into a validation function"},
+        {"url": "https://ajv.js.org/json-schema.html", "type": "primary", "note": "Ajv2020 supports JSON Schema draft 2020-12"},
+        {"url": "https://json-schema.org/understanding-json-schema/reference/object", "type": "primary", "note": "Extra fields are allowed unless restricted"}
       ]
     },
     {
@@ -798,8 +812,12 @@
       "prerequisites": ["m7-c2", "m3-c8"],
       "sources": [
         {"url": "https://docs.pact.io/", "type": "primary"},
+        {"url": "https://docs.pact.io/getting_started/how_pact_works", "type": "primary", "note": "Consumer test and provider verification sequence"},
         {"url": "https://docs.pact.io/getting_started/what_is_pact_good_for", "type": "primary"},
         {"url": "https://docs.pact.io/consumer/contract_tests_not_functional_tests", "type": "primary"},
+        {"url": "https://docs.pact.io/pact_broker", "type": "primary", "note": "Share pacts and verification results"},
+        {"url": "https://docs.pact.io/implementation_guides/javascript/docs/consumer", "type": "primary", "note": "JavaScript consumer tests"},
+        {"url": "https://docs.pact.io/implementation_guides/javascript/docs/provider", "type": "primary", "note": "JavaScript provider verification"},
         {"url": "https://martinfowler.com/bliki/ContractTest.html", "type": "practitioner", "note": "12 January 2011"}
       ]
     },
@@ -814,9 +832,11 @@
       "sources": [
         {"url": "https://testcontainers.com/", "type": "primary", "note": "'Unit tests with real dependencies'"},
         {"url": "https://wiremock.org/docs/", "type": "primary"},
+        {"url": "https://wiremock.org/docs/stubbing/", "type": "primary", "note": "Matching requests and returning a prepared reply"},
         {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/mock_external_services/", "type": "primary"},
         {"url": "https://playwright.dev/docs/best-practices", "type": "primary"},
         {"url": "https://martinfowler.com/bliki/IntegrationTest.html", "type": "practitioner"},
+        {"url": "https://martinfowler.com/articles/mocksArentStubs.html", "type": "practitioner", "note": "Classical and mockist test-driven development"},
         {"url": "https://abseil.io/resources/swe-book/html/ch13.html", "type": "practitioner"}
       ]
     },
