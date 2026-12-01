@@ -15,6 +15,24 @@ avoidWhen:
   - The report claims a cause you have only guessed.
 practiceTopics: [defect-reporting]
 questionTopics: [bug-reports]
+diagrams:
+  - id: severity-priority
+    type: matrix
+    kind: examples
+    title: Severity and priority can differ
+    note: Example defects and ratings.
+    columnAxis: Priority
+    rowAxis: Severity
+    columns: [Low, High]
+    entries:
+      - head: High
+        cells:
+          - { name: Annual export fails, words: "For every account, but needed only at year-end", strong: true }
+          - { name: Booking missing after reload, words: Fix before the calendar goes live }
+      - head: Low
+        cells:
+          - { name: Typo on a help page, words: Few people see it }
+          - { name: Old logo at sign-in, words: "Launch day, but sign-in works", strong: true }
 sources:
   - { label: "ISTQB CTFL syllabus: Defect management", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
 ---
@@ -32,6 +50,10 @@ The two can point in opposite directions:
 
 - High severity, low priority: the annual bookings export fails for every account. The finance team can still use the app and needs the export only at year-end, months away.
 - Low severity, high priority: the sign-in page shows the old logo on launch day, but customers can still sign in.
+
+```diagram
+severity-priority
+```
 
 For example, a report could read like this:
 

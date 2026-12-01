@@ -15,6 +15,18 @@ avoidWhen:
   - A generated class or a row number is the only reason the locator finds the right element today.
 practiceTopics: [test-code-review]
 questionTopics: [locators-waits]
+diagrams:
+  - id: locator-changes
+    type: matrix
+    kind: answers
+    title: Which locators still find delivery Save
+    note: A No is useful when the test should notice the change.
+    columns: [The label changes, The groups swap places, The button gets a wrapper, The button becomes a link]
+    entries:
+      - { head: Role and name, cells: ["No", "Yes", "Yes", "No"] }
+      - { head: Test ID, cells: ["Yes", "Yes", "Yes", "Yes"] }
+      - { head: Page structure, cells: ["Yes", "No", "No", "No"] }
+      - { head: Position, cells: ["Yes", "No", "Yes", "No"] }
 examples:
   - title: Find the Save button in the delivery form
     variants:
@@ -86,3 +98,7 @@ A locator tied to a role and name can catch a change in how the control is expos
 ## When not to use it
 
 Avoid picking an element by its position if the order can change. A long chain through the page structure can also break when developers move a button. This applies to both CSS selectors, which can match attributes or structure, and XPath, a language that can describe paths through the page. Playwright recommends role and name for controls. In Playwright, fall back to CSS or XPath when user-facing locators and test IDs do not fit.
+
+```diagram
+locator-changes
+```

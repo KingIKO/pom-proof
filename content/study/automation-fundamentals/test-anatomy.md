@@ -54,6 +54,13 @@ Bill Wake suggests writing the assertion first. Ask how you would tell that the 
 
 Given, When and Then express the same parts in a scenario. Given names the starting state. When names what happens. Then names the expected result. Use those words in plain text when talking through the case with the team.
 
+| Arrange, Act, Assert | Given, When, Then | Four-Phase Test |
+|---|---|---|
+| Arrange | Given | Setup |
+| Act | When | Exercise |
+| Assert | Then | Verify |
+| None | None | Teardown |
+
 If a test creates a record or opens a file, make cleanup run even when an assertion fails. A test runner can call a teardown hook, a cleanup function that runs after the test.
 
 ## Why it helps

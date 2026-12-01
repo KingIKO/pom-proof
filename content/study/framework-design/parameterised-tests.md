@@ -16,6 +16,22 @@ avoidWhen:
   - You need only a few of the combinations that stacked lists would make.
 practiceTopics: [boundary-testing, equivalence-partitioning, decision-tables]
 questionTopics: [test-design, framework-design]
+diagrams:
+  - id: row-reports
+    type: blocks
+    title: A loop stops at the failing row
+    note: In both, the first of two rows fails.
+    description: The first report has one line. The second has one line for each row.
+    panels:
+      - name: A loop inside one test
+        report:
+          - { name: delivery fee, result: Failed }
+        result: 1 row ran
+      - name: One test per row
+        report:
+          - { name: "delivery fee: just under the free limit", result: Failed }
+          - { name: "delivery fee: exactly at the free limit", result: Passed }
+        result: 2 rows ran
 examples:
   - title: Delivery fee at the free limit
     variants:
@@ -61,6 +77,10 @@ A parameterised test runs the same steps once for each row of data. Each row hol
 ## How it works
 
 You write the test body once and list the rows beside it. Each row then runs as its own test. With ordinary assertions, a loop inside one test body is different: it stops at the first failing row and reports one test. Give each row a name that says what it covers. The report then shows "exactly at the free limit" instead of "row 2".
+
+```diagram
+row-reports
+```
 
 Each tool has its own syntax. In Playwright Test, you call `test()` inside a loop, and each title must be unique. Playwright Test can also run a whole suite once per project, with different options.
 
