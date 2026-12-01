@@ -20,8 +20,8 @@ diagrams:
   - id: row-reports
     type: blocks
     title: A loop stops at the failing row
-    note: In both, the first of two rows fails.
-    description: The first report has one line. The second has one line for each row.
+    note: In both, the first of two rows fails. Titles as Playwright Test reports them.
+    description: The loop report comes first. The reports sit side by side on a wide screen and stack on a narrow one.
     panels:
       - name: A loop inside one test
         report:

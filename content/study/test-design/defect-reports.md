@@ -21,14 +21,15 @@ diagrams:
     kind: examples
     title: Severity and priority can differ
     note: Example defects and ratings.
+    description: The export that can wait months and the launch-day logo are highlighted in opposite corners.
     columnAxis: Priority
     rowAxis: Severity
     columns: [Low, High]
     entries:
       - head: High
         cells:
-          - { name: Annual export fails, words: "For every account, but needed only at year-end", strong: true }
-          - { name: Booking missing after reload, words: Fix before the calendar goes live }
+          - { name: Annual export fails, words: "Every account, but not needed for months", strong: true }
+          - { name: Booking missing after reload, words: Fix before the new calendar goes live }
       - head: Low
         cells:
           - { name: Typo on a help page, words: Few people see it }
@@ -46,7 +47,7 @@ Record the report ID, its status, who saw the failure and when it happened. Incl
 
 Severity describes the impact, such as an instructor losing sight of a booked class. Priority describes how soon it needs a fix.
 
-A team might schedule a minor typo on a seldom-read help page for a later release. The two can point in opposite directions.
+Severity and priority can point in opposite directions.
 
 ```diagram
 severity-priority
@@ -61,7 +62,7 @@ For example, a report could read like this:
 - Actual: The booking appears at neither time after reload.
 - Evidence: A recording with test data shows the move, save and reload.
 - Severity: High, because instructors can lose track of rescheduled classes.
-- Priority: Fix before the new calendar goes live.
+- Priority: High. Fix before the new calendar goes live.
 
 ## Why it helps
 

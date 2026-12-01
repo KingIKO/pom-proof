@@ -39,6 +39,7 @@ examples:
           });
 sources:
   - { label: "Bill Wake: Arrange, Act, Assert", url: "https://xp123.com/3a-arrange-act-assert/", type: primary }
+  - { label: "Gerard Meszaros: Four-Phase Test (archived)", url: "https://web.archive.org/web/20261021110044/http://xunitpatterns.com/Four%20Phase%20Test.html", type: primary }
   - { label: "Martin Fowler: Given When Then", url: "https://martinfowler.com/bliki/GivenWhenThen.html", type: practitioner }
   - { label: "Software Engineering at Google: Unit testing", url: "https://abseil.io/resources/swe-book/html/ch12.html", type: practitioner }
 ---
@@ -46,7 +47,7 @@ sources:
 
 Arrange, Act and Assert (AAA) is a way to structure a test. Arrange establishes the starting state. Act performs the behaviour under test, and Assert checks the result. An assertion is a check that can fail the test.
 
-Gerard Meszaros's [Four-Phase Test](http://xunitpatterns.com/Four%20Phase%20Test.html) calls the first three phases Setup, Exercise and Verify. It adds Teardown, which releases or removes what the test set up.
+Gerard Meszaros's Four-Phase Test names the same three parts and adds teardown, which releases or removes what the test set up. Martin Fowler calls its phases Setup, Exercise, Verify and Teardown.
 
 ## How it works
 
@@ -61,7 +62,7 @@ Given, When and Then express the same parts in a scenario. Given names the start
 | Arrange | Given | Setup |
 | Act | When | Exercise |
 | Assert | Then | Verify |
-| None | None | Teardown |
+| No phase | No phase | Teardown |
 
 If a test creates a record or opens a file, make cleanup run even when an assertion fails. A test runner can call a teardown hook, a cleanup function that runs after the test.
 

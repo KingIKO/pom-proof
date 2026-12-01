@@ -19,8 +19,8 @@ diagrams:
   - id: cause-to-failure
     type: blocks
     title: From root cause to failure
-    note: The team meant 12:00 to count. A defect does not always cause a failure.
-    description: Each step leads to the next one.
+    note: The team meant to include 12:00. A defect does not always cause a failure.
+    description: In this example, each step leads to the next one.
     steps:
       - { name: Root cause, where: Rules, shows: “Slots until 12:00”, words: Unclear cutoff }
       - { name: Error, where: Developer, shows: “12:00 is too late”, words: Misread rule }
@@ -35,7 +35,7 @@ Testing evaluates software and related work, such as requirements, to find defec
 
 ## How it works
 
-Suppose the booking rules say "slots until 12:00" and a developer misreads them. That's an error, a human mistake. A defect is a flaw that can cause the system to behave incorrectly. A failure happens when the system does not behave as expected. A root cause is the underlying reason a problem occurs.
+Suppose the booking rules say "slots until 12:00" and a developer misreads them. The misreading is an error, a human mistake. A defect is a flaw that can cause the system to behave incorrectly. A failure happens when the system does not behave as expected. A root cause is the underlying reason a problem occurs.
 
 ```diagram
 cause-to-failure
