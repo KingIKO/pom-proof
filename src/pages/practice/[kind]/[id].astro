@@ -56,7 +56,7 @@ const markedCode = 'items' in problem ? await highlightMarkedCode(problem.items)
     <section aria-labelledby="workspace-heading" class="workspace">
       <div class="workspace-head">
         <h2 id="workspace-heading">Workspace</h2>
-        <p class="workspace-loading muted" role="status">Loading. Reload if stuck.</p>
+        <p class="workspace-loading muted" role="status">Loading… Reload if stuck.</p>
         <noscript><p class="muted">The workspace needs JavaScript.</p></noscript>
       </div>
       {problem.kind === 'test-design' ? <Mutation client:load problem={problem} />

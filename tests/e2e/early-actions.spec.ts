@@ -19,7 +19,7 @@ const lesson = discoverStudyPages()[0];
 const workspace = (page: Page) => page.getByRole('region', { name: 'Workspace' });
 const controls = (page: Page) => workspace(page).locator(':is(input, select, textarea, button)');
 const live = ':is(input, select, textarea, button):enabled:visible';
-const loading = (page: Page) => workspace(page).getByText('Loading. Reload if stuck.', { exact: true });
+const loading = (page: Page) => workspace(page).getByText('Loading… Reload if stuck.', { exact: true });
 const table = (page: Page) => workspace(page).getByRole('table', { name: 'Test rows' });
 const editor = (page: Page) => workspace(page).locator('.cm-content');
 const headingRow = (page: Page) => workspace(page).locator('.workspace-head').evaluate((row) => row.getBoundingClientRect().height);

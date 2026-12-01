@@ -15,7 +15,7 @@ Users, tasks, and per screen the primary action, states, and decisions with thei
 
 | State | What shows |
 |---|---|
-| Before the workspace's script runs | Every control is disabled. After one second "Loading. Reload if stuck." shows beside the Workspace heading. Nothing moves when it comes or goes at 320 to 1920 px. |
+| Before the workspace's script runs | Every control is disabled. After one second "Loading… Reload if stuck." shows beside the Workspace heading. Nothing moves when it comes or goes at 320 to 1920 px. |
 | A file of the script does not load | The same, and it stays. |
 | Ready | The controls are enabled and the line is gone. |
 | Without JavaScript | Every control is disabled, with "The workspace needs JavaScript." beside the heading. |
