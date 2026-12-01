@@ -14,6 +14,17 @@ useWhen:
 avoidWhen:
   - The provider cannot run verification or prepare the states the contract needs.
 questionTopics: [api]
+diagrams:
+  - id: one-field
+    type: blocks
+    title: One field from mock to real service
+    note: The checkout-delivery.json file holds the contract. Each reply shows one example delivery option.
+    description: Each step leads to the next one. All three hold the same field.
+    mark: label
+    steps:
+      - { name: Consumer test, where: Mock, shows: '"label": "Next day"', words: Checkout can read this reply }
+      - { name: Contract, where: File, shows: A text label, words: Checkout uses this field }
+      - { name: Provider check, where: Service, shows: '"label": "Next day", "id": 7', words: An extra field passes }
 examples:
   - title: Test checkout against a mock delivery service
     variants:
@@ -92,6 +103,10 @@ Take a checkout that reads delivery choices. It sends `GET /delivery-options` an
 3. Set up the provider state, the data the interaction needs. Pact sends the recorded request to the real provider and checks the reply against the contract.
 
 Result: if the provider renames `label` to `title`, verification fails while the checkout still expects `label`. An extra field would pass because the checkout does not use it. The test can catch the rename without launching the checkout and provider together.
+
+```diagram
+one-field
+```
 
 Run the consumer test first. Point `DELIVERY_URL` at a running test provider with one delivery option or add setup to the state handler.
 

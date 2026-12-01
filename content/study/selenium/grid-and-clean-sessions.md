@@ -15,6 +15,17 @@ avoidWhen:
   - A fast local suite already covers the browsers the team supports.
 questionTopics: [selenium]
 practiceTopics: [selenium, test-isolation]
+diagrams:
+  - id: hub-and-nodes
+    type: blocks
+    title: Grid matches each request to a slot
+    note: This is hub and node mode. A slot holds one session.
+    description: The hub stands between the tests and the nodes. Each slot stands under the test that asks for its browser.
+    tiers:
+      - - { title: Cart in Chrome, linkTo: { label: asks, target: hub } }
+        - { title: Cart in Firefox, linkTo: { label: asks, target: hub } }
+      - - { id: hub, title: Hub, linkTo: { label: routes to, target: nodes } }
+      - - { id: nodes, title: Nodes, parts: [{ name: Chrome slot }, { name: Firefox slot }] }
 examples:
   - title: Open a remote Chrome session and check the cart title
     variants:
@@ -96,6 +107,10 @@ Suppose two tests update a cart at the same time. They ask for different browser
 | Cart in Firefox | A new Firefox session | Account B and cart B |
 
 In hub and node mode, the hub takes requests and nodes run browsers on other machines. In standalone mode, one command runs all of Grid on one machine.
+
+```diagram
+hub-and-nodes
+```
 
 1. Start Grid and set `GRID_URL` to its address, such as `http://localhost:4444`. Create the driver with `RemoteWebDriver` in Java or `webdriver.Remote` in Python, and pass the browser options.
 2. Let Grid match the request to a free slot on a node, which manages the browsers on its machine. A slot holds one session. If every matching slot is busy, the request waits in a queue and can time out.

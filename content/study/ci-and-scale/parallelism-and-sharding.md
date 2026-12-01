@@ -15,6 +15,24 @@ useWhen:
 avoidWhen:
   - Tests compete for the same account or change the same records.
 questionTopics: [ci-git-docker]
+diagrams:
+  - id: shard-time
+    type: timeline
+    title: Time to the final report
+    note: Both shards start together. The lengths are examples.
+    description: Shard 1 takes longer than shard 2, and the merge starts when shard 1 ends. The two shards reach the final report before the one job does.
+    steps: 8
+    lanes:
+      - name: One job
+        mark: { label: Final report, at: 8 }
+        entries:
+          - { name: Whole suite, spans: [{ from: 0, to: 8 }] }
+      - name: Two shards
+        mark: { label: Final report, at: 6 }
+        entries:
+          - { name: Shard 1, spans: [{ from: 0, to: 5 }] }
+          - { name: Shard 2, spans: [{ from: 0, to: 3 }] }
+          - { name: Merge reports, spans: [{ from: 5, to: 6 }], strong: true }
 examples:
   - title: Run shards in GitHub Actions
     variants:
@@ -104,6 +122,10 @@ Result: one HTML report in the `html-report` artifact.
 ## Why it helps
 
 Each job does only part of the work. Compare time to the final report before and after the split. If one shard still takes much longer, check whether it ran a large test file.
+
+```diagram
+shard-time
+```
 
 Selenium Grid routes WebDriver commands to remote browsers. It can give tests several browser sessions at once. The runner or CI still decides which tests each job runs.
 

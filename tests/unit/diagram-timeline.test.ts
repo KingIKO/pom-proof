@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { diagramSchema } from '../../src/lib/diagram-schema';
 import { gridColumn, markPlace, outcomeSpan, scaleTracks, spanText, timeline } from '../../src/lib/diagram-timeline';
-import { match, states } from '../fixtures/timeline-blocks/figures';
+import { states } from '../fixtures/timeline-blocks/figures';
 import type { TimelineData } from '../support/diagram-drawing';
 import { studyFigure } from '../support/study';
 
@@ -9,7 +9,7 @@ import { studyFigure } from '../support/study';
 // rest is the grid maths and the words a screen reader hears for each bar.
 
 type Data = Record<string, unknown>;
-const [waits, retry, scope] = ['pause-and-condition', 'retry', 'fixture-lifetimes'].map((id) => studyFigure<TimelineData>(id));
+const [waits, retry, scope, shards] = ['pause-and-condition', 'retry', 'fixture-lifetimes', 'shard-time'].map((id) => studyFigure<TimelineData>(id));
 const problems = (figure: object) => {
   const result = diagramSchema.safeParse(figure);
   return result.success ? '' : result.error.issues.map(({ path, message }) => `${path.join('.')} ${message}`.trim()).join('\n');
@@ -22,8 +22,8 @@ const read = { name: 'One-time assertion', spans: [{ from: 1, to: 2 }], words: '
 const readRow = (changes: Data) => ({ lanes: [{ entries: [{ ...read, ...changes }] }] });
 
 describe('the timeline schema', () => {
-  it('accepts the figures on the waiting, retry and fixtures pages and every fixture', () => {
-    for (const figure of [waits, retry, scope, match, states]) expect(problems(figure)).toBe('');
+  it('accepts the figures on the waiting, retry, fixtures and sharding pages and every fixture', () => {
+    for (const figure of [waits, retry, scope, shards, states]) expect(problems(figure)).toBe('');
   });
 
   it('rejects a span or a mark past the last labelled tick', () => {
@@ -171,6 +171,9 @@ describe('the words for a bar', () => {
         ['starts at App ready, ends after App ready'],
         ['starts and ends after App ready'],
       ]]);
-    expect(texts(match)).toEqual([[['starts and ends before Match'], ['starts before Match, ends at Match']]]);
+    expect(texts(shards)).toEqual([
+      [['from the start, ends at Final report']],
+      [['from the start, ends before Final report'], ['from the start, ends before Final report'], ['starts before Final report, ends at Final report']],
+    ]);
   });
 });

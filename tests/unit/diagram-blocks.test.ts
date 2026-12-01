@@ -99,6 +99,7 @@ describe('the steps of a blocks figure', () => {
     for (const text of ['42.5', '1.42', '42,000', '4,42', '12:42', '42:00', '-42', '42-day', 'A-42', 'id_42', '42_000', '42nd']) expect(splitMark(text, '42'), text).toEqual([text]);
     expect(splitMark('/reports/42/edit', '42')).toEqual(['/reports/', '42', '/edit']);
     expect(splitMark('{"id":42}', '42')).toEqual(['{"id":', '42', '}']);
+    expect(splitMark('"label": "Next day"', 'label')).toEqual(['"', 'label', '": "Next day"']);
     for (const end of ['.', ', then', ': done', '?id=']) expect(splitMark(`ID 42${end}`, '42')).toEqual(['ID ', '42', end]);
     expect(splitMark('Costs $4.20', '$4.20')).toEqual(['Costs ', '$4.20']);
     expect(splitMark('Shows Archived')).toEqual(['Shows Archived']);
