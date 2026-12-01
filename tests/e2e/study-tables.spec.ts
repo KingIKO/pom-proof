@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoViolations, openAt, sidewaysScroll, stateLabel, withScrollbars, type FitState } from '../support/diagrams';
+import { eachState, expectNoViolations, openAt, sidewaysScroll, stateGroups, withScrollbars, type FitState } from '../support/diagrams';
 import { discoverStudyPages, outsideCode } from '../support/study';
 
 // Tables in a lesson: each sits in a box that scrolls sideways when the table is too wide, so no word
@@ -8,7 +8,7 @@ import { discoverStudyPages, outsideCode } from '../support/study';
 test.use(withScrollbars);
 
 const withTables = discoverStudyPages().filter(({ body }) => /^\|.*\|\s*\n\|\s*:?-/m.test(outsideCode(body)));
-const states: FitState[] = [{ width: 320, text: 100 }, { width: 360, text: 100 }, { width: 320, text: 200 }, { width: 360, text: 200 }, { width: 1280, text: 100 }];
+const fitStates: FitState[] = [{ width: 320, text: 100 }, { width: 360, text: 100 }, { width: 320, text: 200 }, { width: 360, text: 200 }, { width: 1280, text: 100 }];
 
 /** Each table in the text: words over two lines, its box's name and tab stop, and how far the box scrolls. */
 const tables = () => [...document.querySelectorAll<HTMLElement>('.study-body > .study-table')].map((box) => {
@@ -54,32 +54,36 @@ test('at least one Study page has a table in its text', () => {
 });
 
 for (const study of withTables) {
-  for (const state of states) {
-    test(`/${study.path} at ${stateLabel(state)} keeps the words of its tables whole, and a table too wide scrolls in its own box`, async ({ page }) => {
-      await openAt(page, study.path, state);
-      expect(await page.locator('.study-body table:not(figure table)').count(), 'tables without a box of their own').toBe(await page.locator('.study-body > .study-table > table').count());
-      // The page settles its focus stops in the first frame after its script runs.
-      await expect.poll(async () => (await page.evaluate(tables)).filter(({ stop, scrolls }) => stop !== scrolls), 'a focus stop only while it scrolls').toEqual([]);
-      const found = await page.evaluate(tables);
-      expect(found.length).toBeGreaterThan(0);
-      for (const table of found) expect(table).toMatchObject({ split: [], named: true, role: 'group', above: false });
-      expect(new Set(found.map(({ name }) => name)).size, 'no two tables share a name').toBe(found.length);
-      expect(await page.evaluate(sidewaysScroll)).toBe(0);
-      await expectNoViolations(page, '.study-table', stateLabel(state));
+  for (const { name, states } of stateGroups(fitStates)) {
+    test(`/${study.path} keeps the words of its tables whole, and a table too wide scrolls in its own box, ${name}`, async ({ page }) => {
+      await eachState(page, states, async (state, label) => {
+        await openAt(page, study.path, state);
+        const soft = (value: unknown, what: string) => expect.soft(value, `${label}: ${what}`);
+        soft(await page.locator('.study-body table:not(figure table)').count(), 'tables without a box of their own').toBe(await page.locator('.study-body > .study-table > table').count());
+        // The page settles its focus stops in the first frame after its script runs.
+        await expect.configure({ soft: true }).poll(async () => (await page.evaluate(tables)).filter(({ stop, scrolls }) => stop !== scrolls), `${label}: a focus stop only while it scrolls`).toEqual([]);
+        const found = await page.evaluate(tables);
+        soft(found.length, 'tables found').toBeGreaterThan(0);
+        for (const table of found) soft(table, 'a table keeps its words, name and role').toMatchObject({ split: [], named: true, role: 'group', above: false });
+        soft(new Set(found.map(({ name }) => name)).size, 'no two tables share a name').toBe(found.length);
+        soft(await page.evaluate(sidewaysScroll), 'no sideways page scroll').toBe(0);
+        await expectNoViolations(page, '.study-table', label, expect.soft);
+      });
     });
   }
 }
 
-for (const state of states) {
-  test(`at ${stateLabel(state)} a table of long words keeps them whole`, async ({ page }) => {
+test('a table of long words keeps them whole', async ({ page }) => {
+  await eachState(page, fitStates, async (state, label) => {
     await openAt(page, withTables[0].path, state);
+    const soft = (value: unknown, what: string) => expect.soft(value, `${label}: ${what}`);
     await widen(page);
     const [table] = await page.evaluate(tables);
-    expect(table.split).toEqual([]);
-    expect(await page.evaluate(sidewaysScroll)).toBe(0);
-    expect(table.scrolls, 'the box scrolls on a phone and not on a desktop').toBe(state.width < 1280);
+    soft(table.split, 'no word over two lines').toEqual([]);
+    soft(await page.evaluate(sidewaysScroll), 'no sideways page scroll').toBe(0);
+    soft(table.scrolls, 'the box scrolls on a phone and not on a desktop').toBe(state.width < 1280);
   });
-}
+});
 
 test('a keyboard reaches a table that scrolls and scrolls it, and skips one that fits', async ({ page }) => {
   await openAt(page, withTables[0].path, { width: 320, text: 100 });

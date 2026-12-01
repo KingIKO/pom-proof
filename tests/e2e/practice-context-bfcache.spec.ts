@@ -13,7 +13,7 @@ import { discoverProblems } from '../support/problems';
 test.use({ channel: 'chromium', launchOptions: { ignoreDefaultArgs: ['--disable-back-forward-cache'] } });
 
 const prefix = '/pom-proof/';
-const catalog = discoverProblems().sort((a, b) => a.data.title.localeCompare(b.data.title, 'en') || a.id.localeCompare(b.id, 'en'));
+const catalog = discoverProblems().toSorted((a, b) => a.data.title.localeCompare(b.data.title, 'en') || a.id.localeCompare(b.id, 'en'));
 const counts = new Map<string, number>();
 for (const { data } of catalog) counts.set(data.topic, (counts.get(data.topic) ?? 0) + 1);
 const [topicA, topicB] = [...counts].sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b, 'en')).map(([topic]) => topic);

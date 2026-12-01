@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { axe } from '../support/axe';
 import { discoverProblems, kinds, onePerKind } from '../support/problems';
 import { discoverQuestions, questionExamples } from '../support/questions';
 import { expandQuestion } from '../support/review';
@@ -53,7 +53,7 @@ async function expectNoSeriousViolations(page: Page, testInfo: TestInfo, state: 
   // Contrast read during the 120 ms result fade would see partly transparent text.
   await expect.poll(() => page.evaluate(() => document.getAnimations().filter(({ playState }) => playState === 'running').length))
     .toBe(0);
-  const builder = new AxeBuilder({ page });
+  const builder = axe(page);
   if (include) builder.include(include);
   const { violations, passes } = await builder.analyze();
   expect(passes.length, 'axe ran no checks').toBeGreaterThan(0);
@@ -289,7 +289,7 @@ for (const { kind, index, list } of batches) {
     const found: string[] = [];
     for (const problem of list) {
       await open(page, problem.path);
-      const { violations, passes, inapplicable } = await new AxeBuilder({ page }).withRules(['scrollable-region-focusable']).analyze();
+      const { violations, passes, inapplicable } = await axe(page).withRules(['scrollable-region-focusable']).analyze();
       expect([...violations, ...passes, ...inapplicable].map(({ id }) => id), `${problem.id}: axe ran the rule`).toContain('scrollable-region-focusable');
       found.push(...violations.flatMap(({ nodes }) => nodes.map(({ target }) => `${problem.id}: ${target.join(' ')}`)));
     }

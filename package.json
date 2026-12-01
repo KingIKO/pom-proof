@@ -13,7 +13,7 @@
     "check": "astro check",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
-    "verify": "astro check && astro build && vitest run && playwright test"
+    "verify": "node tests/support/port-free.mjs 4405 && astro check && astro build && vitest run && playwright test"
   },
   "dependencies": {
     "@astrojs/preact": "6.1.6",
