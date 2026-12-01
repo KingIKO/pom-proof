@@ -38,7 +38,7 @@ Start with a shipping rule: offer express shipping only to a local destination w
 
 “Either” combines two cases because restricted goods make no difference for a non-local destination. Leave out impossible combinations. To cover this table, exercise all three rules and check each outcome. The ISTQB format puts rules in columns. Either layout pairs the same conditions with the same outcomes.
 
-For a separate rule about order status, put each starting state on a row. Put events, such as Cancel or Ship, in the columns. ISTQB leaves the cell of an invalid transition empty. This table writes Reject.
+For a separate rule about order status, put each starting state on a row. Put events, such as Cancel or Ship, in the columns. ISTQB leaves the cell of an invalid transition empty. This table writes Reject. A state transition diagram shows the same moves as arrows between states.
 
 | Starting state | Cancel | Ship |
 | --- | --- | --- |
@@ -54,4 +54,4 @@ The decision table can expose a missing shipping rule before anyone chooses test
 
 ## When not to use it
 
-If one input determines the outcome by itself, use the groups and boundary values from the prerequisite. If a decision table grows too large, combine rules only when the differing condition doesn't affect the outcome.
+If one input determines the outcome by itself, see [Equivalence partitioning and boundary value analysis](../equivalence-and-boundaries/). If a decision table grows too large, combine rules only when the differing condition doesn't affect the outcome.

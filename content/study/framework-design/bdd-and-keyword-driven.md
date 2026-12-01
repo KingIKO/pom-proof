@@ -27,7 +27,7 @@ expertsDisagree:
   - question: Is Gherkin worth using without team-wide BDD?
     positions:
       - view: The Cucumber blog puts the conversation about what to build at the centre of the work.
-        holdsWhen: The team wants to prevent misunderstandings before writing the feature.
+        holdsWhen: The team needs to agree what to build before writing the feature.
         source: https://cucumber.io/blog/collaboration/the-worlds-most-misunderstood-collaboration-tool/
       - view: Automation Panda argues that the test format can still help with structure and step reuse.
         holdsWhen: The automation team reuses steps enough to justify the extra work of maintaining them.
@@ -36,7 +36,7 @@ expertsDisagree:
 ## What it is
 
 - Behaviour-driven development (BDD) uses examples to help business and technical people agree on what to build.
-- Gherkin is a plain-text format for recording those examples as scenarios.
+- Gherkin is a plain-text format for recording those examples as scenarios. Given sets the starting state, When names the action and Then states the result. Scenarios live in a feature file.
 - Keyword-driven tests build a test from named actions and checks, called keywords.
 
 ## How it works

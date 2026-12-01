@@ -21,7 +21,7 @@ examples:
       - lang: ts
         label: Playwright Test
         code: |
-          import { expect, test } from '@playwright/test'
+          import { expect, test } from '@playwright/test';
 
           test('catalog shows its empty state', async ({ page }) => {
             await page.route('**/api/catalog', route => route.fulfill({ json: [] }))
@@ -60,8 +60,8 @@ sources:
 
 | What you want to do | Playwright feature | Example |
 | --- | --- | --- |
-| Choose what the browser receives | `page.route` intercepts a matching browser request | Send an empty product list even if the catalog is full |
-| Talk to the server without the browser | The `request` fixture is a client for direct HTTP calls | Read a draft from the server after saving it in the browser |
+| Choose what the browser receives | `page.route` intercepts a matching browser request. | Send an empty product list even if the catalog is full |
+| Talk to the server without the browser | The `request` fixture is a client for direct HTTP calls. | Read a draft from the server after saving it in the browser |
 
 ## How it works
 
