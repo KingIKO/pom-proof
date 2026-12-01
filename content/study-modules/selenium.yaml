@@ -1,4 +1,4 @@
 title: Selenium 4 with Java and Python
 stage: C
 order: 6
-summary: WebDriver Classic and BiDi, Selenium waits, and the pytest and JUnit test runners.
+summary: Use WebDriver Classic and BiDi, locators, waits and page objects. Run tests with pytest, JUnit and Selenium Grid.
