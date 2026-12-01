@@ -54,15 +54,17 @@ A locator tells Selenium which element to find. Java's `By` and Python's `By` na
 
 Two orders each have an Open button. Find the row with the ID `order-42`, then look for the button inside that row. The example assumes the page is already open and the button has a `data-qa` attribute.
 
-Result: the example reads `Open` from order 42 even if another order appears first.
+Result: the example reads `Open` from order 42 even if another order appears first. On its own, `findElement` returns the first match on the page, even if others match too.
 
-| If the page provides | Use |
-| --- | --- |
-| A unique, predictable ID. | An ID lookup, Selenium's first choice. |
-| A stable attribute or class. | A CSS selector, such as an attribute match. |
-| Element text or a relationship up the element tree. | XPath if a simpler lookup is unavailable. |
+| If the page provides | Use | Example |
+| --- | --- | --- |
+| A unique, predictable ID. | An ID lookup, Selenium's first choice. | `By.id("order-42")` |
+| A stable attribute or class. | A CSS selector, such as an attribute match. | `[data-qa='open']` |
+| Element text or a relationship up the element tree. | XPath if a simpler lookup is unavailable. | `//td[normalize-space()='42']/ancestor::tr//button` |
 
-Selenium also has locators for the element name attribute, tag name and link text. A relative locator finds an element by its position near another, such as a button below a field.
+Those are three of Selenium's eight traditional locators. The others are class name, the name attribute, tag name, link text and partial link text. Inside an element, start an XPath with `.//`, because `//` searches the whole page.
+
+A relative locator finds an element by its position near another, such as a button below a field.
 
 ## Why it helps
 
@@ -70,4 +72,4 @@ Limiting the search to the order row avoids matching a button on another order. 
 
 ## When not to use it
 
-Avoid an absolute XPath that starts at the page root and depends on every level in between. A change to the surrounding markup can break it. A relative locator can also change matches when the layout moves, so use it only when that relationship matters.
+Avoid an absolute XPath that starts at the page root and depends on every level in between. A change to the surrounding markup can break it. A relative locator depends on where Selenium measures the elements on the page. Its match can change when the layout moves, so use it only when that position matters.
