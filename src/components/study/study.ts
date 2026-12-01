@@ -1,8 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { formatDay } from '../../lib/read-state';
 import { url } from '../../lib/url';
 import { questionListUrl, questionTopics, withParams } from '../questions/questions';
 import { boxTables, dropCodeStops } from './body-html';
-import { formatDay } from './read-state';
 
 type PageEntry = CollectionEntry<'study'>;
 type ModuleEntry = CollectionEntry<'studyModules'>;

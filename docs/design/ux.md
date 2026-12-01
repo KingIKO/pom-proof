@@ -125,7 +125,9 @@ Forced colors: the bar is a border, and only the current rows have one, so it is
 | Some read | "2 of 62 pages read" and Continue reading, which opens the first unread page in reading order, so a gap comes before later pages. |
 | Everything read | "62 of 62 pages read" and Open Study. |
 | Marks for pages that no longer exist | They count for nothing and no link goes to them. They stay saved, travel in an export, and apply again if the page comes back. |
-| A newer version of the site saved the marks | "62 pages" and Open Study, because this page cannot read them. An import refuses to replace them and says why. |
+| A newer version of the site saved the marks | "62 pages" and Open Study, because this page cannot read them. Export leaves them out and says so. An import that would replace them is refused and says why. |
+| The saved marks are damaged | "0 of 62 pages read" and Start reading. Export leaves them out and says so. |
+| The file holds marks from a newer version | Nothing is imported. The message says to reload and import again. |
 | No written Study pages, or Study out of the header | The line is not shown. |
 | Storage blocked | "0 of 62 pages read", as the other numbers show 0. |
 
@@ -135,9 +137,10 @@ Forced colors: the bar is a border, and only the current rows have one, so it is
 |---|---|
 | Study is a second callout beside the review queue, in its style | Both answer "what next", so a reader finds them the same way (consistency, Nielsen 4; Jakob's law). Beside it, not below, so nothing under them moves down. |
 | One short line and one link, no page title | Kingsley asked for a short line and no clutter. The page it opens shows its own title. |
-| Start reading, then Continue reading, then Open Study | The label says what the link does now (match to the real world, Nielsen 2), and the link always goes to a page that exists. |
+| Start reading, then Continue reading, then Open Study | The label says what the link does now (match to the real world, Nielsen 2), and the link always goes to a page that exists. The Study landing uses the same words for the same link (consistency, Nielsen 4). |
 | Read marks are an optional part of the file, and Import says how many it brought | The format stays version 1, so older files still import and keep the current marks. The count answers "did it work" (visibility of system status, Nielsen 1). |
-| Import replaces marks, and Reset keeps them | Import replaces attempts, ratings and sets in the same way, and Reset never covered sets. The Reset dialog says that read marks stay, so a reader does not expect them to go (error prevention, Nielsen 5). |
+| Import replaces marks, and Reset keeps them | Import replaces attempts, ratings and sets in the same way, and Reset never covered sets. The Reset dialog says what stays, and the message after it names what was deleted, because "Progress reset" beside a Study count that did not change would look like a fault (Nielsen 1, 5). |
+| Export says when the read marks are not in the file | "Progress exported" alone would let a reader rely on a backup without them (visibility of system status, Nielsen 1). It says what to do next (Nielsen 9). |
 | An import is refused, not merged, when a newer version saved the marks | Replacing them would lose marks this version cannot read. Nothing else in the file is written, and the message says to reload (help users recover, Nielsen 9). |
 
 Nothing here has been tested with real users.

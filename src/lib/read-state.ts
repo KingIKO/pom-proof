@@ -60,12 +60,16 @@ export function encodeStudy(read: ReadMap) {
   return JSON.stringify({ version: 1, read });
 }
 
-/** True when a later version of the site wrote the value, which this page must leave alone. */
+/** True when a later version of the site wrote a parsed value, such as the one in an imported file. */
+export function isNewerStudyValue(value: unknown) {
+  const version = value && typeof value === 'object' ? (value as { version?: unknown }).version : undefined;
+  return typeof version === 'number' && version > 1;
+}
+
+/** True when a later version of the site wrote the stored value, which this page must leave alone. */
 export function isNewerStudy(raw: string | null | undefined) {
   try {
-    const value: unknown = JSON.parse(raw ?? 'null');
-    const version = value && typeof value === 'object' ? (value as { version?: unknown }).version : undefined;
-    return typeof version === 'number' && version > 1;
+    return isNewerStudyValue(JSON.parse(raw ?? 'null'));
   } catch {
     return false;
   }

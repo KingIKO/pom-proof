@@ -3,6 +3,7 @@ import type { CatalogProblem } from '../../lib/catalog';
 import { progressStorageKey, type Kind } from '../../lib/contracts';
 import { difficultyLabel, kindLabel } from '../../lib/labels';
 import { bestScores, createProgressStore, notifyProgressChange } from '../../lib/progress';
+import { isNewerStudy, storedStudy, studyKey, type ReadMap } from '../../lib/read-state';
 import { calculateReadiness } from '../../lib/readiness';
 import { dueIds } from '../../lib/review';
 import { problemUrl, url } from '../../lib/url';
@@ -15,19 +16,27 @@ const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyl
 const scoreFormat = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 });
 const storageMessage = 'Progress could not be saved. Check your browser’s storage settings and try again.';
 const listFormat = new Intl.ListFormat('en', { type: 'conjunction' });
-const count = (total: number, word: string) => `${total} ${total === 1 ? word : `${word}s`}`;
+const plural = (total: number, word: string) => `${total} ${word}${total === 1 ? '' : 's'}`;
+
+/** What Export says: whether the read marks in this browser are in the file, and if not, why. */
+function exportMessage(marks: string | null) {
+  if (storedStudy(marks)) return 'Progress exported.';
+  return isNewerStudy(marks)
+    ? 'Progress exported without read marks. A newer version of this site saved them. Reload the page, then export again.'
+    : 'Progress exported without read marks. The saved marks are damaged. Mark the pages as read again.';
+}
 
 /**
  * The Study line: pages read of the total and a link to the first unread page in reading order.
  * Before the marks are read, or when a newer version of the site saved them, it shows the page
  * count and links to Study. Marks for pages that no longer exist count for nothing.
  */
-function studyLine(pages: readonly string[], read: Record<string, string> | null | undefined) {
-  if (!read) return { text: count(pages.length, 'page'), href: url('/study/'), label: 'Open Study' };
+function studyLine(pages: readonly string[], read: ReadMap | null | undefined) {
+  if (!read) return { text: plural(pages.length, 'page'), href: url('/study/'), label: 'Open Study' };
   const done = pages.filter((id) => Object.hasOwn(read, id)).length;
   const next = pages.find((id) => !Object.hasOwn(read, id));
   return {
-    text: `${done} of ${count(pages.length, 'page')} read`,
+    text: `${done} of ${plural(pages.length, 'page')} read`,
     href: url(next ? `/study/${next}/` : '/study/'),
     label: next ? (done ? 'Continue reading' : 'Start reading') : 'Open Study',
   };
@@ -55,7 +64,7 @@ export default function ProgressDashboard({ problems, questionIds, studyPages }:
       link.download = 'pom-proof-progress.json';
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
-      setMessage('Progress exported.');
+      setMessage(exportMessage(window.localStorage.getItem(studyKey)));
     } catch {
       setMessage('Could not export progress. Check your browser’s storage settings and try again.');
     }
@@ -76,9 +85,9 @@ export default function ProgressDashboard({ problems, questionIds, studyPages }:
         return;
       }
       const { sets, readMarks } = imported;
-      const parts = [count(imported.snapshot.attempts.length, 'attempt')];
-      if (sets !== undefined) parts.push(count(sets, 'practice set'));
-      if (readMarks !== undefined) parts.push(count(readMarks, 'read mark'));
+      const parts = [plural(imported.snapshot.attempts.length, 'attempt')];
+      if (sets !== undefined) parts.push(plural(sets, 'practice set'));
+      if (readMarks !== undefined) parts.push(plural(readMarks, 'read mark'));
       notifyProgressChange();
       setMessage(`Imported ${listFormat.format(parts)}.`);
     } catch {
@@ -92,7 +101,7 @@ export default function ProgressDashboard({ problems, questionIds, studyPages }:
       window.localStorage.removeItem(progressStorageKey);
       window.localStorage.removeItem(reviewStorageKey);
       notifyProgressChange();
-      setMessage('Progress reset.');
+      setMessage('Attempts and question ratings deleted.');
     } catch {
       setMessage(storageMessage);
     }
@@ -169,7 +178,7 @@ export default function ProgressDashboard({ problems, questionIds, studyPages }:
       </div>
       <dialog ref={resetDialog} class="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
         <h2 id="reset-title">Reset progress?</h2>
-        <p id="reset-description">Reset deletes all attempts and question ratings in this browser. It does not delete exported files. Practice sets and read marks stay.</p>
+        <p id="reset-description">Reset deletes all attempts and question ratings in this browser. Practice sets, read marks, and exported files stay.</p>
         <div class="progress-actions">
           <button class="button outline" type="button" autoFocus onClick={() => resetDialog.current?.close()}>Keep progress</button>
           <button class="button danger" type="button" onClick={resetProgress}>Reset progress</button>

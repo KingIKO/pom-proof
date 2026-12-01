@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { onProgressChange, readProgress } from '../../lib/progress';
+import { savedStudy, studyKey } from '../../lib/read-state';
 import { reviewSnapshot } from '../../lib/review';
-import { savedStudy, studyKey } from '../study/read-state';
 
 export const reviewStorageKey = 'pom-proof:review';
 

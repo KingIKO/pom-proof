@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { progressStorageKey, type ProgressAttempt } from '../../src/lib/contracts';
-import { studyKey } from '../../src/components/study/read-state';
+import { studyKey } from '../../src/lib/read-state';
 import { createProgressStore } from '../../src/lib/progress';
 import type { CardState } from '../../src/lib/review';
 
@@ -133,7 +133,7 @@ describe('progress export and import with Study read marks', () => {
   });
 
   it.each([
-    ['another version', { version: 2, read: {} }],
+    ['version 0', { version: 0, read: {} }],
     ['a bad date', { version: 1, read: { 'testing-foundations/why-we-test': '2026-02-30' } }],
     ['an id without a module', { version: 1, read: { 'why-we-test': '2026-11-30' } }],
     ['a list', ['testing-foundations/why-we-test']],
@@ -143,6 +143,16 @@ describe('progress export and import with Study read marks', () => {
     const storage = memoryStorage(before);
     const result = createProgressStore(storage).importJson(JSON.stringify({ version: 1, attempts: [attempt], study }));
     expect(result).toEqual({ ok: false, message: 'The Study read marks are invalid. Choose a POM Proof export.' });
+    expect(Object.fromEntries(storage.items)).toEqual(before);
+  });
+
+  it('says to reload when the file has marks from a newer version, and writes nothing', () => {
+    const before = { [progressStorageKey]: progressJson([]), [studyKey]: current };
+    const storage = memoryStorage(before);
+    const result = createProgressStore(storage).importJson(JSON.stringify({ version: 1, attempts: [attempt], study: { version: 2, pages: [] } }));
+    expect(result).toEqual({
+      ok: false, message: 'This file has read marks from a newer version of this site. Reload the page, then import the file again.',
+    });
     expect(Object.fromEntries(storage.items)).toEqual(before);
   });
 

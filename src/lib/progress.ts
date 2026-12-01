@@ -1,8 +1,8 @@
-import {
-  decodeImportedStudy, encodeStudy, isNewerStudy, storedStudy, studyKey, type ReadMap,
-} from '../components/study/read-state';
 import { progressStorageKey, type CreateProgressStore, type ProgressAttempt, type ProgressSnapshot } from './contracts';
 import { decodePracticeSets, noPracticeSets, practiceSetsKey, type PracticeSets } from './practice-sets';
+import {
+  decodeImportedStudy, encodeStudy, isNewerStudy, isNewerStudyValue, storedStudy, studyKey, type ReadMap,
+} from './read-state';
 import type { CardState } from './review';
 
 const reviewStorageKey = 'pom-proof:review';
@@ -75,6 +75,9 @@ function decode(json: string): Decoded {
   // Study read marks are optional as well. A mark for a page that no longer exists is kept: no
   // count or link uses it, and it applies again if the page comes back.
   const study = 'study' in value ? decodeImportedStudy(value.study) : undefined;
+  if ('study' in value && isNewerStudyValue(value.study)) {
+    return failure('This file has read marks from a newer version of this site. Reload the page, then import the file again.');
+  }
   if ('study' in value && study === undefined) {
     return failure('The Study read marks are invalid. Choose a POM Proof export.');
   }

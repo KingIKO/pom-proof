@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   decodeImportedStudy, decodeStudy, encodeStudy, formatDay, isNewerStudy, localDate, savedStudy, setRead, storedStudy, studyKey,
   studyStorage,
-} from '../../src/components/study/read-state';
+} from '../../src/lib/read-state';
 
 /** A window with an in-memory localStorage; `blocked` makes every storage call throw. */
 function fakeWindow(stored: Record<string, string> = {}, blocked = false) {

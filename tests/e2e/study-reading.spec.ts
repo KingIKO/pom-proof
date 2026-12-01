@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { encodeStudy, studyKey } from '../../src/components/study/read-state';
+import { encodeStudy, studyKey } from '../../src/lib/read-state';
 import { expectNoViolations, openAt, sidewaysScroll, stateLabel, withScrollbars, type FitState } from '../support/diagrams';
 import { discoverStudyPages, outsideCode } from '../support/study';
 import { openStages } from '../support/study-nav';
