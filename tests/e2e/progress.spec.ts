@@ -34,7 +34,7 @@ async function openProgress(page: Page) {
 }
 
 const prefix = '/pom-proof/';
-const studyModules = discoverStudyModules().sort((a, b) => Number(a.data.order) - Number(b.data.order));
+const studyModules = discoverStudyModules().toSorted((a, b) => Number(a.data.order) - Number(b.data.order));
 const studyPages = discoverStudyPages();
 /** Written Study pages in reading order: module order, then page order. */
 const reading = studyModules.flatMap(({ id }) => studyPages.filter(({ folder }) => folder === id)
