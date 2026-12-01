@@ -775,7 +775,8 @@
         {"url": "https://rest-assured.io/docs/usage/specification-reuse/", "type": "primary"},
         {"url": "https://rest-assured.io/docs/usage/examples/", "type": "primary"},
         {"url": "https://playwright.dev/docs/api-testing", "type": "primary"},
-        {"url": "https://playwright.dev/docs/api/class-apiresponseassertions", "type": "primary", "note": "toBeOK accepts HTTP 200 through 299"}
+        {"url": "https://playwright.dev/docs/api/class-testoptions", "type": "primary", "note": "Extra headers on every request"},
+        {"url": "https://playwright.dev/docs/api/class-apirequest", "type": "primary", "note": "Isolated request clients and base URL resolution"}
       ]
     },
     {

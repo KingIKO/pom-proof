@@ -23,31 +23,54 @@ examples:
         code: |
           import { expect, test } from '@playwright/test';
 
+          test.use({
+            baseURL: process.env.API_BASE_URL,
+            extraHTTPHeaders: {
+              Authorization: `Bearer ${process.env.API_TOKEN}`,
+            },
+          });
+
           test('the catalog is available', async ({ request }) => {
             const reply = await request.get('/catalog');
-            await expect(reply).toBeOK();
+            expect(reply.status()).toBe(200);
+          });
+
+          test('a missing item is not found', async ({ request }) => {
+            const reply = await request.get('/catalog/missing');
+            expect(reply.status()).toBe(404);
           });
       - lang: java
-        label: REST Assured
+        label: REST Assured with JUnit
         code: |
           import static io.restassured.RestAssured.given;
           import io.restassured.builder.RequestSpecBuilder;
           import io.restassured.builder.ResponseSpecBuilder;
+          import io.restassured.specification.RequestSpecification;
+          import io.restassured.specification.ResponseSpecification;
+          import org.junit.jupiter.api.Test;
 
-          class CatalogCheck {
-            public static void main(String[] args) {
-              var catalog = new RequestSpecBuilder()
-                  .setBaseUri(System.getenv("API_BASE_URL"))
-                  .addHeader("Authorization",
-                      "Bearer " + System.getenv("API_TOKEN"))
-                  .build();
-              var ok = new ResponseSpecBuilder()
-                  .expectStatusCode(200)
-                  .build();
+          class CatalogTest {
+            RequestSpecification catalog = new RequestSpecBuilder()
+                .setBaseUri(System.getenv("API_BASE_URL"))
+                .addHeader("Authorization",
+                    "Bearer " + System.getenv("API_TOKEN"))
+                .build();
+            ResponseSpecification ok = new ResponseSpecBuilder()
+                .expectStatusCode(200)
+                .build();
 
+            @Test
+            void catalogIsAvailable() {
               given(catalog)
                   .when().get("/catalog")
                   .then().spec(ok);
+            }
+
+            @Test
+            void missingItemIsNotFound() {
+              given(catalog)
+                  .when().get("/catalog/missing")
+                  .then().statusCode(404);
             }
           }
 sources:
@@ -55,7 +78,8 @@ sources:
   - { label: "REST Assured: Specification reuse", url: "https://rest-assured.io/docs/usage/specification-reuse/", type: primary }
   - { label: "REST Assured: Request examples", url: "https://rest-assured.io/docs/usage/examples/", type: primary }
   - { label: "Playwright: API testing", url: "https://playwright.dev/docs/api-testing", type: primary }
-  - { label: "Playwright: API response assertions", url: "https://playwright.dev/docs/api/class-apiresponseassertions", type: primary }
+  - { label: "Playwright: Test options", url: "https://playwright.dev/docs/api/class-testoptions", type: primary }
+  - { label: "Playwright: APIRequest", url: "https://playwright.dev/docs/api/class-apirequest", type: primary }
 whatChanged:
   checked: 2026-12-01
   items:
@@ -74,16 +98,16 @@ Suppose two tests read from the same catalog API. Both need the same server addr
 | Shared settings | The test server and a sign-in token. |
 | In each test | The URL path and the expected outcome. |
 
-1. In Playwright, set `baseURL` to the server address and set the token header under `extraHTTPHeaders` in the test config. Read the token from the environment. The built-in `request` fixture supplies a client that uses those settings.
+1. In Playwright, set `baseURL` to the server address and put the token header under `extraHTTPHeaders`. Read the token from the environment. Use these settings only in files that run API tests. A browser page in the same test would send the header to every site it calls. The built-in `request` fixture supplies a client that uses those settings.
 2. In REST Assured, build a request specification with `RequestSpecBuilder`. Use `ResponseSpecBuilder` for checks several cases share. `given` sets up the request, `when` sends it and `then` checks the reply.
 
-Set `API_BASE_URL` and `API_TOKEN` in the environment to run the Java example. Give the Playwright config the same address and credentials.
+Set `API_BASE_URL` and `API_TOKEN` in the environment to run either example. Use the server address alone, such as `https://test.example`. If `baseURL` has a path, Playwright drops it when the request path starts with `/`.
 
-Result: with valid settings, the example reads `/catalog`. Playwright checks for a successful status in the `2xx` range. The REST Assured version checks for exactly `200`. Both inspect the reply already received.
+Result: with valid settings, the first test gets `200` and the second gets `404`. Each test checks the reply it already received.
 
 ## Why it helps
 
-Changing the test server takes one config edit. The test still shows which resource it reads and what it expects. The same request fixture can create server data before a browser test opens the page.
+Changing the server takes one setting. The test still shows which resource it reads and what it expects. A browser test can create its server data first through `playwright.request.newContext`, a separate client with its own headers.
 
 ## When not to use it
 
