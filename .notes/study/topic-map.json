@@ -813,9 +813,11 @@
       "sources": [
         {"url": "https://testcontainers.com/", "type": "primary", "note": "'Unit tests with real dependencies'"},
         {"url": "https://wiremock.org/docs/", "type": "primary"},
+        {"url": "https://wiremock.org/docs/stubbing/", "type": "primary", "note": "Matching requests and returning a prepared reply"},
         {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/mock_external_services/", "type": "primary"},
         {"url": "https://playwright.dev/docs/best-practices", "type": "primary"},
         {"url": "https://martinfowler.com/bliki/IntegrationTest.html", "type": "practitioner"},
+        {"url": "https://martinfowler.com/articles/mocksArentStubs.html", "type": "practitioner", "note": "Classical and mockist test-driven development"},
         {"url": "https://abseil.io/resources/swe-book/html/ch13.html", "type": "practitioner"}
       ]
     },
