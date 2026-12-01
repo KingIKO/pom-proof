@@ -11,6 +11,9 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
+  // A preview that finds its port taken fails instead of moving to the next port, where nobody looks for it:
+  // a test run would then test whatever holds the port.
+  vite: { preview: { strictPort: true } },
   integrations: [preact(), sitemap({ filter: (page) => !new URL(page).pathname.startsWith(`${base}/questions/fragments/`) })],
   markdown: {
     // A ```diagram fence is a Study diagram marker, split out by studyBodyParts; it is never code.
