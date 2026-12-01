@@ -30,7 +30,7 @@ You need to prove that an invoice API keeps one account's records private. In an
 | Invoice owner | Read its invoice. | The allowed fields come back. |
 | Same account's viewer | Read the invoice, then change the amount. | The read works. The write returns `403`, and the amount stays the same. |
 | Another account's owner | Read its own invoice. | The allowed fields come back. |
-| Another account's owner | Read the first invoice by its ID. | The API returns `403` or `404`, with no invoice data. |
+| Another account's owner | Read the first invoice by its ID. | The API returns the documented `403`, or `404` if the record is hidden, with no invoice data. |
 | No signed-in account | Read the first invoice by its ID. | The API returns `401`, with no invoice data. |
 
 ## How it works

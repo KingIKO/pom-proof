@@ -36,7 +36,8 @@ A shop charges $5 for delivery and waives the fee on orders of $50 or more. This
 ```python
 def delivery_fee(total):
     fee = 5
-    if total >= 50: fee = 0
+    if total >= 50:
+        fee = 0
     return fee
 ```
 

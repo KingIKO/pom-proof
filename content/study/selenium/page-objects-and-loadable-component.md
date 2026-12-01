@@ -102,7 +102,7 @@ If clicking a catalog item opens a product page, Selenium's guide suggests retur
 
 ## Why it helps
 
-The readiness check tells you which page failed to load. Tests can ask the page object for data such as its heading text without accessing the underlying browser element.
+If the wait in `load()` fails, its error names the marker, so you can tell which page failed to load. Tests can ask the page object for data such as its heading text without accessing the underlying browser element.
 
 ## When not to use it
 

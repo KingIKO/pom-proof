@@ -38,7 +38,7 @@ Start with a shipping rule: offer express shipping only to a local destination w
 
 “Either” combines two cases because restricted goods make no difference for a non-local destination. Leave out impossible combinations. To cover this table, exercise all three rules and check each outcome. The ISTQB format puts rules in columns. Either layout pairs the same conditions with the same outcomes.
 
-For a separate rule about order status, put each starting state on a row. Put events, such as Cancel or Ship, in the columns. ISTQB leaves the cell of an invalid transition empty. This table writes Reject. A state transition diagram shows the same moves as arrows between states.
+For a separate rule about order status, put each starting state on a row. Put events, such as Cancel or Ship, in the columns. ISTQB leaves the cell of an invalid transition empty. This table writes Reject. A state transition diagram shows only the valid moves, as arrows between states.
 
 | Starting state | Cancel | Ship |
 | --- | --- | --- |

@@ -49,7 +49,7 @@ Suppose a shop's checkout and account screens both show an address form. Start w
 ## How it works
 
 - A page object can hold a page component object. Give the component object a locator for its own form so its field lookups stay inside that form. Selenium also documents `LoadableComponent`, a Java base class for checking that a page object has loaded.
-- In Screenplay, an actor uses abilities to carry out tasks and ask questions. The delivery example below shows how the five parts work together.
+- In Screenplay, an ability lets an actor use a tool through interactions. A task groups interactions into a goal, and a question reads a result. The table shows a delivery example.
 - In the Cypress example, the developers expose the app's own code to the test. An app action calls that code directly.
 - A DSL gives tests names from the product's vocabulary. Those names can sit over page component objects or Screenplay tasks.
 

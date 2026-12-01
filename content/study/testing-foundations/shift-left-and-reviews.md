@@ -35,7 +35,7 @@ A draft says, “Customers can cancel before dispatch.” Review it with the pro
 | Cancellation of a packed order that hasn't shipped | Accept the cancellation |
 | Cancellation after the carrier collects the order | Reject the cancellation |
 
-Turn both examples into tests before the code is written, then run them when it is ready. Run a linter, a tool that checks code against rules, before those tests. Playwright recommends `@typescript-eslint/no-floating-promises` to catch unhandled promises, such as a browser action missing `await`.
+Turn both examples into tests before the code is written, then run them while the team builds the feature. Run a linter, a tool that checks code against rules, before you run the tests. Playwright recommends `@typescript-eslint/no-floating-promises` to catch unhandled promises, such as a browser action missing `await`.
 
 | Review type | What makes it distinct | Pick it to |
 | --- | --- | --- |

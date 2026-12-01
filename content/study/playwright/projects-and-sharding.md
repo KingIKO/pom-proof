@@ -30,7 +30,7 @@ examples:
               { name: 'wide', use: { viewport: { width: 1280, height: 800 } } },
               { name: 'compact', use: { viewport: { width: 1024, height: 800 } } },
             ],
-          })
+          });
 sources:
   - { label: "Playwright: Projects", url: "https://playwright.dev/docs/test-projects", type: primary }
   - { label: "Playwright: Parallelism", url: "https://playwright.dev/docs/test-parallel", type: primary }
