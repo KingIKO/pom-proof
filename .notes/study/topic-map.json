@@ -790,7 +790,9 @@
       "sources": [
         {"url": "https://spec.openapis.org/oas/latest.html", "type": "primary"},
         {"url": "https://json-schema.org/learn/getting-started-step-by-step", "type": "primary"},
-        {"url": "https://ajv.js.org/guide/getting-started.html", "type": "primary", "note": "Compile a schema into a validation function"}
+        {"url": "https://ajv.js.org/guide/getting-started.html", "type": "primary", "note": "Compile a schema into a validation function"},
+        {"url": "https://ajv.js.org/json-schema.html", "type": "primary", "note": "Ajv2020 supports JSON Schema draft 2020-12"},
+        {"url": "https://json-schema.org/understanding-json-schema/reference/object", "type": "primary", "note": "Extra fields are allowed unless restricted"}
       ]
     },
     {

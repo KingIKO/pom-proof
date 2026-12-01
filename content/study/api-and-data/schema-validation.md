@@ -20,26 +20,31 @@ examples:
       - lang: ts
         label: Ajv with TypeScript
         code: |
-          import Ajv from 'ajv';
+          import { Ajv2020 } from 'ajv/dist/2020.js';
 
-          const validate = new Ajv().compile({
+          const ajv = new Ajv2020();
+          const validate = ajv.compile({
             type: 'object',
             properties: { priceCents: { type: 'integer', minimum: 0 } },
             required: ['priceCents'],
           });
+          const check = (body: unknown) =>
+            validate(body) ? 'valid' : ajv.errorsText(validate.errors);
 
-          // true: the schema accepts this price
-          console.log(validate({ priceCents: 1299 }));
-          // false: a string is not an integer
-          console.log(validate({ priceCents: '1299' }));
-          // false: the required price is missing
-          console.log(validate({}));
-          // false: the price is below zero
-          console.log(validate({ priceCents: -1 }));
+          // valid
+          console.log(check({ priceCents: 1299 }));
+          // data/priceCents must be integer
+          console.log(check({ priceCents: '1299' }));
+          // data must have required property 'priceCents'
+          console.log(check({}));
+          // data/priceCents must be >= 0
+          console.log(check({ priceCents: -1 }));
 sources:
   - { label: "OpenAPI: Response and schema objects", url: "https://spec.openapis.org/oas/latest.html", type: primary }
   - { label: "JSON Schema: Creating a schema", url: "https://json-schema.org/learn/getting-started-step-by-step", type: primary }
   - { label: "Ajv: Getting started", url: "https://ajv.js.org/guide/getting-started.html", type: primary }
+  - { label: "Ajv: JSON Schema versions", url: "https://ajv.js.org/json-schema.html", type: primary }
+  - { label: "JSON Schema: Object properties", url: "https://json-schema.org/understanding-json-schema/reference/object", type: primary }
 whatChanged:
   checked: 2026-12-01
   items:
@@ -59,10 +64,11 @@ Suppose the catalog promises a required price in whole cents, zero or above. Her
 | `priceCents` is `"1299"`. | Fails the type rule. |
 | No `priceCents` field. | Fails the required rule. |
 | `priceCents` is `-1`. | Fails the minimum rule. |
+| `priceCents` is `1299`, plus an extra `note` field. | Passes. Extra fields are allowed unless the schema forbids them. |
 
 1. Find the operation in OpenAPI by its method and path. Pick the response for the expected status and content type, such as `200` with `application/json`.
-2. Run a validator that supports the schema's dialect, meaning the set of rules it uses. The example uses Ajv to compile a small schema into a validation function.
-3. Report the field and the rule when validation fails. Keep the schema in the API description so the test does not need its own copy of the rules.
+2. Run a validator that supports the schema's dialect, meaning the set of rules it uses. OpenAPI 3.2 schemas build on JSON Schema draft 2020-12 by default. The example uses Ajv's class for that draft, `Ajv2020`, to compile a small schema into a validation function.
+3. Report the field and the rule when validation fails, as the example does. In a suite, load the schema from the API description instead of copying its rules. The example writes a small schema inline to stay short.
 
 ## Why it helps
 
