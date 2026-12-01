@@ -41,9 +41,9 @@ Use the resources from the Open Worldwide Application Security Project (OWASP) f
 
 | Resource | Ask it this |
 | --- | --- |
-| OWASP Top 10 | Which common web security risks should I consider? |
+| OWASP Top 10 | Which of the most critical web security risks should I consider? |
 | Application Security Verification Standard (ASVS) | Which requirements should the app meet? |
-| Web Security Testing Guide (WSTG) | How can I plan checks for those requirements? |
+| Web Security Testing Guide (WSTG) | How do I test a web app for a weakness? |
 
 Pick the requirements that fit the export. For example, the same permission must apply whether a viewer uses the screen or the application programming interface (API). Record the expected result for each role. Keep the test evidence so the team can repeat the check.
 
@@ -53,4 +53,4 @@ Broken Access Control sits first in OWASP's 2025 web list. In this example, a vi
 
 ## When not to use it
 
-A passing Top 10 checklist doesn't establish full coverage. For example, the export checks say nothing about how the app checks the software it depends on. A penetration test is a deeper security assessment with its own agreed scope. Use your feature checks as evidence for the behaviours you exercised and record what's left untested.
+A passing Top 10 checklist doesn't establish full coverage. For example, the export checks say nothing about how the app checks the software it depends on. OWASP calls the Top 10 an awareness document. Don't present the checklist as a penetration test, an authorised attempt to find ways into a system. Use your feature checks as evidence for the behaviours you exercised and record what's left untested.

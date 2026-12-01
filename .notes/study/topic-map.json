@@ -892,7 +892,7 @@
       "id": "m8-c3", "slug": "retry-and-quarantine", "module": "CI and running at scale", "order": 3, "level": "extended",
       "concept": "Retry and quarantine policy",
       "definition": "A policy for what happens when a test fails intermittently in CI.",
-      "practice": "Allow a small number of CI retries so one flake does not block a merge, report every test that needed a retry, and give each one an owner and a deadline. Quarantine blocks nothing but must be emptied.",
+      "practice": "Keep CI retries few and use them as evidence, report every test that needed one, decide whether a flaky result fails the job, and give each one an owner and a deadline. Quarantine blocks nothing but must be emptied.",
       "tradeoffs": {"use_when": "Large suites where some flakiness is unavoidable. Google reports about 1.5% of all test runs flaky.", "avoid_when": "Retries with no reporting. They hide real intermittent product bugs."},
       "prerequisites": ["m3-c7"],
       "disputed": "d6",

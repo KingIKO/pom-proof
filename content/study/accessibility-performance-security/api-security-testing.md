@@ -23,14 +23,15 @@ sources:
 ---
 ## What it is
 
-You need to prove that an invoice API keeps one account's records private. In an environment you may test, create a known test invoice. Agree which roles can read or change it.
+You need to prove that an invoice API keeps one account's records private. In an environment you may test, create a test invoice in each of two accounts. Agree which roles can read or change them.
 
 | Test account | Check | Expected |
 | --- | --- | --- |
 | Invoice owner | Read its invoice. | The allowed fields come back. |
-| Same account's viewer | Change the amount. | The API refuses, and the amount stays the same. |
-| Another account's owner | Read the test invoice. | The API refuses without returning invoice data. |
-| No signed-in account | Read the test invoice. | The API refuses without returning invoice data. |
+| Same account's viewer | Read the invoice, then change the amount. | The read works. The API refuses the change, and the amount stays the same. |
+| Another account's owner | Read its own invoice. | The allowed fields come back. |
+| Another account's owner | Read the first invoice by its ID. | The API refuses without returning invoice data. |
+| No signed-in account | Read the first invoice by its ID. | The API refuses without returning invoice data. |
 
 ## How it works
 
@@ -40,10 +41,10 @@ OWASP's 2023 API list starts with Broken Object Level Authorization, a missing o
 
 ## Why it helps
 
-A viewer might be allowed to read the invoice total but not the billing notes. Check the fields in the raw reply, including ones the screen never displays. Keep a working read in the test set so a service that denies everything can't pass the permission checks.
+A viewer might be allowed to read the invoice total but not the billing notes. Check the fields in the raw reply, including ones the screen never displays. Keep a working read for every signed-in account. Otherwise a broken sign-in, or a service that denies everything, can make a refusal look right.
 
 ## When not to use it
 
-A passing permission check doesn't test all of API security. Check that invalid or expired credentials are refused. Check the documented rate limit, the rule for how many requests a caller may make over time. Use a small limit agreed for the test environment. Check that the API accepts a request below the limit and refuses one above it.
+A passing permission check doesn't test all of API security. Check that invalid or expired credentials are refused. Check the documented rate limit, the rule for how many requests a caller may make over time. Use a small limit agreed for the test environment. Check that the API accepts the last allowed request and refuses the next one.
 
 Don't use a shared service to find how much traffic it can take.

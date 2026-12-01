@@ -3,7 +3,7 @@ title: Core Web Vitals
 module: accessibility-performance-security
 order: 3
 level: extended
-summary: Check loading, responsiveness and visual stability using Google's three page metrics. Judge the thresholds from real visits.
+summary: Check loading, responsiveness and visual stability using Google's three page metrics. Judge a page against them using real visits.
 minutes: 2
 outcomes:
   - Name each metric, what it measures and its good threshold.
@@ -29,12 +29,12 @@ You need to tell whether a ticket page feels slow or shifts while people use it.
 | Metric | What it measures | Good |
 | --- | --- | --- |
 | Largest Contentful Paint (LCP) | Time from navigation until the largest visible image, text block or video appears. | 2.5 seconds or less |
-| Interaction to Next Paint (INP) | Time to show a response to a slow interaction. Rare outliers can be excluded. | 200 milliseconds or less |
+| Interaction to Next Paint (INP) | Time from a click, tap or key press to the next screen update. The score is the visit's slowest, ignoring one outlier per 50 interactions. | 200 milliseconds or less |
 | Cumulative Layout Shift (CLS) | A score for the worst burst of unexpected movement. | 0.1 or less |
 
 ## How it works
 
-Use field data, which comes from real visits. Look at the 75th percentile for each metric. Roughly three quarters of the recorded values are at or below that point. Check mobile and desktop separately. All metrics must meet their good thresholds for the page to pass the Core Web Vitals assessment for that device group.
+Use field data, which comes from real visits. Look at the 75th percentile of page loads for each metric. Roughly three quarters of the recorded values are at or below that point. Check mobile and desktop separately. All metrics must meet their good thresholds for the page to pass the Core Web Vitals assessment for that device group.
 
 Say the ticket page's mobile results at the 75th percentile are:
 
@@ -50,4 +50,6 @@ The numbers tell you which part of the experience needs work. A quick first view
 
 ## When not to use it
 
-Use a lab run, a test in controlled conditions, to diagnose a slow page. A Lighthouse run without user input cannot measure INP. It reports Total Blocking Time, which can point to responsiveness problems. Improving that number may help INP, but check field data to see whether it did.
+Use a lab run, a test in controlled conditions, to diagnose a slow page. It can measure LCP and CLS. Lab tools typically only load the page, so their CLS can be lower than visitors get.
+
+A Lighthouse run without user input cannot measure INP. It reports Total Blocking Time, which can point to responsiveness problems. Improving that number may help INP, but check field data to see whether it did.
