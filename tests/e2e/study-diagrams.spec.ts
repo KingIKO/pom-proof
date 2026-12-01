@@ -164,7 +164,7 @@ for (const study of withDiagrams) {
   const listed = study.frontmatter.diagrams as FigureData[];
   for (const { name, states } of stateGroups(fitStates)) {
     test(`/${study.path} figures fit and are drawn as their data says ${name}`, async ({ page }) => {
-      await eachState(states, async (state, label) => {
+      await eachState(page, states, async (state, label) => {
         await openAt(page, study.path, state);
         const soft = (value: unknown, what: string) => expect.soft(value, `${label}: ${what}`);
         // At the default text size nothing may even use the card padding; larger text may, up to the edge.

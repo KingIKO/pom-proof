@@ -47,7 +47,7 @@ async function allProblems(page: Page) {
 
 for (const { name, states } of stateGroups(fitStates)) {
   test(`every figure fits and is drawn as its data says ${name}`, async ({ page, open }) => {
-    await eachState(states, async (state, label) => {
+    await eachState(page, states, async (state, label) => {
       const soft = (value: unknown, what: string) => expect.soft(value, `${label}: ${what}`);
       await open(state.width, state);
       await expect(page.locator('figure[data-diagram]'), `${label}: every figure shows`).toHaveCount(figures.length);

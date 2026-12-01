@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { encodeStudy, studyKey } from '../../src/components/study/read-state';
-import { eachState, expectNoViolations, openAt, sidewaysScroll, stateLabel, withScrollbars, type FitState } from '../support/diagrams';
+import { eachState, expectNoViolations, openAt, sidewaysScroll, stateLabel, stateSteps, withScrollbars, type FitState } from '../support/diagrams';
 import { discoverStudyPages, outsideCode } from '../support/study';
-import { openStages, showModules } from '../support/study-nav';
+import { eachStep } from '../support/steps';
+import { openStages, showStages } from '../support/study-nav';
 
 // How a Study page reads: model answers (quotes), lists in the text, and the module list with large
 // text and in forced colors, where the browser drops tints and draws every border it finds.
@@ -29,10 +30,15 @@ const quotes = () => [...document.querySelectorAll('.study-body blockquote')].ma
   };
 });
 
-/** Opens the module list and every stage in it, as a reader does. */
-async function openModules(page: Page) {
+/** Opens the module list, as a reader does. */
+async function openList(page: Page) {
   const modules = page.locator('details[data-study-nav]');
   if (await modules.getAttribute('open') === null) await modules.locator(':scope > summary').click();
+}
+
+/** Opens the module list and every stage in it, as a reader does. */
+async function openModules(page: Page) {
+  await openList(page);
   await openStages(page);
   await expect(page.locator('.study-nav-links > li').last()).toBeVisible();
 }
@@ -44,22 +50,23 @@ test('at least one Study page has a model answer, and one has a list', () => {
 
 for (const study of withAnswers) {
   test(`/${study.path} sets its model answers off at the full text width, and keeps their edge in forced colors`, async ({ page }) => {
-    await eachState(states, async (state, label) => {
+    const inState = async (state: FitState, label: string) => {
       await openAt(page, study.path, state);
       const found = await page.evaluate(quotes);
       expect.soft(found.length, `${label}: model answers found`).toBeGreaterThan(0);
       for (const quote of found) expect.soft(quote, `${label}: a model answer keeps its inset, space and edge`).toEqual({ inset: [0, 0], spare: [0, 0], edge: 'solid 4px', edgeSeen: true });
       expect.soft(await page.evaluate(sidewaysScroll), `${label}: no sideways page scroll`).toBe(0);
       await expectNoViolations(page, '.study-body', label, expect.soft);
-    });
-    await test.step('forced colors', async () => {
+    };
+    const inForcedColors = async (label: string) => {
       await page.emulateMedia({ forcedColors: 'active' });
       await openAt(page, study.path, { width: 1280, text: 100 });
-      expect.soft(await page.evaluate(() => matchMedia('(forced-colors: active)').matches), 'forced colors: active').toBe(true);
+      expect.soft(await page.evaluate(() => matchMedia('(forced-colors: active)').matches), `${label}: active`).toBe(true);
       const found = await page.evaluate(quotes);
-      expect.soft(found.length, 'forced colors: model answers found').toBeGreaterThan(0);
-      for (const quote of found) expect.soft(quote, 'forced colors: a model answer keeps its edge').toMatchObject({ edge: 'solid 4px', edgeSeen: true });
-    });
+      expect.soft(found.length, `${label}: model answers found`).toBeGreaterThan(0);
+      for (const quote of found) expect.soft(quote, `${label}: a model answer keeps its edge`).toMatchObject({ edge: 'solid 4px', edgeSeen: true });
+    };
+    await eachStep(page, [...stateSteps(states, inState), ['forced colors', inForcedColors]]);
   });
 }
 
@@ -156,7 +163,7 @@ for (const path of ['study/', ...new Set(pages.map(({ folder }) => `study/${fold
     await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [studyKey, read]);
     const large: FitState = { width: 320, text: 200 };
     const normal: FitState[] = [{ width: 1280, text: 100, height: 480 }, { width: 320, text: 100, height: 480 }];
-    await eachState([large, ...normal], async (state, label) => {
+    await eachState(page, [large, ...normal], async (state, label) => {
       const soft = (value: unknown, what: string) => expect.soft(value, `${label}: ${what}`);
       await openAt(page, path, state);
       const modules = await page.locator('details[data-study-nav]').count();
@@ -168,7 +175,11 @@ for (const path of ['study/', ...new Set(pages.map(({ folder }) => `study/${fold
         return;
       }
       if (study && state.width === 1280 && withLists.includes(study)) soft(await page.evaluate(listGaps), 'the space between list items').toEqual([8]);
-      if (modules) await showModules(page);
+      if (modules) {
+        await openList(page);
+        // Stages are opened by hand at 320px in study.spec.ts and at 1280px in study-nav.spec.ts.
+        await showStages(page);
+      }
       soft(await page.evaluate(brokenWords, 'main'), 'no word over two lines').toEqual([]);
     });
   });

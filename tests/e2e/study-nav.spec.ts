@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { encodeStudy, studyKey } from '../../src/components/study/read-state';
 import { openAt, withScrollbars, type FitState } from '../support/diagrams';
-import { eachStep } from '../support/steps';
+import { eachStep, type Step } from '../support/steps';
 import { discoverStudyModules, discoverStudyPages, readTopicMap } from '../support/study';
 import { openStages } from '../support/study-nav';
 
@@ -36,8 +36,7 @@ const currentRows = () => {
 
 for (const path of paths) {
   test(`/${path} shows the modules of each stage a reader opens at 1280x720, and its current module and page in the module list at load at every laptop size`, async ({ page }) => {
-    // Opened first, while no page is marked as read.
-    await test.step('stages a reader opens', async () => {
+    const openedStages = async () => {
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
@@ -65,10 +64,8 @@ for (const path of paths) {
         await row.locator('summary').click();
         await sidebar.evaluate((element, top) => { element.scrollTop = top; }, start);
       }
-    });
-    await readAll(page);
-    // The laptop sizes, then what a browser leaves of 1366 by 768, then a window with little room.
-    await eachStep([[1280, 720], [1280, 800], [1366, 768], [1366, 641], [1280, 480]], ([width, height]) => `${width}x${height}`, async ([width, height], label) => {
+    };
+    const atLoad = async (width: number, height: number, label: string) => {
       await page.setViewportSize({ width, height });
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
@@ -84,7 +81,15 @@ for (const path of paths) {
         const bottom = [...list.querySelectorAll('.study-nav a[aria-current]')].at(-1)!.getBoundingClientRect().bottom;
         return scrolled && bottom + 4 < list.getBoundingClientRect().bottom - 1;
       }), `${label}: the list scrolls at load only when its current row would not show`).toBe(false);
-    });
+    };
+    // The laptop sizes, then what a browser leaves of 1366 by 768, then a window with little room.
+    const sizes = [[1280, 720], [1280, 800], [1366, 768], [1366, 641], [1280, 480]];
+    await eachStep(page, [
+      // First, while no page is marked as read.
+      ['stages a reader opens', openedStages],
+      ['every page marked as read', () => readAll(page)],
+      ...sizes.map(([width, height]): Step => [`${width}x${height} at load`, (label) => atLoad(width, height, label)]),
+    ]);
   });
 }
 

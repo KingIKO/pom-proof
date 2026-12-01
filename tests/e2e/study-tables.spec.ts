@@ -56,7 +56,7 @@ test('at least one Study page has a table in its text', () => {
 for (const study of withTables) {
   for (const { name, states } of stateGroups(fitStates)) {
     test(`/${study.path} keeps the words of its tables whole, and a table too wide scrolls in its own box, ${name}`, async ({ page }) => {
-      await eachState(states, async (state, label) => {
+      await eachState(page, states, async (state, label) => {
         await openAt(page, study.path, state);
         const soft = (value: unknown, what: string) => expect.soft(value, `${label}: ${what}`);
         soft(await page.locator('.study-body table:not(figure table)').count(), 'tables without a box of their own').toBe(await page.locator('.study-body > .study-table > table').count());
@@ -74,7 +74,7 @@ for (const study of withTables) {
 }
 
 test('a table of long words keeps them whole', async ({ page }) => {
-  await eachState(fitStates, async (state, label) => {
+  await eachState(page, fitStates, async (state, label) => {
     await openAt(page, withTables[0].path, state);
     const soft = (value: unknown, what: string) => expect.soft(value, `${label}: ${what}`);
     await widen(page);
