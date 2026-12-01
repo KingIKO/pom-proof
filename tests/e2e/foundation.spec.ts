@@ -50,10 +50,11 @@ function observeRequests(page: Page) {
   };
 }
 
-/** Waits for the page's scripts. Leaving before that gives up their requests, which the record above counts as failures. */
-async function loadedScripts(page: Page) {
+/** Waits for the page's scripts and fonts. Leaving before that gives up their requests, which the record above counts as failures. */
+async function loaded(page: Page) {
   await page.waitForLoadState('load');
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
 }
 
 /** The page's only h1 sits in the title band at the top of main, under a breadcrumb whose last entry is marked current. */
@@ -141,10 +142,10 @@ test('mobile navigation with a dark system preference, question disclosure, and 
   await expect(page.getByText(oneLine)).toBeHidden();
   await page.getByText('Show answer').click();
   await expect(page.getByText(oneLine)).toBeVisible();
-  await loadedScripts(page);
+  await loaded(page);
   await page.getByRole('link', { name: 'Tracks' }).click();
   await expect(page.getByRole('heading', { name: 'QA automation' })).toBeVisible();
-  await loadedScripts(page);
+  await loaded(page);
   await page.getByRole('link', { name: 'Progress' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Progress' })).toBeVisible();
   await expect(page.getByText(`0 of ${problems.length} solved`)).toBeVisible();
