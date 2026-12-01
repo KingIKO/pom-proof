@@ -898,6 +898,7 @@
       "disputed": "d6",
       "sources": [
         {"url": "https://playwright.dev/docs/test-retries", "type": "primary"},
+        {"url": "https://playwright.dev/docs/test-cli", "type": "primary", "note": "Fail a run when a test passes on retry"},
         {"url": "https://docs.pytest.org/en/stable/explanation/flaky.html", "type": "primary"},
         {"url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html", "type": "practitioner"},
         {"url": "https://martinfowler.com/articles/nonDeterminism.html", "type": "practitioner"}
