@@ -9,7 +9,10 @@ import { lineValues } from '../../src/lib/diagram-number-line';
 
 interface Span { from: number; to: number }
 
-export interface TimelineData {
+/** What every figure says above its drawing. */
+export interface Caption { title: string; note?: string; description?: string | string[] }
+
+export interface TimelineData extends Caption {
   id: string;
   type: string;
   steps?: number;
@@ -32,11 +35,10 @@ export interface LevelsData {
   apart: { name: string; words: string; person: string; question: string };
 }
 
-export interface MatrixData {
+export interface MatrixData extends Caption {
   id: string;
   type: string;
   kind: string;
-  title: string;
   columnAxis: string;
   rowAxis: string;
   columns: string[];
@@ -48,7 +50,7 @@ export interface ExamplesData extends Omit<MatrixData, 'entries' | 'placed'> {
   entries: Array<{ head: string; cells: Array<{ name: string; words: string; strong?: boolean }> }>;
 }
 
-interface BoxData {
+export interface BoxData {
   id?: string;
   title: string;
   strong?: boolean;
@@ -56,7 +58,7 @@ interface BoxData {
   linkTo?: { label: string; target: string };
 }
 
-export interface BlocksData {
+export interface BlocksData extends Caption {
   id: string;
   type: string;
   tiers?: BoxData[][];
@@ -552,13 +554,20 @@ function stepsDrawing({ id, steps = [], mark }: BlocksData) {
       ? near(under.top, top.bottom) && near(under.left, top.left) && near(under.right, top.right)
       : near(under.left, top.right) && near(under.top, top.top) && near(top.width, 5.5 * rem));
     if (!placed) found.push(`the body of "${name}" is in the wrong place`);
-    // A word keeps its part's padding, and only its part with enlarged text or the text-spacing overrides. With
-    // both, a long word may leave its part on a phone, and the fit check holds it inside the card (spec).
-    if (!(stacked && spacing)) {
-      for (const [part, holder] of [[title, head], [place, head], [shown, body], [text, body]]) {
-        const edge = stacked || spacing ? 0 : parseFloat(getComputedStyle(holder).paddingLeft);
-        const [ink, rect] = [words(part), box(holder)];
-        if (ink.left < rect.left + edge - 0.5 || ink.right - spacing > rect.right - edge + 0.5) found.push(`"${part.textContent}" runs out of its part in "${name}"`);
+    // A word keeps its part's padding, and only its part with enlarged text or the text-spacing overrides. It
+    // breaks only with both, on a phone (spec, Second batch).
+    for (const [part, holder] of [[title, head], [place, head], [shown, body], [text, body]]) {
+      const edge = stacked || spacing ? 0 : parseFloat(getComputedStyle(holder).paddingLeft);
+      const [ink, rect] = [words(part), box(holder)];
+      if (ink.left < rect.left + edge - 0.5 || ink.right - spacing > rect.right - edge + 0.5) found.push(`"${part.textContent}" runs out of its part in "${name}"`);
+      const texts = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode() && !(stacked && spacing)) {
+        for (const { 0: word, index: at } of texts.currentNode.textContent!.matchAll(/[\p{L}\p{N}]{2,}/gu)) {
+          const range = document.createRange();
+          range.setStart(texts.currentNode, at);
+          range.setEnd(texts.currentNode, at + word.length);
+          if (new Set([...range.getClientRects()].map((line) => Math.round(line.top))).size > 1) found.push(`"${word}" breaks over two lines in "${name}"`);
+        }
       }
     }
     const marks = [...item.querySelectorAll('.dg-chain-mark')];

@@ -75,9 +75,12 @@ export function linkDirection(drawing: Tiers, tier: number, column: number): 'ac
 /** How many of a box's parts stand side by side: all of them, when the box has its row to itself and they fit in one. */
 export const partsAcross = (count: number, alone: boolean) => (alone && count <= maxAcross ? count : 1);
 
-/** A step's text cut around its mark, so that each mark is a piece of its own. A mark is a whole word or number: 42 is not in 142. */
+/**
+ * A step's text cut around its mark, so that each mark is a piece of its own. A mark is a whole token: 42 is
+ * not in 142, 42.5, 12:42 or -42, but it is in /reports/42, "id":42 and at the end of a sentence.
+ */
 export const splitMark = (text: string, mark?: string) => (mark
-  ? text.split(new RegExp(`(?<![\\p{L}\\p{N}])(${mark.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?![\\p{L}\\p{N}])`, 'u'))
+  ? text.split(new RegExp(`(?<![\\p{L}\\p{N}_.-]|[\\p{L}\\p{N}][,:])(${mark.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?![\\p{L}\\p{N}_]|[.,:-][\\p{L}\\p{N}])`, 'u'))
   : [text]).filter(Boolean);
 
 /** What makes a chain wrong. Every step holds the mark once, because the mark says that one thing runs through them all. */

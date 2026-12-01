@@ -129,5 +129,7 @@ ul.dg-report { display: grid; align-content: start; align-self: start; gap: 2px;
   /* A step's body goes under its head, and a result under its title. */
   .dg-blocks .dg-chain-step { grid-template: auto auto / minmax(0, 1fr); }
   .dg-chain-head, .dg-chain-body { padding-inline: var(--space-4); }
+  /* A word too long for its step breaks (spec, Second batch, names the one state). */
+  .dg-chain-body { grid-template-columns: minmax(0, 1fr); overflow-wrap: break-word; }
   .dg-report > li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }

@@ -79,6 +79,7 @@ describe('the steps of a blocks figure', () => {
     ['a step with an unknown field', step({ strong: true }), 'steps.0'],
     ['a step without the mark', step({ words: 'Returns the ID' }), 'steps.0 "Create" holds the mark "42" 0 times'],
     ['a step with the mark inside a longer number', step({ words: 'Returns ID 142' }), '"Create" holds the mark "42" 0 times'],
+    ['a step with the mark inside a decimal', step({ words: 'Returns 42.5' }), '"Create" holds the mark "42" 0 times'],
     ['a step with the mark twice', step({ shows: 'POST /api/reports/42' }), '"Create" holds the mark "42" 2 times. Write it once in shows or words of every step'],
     ['steps and tiers', { tiers: [[{ title: 'Create' }]] }, 'give tiers for one drawing, or two panels for before and after, or steps for a chain'],
     ['steps and panels', { panels: locators.panels }, 'give tiers for one drawing'],
@@ -95,6 +96,10 @@ describe('the steps of a blocks figure', () => {
   it('cuts a text around its mark, and only where the mark is a word or number of its own', () => {
     expect(splitMark('DELETE /api/reports/42', '42')).toEqual(['DELETE /api/reports/', '42']);
     expect(splitMark('42 and 142 and 42', '42')).toEqual(['42', ' and 142 and ', '42']);
+    for (const text of ['42.5', '1.42', '42,000', '4,42', '12:42', '42:00', '-42', '42-day', 'A-42', 'id_42', '42_000', '42nd']) expect(splitMark(text, '42'), text).toEqual([text]);
+    expect(splitMark('/reports/42/edit', '42')).toEqual(['/reports/', '42', '/edit']);
+    expect(splitMark('{"id":42}', '42')).toEqual(['{"id":', '42', '}']);
+    for (const end of ['.', ', then', ': done', '?id=']) expect(splitMark(`ID 42${end}`, '42')).toEqual(['ID ', '42', end]);
     expect(splitMark('Costs $4.20', '$4.20')).toEqual(['Costs ', '$4.20']);
     expect(splitMark('Shows Archived')).toEqual(['Shows Archived']);
   });

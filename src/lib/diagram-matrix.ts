@@ -52,6 +52,7 @@ function problems({ kind, note = '', columnAxis, rowAxis, columns, entries, plac
     if (columns.length !== 2) found.push('an examples matrix has two columns, as the spec draws it');
     for (const word of words) found.push(`cell "${word}" must be an example, with a name and words`);
     for (const name of repeated(examples.map((each) => each.name))) found.push(`the example "${name}" is listed twice`);
+    if (new Set(examples.map(({ strong }) => Boolean(strong))).size !== 2) found.push('make at least one example strong, and leave at least one plain');
     return found;
   }
   for (const { name } of examples) found.push(`the example "${name}" must be one word, as in every cell of ${kind}`);

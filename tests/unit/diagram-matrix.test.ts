@@ -89,6 +89,11 @@ describe('the matrix schema', () => {
     expect(problems({ ...severity, entries: [{ ...first, cells: change(first.cells) }, ...others] })).toContain(message);
   });
 
+  it.each([['no strong cell', undefined], ['no plain cell', true]])('rejects an examples matrix with %s', (_name, strong) => {
+    const entries = severity.entries.map(({ head, cells }) => ({ head, cells: cells.map((cell) => ({ ...cell, strong })) }));
+    expect(problems({ ...severity, entries })).toContain('make at least one example strong, and leave at least one plain');
+  });
+
   it.each([
     ['no column axis', { columnAxis: undefined }, 'an examples matrix needs columnAxis and rowAxis'],
     ['a placed item', { placed: [{ label: 'Old logo', row: 'Low', column: 'High' }] }, 'an examples matrix has no placed items, because every cell is an example'],
