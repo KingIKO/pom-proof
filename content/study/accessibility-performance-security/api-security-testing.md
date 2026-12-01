@@ -1,7 +1,7 @@
 ---
 title: API security testing
 module: accessibility-performance-security
-order: 5
+order: 6
 level: extended
 summary: Check permissions at the API for each action, record and field. Check the rules for credentials and request limits separately.
 minutes: 2
@@ -28,16 +28,18 @@ You need to prove that an invoice API keeps one account's records private. In an
 | Test account | Check | Expected |
 | --- | --- | --- |
 | Invoice owner | Read its invoice. | The allowed fields come back. |
-| Same account's viewer | Read the invoice, then change the amount. | The read works. The API refuses the change, and the amount stays the same. |
+| Same account's viewer | Read the invoice, then change the amount. | The read works. The write returns `403`, and the amount stays the same. |
 | Another account's owner | Read its own invoice. | The allowed fields come back. |
-| Another account's owner | Read the first invoice by its ID. | The API refuses without returning invoice data. |
-| No signed-in account | Read the first invoice by its ID. | The API refuses without returning invoice data. |
+| Another account's owner | Read the first invoice by its ID. | The API returns `403` or `404`, with no invoice data. |
+| No signed-in account | Read the first invoice by its ID. | The API returns `401`, with no invoice data. |
 
 ## How it works
 
 Send the cases to the API using known test records. Check the documented reply for each case. For a denied write, read the record using a permitted account and confirm it didn't change.
 
-OWASP's 2023 API list starts with Broken Object Level Authorization, a missing or incorrect permission check for a specific object. An object is a record, like this invoice. Checking whether a role may call the endpoint at all is a separate decision. Checking which fields that role may read or change is another.
+Authentication checks who sent the request. Authorisation checks what that caller may do. OWASP's 2023 API list starts with Broken Object Level Authorization (BOLA), a missing or incorrect permission check for a specific object. An object is a record, like this invoice.
+
+Checking whether a role may call the endpoint at all is a separate authorisation decision. Checking which fields that role may read or change is another.
 
 ## Why it helps
 

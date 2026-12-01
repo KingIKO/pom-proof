@@ -5,7 +5,7 @@ order: 2
 level: extended
 summary: Run tests at the same time inside each job, split them across jobs, or do both. Keep one report for the whole run.
 minutes: 3
-prerequisites: [automation-fundamentals/test-independence, ci-and-scale/tests-in-ci]
+prerequisites: [automation-fundamentals/test-independence, ci-and-scale/tests-in-ci, playwright/projects-and-sharding]
 outcomes:
   - Tell a worker from a shard and say where each runs.
   - Split a Playwright suite across jobs and combine the results.
@@ -70,6 +70,8 @@ examples:
       - lang: bash
         label: Bash with Playwright CLI
         code: |
+          # Start with an empty all-blob-reports directory.
+          # Copy each report before running the next shard.
           mkdir -p all-blob-reports
           npx playwright test --shard=1/2 --reporter=blob
           cp blob-report/*.zip all-blob-reports/
@@ -92,16 +94,16 @@ You need to get the checkout suite back to a useful feedback time. You can split
 
 ## How it works
 
-1. Start with two jobs. In GitHub Actions, a matrix creates one run of the same job for each shard number.
+1. Save the workflow as `.github/workflows/checkout-shards.yml`. In GitHub Actions, a matrix creates one run of the same job for each shard number.
 2. Give the first job `--shard=1/2` and the second `--shard=2/2`. Both use the same test selection. Each writes a blob report, a file with its results and attachments.
-3. Upload each job's blob report, even if its tests fail. In a separate job, download both into `all-blob-reports` and run the merge command. That job only builds the report, so keep the shard jobs as the required checks. To try this in Bash, start with an empty `all-blob-reports` directory and copy each report before the next run.
+3. Upload each job's blob report, even if its tests fail. In a separate job, download both into `all-blob-reports` and run the merge command. That job only builds the report, so keep the shard jobs as the required checks.
 4. Decide what happens after a failure. With `fail-fast: true`, GitHub cancels matrix jobs still running or queued. Use that if one failure is enough to stop the change. Set it to `false` to see every shard's results.
 
-By default, Playwright splits by test file. A large file may leave one shard running after the others finish. With `fullyParallel`, Playwright can split individual tests for a more even spread by test count. That won't guarantee equal run times.
+Result: one HTML report in the `html-report` artifact.
 
 ## Why it helps
 
-Each job does only part of the work. Compare time to the final report before and after the split. If one shard still takes much longer, look at which files it ran.
+Each job does only part of the work. Compare time to the final report before and after the split. If one shard still takes much longer, check whether it ran a large test file.
 
 Selenium Grid routes WebDriver commands to remote browsers. It can give tests several browser sessions at once. The runner or CI still decides which tests each job runs.
 

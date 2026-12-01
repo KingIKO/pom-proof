@@ -1,7 +1,7 @@
 ---
 title: Security testing basics
 module: accessibility-performance-security
-order: 4
+order: 5
 level: extended
 summary: Turn a security risk into a check with a clear expected result. Use OWASP's awareness list, requirements and test guide for different jobs.
 minutes: 2
@@ -49,7 +49,13 @@ Pick the requirements that fit the export. For example, the same permission must
 
 ## Why it helps
 
-Broken Access Control sits first in OWASP's 2025 web list. In this example, a viewer who can export has gained a permission the app should deny. A check tied to that rule can catch the same fault when billing code changes again.
+This export touches several entries in the OWASP Top 10:2025:
+
+- A01 Broken Access Control: check that a viewer cannot export an invoice.
+- A07 Authentication Failures: check that a signed-out request cannot start an export.
+- A05 Injection: if the export queries a database, check that the dates are passed as values, separate from the query instructions.
+
+Checks tied to these rules can catch the same faults when billing code changes again.
 
 ## When not to use it
 

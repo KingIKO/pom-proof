@@ -903,7 +903,7 @@
       "definition": "Parallelism runs tests at the same time on one machine; sharding splits the suite across machines.",
       "practice": "Shard with a CI matrix and merge the reports. In Playwright, run each shard with --shard=x/y and the blob reporter, then merge-reports. Set fail-fast deliberately: leaving shards running shows all failures. In Selenium, a Grid provides the parallel sessions.",
       "tradeoffs": {"use_when": "The run time is too long for the feedback you need.", "avoid_when": "Tests share accounts or data. Parallel runs will expose that as flakiness."},
-      "prerequisites": ["m3-c3", "m8-c1"],
+      "prerequisites": ["m3-c3", "m8-c1", "m5-c6"],
       "sources": [
         {"url": "https://playwright.dev/docs/test-sharding", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-parallel", "type": "primary"},
@@ -1007,7 +1007,7 @@
       ]
     },
     {
-      "id": "m9-c4", "slug": "security-testing-basics", "module": "Accessibility, performance and security", "order": 4, "level": "extended",
+      "id": "m9-c4", "slug": "security-testing-basics", "module": "Accessibility, performance and security", "order": 5, "level": "extended",
       "concept": "Security testing basics",
       "definition": "Security testing looks for weaknesses an attacker could use, guided by shared risk lists and test guides.",
       "practice": "Know the OWASP Top 10 as an awareness list (current release: 2025, led by Broken Access Control), use the Web Security Testing Guide for how to test, and ASVS for requirements to verify against. A QA engineer should at least test access control and input handling on every feature.",
@@ -1022,7 +1022,7 @@
       ]
     },
     {
-      "id": "m9-c5", "slug": "api-security-testing", "module": "Accessibility, performance and security", "order": 5, "level": "extended",
+      "id": "m9-c5", "slug": "api-security-testing", "module": "Accessibility, performance and security", "order": 6, "level": "extended",
       "concept": "API security testing",
       "definition": "API security testing checks that an API enforces who may do what to which object.",
       "practice": "Start with the OWASP API Security Top 10 (2023). API1 is Broken Object Level Authorization: request another user's object id and expect a refusal. Add tests for authentication, excessive data in responses and rate limits.",
@@ -1035,7 +1035,7 @@
       ]
     },
     {
-      "id": "m9-c6", "slug": "input-validation", "module": "Accessibility, performance and security", "order": 6, "level": "extended",
+      "id": "m9-c6", "slug": "input-validation", "module": "Accessibility, performance and security", "order": 4, "level": "extended",
       "concept": "Input validation in the browser and on the server",
       "definition": "Input validation checks whether input follows the application's rules. The server must check even when the browser checks too.",
       "practice": "The browser gives quick feedback. Check that the server rejects invalid input with a `4xx` response and saves nothing. A name with an apostrophe can be valid, so use the field's rules to decide what to expect. Whether the field accepts or rejects a quote, it should never expose database error details. Use parameterised queries to keep input separate from SQL instructions.",

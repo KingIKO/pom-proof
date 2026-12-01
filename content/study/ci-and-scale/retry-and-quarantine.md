@@ -47,7 +47,7 @@ You need to decide what CI should do when checkout fails first and passes on a s
 
 ## How it works
 
-Agree what each result means before enabling retries:
+Agree what each result means before enabling retries. This team fails the check on a flaky result:
 
 | Attempt history | What the team does |
 | --- | --- |
