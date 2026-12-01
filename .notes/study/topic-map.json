@@ -976,7 +976,10 @@
       "tradeoffs": {"use_when": "Front-end performance budgets and release checks.", "avoid_when": "Treating a single lab run as the user experience. The thresholds are defined on field data percentiles."},
       "prerequisites": [],
       "sources": [
-        {"url": "https://web.dev/articles/vitals", "type": "primary"}
+        {"url": "https://web.dev/articles/vitals", "type": "primary"},
+        {"url": "https://web.dev/articles/lcp", "type": "primary"},
+        {"url": "https://web.dev/articles/inp", "type": "primary"},
+        {"url": "https://web.dev/articles/cls", "type": "primary"}
       ]
     },
     {
