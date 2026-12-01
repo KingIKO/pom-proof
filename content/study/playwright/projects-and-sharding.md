@@ -21,7 +21,7 @@ examples:
       - lang: ts
         label: playwright.config.ts
         code: |
-          import { defineConfig } from '@playwright/test'
+          import { defineConfig } from '@playwright/test';
 
           export default defineConfig({
             testDir: './tests',
@@ -40,11 +40,11 @@ sources:
 ---
 ## What it is
 
-| Playwright feature | What it changes | Example |
+| Playwright feature | What it is | Example |
 | --- | --- | --- |
-| Project | The settings a group of tests runs with | Run checkout at two desktop viewport widths |
-| Worker | How many test processes run at once on one machine | Run two test files at the same time |
-| Shard | Which slice of the run a command executes | Run the first of two slices on a separate machine |
+| Project | A named set of test settings | Run checkout at two desktop viewport widths |
+| Worker | A worker is a process that runs tests. More workers run more at once on one machine. | Run two test files at the same time |
+| Shard | A slice of the run assigned to one command | Run the first of two slices on a separate machine |
 
 ## How it works
 
@@ -57,6 +57,8 @@ Run `npx playwright test --shard=1/2 --reporter=blob` on one machine and the sam
 ## Why it helps
 
 Projects let you check different configurations without copying test files. By default Playwright assigns whole files to shards. With `fullyParallel`, it can split at the test level, which spreads the number of tests more evenly. Run times can still differ.
+
+For a workflow that splits tests across jobs, see [Parallelism and sharding in CI](../../ci-and-scale/parallelism-and-sharding/).
 
 ## When not to use it
 

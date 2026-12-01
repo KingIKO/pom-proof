@@ -22,7 +22,7 @@ examples:
       - lang: ts
         label: Playwright Test
         code: |
-          import { expect, test } from '@playwright/test'
+          import { expect, test } from '@playwright/test';
 
           test('the shipping label keeps its structure and layout', async ({ page }) => {
             await page.goto('/shipping-label')
@@ -50,8 +50,8 @@ whatChanged:
 
 | Snapshot | What it compares | What it can catch on a shipping label |
 | --- | --- | --- |
-| Visual | Pixels against a saved reference image | The address overlaps the barcode |
-| ARIA | Accessible structure against a text template | The barcode image loses its accessible name |
+| Visual | Pixels against a saved reference image | The address overlaps the barcode. |
+| ARIA | Accessible structure against a text template | The barcode image loses its accessible name. |
 
 The browser's accessibility tree describes elements for assistive tools. It includes roles, such as heading or image, and accessible names, which are the labels those tools can read. An ARIA snapshot records this structure as text. By default, the listed items must appear in order, and items the template leaves out don't fail the check.
 

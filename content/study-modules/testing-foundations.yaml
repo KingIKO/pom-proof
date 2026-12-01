@@ -1,4 +1,4 @@
 title: Testing foundations
 stage: A
 order: 1
-summary: Learn why testing matters and how risk guides it. Review requirements early and use coverage to find missed cases.
+summary: Learn why we test, compare test levels and types, and use test shapes to plan automation. Follow the test process across delivery models, use risk to set priorities, review requirements early and use coverage to find gaps.

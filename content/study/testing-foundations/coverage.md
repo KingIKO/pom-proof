@@ -31,7 +31,14 @@ Coverage is the share of a defined set that the tests cover. Name the set whenev
 
 ## How it works
 
-A shop promises free delivery on orders of $50 or more. Its code starts with a $5 fee, sets the fee to $0 if the total is at least $50, then returns it.
+A shop charges $5 for delivery and waives the fee on orders of $50 or more. This Python function takes an order total in dollars and returns the delivery fee.
+
+```python
+def delivery_fee(total):
+    fee = 5
+    if total >= 50: fee = 0
+    return fee
+```
 
 | Test total | Expected fee | Outcome of the `if` |
 | --- | --- | --- |

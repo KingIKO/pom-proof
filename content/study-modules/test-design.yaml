@@ -1,4 +1,4 @@
 title: Test design and manual testing
 stage: A
 order: 2
-summary: Choose cases with boundaries, decision tables and state transitions. Explore a product and report defects.
+summary: Choose cases with input groups, boundaries, decision tables and state transitions. Learn test planning, acceptance tests, exploration, defect reporting, smoke tests, confirmation and regression, with separate lessons on login and localisation.
