@@ -16,7 +16,10 @@ const ci = Boolean(process.env.CI);
 // builds here) and, when it detects an agent, moves preview to the background, where Playwright
 // would lose the process. The flag keeps this server in the foreground beside the others.
 const preview = `npx astro preview --port ${port} --ignore-lock`;
-// Always build fresh: five parts share this checkout, so a running preview may be stale.
+// Always build fresh: five parts share this checkout, so a running preview may be stale. `npm run verify` built
+// the site a moment before in the same command, and vitest writes nothing to dist, so it is not built again.
+const built = process.env.npm_lifecycle_event === 'verify';
+const build = built ? '' : 'npx astro build && ';
 // Default 60 s start timeout kept: the build measured 3.5 s on 2026-11-26 (16-core desktop, other agents active).
 const server = (command: string, url: string) => ({ command, url, reuseExistingServer: false });
 // Now and then Windows refuses a new connection with error 10048 (address in use), probably because a run
@@ -25,8 +28,8 @@ const server = (command: string, url: string) => ({ command, url, reuseExistingS
 // 2026-11-30, and 0 of 20,017 with both addresses served. Playwright starts these in order, so the second
 // uses the first one's build, and the first finds a run that already holds the port before it builds.
 const servers = process.platform === 'win32'
-  ? [server(`npx astro build && ${preview} --host ::1`, baseURL.replace('localhost', '[::1]')), server(`${preview} --host 127.0.0.1`, baseURL.replace('localhost', '127.0.0.1'))]
-  : [server(`npx astro build && ${preview}`, baseURL)];
+  ? [server(`${build}${preview} --host ::1`, baseURL.replace('localhost', '[::1]')), server(`${preview} --host 127.0.0.1`, baseURL.replace('localhost', '127.0.0.1'))]
+  : [server(`${build}${preview}`, baseURL)];
 
 export default defineConfig({
   testDir: 'tests',
