@@ -11,7 +11,7 @@
       {"stage": "D. Running at scale and beyond", "modules": ["m8", "m9", "m10"]},
       {"stage": "E. The interview", "modules": ["m11", "m12"]}
     ],
-    "levels": "level 'core' marks the 40 pages to write first; 'extended' pages can follow. The core/extended split is the researcher's judgement, not taken from a source.",
+    "levels": "level 'core' marks the 39 pages to write first; 'extended' pages can follow. The core/extended split is the researcher's judgement, not taken from a source.",
     "counts": {"modules": 12, "concepts": 84, "core": 39}
   },
   "modules": [
@@ -457,6 +457,7 @@
         {"url": "https://playwright.dev/docs/best-practices", "type": "primary", "note": "Testing with a database"},
         {"url": "https://docs.cypress.io/app/guides/network-requests", "type": "primary", "note": "Trade-offs between real responses and stubs"},
         {"url": "https://docs.cypress.io/app/end-to-end-testing/testing-your-app", "type": "primary", "note": "Seed test data through a task or an HTTP request"},
+        {"url": "https://docs.cypress.io/app/guides/test-performance#Use-cytask-for-database-seeding", "type": "primary", "note": "Compares direct database operations with doing the same setup through the UI"},
         {"url": "http://www.natpryce.com/articles/000714.html", "type": "primary", "note": "Originator's description of test data builders"},
         {"url": "https://web.archive.org/web/20250207051618/http://www.natpryce.com/articles/000714.html", "type": "practitioner", "note": "Archived copy, because natpryce.com refuses HTTPS"},
         {"url": "https://martinfowler.com/bliki/ObjectMother.html", "type": "practitioner"}
