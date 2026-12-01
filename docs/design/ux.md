@@ -110,4 +110,34 @@ Forced colors: the bar is a border, and only the current rows have one, so it is
 | Below 60rem the list is one closed disclosure above the text, and its rows are 44px tall | On a phone the text comes first; 44px is the platform size for touch, above the 24px of WCAG 2.5.8. |
 | On a phone with enlarged text a stage's count goes below its name | Beside it, "Foundations" and "Automation" broke inside the word at 320px with 200% text (WCAG 1.4.4, 1.4.10). |
 
+## Progress (`/progress/`)
+
+- Primary action: start the next thing to do, a review or a Study page. Export, Import and Reset are beside and below, because they are rare and Reset cannot be undone.
+- Task: see how far practice, reviews and Study reading have come, then go on with one of them.
+- Phones are out of scope for further development (owner, 2026-12-01). The page is checked at 1280 and 1024 px.
+
+### State inventory, Study line
+
+| State | What shows |
+|---|---|
+| Before the script runs, and without JavaScript | "62 pages" and Open Study, which goes to `/study/`. The count is built with the page, so its line has the same height before and after. |
+| Nothing read | "0 of 62 pages read" and Start reading, which opens the first page. |
+| Some read | "2 of 62 pages read" and Continue reading, which opens the first unread page in reading order, so a gap comes before later pages. |
+| Everything read | "62 of 62 pages read" and Open Study. |
+| Marks for pages that no longer exist | They count for nothing and no link goes to them. They stay saved, travel in an export, and apply again if the page comes back. |
+| A newer version of the site saved the marks | "62 pages" and Open Study, because this page cannot read them. An import refuses to replace them and says why. |
+| No written Study pages, or Study out of the header | The line is not shown. |
+| Storage blocked | "0 of 62 pages read", as the other numbers show 0. |
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| Study is a second callout beside the review queue, in its style | Both answer "what next", so a reader finds them the same way (consistency, Nielsen 4; Jakob's law). Beside it, not below, so nothing under them moves down. |
+| One short line and one link, no page title | Kingsley asked for a short line and no clutter. The page it opens shows its own title. |
+| Start reading, then Continue reading, then Open Study | The label says what the link does now (match to the real world, Nielsen 2), and the link always goes to a page that exists. |
+| Read marks are an optional part of the file, and Import says how many it brought | The format stays version 1, so older files still import and keep the current marks. The count answers "did it work" (visibility of system status, Nielsen 1). |
+| Import replaces marks, and Reset keeps them | Import replaces attempts, ratings and sets in the same way, and Reset never covered sets. The Reset dialog says that read marks stay, so a reader does not expect them to go (error prevention, Nielsen 5). |
+| An import is refused, not merged, when a newer version saved the marks | Replacing them would lose marks this version cannot read. Nothing else in the file is written, and the message says to reload (help users recover, Nielsen 9). |
+
 Nothing here has been tested with real users.

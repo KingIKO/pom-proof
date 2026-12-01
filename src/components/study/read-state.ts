@@ -19,18 +19,41 @@ function validDate(value: unknown): value is string {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
-/** The read marks in a stored value. Anything malformed reads as nothing read; bad entries are dropped. */
-export function decodeStudy(raw: string | null | undefined): ReadMap {
+/** The entries of a version 1 value, or undefined when the value is not in that shape. */
+function entriesOf(value: unknown) {
+  if (!value || typeof value !== 'object' || (value as { version?: unknown }).version !== 1) return;
+  const read = (value as { read?: unknown }).read;
+  if (!read || typeof read !== 'object' || Array.isArray(read)) return;
+  return Object.entries(read);
+}
+
+const isMark = (entry: [string, unknown]): entry is [string, string] => pageId.test(entry[0]) && validDate(entry[1]);
+
+/**
+ * The read marks in a stored value with bad entries dropped, or undefined when the value is
+ * damaged or from a newer version. A missing value has no marks.
+ */
+export function storedStudy(raw: string | null | undefined): ReadMap | undefined {
+  if (raw === null || raw === undefined) return {};
   let value: unknown;
   try {
-    value = JSON.parse(raw ?? 'null');
+    value = JSON.parse(raw);
   } catch {
-    return {};
+    return undefined;
   }
-  if (!value || typeof value !== 'object' || (value as { version?: unknown }).version !== 1) return {};
-  const read = (value as { read?: unknown }).read;
-  if (!read || typeof read !== 'object' || Array.isArray(read)) return {};
-  return Object.fromEntries(Object.entries(read).filter(([id, date]) => pageId.test(id) && validDate(date)));
+  const entries = entriesOf(value);
+  return entries && Object.fromEntries(entries.filter(isMark));
+}
+
+/** The read marks in a stored value. Anything malformed reads as nothing read; bad entries are dropped. */
+export function decodeStudy(raw: string | null | undefined): ReadMap {
+  return storedStudy(raw) ?? {};
+}
+
+/** The read marks in an imported file, or undefined when any part of them is not in the stored shape. */
+export function decodeImportedStudy(value: unknown): ReadMap | undefined {
+  const entries = entriesOf(value);
+  return entries?.every(isMark) ? Object.fromEntries(entries) : undefined;
 }
 
 export function encodeStudy(read: ReadMap) {
@@ -51,6 +74,16 @@ export function isNewerStudy(raw: string | null | undefined) {
 export function readStudy(): ReadMap {
   try {
     return decodeStudy(window.localStorage.getItem(studyKey));
+  } catch {
+    return {};
+  }
+}
+
+/** The saved marks, or null when a newer version of the site saved them in a form this page cannot read. */
+export function savedStudy(): ReadMap | null {
+  try {
+    const raw = window.localStorage.getItem(studyKey);
+    return isNewerStudy(raw) ? null : decodeStudy(raw);
   } catch {
     return {};
   }
