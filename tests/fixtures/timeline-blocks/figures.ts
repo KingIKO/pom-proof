@@ -1,7 +1,8 @@
 /**
  * Timeline and blocks data for the tests, for what no Study page draws: a moment at the end of the scale,
- * states over three rows with the strong one first, ticks that are words, and the arrow between boxes in one row. All of it is
- * made up. A writer gives the sources when a Study page uses any of it.
+ * states over three rows with the strong one first, ticks that are words, the arrow between boxes in one row,
+ * four steps that share a mark, and reports of three lines with the failure in the middle. All of it is made
+ * up. A writer gives the sources when a Study page uses any of it.
  */
 export const match = {
   id: 'match',
@@ -60,4 +61,29 @@ export const pipeline = {
   ],
 };
 
-export const figures = [match, states, stages, pipeline];
+export const chain = {
+  id: 'chain',
+  type: 'blocks',
+  title: 'One order through four steps',
+  description: 'Each step leads to the next one. All four hold the same order number.',
+  mark: '7',
+  steps: [
+    { name: 'Create', where: 'Shop', shows: 'POST /orders', words: 'Order 7 is new' },
+    { name: 'Pay', where: 'Bank', shows: 'Charge for 7', words: 'Amount: 70' },
+    { name: 'Pack', where: 'Depot', shows: 'Scan 7', words: 'One parcel' },
+    { name: 'Deliver', where: 'Driver', shows: '/orders/7/done', words: 'Signed for' },
+  ],
+};
+
+export const runs = {
+  id: 'runs',
+  type: 'blocks',
+  title: 'A retry finds the unsteady test',
+  description: 'Both reports have three lines.',
+  panels: [
+    { name: 'First run', report: [{ name: 'opens an order', result: 'Passed' }, { name: 'shows the total after a late reply', result: 'Failed' }, { name: 'signs out', result: 'Passed' }], result: '1 failed' },
+    { name: 'Second run', report: [{ name: 'opens an order', result: 'Passed' }, { name: 'shows the total after a late reply', result: 'Passed' }, { name: 'signs out', result: 'Passed' }], result: '0 failed' },
+  ],
+};
+
+export const figures = [match, states, stages, pipeline, chain, runs];

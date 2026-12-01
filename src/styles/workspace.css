@@ -79,7 +79,23 @@
 }
 .statement .prose :is(th, td) { overflow-wrap: anywhere; }
 
-.workspace > h2 { margin: var(--space-12) 0 var(--space-12); }
+.workspace-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-16); margin-block: var(--space-12); }
+.workspace-head :is(h2, p) { margin: 0; }
+.workspace-head p { font-size: var(--type-14); }
+/* Disabled until the workspace's script runs. The line that says so shows after a second of that. It is short enough
+   to fit beside the heading on a phone, so nothing moves when it comes or goes. */
+.workspace-controls { display: contents; }
+.workspace-loading { display: none; }
+@media (scripting: enabled) {
+  .workspace:has(.workspace-controls:disabled) .workspace-loading {
+    display: block;
+    max-block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+    animation: workspace-loading 0s 1s forwards;
+  }
+}
+@keyframes workspace-loading { to { max-block-size: none; visibility: visible; } }
 .workspace :where(fieldset, textarea, select, iframe) { min-inline-size: 0; max-inline-size: 100%; }
 .workspace :where(p, li, legend, dd) { overflow-wrap: anywhere; }
 .engine-hint { margin-block: 0 var(--space-12); color: var(--text2); font-size: var(--type-14); }

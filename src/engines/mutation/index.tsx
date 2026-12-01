@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type CodeEditor from '../../components/editor/CodeEditor';
 import ResultPanel from '../../components/shell/ResultPanel';
+import WorkspaceControls from '../../components/shell/WorkspaceControls';
 import type { Answer, GradeResult, Json, Problem } from '../../lib/contracts';
 import { recordResult, useGradeHook } from '../../lib/workspace';
 import { grade } from './grade';
@@ -125,8 +126,8 @@ export default function Mutation({ problem }: { problem: Problem<'test-design'> 
   }
 
   const Editor = typeof editor === 'function' ? editor : undefined;
-  return <div class="mutation-workspace">
-    <form noValidate onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+  return <WorkspaceControls><div class="mutation-workspace">
+    <form noValidate autoComplete="off" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       {params && <fieldset class="mutation-modes">
         <legend>Answer format</legend>
         <label><input type="radio" name="mutation-mode" checked={mode === 'table'} onChange={() => setMode('table')} /> Table</label>
@@ -175,5 +176,5 @@ export default function Mutation({ problem }: { problem: Problem<'test-design'> 
         </li>
       ))}
     </ul>}
-  </div>;
+  </div></WorkspaceControls>;
 }

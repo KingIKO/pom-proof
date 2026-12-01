@@ -25,6 +25,7 @@ Chosen on 2026-11-28: B, refined into B2 (tinted and calm) after Kingsley said B
 - Risk matrix axis names (B approved 2026-11-28, built): `risk-axis-arrows.html` (A, not used) and `risk-axis-side.html` (B), `risk-axis.css`, the same set of PNGs, and `compare-risk-axis.html` and `.png` at desktop, 360 and 320 px. `risk-axis-side-*.png` show B after its overflow fix. `compare-risk-axis.png` is the picture Kingsley chose from, before it; the side name moved by up to 2px.
 - Test levels, growing pictures (A approved 2026-11-28, built): `test-levels-growing-words.html` (variant A) and `test-levels-growing-questions.html` (variant B, not used), each with the figure and the trimmed list, `test-levels-growing.css`, and for each variant the page PNGs `-{desktop,360,320}.png`, figure PNGs `-figure-{desktop,360,320,320-200}.png` and text PNGs `-text-{desktop,360}.png`. `compare-test-levels-growing.html` and `compare-test-levels-growing.png` show the rows version and both variants, desktop and 360 px.
 - Test levels, rows over one picture (not approved): `test-levels-rows.html` (the page with the figure and the trimmed list), `test-levels-rows.css`, page PNGs `test-levels-rows-{desktop,360,320}.png`, figure PNGs `test-levels-rows-figure-{desktop,360,320,320-200}.png`, the text around it as `test-levels-rows-text-{desktop,360}.png`, and `compare-test-levels-rows.html` and `compare-test-levels-rows.png` (the peers version beside the rows version, desktop and 360 px).
+- Second batch (proposed 2026-11-30): `batch2.css`, `batch2-{why-we-test,defect-reports,locator-strategy,test-data,parameterised-tests}.html` (each figure in its real page, over the built pages of `study-live` at 4cd2fef), and `compare-batch2-<page>.html` and `.png` for those five and the test anatomy table, with all of them on `compare-batch2-all.html` and `.png`. Four ideas were left as a plain table or dropped; `spec.md` says why.
 - `spec.md`: the B2 visual spec (tokens, measured contrast, type, spacing, narrow layouts, the SVG rule, banned items, rules for writers), now covering all six kinds.
 
 To view the HTML, serve the folder over HTTP (`python -m http.server --directory docs/design 8765`) and open `http://localhost:8765/study-diagrams/compare.html`.
@@ -77,5 +78,13 @@ Assertions that retry timeline and risk matrix axis names, checked the same day 
 - Slop guard: 0 violations on all four pages at 1280, 360 and 320 px and on both compare pages.
 - Contrast: every text pair at least 4.5:1 (lowest: matrix item on a High cell, 5.01:1) and every meaningful line at least 3:1 (lowest: part edge, 3.26:1).
 - Reflow: measured values are in `spec.md`. With the text-spacing overrides the approved risk matrix (B) scrolls 28 px in its own box at 320 px and 0 px at 360 px. The figures add no sideways scroll to their pages.
+
+Second batch, checked on 2026-11-30 with scrollbars shown:
+
+- Slop guard (`installGuard` at e5a7af1, proven by a plant): 0 violations on the five pages at 1280, 360 and 320 px and on the seven compare pages.
+- Contrast: lowest text 4.89:1 (the second line of a strong example cell), lowest edge 3.26:1.
+- Reflow: nothing leaves its part or adds sideways scroll at eight widths, with the text-spacing overrides, or with 150% and 200% text. The exceptions are in `spec.md`.
+- Every cell of the locator matrix was run in Chromium on the page's own HTML.
+- The cold look at the 360 px figures was the designer's own. No learner has seen them.
 
 The risk ratings in the matrix (a double charge rated medium likelihood and high impact, the receipt layout medium likelihood and low impact) and the 3 by 3 level mapping are examples. The figure's note and the Risk-based testing page say so. The widths of the test shape layers show relative testing effort, as the page's sources describe it, and are not measured.

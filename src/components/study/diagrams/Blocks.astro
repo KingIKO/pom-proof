@@ -1,5 +1,6 @@
 ---
 import type { Diagram } from '../../../lib/diagram-schema';
+import BlockSteps from './BlockSteps.astro';
 import BlockTiers from './BlockTiers.astro';
 import { label } from './label';
 import '../../../styles/diagram-blocks.css';
@@ -8,19 +9,30 @@ interface Props {
   diagram: Extract<Diagram, { type: 'blocks' }>;
   /** The caption id, which prefixes the panel name ids. */
   idPrefix: string;
+  /** The title id, which names the list of steps. */
+  titleId: string;
 }
 
-// One drawing, or a before and after pair: two named groups, each ending with its result line.
-const { diagram, idPrefix } = Astro.props;
+// One drawing, a chain of steps, or a before and after pair: two named groups, each a drawing or a test
+// report, and each ending with its result line.
+const { diagram, idPrefix, titleId } = Astro.props;
 const panelId = (index: number) => `${idPrefix}-panel-${index + 1}`;
 ---
 {diagram.tiers && <BlockTiers tiers={diagram.tiers} />}
+{diagram.steps && <BlockSteps steps={diagram.steps} mark={diagram.mark} titleId={titleId} />}
 {diagram.panels && (
   <div class="dg-panels">
-    {diagram.panels.map(({ name, tiers, result }, index) => (
+    {diagram.panels.map(({ name, tiers, report, result }, index) => (
       <div class="dg-panel" role="group" aria-labelledby={panelId(index)}>
         <div class="dg-panel-name" id={panelId(index)} set:html={label(name)} />
-        <BlockTiers tiers={tiers} />
+        {tiers && <BlockTiers tiers={tiers} />}
+        {report && (
+          <ul class="dg-report" role="list">
+            {report.map((line) => (
+              <li data-result={line.result.toLowerCase()}><span set:html={label(line.name)} /><span class="visually-hidden">, </span><span class="dg-report-result">{line.result}</span></li>
+            ))}
+          </ul>
+        )}
         <div class="dg-result" set:html={label(result)} />
       </div>
     ))}

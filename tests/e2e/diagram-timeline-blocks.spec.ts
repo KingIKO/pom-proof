@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { drawingProblems, type BlocksData, type TimelineData } from '../support/diagram-drawing';
+import { blocksTree, expectEveryTextMissed, figureTree, list, type Tree } from '../support/diagram-spoken';
 import { openAt, tightestWide, withScrollbars } from '../support/diagrams';
 import { discoverStudyPages } from '../support/study';
 
@@ -17,97 +18,79 @@ const retrying = 'study/automation-fundamentals/assertions-that-retry/';
 const fixtures = 'study/framework-design/fixtures-and-setup/';
 const pageObjects = 'study/framework-design/page-object-model/';
 const independence = 'study/automation-fundamentals/test-independence/';
-
-const tidy = (texts: string[]) => texts.map((text) => text.replace(/\s+/g, ' ').replace(/ ,/g, ',').trim());
+const ci = 'study/ci-and-scale/tests-in-ci/';
+const calls = 'study/coding-and-algorithms/sync-and-async/';
+const why = 'study/testing-foundations/why-we-test/';
+const data = 'study/framework-design/test-data/';
+const rows = 'study/framework-design/parameterised-tests/';
 
 const open = (page: Page, path: string, width: number) => openAt(page, path, { width, text: 100 });
+
+/** What a screen reader gets from a timeline, under its caption: a bar's words come from its place, so they are written out here. */
+const spoken: Record<string, (stop: string) => Tree> = {
+  [waiting]: () => [
+    { text: 'Fast run App ready' },
+    list(['Fixed pause , from the start, ends after App ready , Wastes time', 'Condition wait , from the start, ends at App ready'], 'Fast run'),
+    { text: 'Slow run App ready' },
+    list(['Fixed pause , from the start, ends before App ready , Too short', 'Condition wait , from the start, ends at App ready'], 'Slow run'),
+  ],
+  // Only where the rows stack do the words of the short bar show, without their full stop.
+  [retrying]: (stop) => [
+    { text: 'Status text' },
+    list(['Draft', 'Saving', 'Order saved'], 'Status text'),
+    list([`One-time assertion One read, during Saving${stop} No match, fails`, 'Retrying assertion Reads again and again Match, passes'], 'Reading again sees the change'),
+  ],
+  // The lane has no name of its own, so the figure's title names its list. Every bar says its worker and tests, and the heads are drawn for the eye.
+  [fixtures]: () => [list([
+    'Test or function , Worker 1, Test 1 only , Worker 1, Test 2 only , Worker 2, Test 3 only , Worker 2, Test 4 only',
+    'Worker Playwright , Worker 1, from Test 1 to Test 2 , Worker 2, from Test 3 to Test 4',
+    'Session pytest-xdist , Worker 1, from Test 1 to Test 2 , Worker 2, from Test 3 to Test 4',
+  ], 'Scope sets how long a fixture lives')],
+  [ci]: () => [list(['Checkout smoke , Stage PR only', 'Checkout smoke , Stage Main only', 'Wider suite , Stage Main only', 'Live smoke , Stage Live only'], 'When each check runs')],
+  [calls]: () => [
+    { text: 'Synchronous call Result' },
+    list(['Call , from the start, ends at Result', 'Other work , starts at Result, ends after Result'], 'Synchronous call'),
+    { text: 'Awaited call Result' },
+    list(['Call , from the start, ends at Result', 'Other work , starts and ends before Result'], 'Awaited call'),
+  ],
+};
+const treeOf = (path: string, figure: TimelineData | BlocksData, stop = '.') =>
+  ('lanes' in figure ? figureTree(figure, spoken[path](stop)) : blocksTree(figure));
+const figureOn = (page: Page, { id }: { id: string }) => page.locator(`figure[data-diagram]:has(> #dg-${id})`);
 
 test('a Study page has a timeline and a Study page has blocks', () => {
   expect(new Set(drawn.map(({ figure }) => figure.type))).toEqual(new Set(['timeline', 'blocks']));
 });
 
-for (const width of [1280, 320]) {
-  test(`the waiting page timeline says each bar's start, end and outcome at ${width}px`, async ({ page }) => {
-    await open(page, waiting, width);
-    const figure = page.locator('figure[data-diagram="timeline"]');
-    await expect(figure.getByRole('list')).toHaveCount(2);
-    const rows = async (name: string) => tidy(await figure.getByRole('list', { name, exact: true }).getByRole('listitem').allTextContents());
-    expect(await rows('Fast run')).toEqual(['Fixed pause, from the start, ends after App ready, Wastes time', 'Condition wait, from the start, ends at App ready']);
-    expect(await rows('Slow run')).toEqual(['Fixed pause, from the start, ends before App ready, Too short', 'Condition wait, from the start, ends at App ready']);
-    // No image and no second copy: what is drawn without words is hidden.
-    await expect(figure.locator('svg, img, [role="img"]')).toHaveCount(0);
-    await expect(figure.getByText('Time →')).toHaveAttribute('aria-hidden', 'true');
-    expect(await figure.textContent(), 'no duration').not.toMatch(/\d\s*(?:ms|s|seconds?)\b/);
-  });
-
-  test(`the retry page timeline says its states in order and what each assertion reads at ${width}px`, async ({ page }) => {
-    for (const text of [100, 200] as const) {
-      await openAt(page, retrying, { width, text });
-      const figure = page.locator('figure[data-diagram="timeline"]');
-      await expect(figure.getByRole('list')).toHaveCount(2);
-      const items = (name: string) => figure.getByRole('list', { name, exact: true }).getByRole('listitem');
-      const read = async (name: string) => items(name).evaluateAll((parts) => parts.map((part) => (part as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
-      expect(await read('Status text')).toEqual(['Draft', 'Saving', 'Order saved']);
-      // Read once at each size. Only where the rows stack do the words of the short bar show.
-      const stop = width === 320 && text === 200 ? '' : '.';
-      expect(await read('Reading again sees the change')).toEqual([
-        `One-time assertion One read, during Saving${stop} No match, fails`,
-        'Retrying assertion Reads again and again Match, passes',
-      ]);
+for (const { path, figure: data } of drawn) {
+  for (const [width, text] of [[1280, 100], [320, 100], [320, 200]] as const) {
+    test(`a screen reader gets all of "${data.title}" once at ${width}px with ${text}% text`, async ({ page }) => {
+      await openAt(page, path, { width, text });
+      const figure = figureOn(page, data);
+      await expect(figure).toMatchAriaSnapshot(treeOf(path, data, width === 320 && text === 200 ? '' : '.'));
+      // No image and no second copy, and nothing to operate.
       await expect(figure.locator('svg, img, [role="img"], [tabindex], a, button')).toHaveCount(0);
-      await expect(figure.getByText('Time →')).toHaveAttribute('aria-hidden', 'true');
-      expect(await figure.textContent(), 'no duration').not.toMatch(/\d/);
-    }
-  });
+      if ('lanes' in data && !('groups' in data)) expect(await figure.textContent(), 'no duration').not.toMatch(/\d/);
+      if ('steps' in data && !('lanes' in data)) await expect(figure.locator('ol')).toHaveCount(1);
+    });
+  }
 
-  test(`the fixtures page timeline says the worker and tests of every bar at ${width}px`, async ({ page }) => {
-    await open(page, fixtures, width);
-    const figure = page.locator('figure[data-diagram="timeline"]');
-    await expect(figure.getByRole('list')).toHaveCount(1);
-    // The lane has no name of its own, so the figure's title names its list.
-    const rows = figure.getByRole('list', { name: 'Scope sets how long a fixture lives', exact: true }).getByRole('listitem');
-    expect(tidy(await rows.allTextContents())).toEqual([
-      'Test or function, Worker 1, Test 1 only, Worker 1, Test 2 only, Worker 2, Test 3 only, Worker 2, Test 4 only',
-      'Worker Playwright, Worker 1, from Test 1 to Test 2, Worker 2, from Test 3 to Test 4',
-      'Session pytest-xdist, Worker 1, from Test 1 to Test 2, Worker 2, from Test 3 to Test 4',
-    ]);
-    // The heads are drawn for the eye: every bar already says its worker and tests.
-    await expect(figure.locator('.dg-time-heads')).toHaveAttribute('aria-hidden', 'true');
-    await expect(figure.getByText('Time →')).toHaveCount(0);
-    await expect(figure.locator('svg, img, [role="img"], [tabindex], a, button')).toHaveCount(0);
-  });
-
-  test(`the shared database blocks say each box, its parts and its link at ${width}px`, async ({ page }) => {
-    await open(page, independence, width);
-    const figure = page.locator('figure[data-diagram="blocks"]');
-    expect(tidy(await figure.locator('.dg-box-title').allTextContents())).toEqual(['Test A, uses Server database', 'Test B, uses Server database', 'Server database']);
-    expect(tidy(await figure.locator('.dg-part > span').allTextContents())).toEqual(['Browser context', 'Browser context', 'Order for Test A', 'Order for Test B']);
-    expect(tidy(await figure.locator('.dg-part-items > li').allTextContents())).toEqual(['Cookies', 'Storage', 'Cookies', 'Storage']);
-    // Containment is in the markup: each box is a list item that holds the list of its parts.
-    const boxes = await figure.locator('.dg-box').evaluateAll((elements) => elements.map((element) => ({
-      role: element.tagName, parts: [...element.querySelectorAll('.dg-part')].every((part) => part.closest('ul')!.closest('li') === element),
-    })));
-    expect(boxes).toEqual(Array(3).fill({ role: 'LI', parts: true }));
-    await expect(figure.locator('svg, img, [role="img"]')).toHaveCount(0);
-  });
-
-  test(`the page object blocks say each panel, box and link at ${width}px`, async ({ page }) => {
-    await open(page, pageObjects, width);
-    const figure = page.locator('figure[data-diagram="blocks"]');
-    const before = figure.getByRole('group', { name: 'Each test holds the locator', exact: true });
-    const after = figure.getByRole('group', { name: 'Tests call one page object', exact: true });
-    const boxes = async (panel: typeof before) => tidy(await panel.locator('.dg-box-title').allTextContents());
-    expect(await boxes(before)).toEqual(['Test 1', 'Test 2', 'Test 3']);
-    expect(await boxes(after)).toEqual(['Test 1, calls Sign-in page object', 'Test 2, calls Sign-in page object', 'Test 3, calls Sign-in page object', 'Sign-in page object']);
-    for (const [panel, result] of [[before, '3 edits'], [after, '1 edit']] as const) {
-      await expect(panel.locator('.dg-result')).toHaveText(result);
-      // The result is the number of copies of the locator the panel draws.
-      await expect(panel.getByRole('listitem').filter({ hasText: /^\s*Button locator\s*$/ })).toHaveCount(Number(result[0]));
-    }
-    await expect(figure.getByText(/[→↓]/).and(page.locator(':not([aria-hidden="true"] *, [aria-hidden="true"])'))).toHaveCount(0);
-    await expect(figure.locator('svg, img, [role="img"]')).toHaveCount(0);
+  test(`the screen reader check misses every text of "${data.title}" that is hidden from it`, async ({ page }) => {
+    await open(page, path, 1280);
+    await expectEveryTextMissed(figureOn(page, data), treeOf(path, data));
   });
 }
+
+test('the result of a panel counts what the panel draws', async ({ page }) => {
+  for (const [path, counted] of [[pageObjects, 'Button locator'], [rows, /, (?:Passed|Failed)$/]] as const) {
+    const { figure } = drawn.find((entry) => entry.path === path)!;
+    await open(page, path, 1280);
+    for (const { name, result } of (figure as BlocksData).panels!) {
+      const items = figureOn(page, figure).getByRole('group', { name, exact: true }).locator('li:not(:has(li))');
+      expect((await items.evaluateAll((list) => list.map((item) => item.textContent!.replace(/\s+/g, ' ').trim()))).filter((text) => text.match(counted)).length, name).toBe(Number(result[0]));
+    }
+  }
+});
 
 test.describe('the drawing checks', () => {
   for (const [name, path, width, css, message] of [
@@ -150,9 +133,30 @@ test.describe('the drawing checks', () => {
     ['result lines that are not level', pageObjects, 1280, '.dg-panel { align-content: start; grid-template-rows: auto auto auto !important; }', /the result lines are not level/],
     ['panels side by side on a phone', pageObjects, 360, '.dg-panels { grid-template-columns: 1fr 1fr !important; }', /the panels are not stacked/],
     ['a strong part told apart by nothing but its fill', pageObjects, 1280, '.dg-part, .dg-part * { font-weight: 400 !important; }', /"Button locator" in "Test 1" has the wrong emphasis/],
+    ['steps of different widths', why, 1280, '.dg-chain-step:first-child { margin-inline-end: 12px !important; }', /"Error" does not stand beside "Root cause"/],
+    ['steps side by side on a phone', why, 360, '.dg-chain { grid-template-columns: var(--dg-tracks) !important; }', /"Error" does not stand under "Root cause"/],
+    ['an arrow that touches a step', why, 1280, '.dg-chain > .dg-arrow-across { translate: 12px; }', /the arrow after "Root cause" does not stand between its steps/],
+    ['an arrow across on a phone', why, 360, '.dg-chain > .dg-arrow-across > :first-child { display: inline !important; } .dg-chain > .dg-arrow-across > :last-child { display: none !important; }', /the arrow after "Root cause" points the wrong way/],
+    ['a missing arrow', why, 1280, '.dg-chain > .dg-arrow-across:nth-child(4) { visibility: hidden; }', /2 arrows between 4 steps/],
+    ['a body under its head on a phone', why, 360, '.dg-chain-step { grid-template: auto auto / minmax(0, 1fr) !important; }', /the body of "Root cause" is in the wrong place/],
+    ['a step with no edge', why, 1280, '.dg-chain-step { border-color: transparent !important; }', /"Root cause" has no 1px edge/],
+    ['a step name that does not stand out', why, 1280, '.dg-chain-head { font-weight: 400 !important; }', /"Root cause" has the wrong weight/],
+    ['a step body with no fill', why, 1280, '.dg-chain-body { background: none !important; }', /"Root cause" has the wrong fill/],
+    ['words past their step in the tightest wide layout', why, tightestWide.width, '.dg-chain-body { white-space: nowrap; padding-inline: 24px !important; }', /"“Slots until 12:00”" runs out of its part in "Root cause"/],
+    ['a body past its step', why, 1280, '.dg-chain-body { inline-size: 10rem; }', /the body of "Root cause" is in the wrong place/],
+    ['words past their step on a phone', data, 320, '.dg-chain-shows { white-space: nowrap; padding-inline-start: 3rem; }', /"Open \/reports\/42" runs out of its part in "Check"/],
+    ['a mark that is only bold', data, 1280, '.dg-chain-mark { background: none !important; color: inherit !important; }', /the mark of "Create" is not a filled box/],
+    ['a mark that breaks', data, 1280, '.dg-chain-mark { word-break: break-all; display: inline; letter-spacing: 12rem; }', /the mark of "Create" breaks over two lines/],
+    ['a failed line that does not stand out', rows, 1280, '.dg-report > li { background: none !important; }', /"delivery fee" has the wrong fill/],
+    ['a failure told apart by nothing but its fill', rows, 1280, '.dg-report-result { font-weight: 400 !important; }', /"delivery fee" has the wrong emphasis/],
+    ['a result beside its title', rows, 1280, '.dg-report > li { grid-template-columns: auto 1fr !important; }', /Failed is not at the end of "delivery fee"/],
+    ['report lines under 44px', rows, 1280, '.dg-report > li { min-block-size: 0 !important; padding-block: 2px !important; }', /"delivery fee" is \d+px tall/],
+    ['report lines that touch', rows, 1280, '.dg-report { gap: 0 !important; }', /"delivery fee: exactly at the free limit" is not 2px under the line before/],
+    ['a title past its line', rows, 320, '.dg-report > li > span { white-space: nowrap; }', /"delivery fee: just under the free limit" runs out of its line|Failed is not at the end of "delivery fee: just under the free limit"/],
+    ['a report with no edge', rows, 1280, '.dg-report { border-color: transparent !important; }', /the report of "A loop inside one test" has no 1px edge/],
   ] as const) {
     test(`report ${name}`, async ({ page }) => {
-      const type = path === pageObjects || path === independence ? 'blocks' : 'timeline';
+      const type = ([pageObjects, independence, why, data, rows] as string[]).includes(path) ? 'blocks' : 'timeline';
       const { figure } = drawn.find((entry) => entry.path === path && entry.figure.type === type)!;
       await open(page, path, width);
       expect(await drawingProblems(page, figure)).toEqual([]);
@@ -179,6 +183,22 @@ test.describe('the drawing checks', () => {
     });
   }
 
+  test('report a path that cannot break, with 200% text on a phone', async ({ page }) => {
+    const { figure } = drawn.find((entry) => entry.path === data)!;
+    await openAt(page, data, { width: 320, text: 200 });
+    expect(await drawingProblems(page, figure)).toEqual([]);
+    await page.addStyleTag({ content: '.dg-chain wbr { display: none; }' });
+    expect((await drawingProblems(page, figure)).join('\n')).toContain('"42" breaks over two lines in "Check"');
+  });
+
+  test('report a long word that leaves its step, with 200% text and the text-spacing overrides on a phone', async ({ page }) => {
+    const { figure } = drawn.find((entry) => entry.path === why)!;
+    await openAt(page, why, { width: 320, text: 200, spacing: true });
+    expect(await drawingProblems(page, figure)).toEqual([]);
+    await page.addStyleTag({ content: '.dg-chain-body { overflow-wrap: normal !important; }' });
+    expect((await drawingProblems(page, figure)).join('\n')).toContain('"“12:00 unavailable”" runs out of its part in "Failure"');
+  });
+
   test('report data the page does not draw', async ({ page }) => {
     await open(page, waiting, 1280);
     const timeline = structuredClone(drawn.find(({ path }) => path === waiting)!.figure) as TimelineData;
@@ -192,8 +212,18 @@ test.describe('the drawing checks', () => {
     expect((await drawingProblems(page, reads)).join('\n')).toMatch(/the bar of "One-time assertion" ends -\d+px off its place[\s\S]*"Retrying assertion" ends with "Match, passes"/);
     await open(page, pageObjects, 1280);
     const blocks = structuredClone(drawn.find(({ path }) => path === pageObjects)!.figure) as BlocksData;
-    blocks.panels![0].tiers[0][0].linkTo = { label: 'calls', target: 'none' };
+    blocks.panels![0].tiers![0][0].linkTo = { label: 'calls', target: 'none' };
     expect((await drawingProblems(page, blocks)).join('\n')).toContain('0 arrows for 1 links');
+    await open(page, data, 1280);
+    const steps = structuredClone(drawn.find(({ path }) => path === data)!.figure) as BlocksData;
+    steps.mark = '4';
+    steps.steps![1].words = 'Shows Draft';
+    expect((await drawingProblems(page, steps)).join('\n')).toMatch(/the mark of "Create" reads "42"[\s\S]*step 2 reads Check, Browser, Open \/reports\/42, Shows Archived/);
+    await open(page, rows, 1280);
+    const reports = structuredClone(drawn.find(({ path }) => path === rows)!.figure) as BlocksData;
+    reports.panels![1].report![0].result = 'Passed';
+    reports.panels![0].report!.push({ name: 'delivery fee: exactly at the free limit', result: 'Passed' });
+    expect((await drawingProblems(page, reports)).join('\n')).toMatch(/the report of "A loop inside one test" has 1 lines for 2[\s\S]*line 1 of "One test per row" reads delivery fee: just under the free limit, Failed/);
   });
 
   test('report words said twice and a time scale left in the stacked layout', async ({ page }) => {
@@ -208,7 +238,7 @@ test.describe('the drawing checks', () => {
 
 test('the figures keep their edges, bars and lines in a high-contrast theme', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
-  for (const [path, part] of [[waiting, '.dg-span'], [waiting, '.dg-moment-line'], [retrying, '.dg-read'], [retrying, '.dg-state-lines > span'], [pageObjects, '.dg-box']] as const) {
+  for (const [path, part] of [[waiting, '.dg-span'], [waiting, '.dg-moment-line'], [retrying, '.dg-read'], [retrying, '.dg-state-lines > span'], [pageObjects, '.dg-box'], [why, '.dg-chain-step'], [rows, '.dg-report']] as const) {
     await page.goto(path);
     const edge = await page.locator(part).first().evaluate((element) => {
       const style = getComputedStyle(element);
@@ -218,4 +248,14 @@ test('the figures keep their edges, bars and lines in a high-contrast theme', as
     expect(edge.width, part).toBeGreaterThan(0);
     expect(edge.same, `${part} stands out from the card`).toBe(false);
   }
+});
+test('a mark stays a filled box in a high-contrast theme', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto(data);
+  const marks = await page.locator('.dg-chain-mark').evaluateAll((elements) => elements.map((element) => {
+    const { backgroundColor, color, forcedColorAdjust } = getComputedStyle(element);
+    const card = getComputedStyle(element.closest('figure')!).backgroundColor;
+    return { filled: backgroundColor !== card && backgroundColor !== color, adjust: forcedColorAdjust };
+  }));
+  expect(marks).toEqual(Array(3).fill({ filled: true, adjust: 'none' }));
 });

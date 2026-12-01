@@ -1,5 +1,6 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { practiceContextKey } from '../../src/lib/practice-context';
+import { holdScripts } from '../support/hold-scripts';
 import { discoverProblems, type DiscoveredProblem } from '../support/problems';
 import { submitStructured } from '../support/workspace';
 
@@ -35,16 +36,6 @@ function watchErrors(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   return errors;
-}
-
-/** Keeps every script file from loading until `release`, so a page shows before its scripts run. */
-async function holdScripts(page: Page) {
-  let release = () => {};
-  const held = new Promise<void>((resolve) => { release = resolve; });
-  // A request the page gave up by leaving can no longer go on, which is expected here.
-  const hold = (route: Route) => held.then(() => route.continue()).catch(() => {});
-  await page.route('**/*.js', hold);
-  return { release: () => { release(); } };
 }
 
 /** Opens the list, checks the two most common topics, and returns their on-screen names. */

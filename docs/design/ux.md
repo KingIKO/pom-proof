@@ -7,6 +7,31 @@ Users, tasks, and per screen the primary action, states, and decisions with thei
 - A QA engineer practising for interviews (inferred from the role tabs and problem kinds in `.notes/redesign-plan.md`, not confirmed with users), working alone, on a laptop and sometimes on a phone.
 - Top tasks: solve a practice problem and see why an answer fails; read a study page; review interview questions.
 
+## Every workspace (`/practice/*`)
+
+- Primary action: answer the problem and submit it.
+
+### State inventory
+
+| State | What shows |
+|---|---|
+| Before the workspace's script runs | Every control is disabled except a scenario's notes, which need no script. After one second "Loading… Reload if stuck." shows beside the Workspace heading. Nothing moves when it comes or goes at 320 to 1920 px at default text size. |
+| A file of the script does not load | The same, and it stays. |
+| Ready | The controls are enabled and the line is gone. |
+| Without JavaScript | The same controls are disabled, with "The workspace needs JavaScript." beside the heading. |
+| Back to a workspace | The controls show what will be graded, which is the starting answer. Scenario notes are not graded, so they come back. |
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| Disabled until ready, not live and then corrected | A click before the script changed the control and not the answer: Code was checked beside the table, typed text was graded as empty, and Submit reloaded the page. A control must not look as if it worked (visibility of system status, Nielsen 1; error prevention, Nielsen 5). |
+| One `fieldset` around each workspace, the `WorkspaceControls` component | One place covers every control, and one added later is covered too. |
+| The line is plain text, not `role="status"` | Most screen readers do not announce a status that CSS reveals with its text already in it. The text is still read in order after the heading, and the controls say they are disabled. |
+| The line waits one second | Feedback is due past one second; on a normal load it would only flash. |
+| The line says to reload | The page cannot tell a slow file from a lost one, and reloading helps with both (help users recover, Nielsen 9). |
+| `autocomplete="off"` on every graded control, not on the notes | On Back without the back-forward cache the browser put old values in the controls that the answer did not have. Nothing reads the notes, so bringing them back keeps what the reader typed. They sit outside the disabled `fieldset` because Chromium does not put old text back into a disabled field. |
+
 ## Locator problems (`/practice/locator/*`)
 
 - Primary action: Submit a locator.
@@ -16,8 +41,8 @@ Users, tasks, and per screen the primary action, states, and decisions with thei
 
 | Component | Empty | Loading | Error | Success | Partial or long | Disabled |
 |---|---|---|---|---|---|---|
-| Locator input | No placeholder; hint says which syntax to use | n/a | Invalid syntax: the preview status shows the parse error | n/a | One line, scrolls inside the field | Never |
-| Submit | Enabled | "Checking…", `aria-disabled`, keeps focus, ignores repeats | Enabled | Enabled | n/a | Never truly disabled |
+| Locator input | No placeholder; hint says which syntax to use | n/a | Invalid syntax: the preview status shows the parse error | n/a | One line, scrolls inside the field | Until the workspace is ready |
+| Submit | Enabled | "Checking…", `aria-disabled`, keeps focus, ignores repeats | Enabled | Enabled | n/a | Until the workspace is ready; never after that |
 | Result panel | Nothing before a submit | "Checking…" status | Not graded (unparseable locator) | Pass or Fail per fixture with the count | Lists one line per fixture that missed; below 48rem a fail adds the link "See what failed" | n/a |
 | Fixture viewer, before submit | "Enter a locator to see matches." | Preview frame loads | Parse error in words | "N matches", outlined in preview and HTML | HTML scrolls sideways, preview takes its content height | n/a |
 | Fixture viewer, after submit | n/a | Frame loads per tab; the previous fixture's reading is dropped first | Tab says "Not graded", no marks | Tabs say Pass or Fail and count; marks: matched target, missed target, wrong match | A legend lists only the marks present | n/a |
