@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { axe } from '../support/axe';
 import { discoverQuestions, exampleCodeName, questionExamples, type DiscoveredQuestion } from '../support/questions';
 import { openQuestionCards } from '../support/review';
 
@@ -43,7 +43,7 @@ test('numbered lines retain their text and toggle with the keyboard', async ({ p
   );
   await line.press('Space');
   await expect(line).toHaveAttribute('aria-pressed', 'true');
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+  const { violations } = await axe(page).withRules(['color-contrast']).analyze();
   expect(violations).toEqual([]);
 });
 

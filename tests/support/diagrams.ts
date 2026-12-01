@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, type Request, type Response } from '@playwright/test';
+import { axe } from './axe';
 
 /**
  * Shows scrollbars: `test.use(withScrollbars)` at the top of every spec that checks how a figure fits.
@@ -79,7 +79,7 @@ export async function openAt(page: Page, url: string, { width, text, spacing, he
 
 /** An axe scan of one part of the page, with no violation of any impact allowed. */
 export async function expectNoViolations(page: Page, part: string, state: string) {
-  const { violations, passes } = await new AxeBuilder({ page }).include(part).analyze();
+  const { violations, passes } = await axe(page).include(part).analyze();
   expect(passes.length, 'axe ran no checks').toBeGreaterThan(0);
   expect(violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(({ target }) => target.join(' ')) })), state).toEqual([]);
 }
