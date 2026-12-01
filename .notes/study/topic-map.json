@@ -883,6 +883,7 @@
       "sources": [
         {"url": "https://playwright.dev/docs/test-sharding", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-parallel", "type": "primary"},
+        {"url": "https://playwright.dev/docs/test-reporters", "type": "primary", "note": "Blob report contents and output directory"},
         {"url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations", "type": "primary"},
         {"url": "https://www.selenium.dev/documentation/grid/", "type": "primary"}
       ]
