@@ -25,16 +25,16 @@ examples:
           import { expect, test } from '@playwright/test';
 
           test('the shipping label keeps its structure and layout', async ({ page }) => {
-            await page.goto('/shipping-label')
-            const label = page.getByRole('region', { name: 'Shipping label' })
+            await page.goto('/shipping-label');
+            const label = page.getByRole('region', { name: 'Shipping label' });
 
             await expect(label).toMatchAriaSnapshot(`
               - region "Shipping label":
                 - heading "Ship to" [level=2]
                 - img "Tracking barcode"
-            `)
-            await expect(label).toHaveScreenshot('shipping-label.png')
-          })
+            `);
+            await expect(label).toHaveScreenshot('shipping-label.png');
+          });
 sources:
   - { label: "Playwright: Visual comparisons", url: "https://playwright.dev/docs/test-snapshots", type: primary }
   - { label: "Playwright: ARIA snapshots", url: "https://playwright.dev/docs/aria-snapshots", type: primary }

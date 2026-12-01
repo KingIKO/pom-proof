@@ -65,19 +65,6 @@ examples:
                   with:
                     name: html-report
                     path: playwright-report
-  - title: Try two shards locally and merge their reports
-    variants:
-      - lang: bash
-        label: Bash with Playwright CLI
-        code: |
-          # Start with an empty all-blob-reports directory.
-          # Copy each report before running the next shard.
-          mkdir -p all-blob-reports
-          npx playwright test --shard=1/2 --reporter=blob
-          cp blob-report/*.zip all-blob-reports/
-          npx playwright test --shard=2/2 --reporter=blob
-          cp blob-report/*.zip all-blob-reports/
-          npx playwright merge-reports --reporter=html ./all-blob-reports
 sources:
   - { label: "Playwright: Sharding", url: "https://playwright.dev/docs/test-sharding", type: primary }
   - { label: "Playwright: Parallelism", url: "https://playwright.dev/docs/test-parallel", type: primary }
@@ -89,7 +76,7 @@ sources:
 
 You need to get the checkout suite back to a useful feedback time. You can split the work in two places:
 
-- Inside a job: Playwright runs test files at the same time in workers, which are separate processes on one machine. Tests in one file run in order by default.
+- Inside a job: [Playwright workers](../../playwright/projects-and-sharding/) run tests at the same time on one machine.
 - Across jobs: assign each job a shard, a distinct share of the suite. Jobs can run on separate machines.
 
 ## How it works

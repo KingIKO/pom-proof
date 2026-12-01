@@ -24,32 +24,32 @@ examples:
           import { expect, test } from '@playwright/test';
 
           test('catalog shows its empty state', async ({ page }) => {
-            await page.route('**/api/catalog', route => route.fulfill({ json: [] }))
-            await page.goto('/catalog')
-            await expect(page.getByRole('status')).toHaveText('No products yet')
-          })
+            await page.route('**/api/catalog', route => route.fulfill({ json: [] }));
+            await page.goto('/catalog');
+            await expect(page.getByRole('status')).toHaveText('No products yet');
+          });
 
           test('saving a draft renames it on the server', async ({ page, request }) => {
             const created = await request.post('/api/drafts', {
               data: { title: 'First draft' },
-            })
-            await expect(created).toBeOK()
-            const { id } = await created.json()
-            const draft = `/api/drafts/${id}`
+            });
+            await expect(created).toBeOK();
+            const { id } = await created.json();
+            const draft = `/api/drafts/${id}`;
 
             try {
-              await page.goto(`/drafts/${id}`)
-              await page.getByLabel('Title').fill('Ready for review')
-              await page.getByRole('button', { name: 'Save' }).click()
-              await expect(page.getByRole('status')).toHaveText('Saved')
+              await page.goto(`/drafts/${id}`);
+              await page.getByLabel('Title').fill('Ready for review');
+              await page.getByRole('button', { name: 'Save' }).click();
+              await expect(page.getByRole('status')).toHaveText('Saved');
 
-              const saved = await request.get(draft)
-              await expect(saved).toBeOK()
-              expect(await saved.json()).toMatchObject({ title: 'Ready for review' })
+              const saved = await request.get(draft);
+              await expect(saved).toBeOK();
+              expect(await saved.json()).toMatchObject({ title: 'Ready for review' });
             } finally {
-              await expect.soft(await request.delete(draft)).toBeOK()
+              await expect.soft(await request.delete(draft)).toBeOK();
             }
-          })
+          });
 sources:
   - { label: "Playwright: Mock APIs", url: "https://playwright.dev/docs/mock", type: primary }
   - { label: "Playwright: Network", url: "https://playwright.dev/docs/network", type: primary }

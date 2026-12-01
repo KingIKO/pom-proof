@@ -22,6 +22,9 @@ whatChanged:
 sources:
   - { label: "OWASP: Top 10 project", url: "https://owasp.org/projects/top-ten", type: primary }
   - { label: "OWASP: Top 10 risks for 2025", url: "https://top10.owasp.org/2025/", type: primary }
+  - { label: "OWASP: A01 Broken Access Control", url: "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/", type: primary }
+  - { label: "OWASP: A05 Injection", url: "https://top10.owasp.org/2025/A05_2025-Injection/", type: primary }
+  - { label: "OWASP: A07 Authentication Failures", url: "https://top10.owasp.org/2025/A07_2025-Authentication_Failures/", type: primary }
   - { label: "OWASP: Web Security Testing Guide", url: "https://owasp.org/projects/web-security-testing-guide", type: primary }
   - { label: "OWASP: Application Security Verification Standard", url: "https://asvs.owasp.org/", type: primary }
 ---
@@ -51,8 +54,8 @@ Pick the requirements that fit the export. For example, the same permission must
 
 This export touches several entries in the OWASP Top 10:2025:
 
-- A01 Broken Access Control: check that a viewer cannot export an invoice.
-- A07 Authentication Failures: check that a signed-out request cannot start an export.
+- A01 Broken Access Control: check that neither a viewer nor a signed-out user can export an invoice.
+- A07 Authentication Failures: after signing out, check that the old session cannot start an export.
 - A05 Injection: if the export queries a database, check that the dates are passed as values, separate from the query instructions.
 
 Checks tied to these rules can catch the same faults when billing code changes again.

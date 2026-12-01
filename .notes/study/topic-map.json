@@ -1017,6 +1017,9 @@
       "sources": [
         {"url": "https://owasp.org/projects/top-ten", "type": "primary"},
         {"url": "https://top10.owasp.org/2025/", "type": "primary"},
+        {"url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/", "type": "primary"},
+        {"url": "https://top10.owasp.org/2025/A05_2025-Injection/", "type": "primary"},
+        {"url": "https://top10.owasp.org/2025/A07_2025-Authentication_Failures/", "type": "primary"},
         {"url": "https://owasp.org/projects/web-security-testing-guide", "type": "primary"},
         {"url": "https://asvs.owasp.org/", "type": "primary"}
       ]

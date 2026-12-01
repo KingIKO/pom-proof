@@ -88,7 +88,7 @@ The consumer is the code that calls a service. The provider is the code that ans
 Take a checkout that reads delivery choices. It sends `GET /delivery-options` and uses a text field called `label` to display each option.
 
 1. Run the checkout's API client against a mock provider made by Pact. Check that the client sends the expected request and can read the example reply.
-2. Pact writes the tested interaction to `pacts/checkout-delivery.json`. The `eachLike` matcher accepts a list of one or more items, each with a text `label`.
+2. Pact writes the tested interaction to `pacts/checkout-delivery.json`, with only the parts of the reply the checkout needs. The `eachLike` matcher accepts a list of one or more items, each with a text `label`.
 3. Set up the provider state, the data the interaction needs. Pact sends the recorded request to the real provider and checks the reply against the contract.
 
 Result: if the provider renames `label` to `title`, verification fails while the checkout still expects `label`. An extra field would pass because the checkout does not use it. The test can catch the rename without launching the checkout and provider together.
