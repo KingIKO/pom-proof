@@ -17,6 +17,17 @@ avoidWhen:
   - The browser steps you would skip are the behaviour you need to check.
 practiceTopics: [test-isolation]
 questionTopics: [framework-design, automation-strategy]
+diagrams:
+  - id: one-id
+    type: blocks
+    title: One ID from setup to cleanup
+    note: 42 is an example ID.
+    description: Each step leads to the next one. All three hold the same ID.
+    mark: "42"
+    steps:
+      - { name: Create, where: API, shows: POST /api/reports, words: Returns ID 42 }
+      - { name: Check, where: Browser, shows: Open /reports/42, words: Shows Archived }
+      - { name: Delete, where: API, shows: DELETE /api/reports/42, words: Even if the check fails }
 examples:
   - title: Seed an archived report and check it in the browser
     variants:
@@ -87,7 +98,11 @@ An API lets code send requests directly to the app. Choose the data source by wh
 - Direct database seeding: insert old reports. Cypress says direct database seeding with `cy.task()` is typically faster than doing the same setup in the browser. This skips the app's creation rules, so use records that could occur in real use.
 - Supplied reply: check how the screen handles a reply chosen by the test. This tells you nothing about what the server would send.
 
-The example assumes a test app where `POST /api/reports` creates a report and returns its ID. The test uses that ID to open the report and delete only that record afterwards.
+The example assumes a test app where `POST /api/reports` creates a report and returns its ID.
+
+```diagram
+one-id
+```
 
 ## Why it helps
 

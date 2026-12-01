@@ -35,10 +35,13 @@ const numberLine: Rule = ({ bands, threeValue, segments }, body) => {
   ];
 };
 
-/** A question may take five words (spec, Yes/no matrix); every other label takes three. */
+/** A question may take five words (spec, Yes/no matrix), and an example five for its name and nine after it (Second batch); every other label takes three. */
 const matrix: Rule = ({ kind, columns, entries, columnAxis, rowAxis, placed }) => [
   ...list<string>(columns).flatMap((column) => (kind === 'answers' ? tooLong(column, 'question', 5) : tooLong(column, 'column'))),
-  ...list<Data>(entries).flatMap(({ head }) => tooLong(head, 'row')),
+  ...list<Data>(entries).flatMap(({ head, cells }) => [
+    ...tooLong(head, 'row'),
+    ...(kind === 'examples' ? list<Data>(cells).flatMap(({ name, words }) => [...tooLong(name, 'example', 5), ...tooLong(words, 'words of an example', 9)]) : []),
+  ]),
   ...[columnAxis, rowAxis].flatMap((axis) => tooLong(axis, 'axis name')),
   ...list<Data>(placed).flatMap(({ label }) => tooLong(label, 'placed item')),
 ];
@@ -79,9 +82,12 @@ const timeline: Rule = (figure) => {
   ];
 };
 
-/** A panel's name is a heading, so it may be longer than a label. */
-const blocks: Rule = ({ tiers, panels }) => [
-  ...list<Data>(panels).flatMap(({ result }) => tooLong(result, 'result')),
+/** A panel's name is a heading, so it may be longer than a label. A step and a report line have limits of their own (spec, Second batch). */
+const blocks: Rule = ({ tiers, panels, steps }) => [
+  ...list<Data>(panels).flatMap(({ result, report }) => [...tooLong(result, 'result'), ...list<Data>(report).flatMap(({ name }) => tooLong(name, 'report line', 7))]),
+  ...list<Data>(steps).flatMap(({ name, where, shows, words }) => [
+    ...tooLong(name, 'step'), ...tooLong(where, 'where of a step', 1), ...tooLong(shows, 'shows of a step', 4), ...tooLong(words, 'words of a step', 5),
+  ]),
   ...[tiers, ...list<Data>(panels).map((panel) => panel.tiers)].flatMap((drawing) => list<Data[]>(drawing)).flat().flatMap(({ title, parts, linkTo }) => [
     ...tooLong(title, 'box'),
     ...tooLong((linkTo as Data | undefined)?.label, 'link'),

@@ -290,7 +290,7 @@
       "prerequisites": [],
       "sources": [
         {"url": "https://xp123.com/3a-arrange-act-assert/", "type": "primary", "note": "Originator's description"},
-        {"url": "http://xunitpatterns.com/Four%20Phase%20Test.html", "type": "primary", "note": "Originator's description"},
+        {"url": "https://web.archive.org/web/20261021110044/http://xunitpatterns.com/Four%20Phase%20Test.html", "type": "primary", "note": "Archived copy of the originator's description"},
         {"url": "https://martinfowler.com/bliki/GivenWhenThen.html", "type": "practitioner"},
         {"url": "https://abseil.io/resources/swe-book/html/ch12.html", "type": "practitioner"}
       ]

@@ -1,4 +1,5 @@
 ---
+import type { Example } from '../../../lib/diagram-matrix';
 import type { Diagram } from '../../../lib/diagram-schema';
 import { label } from './label';
 import '../../../styles/diagram-matrix.css';
@@ -11,23 +12,25 @@ interface Props {
   titleId: string;
 }
 
-// A real table, never role="img", so a screen reader gets each cell with its row and column. A levels
-// matrix keeps one layout, with the row axis name up the side of its row heads. An answers matrix is
-// drawn twice, the second one turned for a narrow figure; the stylesheet shows one of the two, and
+// A real table, never role="img", so a screen reader gets each cell with its row and column. A matrix of
+// levels or examples keeps one layout, with the row axis name up the side of its row heads. An answers
+// matrix is drawn twice, the second one turned for a narrow figure; the stylesheet shows one of the two, and
 // display: none keeps the other out of the accessibility tree as well. In the turned table a question
 // heads the row of answers below it, so each answer names both of its headers (WCAG technique H43).
 // A matrix too wide for enlarged text scrolls in its own box, which takes focus so a keyboard can
 // scroll it. A question of the turned table sits in a span that stays in view while its row of answers
 // scrolls.
 const { diagram, idPrefix, titleId } = Astro.props;
-const { columns, entries } = diagram;
+const { columns, entries, kind } = diagram;
+// The schema lets only a matrix of examples hold anything but words.
+const words = (cells: Array<string | Example>) => cells as string[];
 const placedAt = (row: string, column: string) => (diagram.placed ?? []).filter((item) => item.row === row && item.column === column);
 const answer = (word: string) => ({ Yes: 'yes', No: 'no' }[word] ?? 'qualified');
 const box = { role: 'group', 'aria-labelledby': titleId, tabindex: 0 } as const;
 ---
-{diagram.kind === 'levels' ? (
+{kind !== 'answers' ? (
   <div class="dg-scroll" {...box}>
-    <table class="dg-matrix dg-matrix-levels" aria-labelledby={titleId}>
+    <table class={`dg-matrix dg-matrix-axes dg-matrix-${kind}`} aria-labelledby={titleId}>
       <colgroup><col class="dg-matrix-axis" /><col class="dg-matrix-heads" /></colgroup>
       <colgroup span={columns.length} />
       <thead>
@@ -45,12 +48,17 @@ const box = { role: 'group', 'aria-labelledby': titleId, tabindex: 0 } as const;
           <tr>
             {row === 0 && <th scope="rowgroup" rowspan={entries.length} class="dg-axis-side"><span class="section-label" set:html={label(diagram.rowAxis!)} /></th>}
             <th scope="row" set:html={label(head)} />
-            {cells.map((word, index) => (
-              <td data-level={word.toLowerCase()}>
-                <span class="dg-level" set:html={label(word)} />
+            {cells.map((cell, index) => (typeof cell === 'string' ? (
+              <td data-level={cell.toLowerCase()}>
+                <span class="dg-level" set:html={label(cell)} />
                 {placedAt(head, columns[index]).map((item) => <span class="dg-placed" set:html={label(item.label)} />)}
               </td>
-            ))}
+            ) : (
+              <td data-strong={cell.strong ? '' : undefined}>
+                <span class="dg-example" set:html={label(cell.name)} />
+                <span set:html={label(cell.words)} />
+              </td>
+            )))}
           </tr>
         ))}
       </tbody>
@@ -72,7 +80,7 @@ const box = { role: 'group', 'aria-labelledby': titleId, tabindex: 0 } as const;
           {entries.map(({ head, cells }) => (
             <tr>
               <th scope="row" set:html={label(head)} />
-              {cells.map((word) => <td data-answer={answer(word)} set:html={label(word)} />)}
+              {words(cells).map((word) => <td data-answer={answer(word)} set:html={label(word)} />)}
             </tr>
           ))}
         </tbody>
@@ -92,8 +100,8 @@ const box = { role: 'group', 'aria-labelledby': titleId, tabindex: 0 } as const;
             </tr>
             <tr>
               {entries.map(({ cells }, item) => (
-                <td data-answer={answer(cells[question])} headers={`${idPrefix}-item-${item + 1} ${idPrefix}-question-${question + 1}`}
-                  set:html={label(cells[question])} />
+                <td data-answer={answer(words(cells)[question])} headers={`${idPrefix}-item-${item + 1} ${idPrefix}-question-${question + 1}`}
+                  set:html={label(words(cells)[question])} />
               ))}
             </tr>
           </tbody>

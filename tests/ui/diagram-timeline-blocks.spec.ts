@@ -1,14 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Page } from '@playwright/test';
-import { figures, states } from '../fixtures/timeline-blocks/figures';
+import { figures, match, stages, states } from '../fixtures/timeline-blocks/figures';
 import { drawingProblems } from '../support/diagram-drawing';
+import { blocksTree, expectEveryTextMissed, figureTree, list, type Tree } from '../support/diagram-spoken';
 import { expectNoViolations, figureOverflow, fitStates, sidewaysScroll, stateLabel, withScrollbars } from '../support/diagrams';
 import { fixtureSite } from '../support/fixture-site';
 import { root } from '../support/problems';
 
 // Timeline and blocks figures that no Study page has yet: a moment at the end of the scale, states over
-// three rows with the strong one first, ticks that are words, and the arrow between boxes in one row.
+// three rows with the strong one first, ticks that are words, the arrow between boxes in one row, four steps
+// that share a mark, and reports of three lines.
 
 const test = fixtureSite('timeline-blocks');
 test.use(withScrollbars);
@@ -17,7 +19,24 @@ test.use(withScrollbars);
 test.describe.configure({ mode: 'default' });
 
 const figureOf = (page: Page, id: string) => page.locator(`figure[data-diagram]:has(> #dg-${id})`);
-const tidy = (texts: string[]) => texts.map((text) => text.replace(/\s+/g, ' ').replace(/ ,/g, ',').trim());
+
+/** What a screen reader gets from a timeline, under its caption: a bar's words come from its place, so they are written out here. */
+const spoken: Record<string, (stop: string) => Tree> = {
+  [match.id]: () => [
+    { text: 'Match' },
+    // A moment at the end of the scale is said as the end of the bar that reaches it.
+    list(['One read , starts and ends before Match , Too early', 'Repeated reads , starts before Match, ends at Match'], match.title),
+  ],
+  // Only where the rows stack do the words of the short bar show, without their full stop.
+  [states.id]: (stop) => [
+    { text: 'Page text' },
+    list(['Empty', 'Loading', 'Ready'], 'Page text'),
+    list(['Repeated reads Reads until Ready shows Match, passes', 'Wait, then read Pauses, then reads once Match, passes', `One read Reads once${stop} No match, fails`], states.title),
+  ],
+  [stages.id]: () => [list(['Short suite , Stage PR only', 'Long suite , Stage Main only', 'Live suite , Stage Live only'], stages.title)],
+};
+const treeOf = (figure: typeof figures[number], stop = '.') =>
+  ('lanes' in figure ? figureTree(figure, spoken[figure.id](stop)) : blocksTree(figure));
 
 /** Drawing problems of every fixture figure. */
 async function allProblems(page: Page) {
@@ -38,35 +57,20 @@ for (const state of fitStates) {
   });
 }
 
-test('a moment at the end of the scale is said as the end of the bar that reaches it', async ({ page, open }) => {
+test('a screen reader gets all of every figure once, and the check misses every text that is hidden from it', async ({ page, open }) => {
+  for (const [width, text] of [[1280, 100], [320, 100], [320, 200]] as const) {
+    await open(width, { text });
+    for (const figure of figures) await expect(figureOf(page, figure.id), figure.id).toMatchAriaSnapshot(treeOf(figure, width === 320 && text === 200 ? '' : '.'));
+  }
   await open(1280);
-  const rows = figureOf(page, 'match').getByRole('listitem');
-  expect(tidy(await rows.allTextContents())).toEqual(['One read, starts and ends before Match, Too early', 'Repeated reads, starts before Match, ends at Match']);
+  for (const figure of figures) await expectEveryTextMissed(figureOf(page, figure.id), treeOf(figure));
 });
 
-test('a timeline with states says its states in order and what each row reads', async ({ page, open }) => {
-  for (const text of [100, 200] as const) {
-    await open(320, { text });
-    const figure = figureOf(page, 'states');
-    await expect(figure.getByRole('list', { name: 'Page text', exact: true }).getByRole('listitem')).toHaveText(['Empty', 'Loading', 'Ready']);
-    // Each row's words once, whether the bar shows them or a screen reader hears them in its place.
-    const rows = figure.getByRole('list', { name: states.title, exact: true }).getByRole('listitem');
-    expect(await rows.evaluateAll((items) => items.map((item) => [...item.querySelectorAll('.dg-read > *')]
-      .filter((part) => getComputedStyle(part).display !== 'none').map((part) => part.textContent)))).toEqual([['Reads until Ready shows'], ['Pauses, then reads once'], [text === 100 ? 'Reads once.' : 'Reads once']]);
-  }
-});
-
-test('the arrow row says each link once and draws its arrows for the eye only', async ({ page, open }) => {
-  for (const width of [1280, 320]) {
-    await open(width);
-    const figure = figureOf(page, 'pipeline');
-    expect(tidy(await figure.locator('.dg-box-title').allTextContents()))
-      .toEqual(['Build, hands over to Test', 'Test, hands over to Deploy', 'Deploy, writes to Log', 'Log']);
-    const arrows = figure.getByText(/[→↓]/).filter({ visible: true });
-    await expect(arrows).toHaveText(['→', '→', '↓']);
-    expect(await arrows.evaluateAll((elements) => elements.every((element) => element.closest('[aria-hidden="true"]')))).toBe(true);
-    await expect(figure.getByRole('list').first().getByRole('listitem').filter({ has: page.locator('.dg-box-title') })).toHaveCount(3);
-  }
+test('four steps draw their mark once each, and leave the same digit in a longer number alone', async ({ page, open }) => {
+  await open(1280);
+  const marks = figureOf(page, 'chain').locator('.dg-chain-mark');
+  await expect(marks).toHaveText(['7', '7', '7', '7']);
+  await expect(figureOf(page, 'chain').getByText('Amount: 70', { exact: true })).toBeVisible();
 });
 
 test('with 200% text on a phone, an arrow between stacked boxes points down', async ({ page, open }) => {
@@ -88,6 +92,10 @@ test('the checks report planted faults', async ({ page, open }) => {
     [320, 200, '.dg-time-grid[data-words] > .dg-time-head { white-space: normal !important; inline-size: 1em; overflow-wrap: anywhere; }', 'stages: tick 2 breaks over two lines'],
     [320, 150, '.dg-time-grid[data-words] > .dg-time-head:last-child { grid-row: 3; }', 'stages: tick 3 is not on the line of tick 2'],
     [320, 200, '.dg-arrow-across > :first-child { display: inline !important; } .dg-arrow-across > :last-child { display: none !important; }', 'pipeline: the arrow from "Build" points the wrong way'],
+    [1280, 100, '.dg-chain-mark { background: none !important; color: inherit !important; }', 'chain: the mark of "Create" is not a filled box'],
+    [320, 200, '.dg-chain-body { padding: 0 !important; translate: 1rem; }', 'chain: the body of "Create" is in the wrong place'],
+    [320, 200, '.dg-report-result { justify-self: end; }', 'runs: Failed is not at the end of "shows the total after a late reply"'],
+    [360, 100, '.dg-report > li { margin-block-start: 6px !important; }', 'runs: "signs out" is not 2px under the line before'],
   ] as const) {
     await open(width, { text });
     expect(await allProblems(page)).toEqual([]);
