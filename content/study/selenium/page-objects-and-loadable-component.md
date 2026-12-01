@@ -20,9 +20,12 @@ examples:
       - lang: java
         label: Selenium with Java
         code: |
+          import java.time.Duration;
           import org.openqa.selenium.By;
           import org.openqa.selenium.WebDriver;
+          import org.openqa.selenium.support.ui.ExpectedConditions;
           import org.openqa.selenium.support.ui.LoadableComponent;
+          import org.openqa.selenium.support.ui.WebDriverWait;
 
           class CatalogPage extends LoadableComponent<CatalogPage> {
             private final WebDriver driver;
@@ -36,6 +39,8 @@ examples:
 
             protected void load() {
               driver.get(url);
+              new WebDriverWait(driver, Duration.ofSeconds(5)).until(
+                  ExpectedConditions.presenceOfElementLocated(heading));
             }
 
             protected void isLoaded() {
@@ -64,10 +69,10 @@ The catalog example expects a heading with the unique ID `catalog-heading`. The 
 | Method | Job |
 | --- | --- |
 | `get()` | Check whether the page is ready. If that check fails, load the page and check again. |
-| `load()` | Open the catalog URL. |
+| `load()` | Open the catalog URL and wait for its marker. |
 | `isLoaded()` | Throw an `Error` if the catalog marker is missing. |
 
-Result: from a blank browser, `get()` opens the catalog. If the marker is still missing, the test gets an error instead of a page object it cannot use.
+Result: from a blank browser, `get()` opens the catalog. If the marker never appears, the test gets a timeout.
 
 If clicking a catalog item opens a product page, Selenium's guide suggests returning that page object from the action. A repeated part, such as a product card, can have its own component object.
 
@@ -77,4 +82,8 @@ The readiness check tells you which page failed to load. Tests can ask the page 
 
 ## When not to use it
 
-Selenium's guide allows the page object to check that it loaded. Keep checks such as whether a discount was applied in the test. If the page loads its marker later, use a [condition-based wait](../selenium-waits/) in the readiness check. `get()` does not poll your marker for you.
+Selenium's guide allows the page object to check that it loaded. Keep checks such as whether a discount was applied in the test.
+
+If the marker appears later, end `load()` with a [condition-based wait](../selenium-waits/) for it. `load()` should return once the page is fully loaded.
+
+Keep that wait out of `isLoaded()`, which `get()` calls before it opens the page. A Selenium wait that times out throws an exception, and `get()` handles only an `Error` from that first readiness check. The page would never open.
