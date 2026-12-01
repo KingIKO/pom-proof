@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { CatalogProblem } from '../../lib/catalog';
 import { progressStorageKey, type Kind } from '../../lib/contracts';
 import { difficultyLabel, kindLabel } from '../../lib/labels';
@@ -51,9 +51,18 @@ export default function ProgressDashboard({ problems, questionIds, studyPages }:
   const snapshot = useStudySnapshot();
   const loaded = snapshot !== null;
   const attempts = snapshot?.attempts ?? [];
-  const [message, setMessage] = useState('');
+  // Counted, so the same message said again is a new node in the live region: it is announced and shown again.
+  const [message, setMessage] = useState({ text: '', said: 0 });
+  const say = (text: string) => setMessage(({ said }) => ({ text, said: said + 1 }));
+  const saved = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const resetDialog = useRef<HTMLDialogElement>(null);
+
+  // A long list of weak topics puts the buttons anywhere in the window, and Reset shortens the page. The
+  // buttons come into view with the message, so the focused one is clear of the header.
+  useLayoutEffect(() => {
+    if (message.text) saved.current?.scrollIntoView({ block: 'nearest' });
+  }, [message]);
 
   function exportProgress() {
     try {
@@ -64,9 +73,9 @@ export default function ProgressDashboard({ problems, questionIds, studyPages }:
       link.download = 'pom-proof-progress.json';
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
-      setMessage(exportMessage(window.localStorage.getItem(studyKey)));
+      say(exportMessage(window.localStorage.getItem(studyKey)));
     } catch {
-      setMessage('Could not export progress. Check your browser’s storage settings and try again.');
+      say('Could not export progress. Check your browser’s storage settings and try again.');
     }
   }
 
@@ -75,13 +84,13 @@ export default function ProgressDashboard({ problems, questionIds, studyPages }:
     try {
       json = await file.text();
     } catch {
-      setMessage('Could not read the file. Choose another file.');
+      say('Could not read the file. Choose another file.');
       return;
     }
     try {
       const imported = createProgressStore(window.localStorage).importJson(json);
       if (!imported.ok) {
-        setMessage(imported.message);
+        say(imported.message);
         return;
       }
       const { sets, readMarks } = imported;
@@ -89,9 +98,9 @@ export default function ProgressDashboard({ problems, questionIds, studyPages }:
       if (sets !== undefined) parts.push(plural(sets, 'practice set'));
       if (readMarks !== undefined) parts.push(plural(readMarks, 'read mark'));
       notifyProgressChange();
-      setMessage(`Imported ${listFormat.format(parts)}.`);
+      say(`Imported ${listFormat.format(parts)}.`);
     } catch {
-      setMessage(storageMessage);
+      say(storageMessage);
     }
   }
 
@@ -101,9 +110,9 @@ export default function ProgressDashboard({ problems, questionIds, studyPages }:
       window.localStorage.removeItem(progressStorageKey);
       window.localStorage.removeItem(reviewStorageKey);
       notifyProgressChange();
-      setMessage('Attempts and question ratings deleted.');
+      say('Attempts and question ratings deleted.');
     } catch {
-      setMessage(storageMessage);
+      say(storageMessage);
     }
   }
 
@@ -160,19 +169,21 @@ export default function ProgressDashboard({ problems, questionIds, studyPages }:
           <WeakTopics needsPractice={needsPractice} unattempted={unattempted} hasProblems={problems.length > 0} loaded={loaded} />
           <section class="progress-section" data-card aria-labelledby="saved-heading">
             <h2 id="saved-heading">Saved progress</h2>
-            <div class="progress-actions" aria-label="Progress data" role="group">
-              <button class="button outline" type="button" disabled={!loaded} onClick={exportProgress}>Export</button>
-              <button class="button outline" type="button" disabled={!loaded} onClick={() => fileInput.current?.click()}>Import</button>
-              <input ref={fileInput} type="file" accept=".json,application/json" hidden aria-label="Choose progress file"
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  event.currentTarget.value = '';
-                  if (file) void importProgress(file);
-                }} />
-              <button class="button danger" type="button" disabled={!loaded} onClick={() => resetDialog.current?.showModal()}>Reset</button>
+            <div ref={saved} class="progress-saved">
+              <div class="progress-actions" aria-label="Progress data" role="group">
+                <button class="button outline" type="button" disabled={!loaded} onClick={exportProgress}>Export</button>
+                <button class="button outline" type="button" disabled={!loaded} onClick={() => fileInput.current?.click()}>Import</button>
+                <input ref={fileInput} type="file" accept=".json,application/json" hidden aria-label="Choose progress file"
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0];
+                    event.currentTarget.value = '';
+                    if (file) void importProgress(file);
+                  }} />
+                <button class="button danger" type="button" disabled={!loaded} onClick={() => resetDialog.current?.showModal()}>Reset</button>
+              </div>
+              <p class="progress-message" role="status"><span key={message.said}>{message.text}</span></p>
             </div>
             <p class="muted">This browser saves your progress. Importing a file replaces your attempts. If the file includes question ratings, practice sets, or read marks, it replaces those too.</p>
-            <p class="progress-message" role="status">{message}</p>
           </section>
         </div>
       </div>
