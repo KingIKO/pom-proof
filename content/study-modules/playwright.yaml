@@ -1,4 +1,4 @@
 title: Playwright with TypeScript
 stage: C
 order: 5
-summary: The automation ideas from stage B, in Playwright Test. It covers locators, assertions, fixtures, sign-in state, traces, reports and retries.
+summary: Write Playwright tests with locators, fixtures, routes and snapshots. Run the same tests under different settings and investigate failures with traces.

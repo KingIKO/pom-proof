@@ -421,6 +421,7 @@
       "prerequisites": ["m4-c1"],
       "disputed": "d1",
       "sources": [
+        {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/", "type": "primary", "note": "Page Component Objects"},
         {"url": "https://www.selenium.dev/documentation/test_practices/design_strategies/", "type": "primary"},
         {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/domain_specific_language/", "type": "primary"},
         {"url": "https://serenity-js.org/handbook/design/screenplay-pattern/", "type": "primary"},
@@ -612,6 +613,7 @@
         {"url": "https://playwright.dev/docs/test-projects", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-parallel", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-sharding", "type": "primary"},
+        {"url": "https://playwright.dev/docs/test-reporters", "type": "primary"},
         {"url": "https://playwright.dev/docs/ci", "type": "primary"}
       ]
     },
@@ -641,7 +643,9 @@
       "sources": [
         {"url": "https://playwright.dev/docs/test-snapshots", "type": "primary"},
         {"url": "https://playwright.dev/docs/aria-snapshots", "type": "primary"},
-        {"url": "https://playwright.dev/docs/release-notes", "type": "primary"}
+        {"url": "https://playwright.dev/docs/api/class-locatorassertions", "type": "primary", "note": "Masking elements in locator screenshots"},
+        {"url": "https://playwright.dev/docs/release-notes", "type": "primary"},
+        {"url": "https://github.com/microsoft/playwright/releases/tag/v1.49.0", "type": "primary", "note": "Release date"}
       ]
     },
 
