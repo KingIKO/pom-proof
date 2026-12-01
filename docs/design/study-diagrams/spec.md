@@ -380,7 +380,7 @@ Why version 1: each level is its own box, as in the source, and the two interfac
 
 Measured on 2026-11-28: contrast passes in both (lowest text: part item, 5.51; lowest line: box edge, 3.26; box note 6.28; arrow 6.28). Nothing spills at 1280, 1024, 768, 600, 360 or 320 px, with or without the text-spacing overrides. At 320 px with 200% text, version 1 fits and one title in version 2 runs 6.9 px into the card padding. With 200% text and the overrides together at 320 px, version 1 stays inside the card and version 2 passes its edge. Guard: 0 violations at 1280, 360 and 320 px.
 
-### Second batch (proposed 2026-11-30, not approved yet)
+### Second batch (proposed and built 2026-11-30)
 
 Nine ideas were mocked or judged. Five became figures, one is a plain table and three are dropped. The mockups sit on the built pages and CSS of `study-live` at 4cd2fef. Files: `batch2.css`, `batch2-<page>.html` (each figure in its real page), and `compare-batch2-<page>.html` and `.png` (738 px desktop and 313 px phone figures side by side), with all of them on `compare-batch2-all.png`. Class names are for the mockup only.
 
@@ -454,6 +454,14 @@ Measured on 2026-11-30 (figure border box, default text, scrollbar shown):
 | Test anatomy table | 213 px | 237 px | not measured |
 
 The live figures run from 281 to 634 px at 360 px. Contrast: step name 17.24, where 6.28, shows 15.11, words 5.51, mark 17.24, arrow 6.28; example name 16.09 (strong 13.44), its words 5.86 (strong 4.89), heads 6.28, axis names 5.54; report name 16.09 (failed 13.44), Passed 5.86, Failed 13.44; every edge 3.26. Guard (`installGuard` at e5a7af1, proven by a plant): 0 violations on the five pages at 1280, 360 and 320 px and on the seven compare pages. Reflow: no word leaves its part, no arrow touches a box and no page gains sideways scroll at 1280, 1024, 768, 641, 600, 480, 360 and 320 px, with or without the text-spacing overrides, with 200% text at 1280, 768, 360 and 320 px, and with 150% at 360 and 320 px. Both matrices scroll in their own box with enlarged text: Defect reports 32 and 72 px with 150% at 360 and 320 px, 154 and 194 px with 200%; Locator strategy 16, 56, 127 and 167 px. With 200% text and the overrides together at 320 px, words in Why we test run up to 25.5 px out of their part and stay inside the card.
+
+As built: the heights above, measured again on the pages, within 1 px, except the Test anatomy table, which is 261 px tall at 360 px because a head keeps its words whole. The differences from the mockups:
+
+- Defect reports: the high and high cell says "Fix before the calendar goes live", because the live report says "Fix before the new calendar goes live" and "launch" would read like the launch day of the other example.
+- Steps: the arrows stand in grid columns and rows of their own in place of the mockup's absolute positions, so they hold at any text size. The distances are the same: 32px and 22px.
+- Examples matrix: below 34rem the two columns take all the room, so the Severity column is .75rem, which is what the mockup drew at 360 and 320 px (12 px, measured in both). The risk matrix keeps its 1.125rem.
+- The built pages keep the sentences and bullets that the figures replace, until a writer cuts them.
+- The locator cells were run again in Chromium on the live page's HTML: 16 of 16 hold.
 
 ## Typography
 
