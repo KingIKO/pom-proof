@@ -57,10 +57,10 @@ examples:
                 - run: npm ci
                 - uses: actions/download-artifact@v8
                   with:
-                    path: all-blobs
+                    path: all-blob-reports
                     pattern: blob-*
                     merge-multiple: true
-                - run: npx playwright merge-reports --reporter=html ./all-blobs
+                - run: npx playwright merge-reports --reporter=html ./all-blob-reports
                 - uses: actions/upload-artifact@v7
                   with:
                     name: html-report
@@ -70,12 +70,12 @@ examples:
       - lang: bash
         label: Bash with Playwright CLI
         code: |
-          mkdir -p all-blobs
+          mkdir -p all-blob-reports
           npx playwright test --shard=1/2 --reporter=blob
-          cp blob-report/*.zip all-blobs/
+          cp blob-report/*.zip all-blob-reports/
           npx playwright test --shard=2/2 --reporter=blob
-          cp blob-report/*.zip all-blobs/
-          npx playwright merge-reports --reporter=html ./all-blobs
+          cp blob-report/*.zip all-blob-reports/
+          npx playwright merge-reports --reporter=html ./all-blob-reports
 sources:
   - { label: "Playwright: Sharding", url: "https://playwright.dev/docs/test-sharding", type: primary }
   - { label: "Playwright: Parallelism", url: "https://playwright.dev/docs/test-parallel", type: primary }
@@ -94,7 +94,7 @@ You need to get the checkout suite back to a useful feedback time. You can split
 
 1. Start with two jobs. In GitHub Actions, a matrix creates one run of the same job for each shard number.
 2. Give the first job `--shard=1/2` and the second `--shard=2/2`. Both use the same test selection. Each writes a blob report, a file with its results and attachments.
-3. Upload each job's blob report, even if its tests fail. In a separate job, download both into `all-blobs` and run the merge command. That job only builds the report, so keep the shard jobs as the required checks. To try this in Bash, start with an empty `all-blobs` directory and copy each report before the next run.
+3. Upload each job's blob report, even if its tests fail. In a separate job, download both into `all-blob-reports` and run the merge command. That job only builds the report, so keep the shard jobs as the required checks. To try this in Bash, start with an empty `all-blob-reports` directory and copy each report before the next run.
 4. Decide what happens after a failure. With `fail-fast: true`, GitHub cancels matrix jobs still running or queued. Use that if one failure is enough to stop the change. Set it to `false` to see every shard's results.
 
 By default, Playwright splits by test file. A large file may leave one shard running after the others finish. With `fullyParallel`, Playwright can split individual tests for a more even spread by test count. That won't guarantee equal run times.
