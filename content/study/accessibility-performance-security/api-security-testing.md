@@ -1,0 +1,49 @@
+---
+title: API security testing
+module: accessibility-performance-security
+order: 5
+level: extended
+summary: Check permissions at the API for each action, record and field. Check the rules for credentials and request limits separately.
+minutes: 2
+prerequisites: [api-and-data/api-test-design, accessibility-performance-security/security-testing-basics]
+outcomes:
+  - Build a permission matrix for a known record and more than one role.
+  - Check that the reply exposes only allowed fields and denied writes leave data unchanged.
+  - Keep request-limit checks inside an agreed test scope.
+useWhen:
+  - An endpoint accepts a record identifier or returns fields that different roles may see.
+avoidWhen:
+  - Your only evidence is a hidden button or a filtered list in the browser.
+questionTopics: [security, api]
+practiceTopics: [authorization, api-testing]
+sources:
+  - { label: "OWASP: API Security Top 10 (2023)", url: "https://api-security.owasp.org/editions/2023/en/0x11-t10/", type: primary }
+  - { label: "OWASP: Broken Authentication", url: "https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/", type: primary }
+  - { label: "OWASP: Unrestricted Resource Consumption", url: "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/", type: primary }
+---
+## What it is
+
+You need to prove that an invoice API keeps one account's records private. In an environment you may test, create a known test invoice. Agree which roles can read or change it.
+
+| Test account | Check | Expected |
+| --- | --- | --- |
+| Invoice owner | Read its invoice. | The allowed fields come back. |
+| Same account's viewer | Change the amount. | The API refuses, and the amount stays the same. |
+| Another account's owner | Read the test invoice. | The API refuses without returning invoice data. |
+| No signed-in account | Read the test invoice. | The API refuses without returning invoice data. |
+
+## How it works
+
+Send the cases to the API using known test records. Check the documented reply for each case. For a denied write, read the record using a permitted account and confirm it didn't change.
+
+OWASP's 2023 API list starts with Broken Object Level Authorization, a missing or incorrect permission check for a specific object. An object is a record, like this invoice. Checking whether a role may call the endpoint at all is a separate decision. Checking which fields that role may read or change is another.
+
+## Why it helps
+
+A viewer might be allowed to read the invoice total but not the billing notes. Check the fields in the raw reply, including ones the screen never displays. Keep a working read in the test set so a service that denies everything can't pass the permission checks.
+
+## When not to use it
+
+A passing permission check doesn't test all of API security. Check that invalid or expired credentials are refused. Check the documented rate limit, the rule for how many requests a caller may make over time. Use a small limit agreed for the test environment. Check that the API accepts a request below the limit and refuses one above it.
+
+Don't use a shared service to find how much traffic it can take.

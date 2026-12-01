@@ -1005,7 +1005,9 @@
       "tradeoffs": {"use_when": "Every API with user-owned resources.", "avoid_when": "Testing authorisation only through the UI, which hides ids the API still accepts."},
       "prerequisites": ["m7-c2", "m9-c4"],
       "sources": [
-        {"url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/", "type": "primary"}
+        {"url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/", "type": "primary"},
+        {"url": "https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/", "type": "primary"},
+        {"url": "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/", "type": "primary"}
       ]
     },
     {
