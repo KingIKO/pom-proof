@@ -1,5 +1,6 @@
-import { expect, test, type Page, type Request, type Response } from '@playwright/test';
+import { expect, type Page, type Request, type Response } from '@playwright/test';
 import { axe } from './axe';
+import { eachStep } from './steps';
 
 /**
  * Shows scrollbars: `test.use(withScrollbars)` at the top of every spec that checks how a figure fits.
@@ -57,9 +58,7 @@ export function stateGroups(states: FitState[]) {
 }
 
 /** Runs a check per state, with the state's label for its messages. */
-export async function eachState(states: FitState[], check: (state: FitState, label: string) => Promise<void>) {
-  for (const state of states) await test.step(stateLabel(state), () => check(state, stateLabel(state)));
-}
+export const eachState = (states: FitState[], check: (state: FitState, label: string) => Promise<void>) => eachStep(states, stateLabel, check);
 
 export const stateLabel = ({ width, text, spacing }: FitState) => `${width}px${text === 100 ? '' : ` with ${text}% text`}${spacing ? ' and the text-spacing overrides' : ''}`;
 

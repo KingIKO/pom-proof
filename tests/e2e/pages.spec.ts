@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect, test, type Frame, type Page, type Request, type Response } from '@playwright/test';
 import { discoverProblems, root } from '../support/problems';
 import { discoverQuestions } from '../support/questions';
+import { eachStep } from '../support/steps';
 import { discoverStudyPages, studyModulePaths } from '../support/study';
 import { showStudyInNav } from '../../src/lib/site-nav';
 
@@ -112,8 +113,7 @@ for (let first = 0; first < pages.length; first += size) {
       localStorage.clear();
       sessionStorage.clear();
     });
-    for (const url of batch) await test.step(`/${url}`, async () => {
-      const label = `/${url}`;
+    await eachStep(batch, (url) => `/${url}`, async (url, label) => {
       const network = watchLoad(page);
       const response = await page.goto(url);
       const loaded = response?.status();

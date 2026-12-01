@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { encodeStudy, studyKey } from '../../src/components/study/read-state';
 import { openAt, withScrollbars, type FitState } from '../support/diagrams';
+import { eachStep } from '../support/steps';
 import { discoverStudyModules, discoverStudyPages, readTopicMap } from '../support/study';
 import { openStages } from '../support/study-nav';
 
@@ -67,25 +68,23 @@ for (const path of paths) {
     });
     await readAll(page);
     // The laptop sizes, then what a browser leaves of 1366 by 768, then a window with little room.
-    for (const [width, height] of [[1280, 720], [1280, 800], [1366, 768], [1366, 641], [1280, 480]]) {
-      await test.step(`${width}x${height}`, async () => {
-        await page.setViewportSize({ width, height });
-        await page.goto(path);
-        await page.evaluate(() => document.fonts.ready);
-        const rows = await page.evaluate(currentRows);
-        expect(rows, `${width}x${height}: the module, and the page on a reading page`).toHaveLength(path.split('/').length === 4 ? 2 : 1);
-        // With less room only the last row is sure to fit: the page, whose module the breadcrumb names.
-        for (const row of height >= 720 ? rows : rows.slice(-1)) expect.soft(row, `${width}x${height}`).toMatchObject({ shown: true });
-        expect.soft(await page.evaluate(() => scrollY), `${width}x${height}: the page itself does not scroll`).toBe(0);
-        expect.soft(await page.evaluate(() => {
-          const list = document.querySelector('.study-sidebar')!;
-          const scrolled = list.scrollTop > 0;
-          list.scrollTop = 0;
-          const bottom = [...list.querySelectorAll('.study-nav a[aria-current]')].at(-1)!.getBoundingClientRect().bottom;
-          return scrolled && bottom + 4 < list.getBoundingClientRect().bottom - 1;
-        }), `${width}x${height}: the list scrolls at load only when its current row would not show`).toBe(false);
-      });
-    }
+    await eachStep([[1280, 720], [1280, 800], [1366, 768], [1366, 641], [1280, 480]], ([width, height]) => `${width}x${height}`, async ([width, height], label) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const rows = await page.evaluate(currentRows);
+      expect(rows, `${label}: the module, and the page on a reading page`).toHaveLength(path.split('/').length === 4 ? 2 : 1);
+      // With less room only the last row is sure to fit: the page, whose module the breadcrumb names.
+      for (const row of height >= 720 ? rows : rows.slice(-1)) expect.soft(row, label).toMatchObject({ shown: true });
+      expect.soft(await page.evaluate(() => scrollY), `${label}: the page itself does not scroll`).toBe(0);
+      expect.soft(await page.evaluate(() => {
+        const list = document.querySelector('.study-sidebar')!;
+        const scrolled = list.scrollTop > 0;
+        list.scrollTop = 0;
+        const bottom = [...list.querySelectorAll('.study-nav a[aria-current]')].at(-1)!.getBoundingClientRect().bottom;
+        return scrolled && bottom + 4 < list.getBoundingClientRect().bottom - 1;
+      }), `${label}: the list scrolls at load only when its current row would not show`).toBe(false);
+    });
   });
 }
 

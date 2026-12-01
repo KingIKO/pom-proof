@@ -155,31 +155,22 @@ for (const path of ['study/', ...new Set(pages.map(({ folder }) => `study/${fold
     const read = encodeStudy(Object.fromEntries(pages.map(({ id }) => [id, '2026-11-01'])));
     await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [studyKey, read]);
     const large: FitState = { width: 320, text: 200 };
-    await test.step(stateLabel(large), async () => {
-      const label = stateLabel(large);
+    const normal: FitState[] = [{ width: 1280, text: 100, height: 480 }, { width: 320, text: 100, height: 480 }];
+    await eachState([large, ...normal], async (state, label) => {
       const soft = (value: unknown, what: string) => expect.soft(value, `${label}: ${what}`);
-      await openAt(page, path, large);
-      if (study) {
-        soft(await pagerProblems(page), 'the pager keeps its words whole').toEqual([]);
-        if (hasCode(study)) await codeBlockProblems(page, soft);
+      await openAt(page, path, state);
+      const modules = await page.locator('details[data-study-nav]').count();
+      if (study && hasCode(study) && (state === large || state.width === 1280)) await codeBlockProblems(page, soft);
+      if (state === large) {
+        if (study) soft(await pagerProblems(page), 'the pager keeps its words whole').toEqual([]);
+        if (modules) await openModules(page);
+        soft(await page.evaluate(sidewaysScroll), 'no sideways page scroll').toBe(0);
+        return;
       }
-      if (await page.locator('details[data-study-nav]').count()) await openModules(page);
-      soft(await page.evaluate(sidewaysScroll), 'no sideways page scroll').toBe(0);
+      if (study && state.width === 1280 && withLists.includes(study)) soft(await page.evaluate(listGaps), 'the space between list items').toEqual([8]);
+      if (modules) await showModules(page);
+      soft(await page.evaluate(brokenWords, 'main'), 'no word over two lines').toEqual([]);
     });
-    for (const width of [1280, 320]) {
-      const state: FitState = { width, text: 100, height: 480 };
-      await test.step(stateLabel(state), async () => {
-        const label = stateLabel(state);
-        const soft = (value: unknown, what: string) => expect.soft(value, `${label}: ${what}`);
-        await openAt(page, path, state);
-        if (study && width === 1280) {
-          if (hasCode(study)) await codeBlockProblems(page, soft);
-          if (withLists.includes(study)) soft(await page.evaluate(listGaps), 'the space between list items').toEqual([8]);
-        }
-        if (await page.locator('details[data-study-nav]').count()) await showModules(page);
-        soft(await page.evaluate(brokenWords, 'main'), 'no word over two lines').toEqual([]);
-      });
-    }
   });
 }
 
