@@ -3,14 +3,18 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProgressDashboard from '../../components/shell/ProgressDashboard';
 import TitleBand from '../../components/shell/TitleBand.astro';
+import { studyCatalog } from '../../components/study/study';
 import { catalogProblem, orderedProblems } from '../../lib/catalog';
+import { showStudyInNav } from '../../lib/site-nav';
 import '../../styles/progress.css';
 
-const [entries, questions] = await Promise.all([orderedProblems(), getCollection('questions')]);
+const [entries, questions, study] = await Promise.all([orderedProblems(), getCollection('questions'), studyCatalog()]);
 const problems = entries.map(catalogProblem);
 const questionIds = questions.map(({ id }) => id);
+// Study shows here only while it is in the header, the one switch for the section.
+const studyPages = showStudyInNav ? study.pages.map(({ id }) => id) : [];
 ---
 <Base title="Progress" section="progress" wide>
-  <TitleBand slot="title-band" title="Progress" meta="Practice scores and question reviews" />
-  <ProgressDashboard client:load problems={problems} questionIds={questionIds} />
+  <TitleBand slot="title-band" title="Progress" meta={studyPages.length ? 'Practice scores, question reviews, and Study pages read' : 'Practice scores and question reviews'} />
+  <ProgressDashboard client:load problems={problems} questionIds={questionIds} studyPages={studyPages} />
 </Base>

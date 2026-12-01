@@ -1,4 +1,4 @@
-import { formatDay, onStudyChange, readStudy, setRead, studyStorage, type ReadMap } from './read-state';
+import { formatDay, onStudyChange, readStudy, setRead, studyStorage, type ReadMap } from '../../lib/read-state';
 
 const idsOf = (element: HTMLElement) => (element.dataset.ids ?? '').split(' ').filter(Boolean);
 
@@ -28,7 +28,7 @@ function paint(read: ReadMap) {
     if (finished) finished.hidden = Boolean(next);
     if (next) {
       start.href = `${start.dataset.base ?? ''}${next}/`;
-      start.textContent = ids.some((id) => id in read) ? 'Continue' : 'Start here';
+      start.textContent = ids.some((id) => id in read) ? 'Continue reading' : 'Start reading';
     }
   }
 }

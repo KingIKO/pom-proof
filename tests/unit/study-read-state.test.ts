@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  decodeStudy, encodeStudy, formatDay, isNewerStudy, localDate, setRead, studyKey, studyStorage,
-} from '../../src/components/study/read-state';
+  decodeImportedStudy, decodeStudy, encodeStudy, formatDay, isNewerStudy, localDate, savedStudy, setRead, storedStudy, studyKey,
+  studyStorage,
+} from '../../src/lib/read-state';
 
 /** A window with an in-memory localStorage; `blocked` makes every storage call throw. */
 function fakeWindow(stored: Record<string, string> = {}, blocked = false) {
@@ -34,6 +35,15 @@ describe('Study storage', () => {
     expect(studyStorage()).toBe('newer');
     expect(() => setRead('framework-design/parameterised-tests', true, '2026-11-27')).toThrow('newer version');
     expect(values.get(studyKey)).toBe(newer);
+  });
+
+  it('reads saved marks for the Progress page, and null when a newer version saved them', () => {
+    fakeWindow({ [studyKey]: encodeStudy({ 'framework-design/page-object-model': '2026-11-27' }) });
+    expect(savedStudy()).toEqual({ 'framework-design/page-object-model': '2026-11-27' });
+    fakeWindow({ [studyKey]: JSON.stringify({ version: 2, read: {} }) });
+    expect(savedStudy()).toBeNull();
+    fakeWindow({}, true);
+    expect(savedStudy()).toEqual({});
   });
 
   it('reports blocked storage', () => {
@@ -81,6 +91,33 @@ describe('Study read state', () => {
       },
     });
     expect(decodeStudy(raw)).toEqual({ 'framework-design/page-object-model': '2026-11-27' });
+    expect(storedStudy(raw), 'what an export carries').toEqual({ 'framework-design/page-object-model': '2026-11-27' });
+    expect(decodeImportedStudy(JSON.parse(raw)), 'an import refuses the whole value').toBeUndefined();
+  });
+
+  it('tells a damaged or newer stored value apart from nothing stored', () => {
+    expect(storedStudy(null)).toEqual({});
+    for (const raw of ['not json', '7', JSON.stringify({ version: 2, read: {} }), JSON.stringify({ version: 1, read: [] })]) {
+      expect(storedStudy(raw), raw).toBeUndefined();
+    }
+  });
+
+  it.each([
+    ['another version', { version: 2, read: {} }],
+    ['read as a list', { version: 1, read: ['a/b'] }],
+    ['read missing', { version: 1 }],
+    ['an id without a module', { version: 1, read: { 'page-object-model': '2026-11-27' } }],
+    ['a date that does not exist', { version: 1, read: { 'a/b': '2026-02-30' } }],
+    ['a date as a number', { version: 1, read: { 'a/b': 20261127 } }],
+    ['an id that could change the prototype', JSON.parse('{ "version": 1, "read": { "__proto__": "2026-11-27" } }')],
+    ['null', null],
+  ])('refuses imported marks with %s', (_name, value) => {
+    expect(decodeImportedStudy(value)).toBeUndefined();
+  });
+
+  it('accepts imported marks for pages that do not exist, and none at all', () => {
+    expect(decodeImportedStudy({ version: 1, read: { 'gone-module/gone-page': '2026-11-01' } })).toEqual({ 'gone-module/gone-page': '2026-11-01' });
+    expect(decodeImportedStudy({ version: 1, read: {} })).toEqual({});
   });
 
   it('formats a read day, adding the year when it is not this year', () => {

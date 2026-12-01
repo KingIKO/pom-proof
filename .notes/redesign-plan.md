@@ -9,6 +9,7 @@ Written by the plan agent on 2026-11-27 from two research passes (qaladder quest
 - Light theme only for now; dark theme is a later pass.
 - Practice list rows: comfortable, about 96px.
 - Changes land through a pull request to `main` reviewed by the automatic Codex (Astra) review on GitHub, then merge and a live check.
+- 2026-12-01: phones are out of scope for further development.
 
 ## 1. Design direction
 
