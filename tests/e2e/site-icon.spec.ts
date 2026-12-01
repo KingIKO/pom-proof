@@ -11,11 +11,45 @@ test.use({ trace: 'off' });
 test('every page names the site icon, so no browser asks for /favicon.ico', async ({ page, request }) => {
   for (const path of pages) {
     await page.goto(path);
-    await expect(page.locator('head link[rel="icon"]'), `/${path}`).toHaveAttribute('href', '/pom-proof/favicon.svg');
+    const links = await page.locator('head link[rel="icon"]').evaluateAll((icons) => icons.map((icon) => icon.getAttribute('href')));
+    expect(links, `/${path}`).toEqual(['/pom-proof/favicon.png', '/pom-proof/favicon.svg']);
   }
-  const icon = await request.get('favicon.svg');
-  expect(icon.status()).toBe(200);
-  expect(icon.headers()['content-type']).toContain('image/svg+xml');
+  for (const [file, type] of [['favicon.png', 'image/png'], ['favicon.svg', 'image/svg+xml']]) {
+    const icon = await request.get(file);
+    expect(icon.status(), file).toBe(200);
+    expect(icon.headers()['content-type'], file).toContain(type);
+  }
+});
+
+test('the PNG icon is the SVG icon at the size its link says', async ({ page }) => {
+  await page.goto('');
+  const { size, said, different } = await page.evaluate(async () => {
+    const [png, svg] = [...document.querySelectorAll<HTMLLinkElement>('head link[rel="icon"]')];
+    const load = async (src: string) => {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      return image;
+    };
+    const [a, b] = [await load(png.href), await load(svg.href)];
+    const edge = a.naturalWidth;
+    const pixels = (image: HTMLImageElement) => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: edge, height: edge });
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0, edge, edge);
+      return context.getImageData(0, 0, edge, edge).data;
+    };
+    const [c, d] = [pixels(a), pixels(b)];
+    return {
+      size: [a.naturalWidth, a.naturalHeight].join('x'),
+      said: png.getAttribute('sizes'),
+      different: c.filter((value, index) => Math.abs(value - d[index]) > 64).length / c.length,
+    };
+  });
+  expect(size).toBe(said);
+  expect(parseInt(size, 10)).toBeGreaterThanOrEqual(96);
+  // Edges are drawn a little differently on each system.
+  expect(different, 'share of the drawing that differs').toBeLessThan(0.01);
 });
 
 test('the icon has the header colors', async ({ page, request }) => {
