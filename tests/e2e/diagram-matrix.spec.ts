@@ -11,7 +11,9 @@ test.use(withScrollbars);
 
 const matrices = discoverStudyPages().flatMap(({ path, frontmatter }) =>
   (Array.isArray(frontmatter.diagrams) ? frontmatter.diagrams as MatrixData[] : []).filter(({ type }) => type === 'matrix').map((matrix) => ({ path, matrix })));
-const [onLevels, onAnswers] = ['levels', 'answers'].map((kind) => matrices.find(({ matrix }) => matrix.kind === kind)!);
+const onLevels = matrices.find(({ matrix }) => matrix.kind === 'levels')!;
+// Named, because the test that scrolls its answers needs a table too wide for a phone.
+const onAnswers = matrices.find(({ matrix }) => matrix.id === 'double-roles')!;
 const [risk, doubles] = [onLevels.matrix, onAnswers.matrix];
 
 const openLevels = (page: Page, state: Partial<FitState>) => openAt(page, onLevels.path, { width: 1280, text: 100, ...state });
