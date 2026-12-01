@@ -702,12 +702,12 @@
       ]
     },
     {
-      "id": "m6-c5", "slug": "grid-and-clean-sessions", "module": "Selenium 4 with Java and Python", "order": 5, "level": "extended",
+      "id": "m6-c5", "slug": "grid-and-clean-sessions", "module": "Selenium 4 with Java and Python", "order": 6, "level": "extended",
       "concept": "Selenium Grid and clean sessions",
       "definition": "Grid routes WebDriver sessions to remote browsers so tests run in parallel across machines and browser versions.",
       "practice": "Use Grid for parallel and cross-browser runs, and start each test with a fresh browser session. Parallel runs only work when tests share no state.",
       "tradeoffs": {"use_when": "The suite is slow on one machine or needs several browser and OS combinations.", "avoid_when": "A small suite that runs quickly locally. Grid adds infrastructure to maintain."},
-      "prerequisites": ["m3-c3"],
+      "prerequisites": ["m3-c3", "m6-c6"],
       "sources": [
         {"url": "https://www.selenium.dev/documentation/grid/", "type": "primary"},
         {"url": "https://www.selenium.dev/documentation/grid/components/", "type": "primary", "note": "Session queue and matching browser slots"},
@@ -720,7 +720,7 @@
       ]
     },
     {
-      "id": "m6-c6", "slug": "pytest-and-junit-runners", "module": "Selenium 4 with Java and Python", "order": 6, "level": "extended",
+      "id": "m6-c6", "slug": "pytest-and-junit-runners", "module": "Selenium 4 with Java and Python", "order": 5, "level": "extended",
       "concept": "Runner features: pytest and JUnit 5",
       "definition": "Selenium is a browser library; the test runner supplies fixtures, parameters, ordering and reports.",
       "practice": "In Python, create and quit the driver in a pytest fixture with yield, and parametrize data. In Java, use JUnit 5 lifecycle methods and @ParameterizedTest. Keep the driver per test, not static and shared.",
@@ -813,6 +813,7 @@
         {"url": "https://docs.pact.io/consumer/contract_tests_not_functional_tests", "type": "primary"},
         {"url": "https://docs.pact.io/pact_broker", "type": "primary", "note": "Share pacts and verification results"},
         {"url": "https://docs.pact.io/implementation_guides/javascript/docs/consumer", "type": "primary", "note": "JavaScript consumer tests"},
+        {"url": "https://docs.pact.io/implementation_guides/javascript/docs/matching", "type": "primary", "note": "eachLike checks item types and defaults to at least one item"},
         {"url": "https://docs.pact.io/implementation_guides/javascript/docs/provider", "type": "primary", "note": "JavaScript provider verification"},
         {"url": "https://martinfowler.com/bliki/ContractTest.html", "type": "practitioner", "note": "12 January 2011"}
       ]
@@ -832,7 +833,6 @@
         {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/mock_external_services/", "type": "primary"},
         {"url": "https://playwright.dev/docs/best-practices", "type": "primary"},
         {"url": "https://martinfowler.com/bliki/IntegrationTest.html", "type": "practitioner"},
-        {"url": "https://martinfowler.com/articles/mocksArentStubs.html", "type": "practitioner", "note": "Classical and mockist test-driven development"},
         {"url": "https://abseil.io/resources/swe-book/html/ch13.html", "type": "practitioner"}
       ]
     },

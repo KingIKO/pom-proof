@@ -60,14 +60,14 @@ Suppose the catalog promises a required price in whole cents, zero or above. Her
 
 | Input | Result |
 | --- | --- |
-| `priceCents` is `1299`. | Passes. |
-| `priceCents` is `"1299"`. | Fails the type rule. |
-| No `priceCents` field. | Fails the required rule. |
-| `priceCents` is `-1`. | Fails the minimum rule. |
-| `priceCents` is `1299`, plus an extra `note` field. | Passes. Extra fields are allowed unless the schema forbids them. |
+| `priceCents` is `1299`. | Pass |
+| `priceCents` is `"1299"`. | Type rule fails. |
+| No `priceCents` field | Required field is missing. |
+| `priceCents` is `-1`. | Minimum rule fails. |
+| `priceCents` of `1299` and an extra `note` field | The reply passes. Extra fields are allowed unless the schema forbids them. |
 
 1. Find the operation in OpenAPI by its method and path. Pick the response for the expected status and content type, such as `200` with `application/json`.
-2. Run a validator that supports the schema's dialect, meaning the set of rules it uses. OpenAPI 3.2 schemas build on JSON Schema draft 2020-12 by default. The example uses Ajv's class for that draft, `Ajv2020`, to compile a small schema into a validation function.
+2. Run a validator that supports the schema's dialect, meaning the set of rules it uses. OpenAPI 3.2 schemas build on JSON Schema draft 2020-12 by default. Ajv is a JavaScript library that validates JSON. The example uses `Ajv2020` to compile a small schema into a validation function.
 3. Report the field and the rule when validation fails, as the example does. In a suite, load the schema from the API description instead of copying its rules. The example writes a small schema inline to stay short.
 
 ## Why it helps

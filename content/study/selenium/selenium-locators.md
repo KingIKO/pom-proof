@@ -50,21 +50,21 @@ sources:
 
 A locator tells Selenium which element to find. Java's `By` and Python's `By` name the rules the driver can use, such as matching an ID or a CSS selector.
 
+| If the page provides | Use | Example |
+| --- | --- | --- |
+| A unique, predictable ID | An ID lookup, Selenium's first choice | `By.id("order-42")` |
+| A stable attribute or class | A CSS selector, such as an attribute match | `[data-qa='open']` |
+| Element text or a relationship up the element tree | XPath if a simpler lookup is unavailable | `//td[normalize-space()='42']/ancestor::tr//button` |
+
 ## How it works
 
 Two orders each have an Open button. Find the row with the ID `order-42`, then look for the button inside that row. The example assumes the page is already open and the button has a `data-qa` attribute.
 
 Result: the example reads `Open` from order 42 even if another order appears first. On its own, `findElement` returns the first match on the page, even if others match too.
 
-| If the page provides | Use | Example |
-| --- | --- | --- |
-| A unique, predictable ID. | An ID lookup, Selenium's first choice. | `By.id("order-42")` |
-| A stable attribute or class. | A CSS selector, such as an attribute match. | `[data-qa='open']` |
-| Element text or a relationship up the element tree. | XPath if a simpler lookup is unavailable. | `//td[normalize-space()='42']/ancestor::tr//button` |
+The table's XPath finds the cell whose text is `42` after normalising spaces. It goes up to that cell's row, then finds a button inside the row. Inside an element, start an XPath with `.//`, because `//` searches the whole page.
 
-Those are three of Selenium's eight traditional locators. The others are class name, the name attribute, tag name, link text and partial link text. Inside an element, start an XPath with `.//`, because `//` searches the whole page.
-
-A relative locator finds an element by its position near another, such as a button below a field.
+The table shows three of Selenium's eight traditional locators. The others are class name, the name attribute, tag name, link text and partial link text. Relative locators find elements above, below, to the left of, to the right of or near another element.
 
 ## Why it helps
 

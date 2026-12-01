@@ -22,7 +22,6 @@ sources:
   - { label: "Selenium: Mock external services", url: "https://www.selenium.dev/documentation/test_practices/encouraged/mock_external_services/", type: primary }
   - { label: "Playwright: Best practices", url: "https://playwright.dev/docs/best-practices", type: primary }
   - { label: "Martin Fowler: Integration test", url: "https://martinfowler.com/bliki/IntegrationTest.html", type: practitioner }
-  - { label: "Martin Fowler: Mocks are not stubs", url: "https://martinfowler.com/articles/mocksArentStubs.html", type: practitioner }
   - { label: "Software Engineering at Google: Test doubles", url: "https://abseil.io/resources/swe-book/html/ch13.html", type: practitioner }
 expertsDisagree:
   - question: Should a test use a real dependency?
@@ -46,16 +45,14 @@ Suppose checkout stores orders in PostgreSQL and gets delivery rates from an ext
 
 | What to prove | What to connect | Expected result |
 | --- | --- | --- |
-| The order write obeys database rules. | A real PostgreSQL test database. | The stored order matches the request. |
-| Checkout handles a carrier error. | A stub that returns `503` for the rate request. | Checkout reports the failure in the way its contract specifies. |
+| The order write obeys database rules. | A real PostgreSQL test database | The stored order matches the request. |
+| Checkout handles a carrier error. | A stub that returns `503` for the rate request | Checkout reports the failure in the way its contract specifies. |
 
 Testcontainers can create a throwaway database in a container. WireMock can match an HTTP request and return a reply you provide. This lets a test choose when the carrier error occurs.
 
 ## Why it helps
 
-A test database with the app's schema rejects the same invalid writes. A stub makes a hard-to-trigger reply predictable. Martin Fowler pairs tests against a double with a separate contract check against the real interface.
-
-Fowler describes classical test-driven development as using real objects when practical. In the mockist style, tests use mocks for objects with behaviour worth checking.
+A test database with the app's schema rejects the same invalid writes. A stub makes a hard-to-trigger reply predictable. Martin Fowler pairs tests against a stub with a separate contract check against the real interface.
 
 ## When not to use it
 

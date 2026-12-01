@@ -95,15 +95,16 @@ Suppose two tests read from the same catalog API. Both need the same server addr
 
 | Put here | Example |
 | --- | --- |
-| Shared settings | The test server and a sign-in token. |
-| In each test | The URL path and the expected outcome. |
+| Shared settings | The test server and a sign-in token |
+| Shared checks | Status `200` for cases that expect success |
+| In each test | The URL path and the expected outcome |
 
 1. In Playwright, set `baseURL` to the server address and put the token header under `extraHTTPHeaders`. Read the token from the environment. Use these settings only in files that run API tests. A browser page in the same test would send the header to every site it calls. The built-in `request` fixture supplies a client that uses those settings.
 2. In REST Assured, build a request specification with `RequestSpecBuilder`. Use `ResponseSpecBuilder` for checks several cases share. `given` sets up the request, `when` sends it and `then` checks the reply.
 
 Set `API_BASE_URL` and `API_TOKEN` in the environment to run either example. Use the server address alone, such as `https://test.example`. If `baseURL` has a path, Playwright drops it when the request path starts with `/`.
 
-Result: with valid settings, the first test gets `200` and the second gets `404`. Each test checks the reply it already received.
+Result: with valid settings, the first test gets `200` and the second gets `404`. Each reply is final, so the test checks it once.
 
 ## Why it helps
 

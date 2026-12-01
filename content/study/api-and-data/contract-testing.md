@@ -75,6 +75,7 @@ sources:
   - { label: "Pact: Contract tests and functional tests", url: "https://docs.pact.io/consumer/contract_tests_not_functional_tests", type: primary }
   - { label: "Pact: Pact Broker", url: "https://docs.pact.io/pact_broker", type: primary }
   - { label: "Pact JS: Consumer tests", url: "https://docs.pact.io/implementation_guides/javascript/docs/consumer", type: primary }
+  - { label: "Pact JS: Matchers", url: "https://docs.pact.io/implementation_guides/javascript/docs/matching", type: primary }
   - { label: "Pact JS: Provider verification", url: "https://docs.pact.io/implementation_guides/javascript/docs/provider", type: primary }
   - { label: "Martin Fowler: Contract test", url: "https://martinfowler.com/bliki/ContractTest.html", type: practitioner }
 ---
@@ -87,8 +88,8 @@ The consumer is the code that calls a service. The provider is the code that ans
 Take a checkout that reads delivery choices. It sends `GET /delivery-options` and uses a text field called `label` to display each option.
 
 1. Run the checkout's API client against a mock provider made by Pact. Check that the client sends the expected request and can read the example reply.
-2. Pact writes the tested interaction to a contract file, called a pact. It holds only the parts of the reply the checkout needs.
-3. On the provider side, set up the data the interaction names, which Pact calls a provider state. Pact then sends the recorded request to the real provider. The response must contain at least what the contract describes.
+2. Pact writes the tested interaction to `pacts/checkout-delivery.json`. The `eachLike` matcher accepts a list of one or more items, each with a text `label`.
+3. Set up the provider state, the data the interaction needs. Pact sends the recorded request to the real provider and checks the reply against the contract.
 
 Result: if the provider renames `label` to `title`, verification fails while the checkout still expects `label`. An extra field would pass because the checkout does not use it. The test can catch the rename without launching the checkout and provider together.
 
@@ -96,7 +97,7 @@ Run the consumer test first. Point `DELIVERY_URL` at a running test provider wit
 
 ## Why it helps
 
-Provider verification checks the real service against what the consumer tested with its mock. Martin Fowler recommends checking the real interface so a double does not silently stop matching the service it stands in for.
+Provider verification checks the real service against what the consumer tested with its mock. Martin Fowler recommends checking the real interface so the mock does not silently stop matching the service.
 
 A response schema describes what an API reply may contain. A Pact contract lists specific requests and replies that one consumer uses. Teams can share contracts and verification results through a Pact Broker.
 
