@@ -807,6 +807,9 @@
         {"url": "https://docs.pact.io/getting_started/how_pact_works", "type": "primary", "note": "Consumer test and provider verification sequence"},
         {"url": "https://docs.pact.io/getting_started/what_is_pact_good_for", "type": "primary"},
         {"url": "https://docs.pact.io/consumer/contract_tests_not_functional_tests", "type": "primary"},
+        {"url": "https://docs.pact.io/pact_broker", "type": "primary", "note": "Share pacts and verification results"},
+        {"url": "https://docs.pact.io/implementation_guides/javascript/docs/consumer", "type": "primary", "note": "JavaScript consumer tests"},
+        {"url": "https://docs.pact.io/implementation_guides/javascript/docs/provider", "type": "primary", "note": "JavaScript provider verification"},
         {"url": "https://martinfowler.com/bliki/ContractTest.html", "type": "practitioner", "note": "12 January 2011"}
       ]
     },
