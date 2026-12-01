@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { parseFrontmatter } from '@astrojs/internal-helpers/frontmatter';
+import { once } from './once';
 import { root } from './problems';
 
 /** Topic ids from the Phase 2 brief in its order, then the twelve phase 5 topics in the plan's order. */
@@ -56,7 +57,7 @@ export interface DiscoveredQuestion {
  * left unvalidated on purpose: the questions test checks it against the brief, independently of
  * the collection schema.
  */
-export function discoverQuestions(): DiscoveredQuestion[] {
+export const discoverQuestions = once((): DiscoveredQuestion[] => {
   const base = join(root, 'content', 'questions');
   return readdirSync(base, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.md'))
@@ -77,7 +78,7 @@ export function discoverQuestions(): DiscoveredQuestion[] {
         bodyLine: text.slice(0, text.length - content.length).split('\n').length,
       };
     });
-}
+});
 
 /** Title of a question, failing loudly when the frontmatter has none. */
 export function questionTitle(question: DiscoveredQuestion): string {

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { encodeStudy, studyKey } from '../../src/lib/read-state';
 import { openAt, withScrollbars, type FitState } from '../support/diagrams';
+import { eachStep, type Step } from '../support/steps';
 import { discoverStudyModules, discoverStudyPages, readTopicMap } from '../support/study';
 import { openStages } from '../support/study-nav';
 
@@ -9,7 +10,7 @@ import { openStages } from '../support/study-nav';
 
 test.use(withScrollbars);
 
-const modules = discoverStudyModules().sort((a, b) => Number(a.data.order) - Number(b.data.order));
+const modules = discoverStudyModules().toSorted((a, b) => Number(a.data.order) - Number(b.data.order));
 const pages = discoverStudyPages();
 const stages = readTopicMap().meta.stages.map(({ stage }) => stage);
 const paths = [...new Set(pages.map(({ folder }) => `study/${folder}/`)), ...pages.map(({ path }) => path)];
@@ -34,58 +35,61 @@ const currentRows = () => {
 };
 
 for (const path of paths) {
-  test(`/${path} shows the current module and page in the module list at load at every laptop size`, async ({ page }) => {
-    await readAll(page);
-    // The laptop sizes, then what a browser leaves of 1366 by 768, then a window with little room.
-    for (const [width, height] of [[1280, 720], [1280, 800], [1366, 768], [1366, 641], [1280, 480]]) {
+  test(`/${path} shows the modules of each stage a reader opens at 1280x720, and its current module and page in the module list at load at every laptop size`, async ({ page }) => {
+    const openedStages = async () => {
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const sidebar = page.locator('.study-sidebar');
+      const start = await sidebar.evaluate((element) => element.scrollTop);
+      const closed = stages.filter((label) => label[0] !== stageOf(path.split('/')[1]));
+      expect(closed).toHaveLength(stages.length - 1);
+      for (const label of closed) {
+        const row = stage(page, label);
+        await row.locator('summary').scrollIntoViewIfNeeded();
+        const before = await sidebar.evaluate((element) => element.scrollTop);
+        await row.locator('summary').click();
+        const opened = await row.evaluate((element) => {
+          const list = document.querySelector('.study-sidebar')!;
+          const box = list.getBoundingClientRect();
+          const { top, bottom } = element.getBoundingClientRect();
+          const inView = (part: Element) => part.getBoundingClientRect().top >= box.top - 0.5 && part.getBoundingClientRect().bottom <= box.bottom + 0.5;
+          const modules = [...element.querySelectorAll('.study-nav-links > li')];
+          const atTop = Math.abs(top - 4 - box.top) <= 1;
+          return { row: inView(element.querySelector('summary')!), first: inView(modules[0]), all: atTop || modules.every(inView),
+            spare: Math.min(bottom + 4 - box.bottom, top - 4 - box.top), scrollTop: list.scrollTop };
+        });
+        expect.soft(opened, `${label} at 1280x720`).toMatchObject({ row: true, first: true, all: true });
+        if (opened.scrollTop !== before) expect.soft(Math.abs(opened.spare), `${label} scrolls just far enough`).toBeLessThanOrEqual(1);
+        await row.locator('summary').click();
+        await sidebar.evaluate((element, top) => { element.scrollTop = top; }, start);
+      }
+    };
+    const atLoad = async (width: number, height: number, label: string) => {
       await page.setViewportSize({ width, height });
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       const rows = await page.evaluate(currentRows);
-      expect(rows, 'the module, and the page on a reading page').toHaveLength(path.split('/').length === 4 ? 2 : 1);
+      expect(rows, `${label}: the module, and the page on a reading page`).toHaveLength(path.split('/').length === 4 ? 2 : 1);
       // With less room only the last row is sure to fit: the page, whose module the breadcrumb names.
-      for (const row of height >= 720 ? rows : rows.slice(-1)) expect(row, `${width}x${height}`).toMatchObject({ shown: true });
-      expect(await page.evaluate(() => scrollY), 'the page itself does not scroll').toBe(0);
-      expect(await page.evaluate(() => {
+      for (const row of height >= 720 ? rows : rows.slice(-1)) expect.soft(row, label).toMatchObject({ shown: true });
+      expect.soft(await page.evaluate(() => scrollY), `${label}: the page itself does not scroll`).toBe(0);
+      expect.soft(await page.evaluate(() => {
         const list = document.querySelector('.study-sidebar')!;
         const scrolled = list.scrollTop > 0;
         list.scrollTop = 0;
         const bottom = [...list.querySelectorAll('.study-nav a[aria-current]')].at(-1)!.getBoundingClientRect().bottom;
         return scrolled && bottom + 4 < list.getBoundingClientRect().bottom - 1;
-      }), 'the list scrolls at load only when its current row would not show').toBe(false);
-    }
-  });
-}
-
-for (const path of paths) {
-  test(`/${path} shows the modules of each stage a reader opens at 1280x720`, async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto(path);
-    await page.evaluate(() => document.fonts.ready);
-    const sidebar = page.locator('.study-sidebar');
-    const start = await sidebar.evaluate((element) => element.scrollTop);
-    const closed = stages.filter((label) => label[0] !== stageOf(path.split('/')[1]));
-    expect(closed).toHaveLength(stages.length - 1);
-    for (const label of closed) {
-      const row = stage(page, label);
-      await row.locator('summary').scrollIntoViewIfNeeded();
-      const before = await sidebar.evaluate((element) => element.scrollTop);
-      await row.locator('summary').click();
-      const opened = await row.evaluate((element) => {
-        const list = document.querySelector('.study-sidebar')!;
-        const box = list.getBoundingClientRect();
-        const { top, bottom } = element.getBoundingClientRect();
-        const inView = (part: Element) => part.getBoundingClientRect().top >= box.top - 0.5 && part.getBoundingClientRect().bottom <= box.bottom + 0.5;
-        const modules = [...element.querySelectorAll('.study-nav-links > li')];
-        const atTop = Math.abs(top - 4 - box.top) <= 1;
-        return { row: inView(element.querySelector('summary')!), first: inView(modules[0]), all: atTop || modules.every(inView),
-          spare: Math.min(bottom + 4 - box.bottom, top - 4 - box.top), scrollTop: list.scrollTop };
-      });
-      expect(opened, label).toMatchObject({ row: true, first: true, all: true });
-      if (opened.scrollTop !== before) expect(Math.abs(opened.spare), `${label} scrolls just far enough`).toBeLessThanOrEqual(1);
-      await row.locator('summary').click();
-      await sidebar.evaluate((element, top) => { element.scrollTop = top; }, start);
-    }
+      }), `${label}: the list scrolls at load only when its current row would not show`).toBe(false);
+    };
+    // The laptop sizes, then what a browser leaves of 1366 by 768, then a window with little room.
+    const sizes = [[1280, 720], [1280, 800], [1366, 768], [1366, 641], [1280, 480]];
+    await eachStep(page, [
+      // First, while no page is marked as read.
+      ['stages a reader opens', openedStages],
+      ['every page marked as read', () => readAll(page)],
+      ...sizes.map(([width, height]): Step => [`${width}x${height} at load`, (label) => atLoad(width, height, label)]),
+    ]);
   });
 }
 

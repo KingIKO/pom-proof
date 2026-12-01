@@ -8,7 +8,7 @@ import { openStages } from '../support/study-nav';
 // the page order with the recap at the top, Mark as read, pager, Practice this and the header.
 
 const prefix = '/pom-proof/';
-const modules = discoverStudyModules().sort((a, b) => Number(a.data.order) - Number(b.data.order));
+const modules = discoverStudyModules().toSorted((a, b) => Number(a.data.order) - Number(b.data.order));
 const pages = discoverStudyPages();
 const stages = readTopicMap().meta.stages.map(({ stage }) => stage);
 const pageObjects = 'study/framework-design/page-object-model/';

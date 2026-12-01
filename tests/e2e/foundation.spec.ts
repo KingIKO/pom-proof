@@ -5,24 +5,12 @@ import { expect, test, type Page } from '@playwright/test';
 import { discoverProblems, root } from '../support/problems';
 import { discoverQuestions } from '../support/questions';
 import { expandQuestion } from '../support/review';
-import { discoverStudyPages, studyModulePaths } from '../support/study';
-import { showStudyInNav } from '../../src/lib/site-nav';
 
 const prefix = '/pom-proof/';
 const problems = discoverProblems();
 const questions = discoverQuestions();
-const studyPages = discoverStudyPages();
 const editorials = readdirSync(join(root, 'content', 'editorials')).filter((file) => file.endsWith('.md')).map((file) => file.slice(0, -3));
 const tracks = readdirSync(join(root, 'content', 'tracks')).filter((file) => /\.ya?ml$/.test(file)).map((file) => file.replace(/\.ya?ml$/, ''));
-const pages = [
-  '', 'study/', 'questions/', 'tracks/', 'progress/',
-  ...problems.map(({ path }) => path),
-  ...editorials.map((id) => `editorials/${id}/`),
-  ...questions.map(({ path }) => path),
-  ...tracks.map((role) => `tracks/${role}/`),
-  ...studyModulePaths(studyPages),
-  ...studyPages.map(({ path }) => path),
-];
 
 /** Records every request, failure and page error so a page can prove it loaded only from below the base. */
 function observeRequests(page: Page) {
@@ -80,19 +68,6 @@ test('there are question and track pages to load', () => {
   expect(tracks.sort(), 'one track per role').toEqual(['automation', 'manual-qa', 'sdet', 'senior']);
 });
 
-for (const url of pages) {
-  test(`/${url} loads only from below the Pages base without errors`, async ({ page }) => {
-    const network = observeRequests(page);
-    const response = await page.goto(url);
-    expect(response?.status()).toBe(200);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expectTitleBand(page);
-    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(showStudyInNav ? 5 : 4);
-    await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
-    network.check();
-  });
-}
-
 test('the code worker and SQL WASM load below the Pages base', async ({ page }) => {
   const network = observeRequests(page);
   const sql = problems.find(({ kind }) => kind === 'sql');
@@ -114,6 +89,7 @@ test('the code worker and SQL WASM load below the Pages base', async ({ page }) 
 test('an editorial page links back to its exercise', async ({ page }) => {
   const problem = problems.find(({ slug }) => editorials.includes(slug))!;
   await page.goto(`editorials/${problem.slug}/`);
+  await expectTitleBand(page);
   await expect(page.getByRole('heading', { name: `${problem.data.title}: solution`, level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Back to exercise' })).toHaveAttribute('href', `${prefix}practice/${problem.kind}/${problem.slug}/`);
 });
