@@ -19,8 +19,8 @@ diagrams:
   - id: hub-and-nodes
     type: blocks
     title: Grid matches each request to a slot
-    note: This is hub and node mode. A slot holds one session.
-    description: The hub stands between the tests and the nodes. Each slot stands under the test that asks for its browser.
+    note: In hub and node mode, each test here gets the slot below it. A slot holds one session.
+    description: The hub routes Cart in Chrome to the Chrome slot and Cart in Firefox to the Firefox slot.
     tiers:
       - - { title: Cart in Chrome, linkTo: { label: asks, target: hub } }
         - { title: Cart in Firefox, linkTo: { label: asks, target: hub } }

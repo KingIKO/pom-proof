@@ -96,7 +96,7 @@ Result: from a blank browser, `get()` opens the catalog. If the marker never app
 
 The example ends `load()` with a [condition-based wait](../selenium-waits/) for the marker. `load()` returns once the marker is present.
 
-Keep that wait out of `isLoaded()`, which `get()` calls before it opens the page. A timeout throws an exception, but `get()` only handles an `Error` from that first readiness check. The page would never open.
+Keep that wait out of `isLoaded()`, which `get()` calls before it opens the page. In Java, `Error` and `Exception` are separate types. A timeout throws an exception, but `get()` only handles an `Error` from that first readiness check. The page would never open.
 
 If clicking a catalog item opens a product page, Selenium's guide suggests returning that page object from the action. A repeated part, such as a product card, can have its own component object.
 

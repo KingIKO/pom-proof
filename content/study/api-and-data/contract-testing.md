@@ -19,7 +19,7 @@ diagrams:
     type: blocks
     title: One field from mock to real service
     note: The checkout-delivery.json file holds the contract. Each reply shows one example delivery option.
-    description: Each step leads to the next one. All three hold the same field.
+    description: Each step leads to the next one. All three hold the label field.
     mark: label
     steps:
       - { name: Consumer test, where: Mock, shows: '"label": "Next day"', words: Checkout can read this reply }

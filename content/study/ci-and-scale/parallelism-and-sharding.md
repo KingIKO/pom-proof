@@ -19,7 +19,7 @@ diagrams:
   - id: shard-time
     type: timeline
     title: Time to the final report
-    note: Both shards start together. The lengths are examples.
+    note: Both shards start together. The lengths are examples and leave out each job's setup.
     description: Shard 1 takes longer than shard 2, and the merge starts when shard 1 ends. The two shards reach the final report before the one job does.
     steps: 8
     lanes:
@@ -108,7 +108,7 @@ Result: one HTML report in the `html-report` artifact.
 
 ## Why it helps
 
-Each job does only part of the work. Compare time to the final report before and after the split. If one shard still takes much longer, check whether it ran a large test file.
+Each job runs part of the suite but repeats the setup steps. The final report waits for the slower shard. Compare time to that report before and after the split. If one shard still takes much longer, check whether it ran a large test file.
 
 ```diagram
 shard-time

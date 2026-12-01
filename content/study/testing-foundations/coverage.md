@@ -47,7 +47,7 @@ def delivery_fee(total):
 | $40 | $5 | False |
 | $50 | $0 | True |
 
-The $60 test runs every statement. It never tries the false branch, which skips the change to the fee. Adding $40 covers that branch. Both tests still pass if the developer accidentally writes “more than $50” instead of “at least $50”. Add $50 and check the returned fee to catch that mistake.
+The $60 test runs every statement. It never tries the false branch, which skips the change to the fee. Adding $40 covers that branch. Both tests still pass if the developer accidentally writes `total > 50` instead of `total >= 50`. Add $50 and check the returned fee to catch that mistake.
 
 ## Why it helps
 
