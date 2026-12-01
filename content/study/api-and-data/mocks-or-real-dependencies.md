@@ -14,6 +14,7 @@ useWhen:
 avoidWhen:
   - The suite would depend on a shared service it cannot reset or control.
 questionTopics: [api]
+practiceTopics: [test-isolation]
 sources:
   - { label: "Testcontainers: Real dependencies in tests", url: "https://testcontainers.com/", type: primary }
   - { label: "WireMock: Documentation", url: "https://wiremock.org/docs/", type: primary }
@@ -27,7 +28,7 @@ expertsDisagree:
   - question: Should a test use a real dependency?
     positions:
       - view: Google recommends the real implementation when practical because it runs the same behaviour as production.
-        holdsWhen: The test can run that dependency reliably with the data it needs.
+        holdsWhen: The real dependency is fast, gives the same result every run and has simple dependencies.
         source: [https://abseil.io/resources/swe-book/html/ch13.html]
       - view: Playwright recommends testing only what you control. Selenium also recommends replacing external services in its test practices.
         holdsWhen: A third party controls the server and can change its data or availability.
@@ -38,6 +39,8 @@ expertsDisagree:
 A service can depend on a database it owns and an API someone else runs. A test can use the real dependency or replace it with a stub that gives a prepared answer.
 
 ## How it works
+
+Start with who owns the dependency. Run your own for real if the test can do it quickly and repeatably. Stub a service you do not control.
 
 Suppose checkout stores orders in PostgreSQL and gets delivery rates from an external carrier.
 
@@ -50,7 +53,7 @@ Testcontainers can create a throwaway database in a container. WireMock can matc
 
 ## Why it helps
 
-A real database can reject writes under the same rules used by the app. A stub makes a hard-to-trigger reply predictable. Martin Fowler pairs tests against a double with a separate contract check against the real interface.
+A test database with the app's schema rejects the same invalid writes. A stub makes a hard-to-trigger reply predictable. Martin Fowler pairs tests against a double with a separate contract check against the real interface.
 
 Fowler describes classical test-driven development as using real objects when practical. In the mockist style, tests use mocks for objects with behaviour worth checking.
 
