@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { drawingProblems, type MatrixData } from '../support/diagram-drawing';
+import { drawingProblems, type ExamplesData, type MatrixData } from '../support/diagram-drawing';
 import { figureOverflow, openAt, overlappingHeads, withScrollbars, type FitState } from '../support/diagrams';
 import { discoverStudyPages } from '../support/study';
 
-// The matrix kind on its Study pages (diagram spec, Matrix and Yes/no matrix): what a screen reader gets,
+// The matrix kind on its Study pages (diagram spec, Matrix, Yes/no matrix and Second batch): what a screen reader gets,
 // and that the checks report planted faults. study.spec.ts checks placement and caption for every kind,
 // and study-diagrams.spec.ts checks fit, drawing and which tables scroll in their own box.
 
@@ -15,10 +15,13 @@ const onLevels = matrices.find(({ matrix }) => matrix.kind === 'levels')!;
 // Named, because the test that scrolls its answers needs a table too wide for a phone.
 const onAnswers = matrices.find(({ matrix }) => matrix.id === 'double-roles')!;
 const [risk, doubles] = [onLevels.matrix, onAnswers.matrix];
+const onExamples = matrices.find(({ matrix }) => matrix.kind === 'examples')!;
+const severity = onExamples.matrix as unknown as ExamplesData;
 
 const openLevels = (page: Page, state: Partial<FitState>) => openAt(page, onLevels.path, { width: 1280, text: 100, ...state });
 const openAnswers = (page: Page, state: Partial<FitState>) => openAt(page, onAnswers.path, { width: 1280, text: 100, ...state });
-const figureOf = (page: Page, { id }: MatrixData) => page.locator(`figure[data-diagram="matrix"]:has(> #dg-${id})`);
+const openExamples = (page: Page, state: Partial<FitState>) => openAt(page, onExamples.path, { width: 1280, text: 100, ...state });
+const figureOf = (page: Page, { id }: { id: string }) => page.locator(`figure[data-diagram="matrix"]:has(> #dg-${id})`);
 const tidy = (texts: string[]) => texts.map((text) => text.replace(/\s+/g, ' ').trim());
 
 for (const width of [1280, 360, 320]) {
@@ -43,6 +46,20 @@ for (const width of [1280, 360, 320]) {
       // Every cell writes its level, and High is bold, so shading carries nothing alone.
       expect(await row.locator('.dg-level').evaluateAll((words) => words.map((word) => [word.textContent, Number(getComputedStyle(word).fontWeight) >= 700])), head)
         .toEqual(cells.map((word) => [word, word === 'High']));
+    }
+  });
+
+  test(`the examples matrix is one table, every example with its row and column at ${width}px`, async ({ page }) => {
+    await openExamples(page, { width });
+    const figure = figureOf(page, severity);
+    const table = figure.getByRole('table', { name: severity.title, exact: true });
+    await expect(table).toHaveCount(1);
+    await expect(figure.locator('[role="img"], svg, img')).toHaveCount(0);
+    await expect(table.getByRole('columnheader')).toHaveText([severity.columnAxis, ...severity.columns]);
+    await expect(table.getByRole('rowheader')).toHaveText([severity.rowAxis, ...severity.entries.map(({ head }) => head)]);
+    for (const { head, cells } of severity.entries) {
+      const row = table.getByRole('row').filter({ has: page.getByRole('rowheader', { name: head, exact: true }) });
+      expect(tidy(await row.getByRole('cell').allInnerTexts()), head).toEqual(cells.map(({ name, words }) => `${name} ${words}`));
     }
   });
 
@@ -106,6 +123,32 @@ for (const [name, width, css, message] of [
     expect((await drawingProblems(page, risk)).join('\n')).toMatch(message);
   });
 }
+
+for (const [name, width, css, message] of [
+  ['with a strong cell told apart by nothing but its fill', 1280, '.dg-example { font-weight: 500 !important; }', /"Annual export fails" has the wrong weight/],
+  ['with a strong cell told apart by nothing but its weight', 1280, '.dg-matrix td { background: var(--dg-low) !important; }', /"Annual export fails" has the wrong fill/],
+  ['with a name beside its words', 1280, '.dg-example { display: inline !important; }', /the words of "Typo on a help page" are not under it/],
+  ['with low cells', 1280, '.dg-matrix tbody td { block-size: 2rem !important; padding-block: 0 !important; }', /the cell of "Typo on a help page" is \d+px tall/],
+  ['with uneven columns on a phone', 360, '.dg-matrix tbody td { inline-size: auto !important; } .dg-matrix tbody td:last-child { padding-inline-end: 40px !important; }', /the two columns have different widths/],
+  ['with the wide gaps on a phone', 360, '.dg-matrix { border-spacing: 6px !important; }', /"Booking missing after reload" is not 2px from its neighbours/],
+  ['with a side name that is not turned', 1280, '.dg-axis-side > span { writing-mode: horizontal-tb !important; }', /the side name does not read bottom to top/],
+] as const) {
+  test(`the drawing check reports an examples matrix ${name}`, async ({ page }) => {
+    await openExamples(page, { width });
+    expect(await drawingProblems(page, severity)).toEqual([]);
+    await page.addStyleTag({ content: css });
+    expect((await drawingProblems(page, severity)).join('\n')).toMatch(message);
+  });
+}
+
+test('the drawing check reports an example the page does not draw', async ({ page }) => {
+  await openExamples(page, {});
+  const changed = structuredClone(severity);
+  changed.entries[1].cells[0].strong = true;
+  changed.entries[0].cells[1].words = 'Fix it today';
+  expect((await drawingProblems(page, changed)).join('\n'))
+    .toMatch(/the cell of "Booking missing after reload" holds "Booking missing after reload" and "Fix before the calendar goes live"[\s\S]*"Typo on a help page" has the wrong fill/);
+});
 
 test('a question stays in view while its answers scroll', async ({ page }) => {
   await openAnswers(page, { width: 360, text: 200 });

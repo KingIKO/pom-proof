@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { lineValues } from '../../src/lib/diagram-number-line';
 
 /**
- * Checks that a timeline, blocks, number line, levels or risk matrix figure is drawn where its data puts
+ * Checks that a timeline, blocks, number line, levels or two-axis matrix figure is drawn where its data puts
  * things (diagram spec, Parts per diagram). Each check runs in the browser, so it uses nothing from this
  * module.
  */
@@ -44,6 +44,10 @@ export interface MatrixData {
   placed: Array<{ label: string; row: string; column: string }>;
 }
 
+export interface ExamplesData extends Omit<MatrixData, 'entries' | 'placed'> {
+  entries: Array<{ head: string; cells: Array<{ name: string; words: string; strong?: boolean }> }>;
+}
+
 interface BoxData {
   id?: string;
   title: string;
@@ -56,7 +60,9 @@ export interface BlocksData {
   id: string;
   type: string;
   tiers?: BoxData[][];
-  panels?: Array<{ name: string; tiers: BoxData[][]; result: string }>;
+  panels?: Array<{ name: string; tiers?: BoxData[][]; report?: Array<{ name: string; result: string }>; result: string }>;
+  steps?: Array<{ name: string; where: string; shows: string; words: string }>;
+  mark?: string;
 }
 
 export interface NumberLineData {
@@ -73,9 +79,12 @@ export interface FigureData { id: string; type: string }
 /** Problems with how a figure is drawn. A layer stack is checked in study-diagrams.spec.ts, and an answers matrix is a plain table. */
 export async function drawingProblems(page: Page, figure: FigureData): Promise<string[]> {
   if (figure.type === 'timeline') return page.evaluate((figure as TimelineData).states ? statesDrawing : timelineDrawing, figure as TimelineData);
-  if (figure.type === 'blocks') return page.evaluate(blocksDrawing, figure as BlocksData);
+  if (figure.type === 'blocks') return page.evaluate((figure as BlocksData).steps ? stepsDrawing : blocksDrawing, figure as BlocksData);
   if (figure.type === 'levels') return page.evaluate(levelsDrawing, figure as LevelsData);
-  if (figure.type === 'matrix' && (figure as MatrixData).kind === 'levels') return page.evaluate(sideNameDrawing, figure as MatrixData);
+  if (figure.type === 'matrix' && (figure as MatrixData).kind !== 'answers') {
+    const side = await page.evaluate(sideNameDrawing, figure as MatrixData);
+    return (figure as MatrixData).kind === 'examples' ? [...side, ...await page.evaluate(examplesDrawing, figure as unknown as ExamplesData)] : side;
+  }
   if (figure.type !== 'number-line') return [];
   const line = figure as NumberLineData;
   return page.evaluate(numberLineDrawing, { ...line, ...lineValues(line) });
@@ -405,8 +414,8 @@ function levelsDrawing({ id, app, other, entries, apart }: LevelsData) {
   return found;
 }
 
-/** Problems with how the side name of a risk matrix is drawn: turned to read bottom to top, centred on its rows and its own narrow column. */
-function sideNameDrawing({ id, rowAxis }: MatrixData) {
+/** Problems with how the side name of a matrix of levels or examples is drawn: turned to read bottom to top, centred on its rows and its own narrow column. */
+function sideNameDrawing({ id, kind, rowAxis }: MatrixData) {
   const found: string[] = [];
   const figure = document.querySelector(`figure[data-diagram="matrix"]:has(> #dg-${id})`);
   const side = figure?.querySelector('.dg-axis-side');
@@ -423,16 +432,148 @@ function sideNameDrawing({ id, rowAxis }: MatrixData) {
   if (!near(middle(text.top, text.bottom), middle(rows[0].top, rows.at(-1)!.bottom))) found.push(`the side name stands ${Math.round(middle(text.top, text.bottom) - middle(rows[0].top, rows.at(-1)!.bottom))}px off the middle of its rows`);
   if (!near(middle(text.left, text.right), middle(cell.left, cell.right))) found.push(`the side name stands ${Math.round(middle(text.left, text.right) - middle(cell.left, cell.right))}px off the middle of its column`);
   if (text.height > rows.at(-1)!.bottom - rows[0].top) found.push('the side name is longer than its rows');
-  // 1.75rem, 1.125rem below 34rem, and down to .75rem only for enlarged text or the text-spacing overrides.
+  // 1.75rem, 1.125rem below 34rem, and down to .75rem only for enlarged text or the text-spacing overrides. A
+  // matrix of examples gives its two columns all the room on a phone, so there the column is .75rem (spec, Second batch).
   const style = getComputedStyle(figure);
   const wide = figure.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) >= 34 * rem;
-  const roomy = rem === 16 && !parseFloat(style.letterSpacing);
+  const roomy = kind === 'levels' && rem === 16 && !parseFloat(style.letterSpacing);
   const [least, most] = wide ? [1.75, 1.75] : [roomy ? 1.125 : 0.75, 1.125];
   if (cell.width < least * rem - 1 || cell.width > most * rem + 1) found.push(`the column of the side name is ${(cell.width / rem).toFixed(2)}rem wide`);
   return found;
 }
 
-/** Problems with how blocks are drawn: equal boxes per row, parts inside, words inside, an arrow for every link. */
+/** Problems with how a matrix of examples is drawn: two equal columns, each name over its words, and the strong cells told apart by fill and weight. */
+function examplesDrawing({ id, entries }: ExamplesData) {
+  const found: string[] = [];
+  const figure = document.querySelector(`figure[data-diagram="matrix"]:has(> #dg-${id})`);
+  if (!figure) return [`no matrix ${id}`];
+  const box = (element: Element) => element.getBoundingClientRect();
+  const colour = (token: string) => {
+    const probe = document.createElement('i');
+    probe.style.color = `var(--${token})`;
+    figure.append(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  };
+  const near = (a: number, b: number) => Math.abs(a - b) <= 1;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const style = getComputedStyle(figure);
+  const wide = figure.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) >= 34 * rem;
+  // On a phone the columns grow to their longest word with enlarged text or the text-spacing overrides.
+  const roomy = wide || rem === 16 && !parseFloat(style.letterSpacing);
+  const rows = [...figure.querySelectorAll('tbody tr')].map((row) => [...row.querySelectorAll('td')]);
+  if (rows.map((row) => row.length).join() !== entries.map(({ cells }) => cells.length).join()) return ['a cell is missing'];
+  entries.forEach(({ cells }, row) => cells.forEach(({ name, words, strong }, column) => {
+    const cell = rows[row][column];
+    const [title, text] = [cell.firstElementChild!, cell.lastElementChild!];
+    if (title.textContent !== name || text.textContent !== words) found.push(`the cell of "${name}" holds "${title.textContent}" and "${text.textContent}"`);
+    if (getComputedStyle(cell).backgroundColor !== colour(strong ? 'dg-part-strong' : 'dg-low')) found.push(`"${name}" has the wrong fill`);
+    if (Number(getComputedStyle(title).fontWeight) >= 700 !== Boolean(strong)) found.push(`"${name}" has the wrong weight`);
+    if (box(text).top < box(title).bottom - 1) found.push(`the words of "${name}" are not under it`);
+    if (box(cell).height < 4.5 * rem - 0.5) found.push(`the cell of "${name}" is ${Math.round(box(cell).height)}px tall`);
+    const [before, above] = [rows[row][column - 1], rows[row - 1]?.[column]];
+    const gap = wide ? 4 : 2;
+    const apart = wide ? gap * rem / 16 : gap;
+    if (before && roomy && !near(box(cell).width, box(before).width)) found.push('the two columns have different widths');
+    if (before && !near(box(cell).left - box(before).right, apart) || above && !near(box(cell).top - box(above).bottom, apart)) found.push(`"${name}" is not ${gap}px from its neighbours`);
+  }));
+  return found;
+}
+
+/** Problems with how a chain of steps is drawn: boxes of one size in order, each with its head and body, an arrow between two, and the mark once in every step. */
+function stepsDrawing({ id, steps = [], mark }: BlocksData) {
+  const found: string[] = [];
+  const figure = document.querySelector(`figure[data-diagram="blocks"]:has(> #dg-${id})`);
+  const chain = figure?.querySelector('.dg-chain');
+  if (!figure || !chain) return [`no steps ${id}`];
+  const box = (element: Element) => element.getBoundingClientRect();
+  const words = (element: Element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect();
+  };
+  const colour = (token: string) => {
+    const probe = document.createElement('i');
+    probe.style.color = `var(--${token})`;
+    figure.append(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  };
+  const near = (a: number, b: number) => Math.abs(a - b) <= 1;
+  const middle = (start: number, end: number) => (start + end) / 2;
+  const weight = (element: Element) => Number(getComputedStyle(element).fontWeight);
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const spacing = parseFloat(getComputedStyle(figure).letterSpacing) || 0;
+  const width = box(chain).width;
+  const [across, stacked] = [width >= 34 * rem, width < 14.5 * rem];
+
+  const items = [...chain.querySelectorAll('.dg-chain-step')];
+  if (items.length !== steps.length) return [`${items.length} steps for ${steps.length}`];
+  const rects = items.map(box);
+  if (!near(rects[0].left, box(chain).left) || !near(rects.at(-1)!.right, box(chain).right)) found.push('the steps do not span the drawing');
+  rects.slice(1).forEach((rect, index) => {
+    const before = rects[index];
+    const [gap, level] = across
+      ? [near(rect.left - before.right, 2 * rem), near(rect.top, before.top) && near(rect.bottom, before.bottom)]
+      // With the text-spacing overrides the line of the arrow is taller.
+      : [spacing ? rect.top - before.bottom > 1.375 * rem - 1 : near(rect.top - before.bottom, 1.375 * rem), near(rect.left, before.left)];
+    if (!gap || !level || !near(rect.width, before.width)) found.push(`"${steps[index + 1].name}" does not stand ${across ? 'beside' : 'under'} "${steps[index].name}"`);
+  });
+
+  const arrows = [...chain.querySelectorAll<HTMLElement>('.dg-arrow-across')].filter((arrow) => arrow.innerText.trim());
+  if (arrows.length !== steps.length - 1) found.push(`${arrows.length} arrows between ${steps.length} steps`);
+  else {
+    arrows.forEach((arrow, index) => {
+      const [from, to, at, { name }] = [rects[index], rects[index + 1], words(arrow), steps[index]];
+      if (!arrow.closest('[aria-hidden="true"]')) found.push('an arrow is read aloud');
+      if (arrow.innerText.trim() !== (across ? '→' : '↓')) found.push(`the arrow after "${name}" points the wrong way`);
+      const between = across
+        ? at.left >= from.right && at.right <= to.left && near(middle(at.top, at.bottom), middle(from.top, from.bottom))
+        : at.top >= from.bottom - 1 && at.bottom <= to.top + 1 && near(middle(at.left, at.right), middle(from.left, from.right));
+      if (!between) found.push(`the arrow after "${name}" does not stand between its steps`);
+    });
+  }
+
+  steps.forEach(({ name, where, shows, words: says }, index) => {
+    const item = items[index];
+    const [head, body] = ['.dg-chain-head', '.dg-chain-body'].map((part) => item.querySelector(part)!);
+    const [title, place, [shown, text]] = [head.firstElementChild!, head.lastElementChild!, [...body.children]];
+    const read = [title, place, shown, text].map((part) => part.textContent);
+    if (read.join('|') !== [name, where, shows, says].join('|')) found.push(`step ${index + 1} reads ${read.join(', ')}`);
+    const style = getComputedStyle(item);
+    if (style.borderTopStyle !== 'solid' || style.borderTopWidth !== '1px' || style.borderTopColor !== colour('dg-part-edge')) found.push(`"${name}" has no 1px edge`);
+    if (style.backgroundColor !== colour('surface') || getComputedStyle(body).backgroundColor !== colour('dg-part')) found.push(`"${name}" has the wrong fill`);
+    if (weight(title) < 700 || weight(place) >= 700 || weight(shown) !== 500) found.push(`"${name}" has the wrong weight`);
+    // The body under the head side by side and stacked, and beside a head of 5.5rem in between.
+    const [top, under, inside] = [box(head), box(body), { left: rects[index].left + 1, right: rects[index].right - 1 }];
+    const placed = near(top.left, inside.left) && near(under.right, inside.right) && (across || stacked
+      ? near(under.top, top.bottom) && near(under.left, top.left) && near(under.right, top.right)
+      : near(under.left, top.right) && near(under.top, top.top) && near(top.width, 5.5 * rem));
+    if (!placed) found.push(`the body of "${name}" is in the wrong place`);
+    // A word keeps its part's padding, and only its part with enlarged text or the text-spacing overrides. With
+    // both, a long word may leave its part on a phone, and the fit check holds it inside the card (spec).
+    if (!(stacked && spacing)) {
+      for (const [part, holder] of [[title, head], [place, head], [shown, body], [text, body]]) {
+        const edge = stacked || spacing ? 0 : parseFloat(getComputedStyle(holder).paddingLeft);
+        const [ink, rect] = [words(part), box(holder)];
+        if (ink.left < rect.left + edge - 0.5 || ink.right - spacing > rect.right - edge + 0.5) found.push(`"${part.textContent}" runs out of its part in "${name}"`);
+      }
+    }
+    const marks = [...item.querySelectorAll('.dg-chain-mark')];
+    if (marks.length !== (mark ? 1 : 0)) found.push(`"${name}" draws ${marks.length} marks`);
+    for (const each of marks) {
+      const drawn = getComputedStyle(each);
+      if (each.textContent !== mark) found.push(`the mark of "${name}" reads "${each.textContent}"`);
+      if (drawn.backgroundColor !== colour('dg-mark') || drawn.color !== colour('surface') || weight(each) < 700) found.push(`the mark of "${name}" is not a filled box`);
+      if (each.getClientRects().length !== 1) found.push(`the mark of "${name}" breaks over two lines`);
+    }
+  });
+  return found;
+}
+
+/** Problems with how blocks are drawn: equal boxes per row, parts inside, words inside, an arrow for every link, and a line for every result of a report. */
 function blocksDrawing({ id, tiers, panels }: BlocksData) {
   const found: string[] = [];
   const figure = document.querySelector(`figure[data-diagram="blocks"]:has(> #dg-${id})`);
@@ -476,13 +617,14 @@ function blocksDrawing({ id, tiers, panels }: BlocksData) {
   const drawnText = (element: Element) => (element as HTMLElement).innerText.trim();
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   const card = getComputedStyle(figure);
-  const wide = figure.clientWidth - parseFloat(card.paddingLeft) - parseFloat(card.paddingRight) >= 34 * rem;
+  const content = figure.clientWidth - parseFloat(card.paddingLeft) - parseFloat(card.paddingRight);
+  const wide = content >= 34 * rem;
   // With the text-spacing overrides a long word may use its part's padding. Otherwise it keeps all of it.
   const spaced = parseFloat(getComputedStyle(figure).letterSpacing) > 0;
   const padding = (element: Element) => (spaced ? 0 : parseFloat(getComputedStyle(element).paddingLeft));
 
   const roots = [...figure.querySelectorAll('.dg-blocks')];
-  const drawings = tiers ? [tiers] : panels?.map((panel) => panel.tiers) ?? [];
+  const drawings = [tiers, ...(panels ?? []).map((panel) => panel.tiers)].flatMap((drawing) => (drawing ? [drawing] : []));
   if (roots.length !== drawings.length) found.push(`${roots.length} drawings for ${drawings.length}`);
   drawings.forEach((drawing, index) => {
     const root = roots[index];
@@ -546,6 +688,36 @@ function blocksDrawing({ id, tiers, panels }: BlocksData) {
       });
     });
   });
+
+  const reports = [...figure.querySelectorAll('.dg-report')];
+  const listed = (panels ?? []).flatMap(({ name, report }) => (report ? [{ name, report }] : []));
+  if (reports.length !== listed.length) found.push(`${reports.length} reports for ${listed.length}`);
+  else {
+    listed.forEach(({ name, report }, index) => {
+      const lines = [...reports[index].children];
+      const edge = getComputedStyle(reports[index]);
+      if (edge.borderTopStyle !== 'solid' || edge.borderTopWidth !== '1px' || edge.borderTopColor !== colour('dg-part-edge')) found.push(`the report of "${name}" has no 1px edge`);
+      if (lines.length !== report.length) {
+        found.push(`the report of "${name}" has ${lines.length} lines for ${report.length}`);
+        return;
+      }
+      lines.forEach((line, at) => {
+        const [title, result] = [line.firstElementChild!, line.lastElementChild!];
+        const [rect, text, end, failed] = [box(line), words(title), words(result), report[at].result === 'Failed'];
+        if (title.textContent !== report[at].name || result.textContent !== report[at].result) found.push(`line ${at + 1} of "${name}" reads ${title.textContent}, ${result.textContent}`);
+        if (getComputedStyle(line).backgroundColor !== colour(failed ? 'dg-part-strong' : 'dg-low')) found.push(`"${report[at].name}" has the wrong fill`);
+        if (isBold(result) !== failed || isBold(title) || getComputedStyle(result).color !== colour(failed ? 'text' : 'text2')) found.push(`"${report[at].name}" has the wrong emphasis`);
+        if (rect.height < 2.75 * rem - 0.5) found.push(`"${report[at].name}" is ${Math.round(rect.height)}px tall`);
+        if (at && !near(rect.top - box(lines[at - 1]).bottom, 2)) found.push(`"${report[at].name}" is not 2px under the line before`);
+        // The result ends its line. With enlarged text on a phone it stands under the title.
+        const placed = content < 14.5 * rem
+          ? end.top >= text.bottom - 1 && near(end.left, text.left)
+          : end.left >= text.right && near((end.top + end.bottom) / 2, (rect.top + rect.bottom) / 2) && near(ink(result).right, rect.right - parseFloat(getComputedStyle(line).paddingRight) - (parseFloat(getComputedStyle(result).letterSpacing) || 0));
+        if (!placed) found.push(`${report[at].result} is not at the end of "${report[at].name}"`);
+        if (outside(line, rect, padding(line))) found.push(`"${report[at].name}" runs out of its line`);
+      });
+    });
+  }
 
   const results = [...figure.querySelectorAll('.dg-result')];
   if (results.map((result) => result.textContent).join() !== (panels ?? []).map(({ result }) => result).join()) found.push('a result line is missing');

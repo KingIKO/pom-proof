@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { stringify } from 'yaml';
-import { match, pipeline, stages, states } from '../fixtures/timeline-blocks/figures';
+import { chain, match, pipeline, runs, stages, states } from '../fixtures/timeline-blocks/figures';
 import { kindProblems } from '../support/diagram-rules';
 import { scanProse } from '../support/plain-language';
 import { discoverStudyPages, studyFigure } from '../support/study';
@@ -20,6 +20,10 @@ const scope = studyFigure('fixture-lifetimes');
 const levels = studyFigure('levels');
 const locators = studyFigure('locator-change');
 const database = studyFigure('shared-database');
+const cause = studyFigure('cause-to-failure');
+const oneId = studyFigure('one-id');
+const reports = studyFigure('row-reports');
+const severity = studyFigure('severity-priority');
 const problems = (figure: Data, body = page?.body ?? '') => kindProblems(figure, body).join('\n');
 
 describe('the number line authoring rules', () => {
@@ -44,9 +48,8 @@ describe('the number line authoring rules', () => {
 });
 
 describe('the matrix authoring rules', () => {
-  it('accept the figures on the Risk-based testing and Test doubles pages', () => {
-    expect(problems(risk)).toBe('');
-    expect(problems(doubles)).toBe('');
+  it('accept the figures on the Risk-based testing, Test doubles and Defect reports pages', () => {
+    for (const figure of [risk, doubles, severity]) expect(problems(figure)).toBe('');
   });
 
   it.each([
@@ -54,6 +57,8 @@ describe('the matrix authoring rules', () => {
     ['a four-word level column', risk, { columns: ['Low to medium impact'] }, 'column "Low to medium impact" has 4 words; write at most 3'],
     ['a four-word row', risk, { entries: [{ head: 'Very high likelihood indeed', cells: [] }] }, 'row "Very high likelihood indeed" has 4 words; write at most 3'],
     ['a four-word axis name', risk, { rowAxis: 'How likely it is' }, 'axis name "How likely it is" has 4 words; write at most 3'],
+    ['an example of six words', severity, { entries: [{ head: 'High', cells: [{ name: 'Annual export fails for every account', words: 'Year-end' }] }] }, 'example "Annual export fails for every account" has 6 words; write at most 5'],
+    ['ten words after an example', severity, { entries: [{ head: 'High', cells: [{ name: 'Annual export fails', words: 'It fails for every account but nobody needs it yet' }] }] }, 'words of an example "It fails for every account but nobody needs it yet" has 10 words; write at most 9'],
     ['a four-word placed item', risk, { placed: [{ label: 'Customer is charged twice', row: 'Medium', column: 'High' }] }, 'placed item "Customer is charged twice" has 4 words; write at most 3'],
   ])('report %s', (_name, figure, changes, message) => {
     expect(problems({ ...figure, ...changes })).toContain(message);
@@ -113,6 +118,10 @@ describe('the blocks authoring rules', () => {
     for (const figure of [locators, database, pipeline]) expect(problems(figure)).toBe('');
   });
 
+  it('accept the chains and reports on the Why we test, Test data and Parameterised tests pages and the fixtures', () => {
+    for (const figure of [cause, oneId, reports, chain, runs]) expect(problems(figure)).toBe('');
+  });
+
   it.each([
     ['a four-word box', box({ title: 'The first browser test' }), 'box "The first browser test" has 4 words; write at most 3'],
     ['a four-word part', box({ parts: [{ name: 'Its own browser context' }] }), 'part "Its own browser context" has 4 words'],
@@ -123,6 +132,18 @@ describe('the blocks authoring rules', () => {
   ])('report %s', (_name, changes, message) => {
     expect(problems(database)).toBe('');
     expect(problems({ ...database, ...changes })).toContain(message);
+  });
+
+  const [first] = (oneId.steps ?? []) as Data[];
+  const [panel] = (reports.panels ?? []) as Data[];
+  it.each([
+    ['a four-word step', { steps: [{ ...first, name: 'Create the new report' }] }, 'step "Create the new report" has 4 words; write at most 3'],
+    ['two words for where a step is', { steps: [{ ...first, where: 'Reports API' }] }, 'where of a step "Reports API" has 2 words; write at most 1'],
+    ['five words for what a step shows', { steps: [{ ...first, shows: 'POST to the reports API' }] }, 'shows of a step "POST to the reports API" has 5 words; write at most 4'],
+    ['six words after it', { steps: [{ ...first, words: 'Returns the ID of the report' }] }, 'words of a step "Returns the ID of the report" has 6 words; write at most 5'],
+    ['a report line of eight words', { panels: [{ ...panel, report: [{ name: 'delivery fee: one cent under the free limit', result: 'Failed' }] }] }, 'report line "delivery fee: one cent under the free limit" has 8 words; write at most 7'],
+  ])('report %s', (_name, changes, message) => {
+    expect(problems({ ...oneId, ...changes })).toContain(message);
   });
 
   it('leave a closing letter or number out of the count', () => {
@@ -181,9 +202,9 @@ describe('the plain-language scan', () => {
     .findings.map(({ rule }) => rule);
 
   it.each([
-    ['number line', line], ['levels matrix', risk], ['answers matrix', doubles],
+    ['number line', line], ['levels matrix', risk], ['answers matrix', doubles], ['examples matrix', severity],
     ['timeline', waits], ['timeline with ticks and groups', scope], ['timeline with states', states], ['levels figure', levels],
-    ['before and after pair of blocks', locators], ['blocks drawing', database], ['row of linked blocks', pipeline],
+    ['before and after pair of blocks', locators], ['blocks drawing', database], ['row of linked blocks', pipeline], ['chain of steps', cause], ['chain with a mark', oneId], ['pair of reports', reports],
   ] as Array<[string, Data]>)('reads every text of a %s', (_name, figure) => {
     const paths = textPaths(figure);
     expect(paths.length, 'texts in the figure').toBeGreaterThan(5);

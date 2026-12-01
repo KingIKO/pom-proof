@@ -17,6 +17,9 @@ const retrying = 'study/automation-fundamentals/assertions-that-retry/';
 const fixtures = 'study/framework-design/fixtures-and-setup/';
 const pageObjects = 'study/framework-design/page-object-model/';
 const independence = 'study/automation-fundamentals/test-independence/';
+const why = 'study/testing-foundations/why-we-test/';
+const data = 'study/framework-design/test-data/';
+const rows = 'study/framework-design/parameterised-tests/';
 
 const tidy = (texts: string[]) => texts.map((text) => text.replace(/\s+/g, ' ').replace(/ ,/g, ',').trim());
 
@@ -107,6 +110,51 @@ for (const width of [1280, 320]) {
     await expect(figure.getByText(/[→↓]/).and(page.locator(':not([aria-hidden="true"] *, [aria-hidden="true"])'))).toHaveCount(0);
     await expect(figure.locator('svg, img, [role="img"]')).toHaveCount(0);
   });
+
+  for (const [path, title, steps] of [
+    [why, 'From root cause to failure', [
+      'Root cause, Rules “Slots until 12:00” Unclear cutoff',
+      'Error, Developer “12:00 is too late” Misread rule',
+      'Defect, Code slot < 12:00 Wrong comparison',
+      'Failure, User “12:00 unavailable” Turned away',
+    ]],
+    [data, 'One ID from setup to cleanup', [
+      'Create, API POST /api/reports Returns ID 42',
+      'Check, Browser Open /reports/42 Shows Archived',
+      'Delete, API DELETE /api/reports/42 Even if the check fails',
+    ]],
+  ] as const) {
+    test(`the steps of "${title}" are one ordered list, read once at ${width}px`, async ({ page }) => {
+      await open(page, path, width);
+      const figure = page.locator('figure[data-diagram="blocks"]');
+      await expect(figure.getByRole('list')).toHaveCount(1);
+      const list = figure.getByRole('list', { name: title, exact: true });
+      expect(await list.evaluate((element) => element.tagName)).toBe('OL');
+      // The arrows are list items only for the eye.
+      expect(tidy(await list.getByRole('listitem').evaluateAll((items) => items.map((item) => {
+        const texts = [...item.querySelectorAll('.dg-chain-head, .dg-chain-body > div')].map((part) => part.textContent!);
+        return texts.join(' ');
+      })))).toEqual(steps);
+      await expect(figure.getByText(/[→↓]/).and(page.locator(':not([aria-hidden="true"] *, [aria-hidden="true"])'))).toHaveCount(0);
+      await expect(figure.locator('svg, img, [role="img"], [tabindex], a, button')).toHaveCount(0);
+    });
+  }
+
+  test(`the two reports say each test and its result at ${width}px`, async ({ page }) => {
+    await open(page, rows, width);
+    const figure = page.locator('figure[data-diagram="blocks"]');
+    for (const [name, lines, result] of [
+      ['A loop inside one test', ['delivery fee, Failed'], '1 row ran'],
+      ['One test per row', ['delivery fee: just under the free limit, Failed', 'delivery fee: exactly at the free limit, Passed'], '2 rows ran'],
+    ] as const) {
+      const panel = figure.getByRole('group', { name, exact: true });
+      expect(tidy(await panel.getByRole('list').getByRole('listitem').allTextContents())).toEqual(lines);
+      await expect(panel.locator('.dg-result')).toHaveText(result);
+      // The result line counts the lines of the report, because each line is one row that ran.
+      expect(Number(result[0])).toBe(lines.length);
+    }
+    await expect(figure.locator('svg, img, [role="img"], [tabindex], a, button')).toHaveCount(0);
+  });
 }
 
 test.describe('the drawing checks', () => {
@@ -150,9 +198,30 @@ test.describe('the drawing checks', () => {
     ['result lines that are not level', pageObjects, 1280, '.dg-panel { align-content: start; grid-template-rows: auto auto auto !important; }', /the result lines are not level/],
     ['panels side by side on a phone', pageObjects, 360, '.dg-panels { grid-template-columns: 1fr 1fr !important; }', /the panels are not stacked/],
     ['a strong part told apart by nothing but its fill', pageObjects, 1280, '.dg-part, .dg-part * { font-weight: 400 !important; }', /"Button locator" in "Test 1" has the wrong emphasis/],
+    ['steps of different widths', why, 1280, '.dg-chain-step:first-child { margin-inline-end: 12px !important; }', /"Error" does not stand beside "Root cause"/],
+    ['steps side by side on a phone', why, 360, '.dg-chain { grid-template-columns: var(--dg-tracks) !important; }', /"Error" does not stand under "Root cause"/],
+    ['an arrow that touches a step', why, 1280, '.dg-chain > .dg-arrow-across { translate: 12px; }', /the arrow after "Root cause" does not stand between its steps/],
+    ['an arrow across on a phone', why, 360, '.dg-chain > .dg-arrow-across > :first-child { display: inline !important; } .dg-chain > .dg-arrow-across > :last-child { display: none !important; }', /the arrow after "Root cause" points the wrong way/],
+    ['a missing arrow', why, 1280, '.dg-chain > .dg-arrow-across:nth-child(4) { visibility: hidden; }', /2 arrows between 4 steps/],
+    ['a body under its head on a phone', why, 360, '.dg-chain-step { grid-template: auto auto / minmax(0, 1fr) !important; }', /the body of "Root cause" is in the wrong place/],
+    ['a step with no edge', why, 1280, '.dg-chain-step { border-color: transparent !important; }', /"Root cause" has no 1px edge/],
+    ['a step name that does not stand out', why, 1280, '.dg-chain-head { font-weight: 400 !important; }', /"Root cause" has the wrong weight/],
+    ['a step body with no fill', why, 1280, '.dg-chain-body { background: none !important; }', /"Root cause" has the wrong fill/],
+    ['words past their step in the tightest wide layout', why, tightestWide.width, '.dg-chain-body { white-space: nowrap; padding-inline: 24px !important; }', /"“Slots until 12:00”" runs out of its part in "Root cause"/],
+    ['a body past its step', why, 1280, '.dg-chain-body { inline-size: 10rem; }', /the body of "Root cause" is in the wrong place/],
+    ['words past their step on a phone', data, 320, '.dg-chain-shows { white-space: nowrap; padding-inline-start: 3rem; }', /"Open \/reports\/42" runs out of its part in "Check"/],
+    ['a mark that is only bold', data, 1280, '.dg-chain-mark { background: none !important; color: inherit !important; }', /the mark of "Create" is not a filled box/],
+    ['a mark that breaks', data, 1280, '.dg-chain-mark { word-break: break-all; display: inline; letter-spacing: 12rem; }', /the mark of "Create" breaks over two lines/],
+    ['a failed line that does not stand out', rows, 1280, '.dg-report > li { background: none !important; }', /"delivery fee" has the wrong fill/],
+    ['a failure told apart by nothing but its fill', rows, 1280, '.dg-report-result { font-weight: 400 !important; }', /"delivery fee" has the wrong emphasis/],
+    ['a result beside its title', rows, 1280, '.dg-report > li { grid-template-columns: auto 1fr !important; }', /Failed is not at the end of "delivery fee"/],
+    ['report lines under 44px', rows, 1280, '.dg-report > li { min-block-size: 0 !important; padding-block: 2px !important; }', /"delivery fee" is \d+px tall/],
+    ['report lines that touch', rows, 1280, '.dg-report { gap: 0 !important; }', /"delivery fee: exactly at the free limit" is not 2px under the line before/],
+    ['a title past its line', rows, 320, '.dg-report > li > span { white-space: nowrap; }', /"delivery fee: just under the free limit" runs out of its line|Failed is not at the end of "delivery fee: just under the free limit"/],
+    ['a report with no edge', rows, 1280, '.dg-report { border-color: transparent !important; }', /the report of "A loop inside one test" has no 1px edge/],
   ] as const) {
     test(`report ${name}`, async ({ page }) => {
-      const type = path === pageObjects || path === independence ? 'blocks' : 'timeline';
+      const type = ([pageObjects, independence, why, data, rows] as string[]).includes(path) ? 'blocks' : 'timeline';
       const { figure } = drawn.find((entry) => entry.path === path && entry.figure.type === type)!;
       await open(page, path, width);
       expect(await drawingProblems(page, figure)).toEqual([]);
@@ -179,6 +248,14 @@ test.describe('the drawing checks', () => {
     });
   }
 
+  test('report a path that cannot break, with 200% text on a phone', async ({ page }) => {
+    const { figure } = drawn.find((entry) => entry.path === data)!;
+    await openAt(page, data, { width: 320, text: 200 });
+    expect(await drawingProblems(page, figure)).toEqual([]);
+    await page.addStyleTag({ content: '.dg-chain wbr { display: none; }' });
+    expect((await drawingProblems(page, figure)).join('\n')).toContain('"DELETE /api/reports/42" runs out of its part in "Delete"');
+  });
+
   test('report data the page does not draw', async ({ page }) => {
     await open(page, waiting, 1280);
     const timeline = structuredClone(drawn.find(({ path }) => path === waiting)!.figure) as TimelineData;
@@ -192,8 +269,18 @@ test.describe('the drawing checks', () => {
     expect((await drawingProblems(page, reads)).join('\n')).toMatch(/the bar of "One-time assertion" ends -\d+px off its place[\s\S]*"Retrying assertion" ends with "Match, passes"/);
     await open(page, pageObjects, 1280);
     const blocks = structuredClone(drawn.find(({ path }) => path === pageObjects)!.figure) as BlocksData;
-    blocks.panels![0].tiers[0][0].linkTo = { label: 'calls', target: 'none' };
+    blocks.panels![0].tiers![0][0].linkTo = { label: 'calls', target: 'none' };
     expect((await drawingProblems(page, blocks)).join('\n')).toContain('0 arrows for 1 links');
+    await open(page, data, 1280);
+    const steps = structuredClone(drawn.find(({ path }) => path === data)!.figure) as BlocksData;
+    steps.mark = '4';
+    steps.steps![1].words = 'Shows Draft';
+    expect((await drawingProblems(page, steps)).join('\n')).toMatch(/the mark of "Create" reads "42"[\s\S]*step 2 reads Check, Browser, Open \/reports\/42, Shows Archived/);
+    await open(page, rows, 1280);
+    const reports = structuredClone(drawn.find(({ path }) => path === rows)!.figure) as BlocksData;
+    reports.panels![1].report![0].result = 'Passed';
+    reports.panels![0].report!.push({ name: 'delivery fee: exactly at the free limit', result: 'Passed' });
+    expect((await drawingProblems(page, reports)).join('\n')).toMatch(/the report of "A loop inside one test" has 1 lines for 2[\s\S]*line 1 of "One test per row" reads delivery fee: just under the free limit, Failed/);
   });
 
   test('report words said twice and a time scale left in the stacked layout', async ({ page }) => {
@@ -208,7 +295,7 @@ test.describe('the drawing checks', () => {
 
 test('the figures keep their edges, bars and lines in a high-contrast theme', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
-  for (const [path, part] of [[waiting, '.dg-span'], [waiting, '.dg-moment-line'], [retrying, '.dg-read'], [retrying, '.dg-state-lines > span'], [pageObjects, '.dg-box']] as const) {
+  for (const [path, part] of [[waiting, '.dg-span'], [waiting, '.dg-moment-line'], [retrying, '.dg-read'], [retrying, '.dg-state-lines > span'], [pageObjects, '.dg-box'], [why, '.dg-chain-step'], [rows, '.dg-report']] as const) {
     await page.goto(path);
     const edge = await page.locator(part).first().evaluate((element) => {
       const style = getComputedStyle(element);
@@ -218,4 +305,14 @@ test('the figures keep their edges, bars and lines in a high-contrast theme', as
     expect(edge.width, part).toBeGreaterThan(0);
     expect(edge.same, `${part} stands out from the card`).toBe(false);
   }
+});
+test('a mark stays a filled box in a high-contrast theme', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto(data);
+  const marks = await page.locator('.dg-chain-mark').evaluateAll((elements) => elements.map((element) => {
+    const { backgroundColor, color, forcedColorAdjust } = getComputedStyle(element);
+    const card = getComputedStyle(element.closest('figure')!).backgroundColor;
+    return { filled: backgroundColor !== card && backgroundColor !== color, adjust: forcedColorAdjust };
+  }));
+  expect(marks).toEqual(Array(3).fill({ filled: true, adjust: 'none' }));
 });

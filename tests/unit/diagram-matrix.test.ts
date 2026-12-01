@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { diagramSchema } from '../../src/lib/diagram-schema';
-import type { MatrixData } from '../support/diagram-drawing';
+import type { ExamplesData, MatrixData } from '../support/diagram-drawing';
 import { studyFigure } from '../support/study';
 
 // A matrix whose data does not hold together fails the build: the collection schema rejects it.
 
 const risk = studyFigure<MatrixData>('risk');
 const doubles = studyFigure<MatrixData>('double-roles');
+const severity = studyFigure<ExamplesData>('severity-priority');
 const problems = (figure: object) => {
   const result = diagramSchema.safeParse(figure);
   return result.success ? '' : result.error.issues.map(({ path, message }) => `${path.join('.')} ${message}`.trim()).join('\n');
@@ -70,5 +71,36 @@ describe('the matrix schema', () => {
   ])('rejects an answers matrix with %s', (_name, changes, message) => {
     expect(problems(doubles)).toBe('');
     expect(problems({ ...doubles, ...changes })).toContain(message);
+  });
+
+  it('accepts the examples matrix on the Defect reports page', () => {
+    expect(problems(severity)).toBe('');
+  });
+
+  it.each([
+    ['a word for a cell', (cells: unknown[]) => ['High', cells[1]], 'cell "High" must be an example, with a name and words'],
+    ['an example with no words', (cells: unknown[]) => [{ name: 'Annual export fails' }, cells[1]], 'entries.0.cells.0'],
+    ['an example with no name', (cells: unknown[]) => [{ words: 'Needed only at year-end' }, cells[1]], 'entries.0.cells.0'],
+    ['an example with an unknown field', (cells: unknown[]) => [{ ...cells[0] as object, level: 'High' }, cells[1]], 'entries.0.cells.0'],
+    ['a cell missing', (cells: unknown[]) => [cells[0]], 'row "High" has 1 cells. Write one for each of the 2 columns'],
+    ['an example listed twice', (cells: unknown[]) => [cells[0], cells[0]], 'the example "Annual export fails" is listed twice'],
+  ])('rejects an examples matrix with %s', (_name, change, message) => {
+    const [first, ...others] = severity.entries;
+    expect(problems({ ...severity, entries: [{ ...first, cells: change(first.cells) }, ...others] })).toContain(message);
+  });
+
+  it.each([
+    ['no column axis', { columnAxis: undefined }, 'an examples matrix needs columnAxis and rowAxis'],
+    ['a placed item', { placed: [{ label: 'Old logo', row: 'Low', column: 'High' }] }, 'an examples matrix has no placed items, because every cell is an example'],
+    ['three columns', { columns: ['Low', 'Medium', 'High'], entries: severity.entries.map(({ head, cells: each }) => ({ head, cells: [...each, { name: `Third for ${head}`, words: 'Planted' }] })) }, 'an examples matrix has two columns, as the spec draws it'],
+  ])('rejects an examples matrix with %s', (_name, changes, message) => {
+    expect(problems({ ...severity, ...changes })).toContain(message);
+  });
+
+  it.each([['levels', risk], ['answers', doubles]])('rejects an example in a matrix of %s', (kind, figure) => {
+    const [first, ...others] = figure.entries;
+    const example = { name: 'Old logo', words: 'Sign-in works' };
+    expect(problems({ ...figure, entries: [{ ...first, cells: [example, ...first.cells.slice(1)] }, ...others] }))
+      .toContain(`the example "Old logo" must be one word, as in every cell of ${kind}`);
   });
 });
