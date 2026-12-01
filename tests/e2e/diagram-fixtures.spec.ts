@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 import { figures, states } from '../fixtures/timeline-blocks/figures';
 import { drawingProblems } from '../support/diagram-drawing';
-import { expectNoViolations, figureOverflow, fitStates, sidewaysScroll, stateLabel, withScrollbars } from '../support/diagrams';
+import { eachState, expectNoViolations, figureOverflow, fitStates, sidewaysScroll, stateGroups, withScrollbars } from '../support/diagrams';
 import { fixtureSite } from '../support/fixture-site';
 import { root } from '../support/problems';
 
@@ -26,15 +26,18 @@ async function allProblems(page: Page) {
   return found;
 }
 
-for (const state of fitStates) {
-  test(`every figure fits and is drawn as its data says at ${stateLabel(state)}`, async ({ page, open }) => {
-    await open(state.width, state);
-    await expect(page.locator('figure[data-diagram]')).toHaveCount(figures.length);
-    // At the default text size words keep inside their boxes; larger text may use the card padding, up to the edge.
-    if (state.text === 100) expect(await page.evaluate(sidewaysScroll), 'no sideways page scroll').toBe(0);
-    expect(await page.evaluate(figureOverflow, state.text === 100), 'nothing crosses the card edge').toEqual([]);
-    expect(await allProblems(page)).toEqual([]);
-    if (!state.spacing) await expectNoViolations(page, 'main', stateLabel(state));
+for (const { name, states } of stateGroups(fitStates)) {
+  test(`every figure fits and is drawn as its data says ${name}`, async ({ page, open }) => {
+    await eachState(states, async (state, label) => {
+      const soft = (value: unknown, what: string) => expect.soft(value, `${label}: ${what}`);
+      await open(state.width, state);
+      await expect(page.locator('figure[data-diagram]'), `${label}: every figure shows`).toHaveCount(figures.length);
+      // At the default text size words keep inside their boxes; larger text may use the card padding, up to the edge.
+      if (state.text === 100) soft(await page.evaluate(sidewaysScroll), 'no sideways page scroll').toBe(0);
+      soft(await page.evaluate(figureOverflow, state.text === 100), 'nothing crosses the card edge').toEqual([]);
+      soft(await allProblems(page), 'each figure is drawn as its data says').toEqual([]);
+      if (!state.spacing) await expectNoViolations(page, 'main', label, expect.soft);
+    });
   });
 }
 

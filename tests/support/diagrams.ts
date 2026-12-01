@@ -1,4 +1,4 @@
-import { expect, type Page, type Request, type Response } from '@playwright/test';
+import { expect, test, type Page, type Request, type Response } from '@playwright/test';
 import { axe } from './axe';
 
 /**
@@ -41,6 +41,26 @@ export const fitStates: FitState[] = [
   { width: 320, text: 100, spacing: true },
   { width: 320, text: 200, spacing: true },
 ];
+
+/**
+ * The states in groups, one test each: the test opens its page fresh for every state of its group. A test of
+ * its own per state spent about 0.4 s getting and throwing away a browser page (measured 2026-11-30).
+ * Playwright prints a message and not its step, so every check of a group names the state in its message.
+ */
+export function stateGroups(states: FitState[]) {
+  const groups = [
+    { name: 'at the default text size', states: states.filter(({ text, spacing }) => text === 100 && !spacing) },
+    { name: 'with enlarged text', states: states.filter(({ text, spacing }) => text > 100 && !spacing) },
+    { name: 'with the text-spacing overrides', states: states.filter(({ spacing }) => spacing) },
+  ];
+  return groups.filter((group) => group.states.length);
+}
+
+/** Runs a check per state, with the state's label for its messages. */
+export async function eachState(states: FitState[], check: (state: FitState, label: string) => Promise<void>) {
+  for (const state of states) await test.step(stateLabel(state), () => check(state, stateLabel(state)));
+}
+
 export const stateLabel = ({ width, text, spacing }: FitState) => `${width}px${text === 100 ? '' : ` with ${text}% text`}${spacing ? ' and the text-spacing overrides' : ''}`;
 
 /** The SC 1.4.12 text-spacing overrides. */
@@ -48,6 +68,7 @@ const textSpacing = '* { line-height: 1.5 !important; letter-spacing: .12em !imp
 
 /** Opens a page in a state: the browser's default font size first, so the page loads with it. */
 export async function openAt(page: Page, url: string, { width, text, spacing, height = 900 }: FitState) {
+  const opened = `${url} at ${stateLabel({ width, text, spacing })}`;
   await page.setViewportSize({ width, height });
   const cdp = await page.context().newCDPSession(page);
   // Whole pixels only: CDP refuses 19.5. The fixed size sets code text, which no diagram uses.
@@ -64,24 +85,27 @@ export async function openAt(page: Page, url: string, { width, text, spacing, he
   page.on('requestfailed', failed);
   page.on('response', answered);
   const response = await page.goto(url);
-  expect(response?.status(), url).toBe(200);
+  expect(response?.status(), opened).toBe(200);
   await page.evaluate(() => document.fonts.ready);
   page.off('requestfailed', failed);
   page.off('response', answered);
   // Without its stylesheet a page still loads, and the checks below would measure it: some fail on a
   // layout nobody sees, and some pass on it.
-  expect(lost, 'files the page loaded without').toEqual([]);
+  expect(lost, `${opened}: files the page loaded without`).toEqual([]);
   if (spacing) await page.addStyleTag({ content: textSpacing });
   // Without a scrollbar the page has 15px more room and these checks would pass on a layout nobody sees.
-  expect(await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth), 'the page shows its scrollbar').toBeGreaterThan(0);
-  expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), 'the text size').toBe(`${16 * text / 100}px`);
+  expect(await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth), `${opened}: the page shows its scrollbar`).toBeGreaterThan(0);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), `${opened}: the text size`).toBe(`${16 * text / 100}px`);
 }
 
-/** An axe scan of one part of the page, with no violation of any impact allowed. */
-export async function expectNoViolations(page: Page, part: string, state: string) {
+/**
+ * An axe scan of one part of the page, with no violation of any impact allowed. With `check` as
+ * `expect.soft`, a test that goes on to other states still reports this one.
+ */
+export async function expectNoViolations(page: Page, part: string, state: string, check: typeof expect.soft = expect) {
   const { violations, passes } = await axe(page).include(part).analyze();
-  expect(passes.length, 'axe ran no checks').toBeGreaterThan(0);
-  expect(violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(({ target }) => target.join(' ')) })), state).toEqual([]);
+  check(passes.length, `${state}: axe ran no checks`).toBeGreaterThan(0);
+  check(violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(({ target }) => target.join(' ')) })), state).toEqual([]);
 }
 
 /** How far the page scrolls sideways. Runs in the page, like the checks below, so it uses nothing from this module. */

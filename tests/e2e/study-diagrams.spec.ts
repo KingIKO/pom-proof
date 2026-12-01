@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { drawingProblems, type FigureData, type MatrixData } from '../support/diagram-drawing';
-import { expectNoViolations, figureOverflow, fitStates, openAt, overlappingHeads, sidewaysScroll, stateLabel, tightestWide, withScrollbars, type FitState } from '../support/diagrams';
+import { eachState, expectNoViolations, figureOverflow, fitStates, openAt, overlappingHeads, sidewaysScroll, stateGroups, stateLabel, tightestWide, withScrollbars, type FitState } from '../support/diagrams';
 import { discoverStudyPages } from '../support/study';
 
 // How Study concept diagrams of every kind fit their card and draw their data, in one page load per
@@ -151,39 +151,42 @@ async function matrixProblems(page: Page, listed: FigureData[], state: FitState)
 }
 
 /** A box that scrolls takes focus and scrolls by keyboard. */
-async function expectKeyboardScroll(page: Page, id: string) {
+async function expectKeyboardScroll(page: Page, id: string, label = '') {
   const box = page.locator(`figure[data-diagram]:has(> #dg-${id})`).getByRole('group');
-  await expect(box).toHaveCount(1);
+  await expect(box, `${label}${id} is one box`).toHaveCount(1);
   await box.focus();
-  await expect(box, `${id} takes focus`).toBeFocused();
+  await expect(box, `${label}${id} takes focus`).toBeFocused();
   await page.keyboard.press('ArrowRight');
-  await expect.poll(() => box.evaluate((element) => element.scrollLeft), `a keyboard scrolls ${id}`).toBeGreaterThan(0);
+  await expect.poll(() => box.evaluate((element) => element.scrollLeft), `${label}a keyboard scrolls ${id}`).toBeGreaterThan(0);
 }
 
 for (const study of withDiagrams) {
   const listed = study.frontmatter.diagrams as FigureData[];
-  for (const state of fitStates) {
-    test(`/${study.path} figures fit and are drawn as their data says at ${stateLabel(state)}`, async ({ page }) => {
-      await openAt(page, study.path, state);
-      // At the default text size nothing may even use the card padding; larger text may, up to the edge.
-      const strict = state.text === 100 && !(state.spacing && listed.some(({ type }) => roomy.has(type)));
-      if (state.text === 100) expect(await page.evaluate(sidewaysScroll), 'no sideways page scroll').toBe(0);
-      expect(await page.evaluate(figureOverflow, strict), 'nothing crosses the card edge').toEqual([]);
-      expect(await page.evaluate(overlappingHeads)).toEqual([]);
-      for (const figure of listed) expect(await drawingProblems(page, figure), figure.id).toEqual([]);
-      expect(await matrixProblems(page, listed, state), 'a matrix shows every word, and scrolls only where it may').toEqual([]);
-      // Axe where a figure changes most: on the narrowest phone, at both ends of the text sizes.
-      if (state.width === 320 && state.text !== 150 && !state.spacing) await expectNoViolations(page, 'figure[data-diagram]', stateLabel(state));
-      for (const id of await page.evaluate(scrolled)) await expectKeyboardScroll(page, id);
-      const figures = await page.evaluate(drawnBars);
-      const gap = sameWidthGap(state);
-      expect(outOfOrder(figures), 'bars draw in the order of their widths').toEqual([]);
-      if (gap !== null) expect(unequal(figures, gap), 'bars with the same width draw the same').toEqual([]);
-      for (const { content, rem, sideBySide, shapes, bars } of figures) {
-        // The spec's two container widths: shapes side by side from 34rem, labels above thin bars below 12rem.
-        if (shapes > 1) expect(sideBySide, `shapes side by side only from 34rem (content ${tenth(content)}px)`).toBe(content >= 34 * rem);
-        expect(bars.every(({ thin }) => thin === content < 12 * rem), `labels above thin bars only below 12rem (content ${tenth(content)}px)`).toBe(true);
-      }
+  for (const { name, states } of stateGroups(fitStates)) {
+    test(`/${study.path} figures fit and are drawn as their data says ${name}`, async ({ page }) => {
+      await eachState(states, async (state, label) => {
+        await openAt(page, study.path, state);
+        const soft = (value: unknown, what: string) => expect.soft(value, `${label}: ${what}`);
+        // At the default text size nothing may even use the card padding; larger text may, up to the edge.
+        const strict = state.text === 100 && !(state.spacing && listed.some(({ type }) => roomy.has(type)));
+        if (state.text === 100) soft(await page.evaluate(sidewaysScroll), 'no sideways page scroll').toBe(0);
+        soft(await page.evaluate(figureOverflow, strict), 'nothing crosses the card edge').toEqual([]);
+        soft(await page.evaluate(overlappingHeads), 'no table heads overlap').toEqual([]);
+        for (const figure of listed) soft(await drawingProblems(page, figure), figure.id).toEqual([]);
+        soft(await matrixProblems(page, listed, state), 'a matrix shows every word, and scrolls only where it may').toEqual([]);
+        // Axe where a figure changes most: on the narrowest phone, at both ends of the text sizes.
+        if (state.width === 320 && state.text !== 150 && !state.spacing) await expectNoViolations(page, 'figure[data-diagram]', label, expect.soft);
+        for (const id of await page.evaluate(scrolled)) await expectKeyboardScroll(page, id, `${label}: `);
+        const figures = await page.evaluate(drawnBars);
+        const gap = sameWidthGap(state);
+        soft(outOfOrder(figures), 'bars draw in the order of their widths').toEqual([]);
+        if (gap !== null) soft(unequal(figures, gap), 'bars with the same width draw the same').toEqual([]);
+        for (const { content, rem, sideBySide, shapes, bars } of figures) {
+          // The spec's two container widths: shapes side by side from 34rem, labels above thin bars below 12rem.
+          if (shapes > 1) soft(sideBySide, `shapes side by side only from 34rem (content ${tenth(content)}px)`).toBe(content >= 34 * rem);
+          soft(bars.every(({ thin }) => thin === content < 12 * rem), `labels above thin bars only below 12rem (content ${tenth(content)}px)`).toBe(true);
+        }
+      });
     });
   }
 }
