@@ -9,7 +9,7 @@ import { openStages } from '../support/study-nav';
 
 test.use(withScrollbars);
 
-const modules = discoverStudyModules().sort((a, b) => Number(a.data.order) - Number(b.data.order));
+const modules = discoverStudyModules().toSorted((a, b) => Number(a.data.order) - Number(b.data.order));
 const pages = discoverStudyPages();
 const stages = readTopicMap().meta.stages.map(({ stage }) => stage);
 const paths = [...new Set(pages.map(({ folder }) => `study/${folder}/`)), ...pages.map(({ path }) => path)];

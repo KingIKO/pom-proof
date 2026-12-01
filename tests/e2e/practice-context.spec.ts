@@ -8,7 +8,7 @@ import { submitStructured } from '../support/workspace';
 // that list the workspace keeps its built links (catalog neighbours, plain "Back to practice").
 const prefix = '/pom-proof/';
 // The catalog order the build uses (src/lib/catalog.ts orderedProblems): title, then id.
-const catalog = discoverProblems().sort((a, b) => a.data.title.localeCompare(b.data.title, 'en') || a.id.localeCompare(b.id, 'en'));
+const catalog = discoverProblems().toSorted((a, b) => a.data.title.localeCompare(b.data.title, 'en') || a.id.localeCompare(b.id, 'en'));
 // The list's topic order (most problems first, then by name), so the first two are on screen.
 const counts = new Map<string, number>();
 for (const { data } of catalog) counts.set(data.topic, (counts.get(data.topic) ?? 0) + 1);

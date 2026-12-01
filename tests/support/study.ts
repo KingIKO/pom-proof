@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { parseFrontmatter } from '@astrojs/internal-helpers/frontmatter';
 import { parse as parseYaml } from 'yaml';
+import { once } from './once';
 import { root } from './problems';
 import type { QuestionExample } from './questions';
 
@@ -32,13 +33,13 @@ const listed = (folder: string, extension: string) => {
     .map((file) => ({ base, file, id: file.slice(0, -extension.length).split(sep).join('/') }));
 };
 
-export function discoverStudyModules(): DiscoveredStudyModule[] {
+export const discoverStudyModules = once((): DiscoveredStudyModule[] => {
   return listed('study-modules', '.yaml').map(({ base, file, id }) => ({
     id,
     file: relative(root, join(base, file)).split(sep).join('/'),
     data: (parseYaml(readFileSync(join(base, file), 'utf8')) ?? {}) as Record<string, unknown>,
   }));
-}
+});
 
 /** A page's Markdown without its code blocks, which can hold lists and tables that are only text. */
 export const outsideCode = (body: string) => body.replace(/^```[\s\S]*?^```/gm, '');
@@ -47,7 +48,7 @@ export const outsideCode = (body: string) => body.replace(/^```[\s\S]*?^```/gm, 
  * Reads every Study page with the frontmatter parser the Astro loader uses, unvalidated, so the
  * Study test checks the plan's rules independently of the collection schema.
  */
-export function discoverStudyPages(): DiscoveredStudyPage[] {
+export const discoverStudyPages = once((): DiscoveredStudyPage[] => {
   return listed('study', '.md').map(({ base, file, id }) => {
     const { frontmatter, content } = parseFrontmatter(readFileSync(join(base, file), 'utf8'));
     const [folder = '', slug = ''] = id.split('/');
@@ -61,7 +62,7 @@ export function discoverStudyPages(): DiscoveredStudyPage[] {
       body: content,
     };
   });
-}
+});
 
 /** The `examples` field as written, unvalidated. */
 export function studyExamples(page: DiscoveredStudyPage): QuestionExample[] {

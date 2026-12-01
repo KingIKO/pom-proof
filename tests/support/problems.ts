@@ -4,6 +4,7 @@ import { parseFrontmatter } from '@astrojs/internal-helpers/frontmatter';
 import type { Kind } from '../../src/lib/contracts';
 import { kindLabel } from '../../src/lib/labels';
 import { problemSchema, type ProblemData } from '../../src/lib/problem-schema';
+import { once } from './once';
 
 export const root = resolve(import.meta.dirname, '../..');
 export const kinds = Object.keys(kindLabel) as Kind[];
@@ -24,7 +25,7 @@ export interface DiscoveredProblem {
  * same schema). Throws on a file that does not parse, so a broken problem fails the run
  * instead of being left out of it.
  */
-export function discoverProblems(): DiscoveredProblem[] {
+export const discoverProblems = once((): DiscoveredProblem[] => {
   const base = join(root, 'content', 'problems');
   const files = readdirSync(base, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.md'))
@@ -46,7 +47,7 @@ export function discoverProblems(): DiscoveredProblem[] {
       data: parsed.data,
     };
   });
-}
+});
 
 /** One problem per kind, failing loudly when a kind has none. */
 export function onePerKind(problems = discoverProblems()) {
