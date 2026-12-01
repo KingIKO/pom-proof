@@ -52,8 +52,8 @@
   margin: var(--space-8) 0 0;
   font-size: var(--type-14);
 }
-/* The message scrolls into view with room under it. */
-.progress-saved { scroll-margin-block: var(--space-8); }
+/* The message scrolls into view with the section's heading above it and room under it. */
+.progress-saved { scroll-margin-block: var(--space-48) var(--space-8); }
 /* Room for one line, so a message of one line moves nothing. */
 .progress-message { min-block-size: 1lh; }
 .progress-section .progress-actions { margin-block-start: var(--space-12); }

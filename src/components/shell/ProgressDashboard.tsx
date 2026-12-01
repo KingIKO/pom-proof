@@ -51,15 +51,15 @@ export default function ProgressDashboard({ problems, questionIds, studyPages }:
   const snapshot = useStudySnapshot();
   const loaded = snapshot !== null;
   const attempts = snapshot?.attempts ?? [];
-  // An object, so the same message said again is shown again.
-  const [message, setMessage] = useState({ text: '' });
-  const say = (text: string) => setMessage({ text });
+  // Counted, so the same message said again is a new node in the live region: it is announced and shown again.
+  const [message, setMessage] = useState({ text: '', said: 0 });
+  const say = (text: string) => setMessage(({ said }) => ({ text, said: said + 1 }));
   const saved = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const resetDialog = useRef<HTMLDialogElement>(null);
 
   // A long list of weak topics puts the buttons anywhere in the window, and Reset shortens the page. The
-  // buttons come into view with the message, so the focused one is not under the header.
+  // buttons come into view with the message, so the focused one is clear of the header.
   useLayoutEffect(() => {
     if (message.text) saved.current?.scrollIntoView({ block: 'nearest' });
   }, [message]);
@@ -181,7 +181,7 @@ export default function ProgressDashboard({ problems, questionIds, studyPages }:
                   }} />
                 <button class="button danger" type="button" disabled={!loaded} onClick={() => resetDialog.current?.showModal()}>Reset</button>
               </div>
-              <p class="progress-message" role="status">{message.text}</p>
+              <p class="progress-message" role="status"><span key={message.said}>{message.text}</span></p>
             </div>
             <p class="muted">This browser saves your progress. Importing a file replaces your attempts. If the file includes question ratings, practice sets, or read marks, it replaces those too.</p>
           </section>

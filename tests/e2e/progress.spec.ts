@@ -138,11 +138,11 @@ test('the message shows under the buttons, in view after Export and after Reset 
   const seen = async (text: string | RegExp, focused: string) => {
     await expect(message).toHaveText(text);
     await expect(button(focused)).toBeFocused();
-    for (const element of [message, button(focused)]) {
+    for (const element of [page.getByRole('heading', { name: 'Saved progress' }), button(focused), message]) {
       await expect(element).toBeInViewport({ ratio: 1 });
       // The header stays over the top of the window, which counts as in view.
       const [top, header] = await Promise.all([element.boundingBox(), page.locator('.site-header').boundingBox()]);
-      expect(top!.y, 'not under the header').toBeGreaterThanOrEqual(header!.y + header!.height);
+      expect(top!.y, 'clear of the header').toBeGreaterThanOrEqual(header!.y + header!.height);
     }
   };
   await openProgress(page);
@@ -165,7 +165,7 @@ test('the message shows under the buttons, in view after Export and after Reset 
   const attempts = problems.map(({ id }) => ({ problemId: id, completedAt: start.toISOString(), score: 0.4 }));
   await page.evaluate(([key, value]) => localStorage.setItem(key, value), [progressStorageKey, JSON.stringify({ version: 1, attempts })]);
   await page.reload();
-  await expect(page.locator('.progress-totals')).toContainText(String(attempts.length));
+  await expect(page.locator('.progress-tile', { has: page.getByText('Attempts', { exact: true }) }).locator('strong')).toHaveText(String(attempts.length));
   const toTheEdge = () => button('Export').evaluate((element) => element.scrollIntoView({ block: 'end' }));
   for (let time = 0; time < 2; time += 1) {
     await toTheEdge();
@@ -178,6 +178,25 @@ test('the message shows under the buttons, in view after Export and after Reset 
   await button('Reset').click();
   await page.getByRole('dialog', { name: 'Reset progress?' }).getByRole('button', { name: 'Reset progress' }).click();
   await seen('Attempts and question ratings deleted.', 'Reset');
+});
+
+test('a message said again is announced again', async ({ page }) => {
+  await openProgress(page);
+  const region = page.locator('[aria-label="Progress data"] + [role="status"]');
+  const exportButton = page.getByRole('button', { name: 'Export', exact: true });
+  await exportButton.click();
+  await expect(region).toHaveText('Progress exported.');
+  // A screen reader announces text that is added to the region or changes in it.
+  await region.evaluate((element) => {
+    let changes = 0;
+    new MutationObserver((records) => {
+      changes += records.filter(({ type, addedNodes }) => type === 'characterData' || [...addedNodes].some(({ textContent }) => textContent)).length;
+      element.setAttribute('data-changes', String(changes));
+    }).observe(element, { childList: true, characterData: true, subtree: true });
+  });
+  await exportButton.click();
+  await expect(region).toHaveAttribute('data-changes', '1');
+  await expect(region).toHaveText('Progress exported.');
 });
 
 test('Reset clears attempts and review state only after a confirm, and keeps the read marks', async ({ page }) => {
