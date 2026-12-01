@@ -15,21 +15,22 @@ Users, tasks, and per screen the primary action, states, and decisions with thei
 
 | State | What shows |
 |---|---|
-| Before the workspace's script runs | Every control is disabled. After one second "Loading… Reload if stuck." shows beside the Workspace heading. Nothing moves when it comes or goes at 320 to 1920 px. |
+| Before the workspace's script runs | Every control is disabled except a scenario's notes, which need no script. After one second "Loading… Reload if stuck." shows beside the Workspace heading. Nothing moves when it comes or goes at 320 to 1920 px at default text size. |
 | A file of the script does not load | The same, and it stays. |
 | Ready | The controls are enabled and the line is gone. |
-| Without JavaScript | Every control is disabled, with "The workspace needs JavaScript." beside the heading. |
-| Back to a workspace | The controls show what will be graded, which is the starting answer. |
+| Without JavaScript | The same controls are disabled, with "The workspace needs JavaScript." beside the heading. |
+| Back to a workspace | The controls show what will be graded, which is the starting answer. Scenario notes are not graded, so they come back. |
 
 ### Decisions
 
 | Decision | Reason |
 |---|---|
 | Disabled until ready, not live and then corrected | A click before the script changed the control and not the answer: Code was checked beside the table, typed text was graded as empty, and Submit reloaded the page. A control must not look as if it worked (visibility of system status, Nielsen 1; error prevention, Nielsen 5). |
-| One `fieldset` around each workspace, set by `useReady` | One place covers every control, and one added later is covered too. |
+| One `fieldset` around each workspace, the `WorkspaceControls` component | One place covers every control, and one added later is covered too. |
+| The line is plain text, not `role="status"` | Most screen readers do not announce a status that CSS reveals with its text already in it. The text is still read in order after the heading, and the controls say they are disabled. |
 | The line waits one second | Feedback is due past one second; on a normal load it would only flash. |
 | The line says to reload | The page cannot tell a slow file from a lost one, and reloading helps with both (help users recover, Nielsen 9). |
-| `autocomplete="off"` on the controls | On Back without the back-forward cache the browser put old values in the controls that the answer did not have. |
+| `autocomplete="off"` on every graded control, not on the notes | On Back without the back-forward cache the browser put old values in the controls that the answer did not have. Nothing reads the notes, so bringing them back keeps what the reader typed. They sit outside the disabled `fieldset` because Chromium does not put old text back into a disabled field. |
 
 ## Locator problems (`/practice/locator/*`)
 

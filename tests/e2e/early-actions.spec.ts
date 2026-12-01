@@ -13,12 +13,14 @@ const picks = uiProblemPerKind();
 const mutation = 'practice/test-design/delivery-fee-mutants/';
 const locator = 'practice/locator/find-backup-status/';
 const code = 'practice/code/balanced-log-brackets/';
+const scenario = 'practice/scenario/accessible-form-deadline/';
 const question = discoverQuestions()[0];
 const lesson = discoverStudyPages()[0];
 
 const workspace = (page: Page) => page.getByRole('region', { name: 'Workspace' });
 const controls = (page: Page) => workspace(page).locator(':is(input, select, textarea, button)');
-const live = ':is(input, select, textarea, button):enabled:visible';
+// A scenario's notes are not graded and need no script.
+const live = ':is(input, select, textarea, button):not(.structured-scratch textarea):enabled:visible';
 const loading = (page: Page) => workspace(page).getByText('Loading… Reload if stuck.', { exact: true });
 const table = (page: Page) => workspace(page).getByRole('table', { name: 'Test rows' });
 const editor = (page: Page) => workspace(page).locator('.cm-content');
@@ -43,6 +45,7 @@ for (const problem of picks) {
     expect(await controls(page).count(), 'controls in the built page').toBeGreaterThan(0);
     await expect(page.locator(live)).toHaveCount(0);
     await expect(loading(page)).toBeVisible();
+    await expect(loading(page)).toHaveCSS('animation-delay', '1s');
     await page.evaluate(() => document.fonts.ready);
     const held = await headingRow(page);
 
@@ -117,6 +120,16 @@ test('an early language choice and Run leave the first language, its hint and it
   await expect(workspace(page).locator('.engine-hint')).toContainText('Define the function');
 });
 
+test('notes typed early are kept', async ({ page }) => {
+  const scripts = await openHeld(page, scenario);
+  const notes = workspace(page).getByRole('textbox', { name: 'Write your own ideas first' });
+  await notes.fill('Ask about the deadline first.');
+  scripts.release();
+  await ready(page);
+  await workspace(page).getByRole('radio').first().check();
+  await expect(notes).toHaveValue('Ask about the deadline first.');
+});
+
 /**
  * Leaves the page and goes back to it. The browser puts old values in the controls once the page has its own scripts,
  * so those wait until the workspace runs. Otherwise the workspace sometimes came last and hid the fault.
@@ -130,6 +143,7 @@ async function leaveAndGoBack(page: Page) {
   await expect(page.locator('astro-island:not([ssr])')).toHaveCount(1);
   scripts.release();
   await page.waitForFunction(() => document.readyState === 'complete');
+  await page.unrouteAll();
 }
 
 test.describe('going back to a workspace', () => {
@@ -153,19 +167,46 @@ test.describe('going back to a workspace', () => {
     await expect(language).toHaveValue('js');
   });
 
-  test('no field or option holds what will not be graded', async ({ page }) => {
-    const field = workspace(page).locator(':is(input[type=number], textarea)').first();
-    const option = workspace(page).locator('.structured-option input').first();
-    for (const path of [mutation, picks.find(({ kind }) => kind === 'scenario')!.path]) {
-      await page.goto(path);
-      await ready(page);
-      await field.fill('12');
-      if (path !== mutation) await option.check();
-      await leaveAndGoBack(page);
-      await page.unrouteAll();
-      await expect(field, path).toHaveValue('');
-      if (path !== mutation) await expect(option).not.toBeChecked();
-    }
+  test('a test table field holds only what will be graded', async ({ page }) => {
+    const field = table(page).getByRole('spinbutton').first();
+    await page.goto(mutation);
+    await ready(page);
+    await field.fill('12');
+    await leaveAndGoBack(page);
+    await expect(field).toHaveValue('');
+  });
+
+  test('no option is picked that will not be graded, and the notes stay through a click', async ({ page }) => {
+    const notes = workspace(page).getByRole('textbox', { name: 'Write your own ideas first' });
+    const options = [workspace(page).getByRole('radio').first(), workspace(page).getByRole('checkbox').first()];
+    await page.goto(scenario);
+    await ready(page);
+    await notes.fill('Ask about the deadline first.');
+    for (const option of options) await option.check();
+    await leaveAndGoBack(page);
+    await expect(notes).toHaveValue('Ask about the deadline first.');
+    for (const option of options) await expect(option).not.toBeChecked();
+
+    for (const option of options) await option.check();
+    await workspace(page).getByRole('button', { name: 'Submit', exact: true }).click();
+    await expect(workspace(page).getByRole('status').filter({ hasText: /^(Pass|Fail|Not graded):/ })).toBeVisible();
+    await expect(notes).toHaveValue('Ask about the deadline first.');
+  });
+
+  test('notes put back before the workspace runs stay when it runs', async ({ page }) => {
+    await page.goto(scenario);
+    await ready(page);
+    const notes = workspace(page).getByRole('textbox', { name: 'Write your own ideas first' });
+    await notes.fill('Ask about the deadline first.');
+    const island = page.locator('astro-island');
+    const own = [await island.getAttribute('component-url'), await island.getAttribute('renderer-url')];
+    await page.goto('tracks/');
+    const scripts = await holdScripts(page, ({ pathname }) => own.includes(pathname));
+    await page.goBack({ waitUntil: 'commit' });
+    await expect(notes).toHaveValue('Ask about the deadline first.');
+    scripts.release();
+    await expect(workspace(page).locator(live).first()).toBeVisible();
+    await expect(notes).toHaveValue('Ask about the deadline first.');
   });
 });
 

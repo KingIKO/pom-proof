@@ -1,7 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { GradeResult, Problem, StructuredKind } from '../../lib/contracts';
-import { recordResult, useGradeHook, useReady } from '../../lib/workspace';
+import { recordResult, useGradeHook } from '../../lib/workspace';
 import ResultPanel from '../../components/shell/ResultPanel';
+import WorkspaceControls from '../../components/shell/WorkspaceControls';
 import { budgetSpent, grade } from './grade';
 import type { MarkedCode } from './highlight';
 import './workspace.css';
@@ -159,6 +160,7 @@ function Controls({ item, name, value, reference, onChange, code }: {
                 <input
                   type={single ? 'radio' : 'checkbox'}
                   name={name}
+                  autoComplete="off"
                   value={choice.id}
                   checked={picked}
                   onChange={() => onChange(single ? choice.id : toggle(picks, choice.id))}
@@ -180,9 +182,7 @@ function Controls({ item, name, value, reference, onChange, code }: {
 export default function Structured({ problem, markedCode }: { problem: StructuredProblem; markedCode: MarkedCode }) {
   useGradeHook<StructuredKind>(problem, grade);
   const id = useId();
-  const ready = useReady();
   const [values, setValues] = useState(() => initialValues(problem.items));
-  const [scratch, setScratch] = useState('');
   const [result, setResult] = useState<GradeResult<StructuredKind> | null>(null);
   const [attempt, setAttempt] = useState(0);
   const itemsRef = useRef<HTMLDivElement>(null);
@@ -224,26 +224,21 @@ export default function Structured({ problem, markedCode }: { problem: Structure
   }
 
   return (
-    <fieldset class="workspace-controls" role="none" disabled={!ready}><form
-      class="structured-workspace"
-      data-engine="structured"
-      autoComplete="off"
-      onSubmit={(event) => event.preventDefault()}
-    >
+    <>
       {problem.kind === 'scenario' && (
         <div class="structured-scratch" data-card>
           <label for={`${id}-scratch`}>Write your own ideas first</label>
           <p id={`${id}-scratch-hint`} class="muted">Notes are not graded.</p>
-          <textarea
-            class="input"
-            id={`${id}-scratch`}
-            aria-describedby={`${id}-scratch-hint`}
-            rows={4}
-            value={scratch}
-            onInput={(event) => setScratch(event.currentTarget.value)}
-          />
+          {/* Nothing reads the notes, so they work without the script. The browser puts them back on Back, which it
+              does not do for a disabled field. */}
+          <textarea class="input" id={`${id}-scratch`} aria-describedby={`${id}-scratch-hint`} rows={4} />
         </div>
       )}
+    <WorkspaceControls><form
+      class="structured-workspace"
+      data-engine="structured"
+      onSubmit={(event) => event.preventDefault()}
+    >
       <div class="structured-items" ref={itemsRef} key={attempt}>
         {problem.items.map((item) => {
           const name = `${id}-${item.id}`;
@@ -279,6 +274,7 @@ export default function Structured({ problem, markedCode }: { problem: Structure
       {graded && <div class="engine-actions">
         <button class="button outline" type="button" onClick={retry}>Try again</button>
       </div>}
-    </form></fieldset>
+    </form></WorkspaceControls>
+    </>
   );
 }

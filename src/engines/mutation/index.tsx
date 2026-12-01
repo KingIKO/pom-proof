@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type CodeEditor from '../../components/editor/CodeEditor';
 import ResultPanel from '../../components/shell/ResultPanel';
+import WorkspaceControls from '../../components/shell/WorkspaceControls';
 import type { Answer, GradeResult, Json, Problem } from '../../lib/contracts';
-import { recordResult, useGradeHook, useReady } from '../../lib/workspace';
+import { recordResult, useGradeHook } from '../../lib/workspace';
 import { grade } from './grade';
 import { invalid, matchesParam } from './suite';
 import './mutation.css';
@@ -71,7 +72,6 @@ export default function Mutation({ problem }: { problem: Problem<'test-design'> 
   const nextId = useRef(1);
   const focusRow = useRef<number | 'add' | null>(null);
   const rowsPanel = useRef<HTMLDivElement>(null);
-  const ready = useReady();
   useGradeHook(problem, grade);
 
   useEffect(() => {
@@ -126,7 +126,7 @@ export default function Mutation({ problem }: { problem: Problem<'test-design'> 
   }
 
   const Editor = typeof editor === 'function' ? editor : undefined;
-  return <fieldset class="workspace-controls" role="none" disabled={!ready}><div class="mutation-workspace">
+  return <WorkspaceControls><div class="mutation-workspace">
     <form noValidate autoComplete="off" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       {params && <fieldset class="mutation-modes">
         <legend>Answer format</legend>
@@ -176,5 +176,5 @@ export default function Mutation({ problem }: { problem: Problem<'test-design'> 
         </li>
       ))}
     </ul>}
-  </div></fieldset>;
+  </div></WorkspaceControls>;
 }

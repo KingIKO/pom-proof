@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import CodeEditor from '../../components/editor/CodeEditor';
 import ResultPanel from '../../components/shell/ResultPanel';
+import WorkspaceControls from '../../components/shell/WorkspaceControls';
 import type { GradeResult, Problem } from '../../lib/contracts';
-import { recordResult, useGradeHook, useReady } from '../../lib/workspace';
+import { recordResult, useGradeHook } from '../../lib/workspace';
 import { sqlRunner } from '../../runners/sql-browser';
 import type { SchemaTable, SqlTable } from '../../runners/sql';
 import { checkSql, createSqlGrader, hiddenDatasetMiss } from './grade';
@@ -42,7 +43,6 @@ export default function Sql({ problem }: { problem: Problem<'sql'> }) {
   const [hiddenError, setHiddenError] = useState<string>();
   const [schema, setSchema] = useState<SchemaTable[]>();
   const [schemaError, setSchemaError] = useState<string>();
-  const ready = useReady();
   useGradeHook<'sql'>(problem, grade);
 
   useEffect(() => {
@@ -83,7 +83,7 @@ export default function Sql({ problem }: { problem: Problem<'sql'> }) {
   const misses = datasets?.[0]?.passed && !datasets[1]?.passed ? [hiddenDatasetMiss] : undefined;
 
   return (
-    <fieldset class="workspace-controls" role="none" disabled={!ready}><div data-engine="sql">
+    <WorkspaceControls><div data-engine="sql">
       <div class="sql-schema-card" data-card>
         <h3>Tables and columns</h3>
         {schema && (
@@ -127,6 +127,6 @@ export default function Sql({ problem }: { problem: Problem<'sql'> }) {
           <ResultTable table={table} />
         </div>
       )}
-    </div></fieldset>
+    </div></WorkspaceControls>
   );
 }
