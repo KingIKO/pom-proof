@@ -24,7 +24,7 @@ sources:
   - { label: "Cucumber blog: Cucumber as a collaboration tool", url: "https://cucumber.io/blog/collaboration/the-worlds-most-misunderstood-collaboration-tool/", type: practitioner }
   - { label: "Automation Panda: Automation without collaboration", url: "https://automationpanda.com/2017/07/26/bdd-automation-without-collaboration/", type: practitioner }
 expertsDisagree:
-  - question: Can Gherkin earn its keep without team-wide BDD?
+  - question: Is Gherkin worth using without team-wide BDD?
     positions:
       - view: The Cucumber blog puts the conversation about what to build at the centre of the work.
         holdsWhen: The team wants to prevent misunderstandings before writing the feature.
@@ -53,11 +53,11 @@ Cucumber describes the work in this order:
 
 1. Discovery: Discuss examples and ask what happens if another reader is waiting for the book.
 2. Formulation: Record the agreed examples in words the team uses.
-3. Automation: Connect each step to a step definition, the code Cucumber calls to perform the step.
+3. Automation: Take one example at a time and automate it as a failing test. Build the feature until the test passes. Cucumber runs each step by calling its step definition, the code for that step.
 
 Describe the renewal in the scenario and keep button names inside the step definitions. Share a step definition across scenarios when the words describe the same action or check.
 
-In Robot Framework, each keyword name tells the runner which code to call. The values beside it tell that code which loan or due date to use. A team can reuse those keywords without adopting BDD.
+In Robot Framework, each keyword name tells the runner which code to call. The values beside it tell that code which loan or due date to use. A team can reuse those keywords without adopting BDD. Robot Framework also accepts Given, When and Then before a keyword, so the tool alone doesn't decide the style.
 
 ## Why it helps
 

@@ -35,14 +35,14 @@ A draft says, “Customers can cancel before dispatch.” Review it with the pro
 | Customer cancels a packed order that hasn't shipped | Accept the cancellation |
 | Customer cancels after the carrier collects the order | Reject the cancellation |
 
-Turn both examples into tests when the cancellation code is ready. Run a linter, a tool that checks code against rules, alongside the early tests. Playwright recommends `no-floating-promises` to catch unhandled promises, such as a browser action missing `await`.
+Turn both examples into tests when the cancellation code is ready. Run a linter, a tool that checks code against rules, before those tests. Playwright recommends `@typescript-eslint/no-floating-promises` to catch unhandled promises, such as a browser action missing `await`.
 
-| Review type | What makes it distinct |
-| --- | --- |
-| Informal review | No set process or required report |
-| Walkthrough | The author leads readers through the material |
-| Technical review | A moderator leads reviewers with technical expertise |
-| Inspection | The most formal review, with a defined process and recorded measures |
+| Review type | What makes it distinct | Pick it to |
+| --- | --- | --- |
+| Informal review | No set process or required report | Spot problems early |
+| Walkthrough | The author leads readers through the material | Explain the work and reach agreement |
+| Technical review | A moderator leads reviewers with technical expertise | Decide a technical question |
+| Inspection | The most formal review, with a defined process and recorded measures | Find as many problems as possible |
 
 ## Why it helps
 

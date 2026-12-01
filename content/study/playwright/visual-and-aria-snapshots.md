@@ -53,7 +53,7 @@ whatChanged:
 | Visual | Pixels against a saved reference image | The address overlaps the barcode |
 | ARIA | Accessible structure against a text template | The barcode image loses its accessible name |
 
-The browser's accessibility tree describes elements for assistive tools. It includes roles, such as heading or image, and accessible names, which are the labels those tools can read. An ARIA snapshot records this structure as text.
+The browser's accessibility tree describes elements for assistive tools. It includes roles, such as heading or image, and accessible names, which are the labels those tools can read. An ARIA snapshot records this structure as text. By default, the listed items must appear in order, and items the template leaves out don't fail the check.
 
 ## How it works
 
@@ -61,7 +61,9 @@ The browser's accessibility tree describes elements for assistive tools. It incl
 2. Use `toMatchAriaSnapshot` to check roles and names against the template.
 3. Use `toHaveScreenshot` to compare the label with the baseline, the saved reference image.
 
-Set `baseURL` to a test app with the example's `/shipping-label` page. Create the baseline in the same browser and operating system you use for automated runs. Fonts and rendering settings can change the pixels. Review the difference before replacing a baseline after an intended change.
+Set `baseURL` to a test app with the example's `/shipping-label` page. The first run writes the baseline and fails because there was nothing to compare. Check that image and keep it with the tests.
+
+Create the baseline in the same browser and operating system you use for automated runs. Fonts and rendering settings can change the pixels. After an intended change, review the difference, then run `npx playwright test --update-snapshots`.
 
 ## Why it helps
 

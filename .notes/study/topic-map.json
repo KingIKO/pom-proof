@@ -613,6 +613,7 @@
         {"url": "https://playwright.dev/docs/test-projects", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-parallel", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-sharding", "type": "primary"},
+        {"url": "https://playwright.dev/docs/test-reporters", "type": "primary"},
         {"url": "https://playwright.dev/docs/ci", "type": "primary"}
       ]
     },

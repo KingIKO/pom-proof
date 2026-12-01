@@ -47,7 +47,7 @@ examples:
               await expect(saved).toBeOK()
               expect(await saved.json()).toMatchObject({ title: 'Ready for review' })
             } finally {
-              await expect(await request.delete(draft)).toBeOK()
+              await expect.soft(await request.delete(draft)).toBeOK()
             }
           })
 sources:
@@ -71,6 +71,8 @@ sources:
 
 The draft test uses the `request` fixture to create a draft and gets its ID from the server. It edits that draft in the browser. Once the page confirms the save, the test reads the draft from the server to check the new title. The `finally` block deletes the draft even when a check fails.
 
+The `request` fixture keeps its own cookies, so a sign-in on `page` doesn't sign it in. Use `page.request` to send the browser's cookies.
+
 To run the example, set `baseURL` to the test app's address. The app needs a catalog page that reads `/api/catalog` and a draft editor backed by `/api/drafts`.
 
 ## Why it helps
@@ -79,4 +81,6 @@ The catalog test can check a rare screen without clearing the server's catalog. 
 
 ## When not to use it
 
-A browser route can't intercept a call that your server makes to another service. Keep tests with your real backend when you need evidence that the browser and backend agree.
+A browser route can't intercept a call that your server makes to another service. A service worker, a script that can answer the page's requests, can hide them from the route. If that happens, set `serviceWorkers` to `'block'`.
+
+Playwright advises replacing the responses of third-party services you don't control. Keep tests with your real backend when you need evidence that the browser and backend agree.

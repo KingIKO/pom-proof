@@ -24,7 +24,7 @@ sources:
 | Measure | What it counts |
 | --- | --- |
 | Statement coverage | Which instructions in the code ran |
-| Branch coverage | Which routes through the code ran, including each outcome of an `if` |
+| Branch coverage | Which branches ran, such as the true and false outcomes of an `if` |
 | Requirements coverage | Which agreed requirements have a test that checks them |
 
 Coverage is the share of a defined set that the tests cover. Name the set whenever you report the percentage.
@@ -47,4 +47,4 @@ Use a code coverage report to find missed branches, then decide which gaps matte
 
 ## When not to use it
 
-Don't rank tests by coverage alone. A test could call the delivery code and ignore the fee it returns. If your team sets a minimum for new code, agree what the number measures and review the assertions too.
+Don't make a high percentage the goal. A team can reach it with weak tests, such as one that calls the delivery code and ignores the fee. If your team sets a minimum for new code, agree what the number measures and review the assertions too.
