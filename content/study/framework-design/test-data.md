@@ -67,6 +67,7 @@ sources:
   - { label: "Selenium: Generating application state", url: "https://www.selenium.dev/documentation/test_practices/encouraged/generating_application_state/", type: primary }
   - { label: "Playwright: Best practices", url: "https://playwright.dev/docs/best-practices", type: primary }
   - { label: "Cypress: Creating test data", url: "https://docs.cypress.io/app/end-to-end-testing/testing-your-app", type: primary }
+  - { label: "Cypress: Database seeding and test performance", url: "https://docs.cypress.io/app/guides/test-performance#Use-cytask-for-database-seeding", type: primary }
   - { label: "Cypress: Network requests", url: "https://docs.cypress.io/app/guides/network-requests", type: primary }
   - { label: "Nat Pryce: Test Data Builders (archived copy)", url: "https://web.archive.org/web/20250207051618/http://www.natpryce.com/articles/000714.html", type: practitioner }
   - { label: "Martin Fowler: Object Mother", url: "https://martinfowler.com/bliki/ObjectMother.html", type: practitioner }
@@ -83,7 +84,7 @@ An API lets code send requests directly to the app. Choose the data source by wh
 
 - Browser form: use it to test report creation. Other form steps can fail, so create supporting records through the API.
 - App API: if it can create the report, use it before testing another screen. The app applies its creation rules without the form.
-- Direct database seeding: insert a page of old reports directly. This skips the app's creation rules, so check that the records could occur in real use.
+- Direct database seeding: insert old reports. Cypress says direct database seeding with `cy.task()` is typically faster than doing the same setup in the browser. This skips the app's creation rules, so use records that could occur in real use.
 - Supplied reply: check how the screen handles a reply chosen by the test. This tells you nothing about what the server would send.
 
 The example assumes a test app where `POST /api/reports` creates a report and returns its ID. The test uses that ID to open the report and delete only that record afterwards.
@@ -92,7 +93,7 @@ The example assumes a test app where `POST /api/reports` creates a report and re
 
 A builder keeps the detail under test visible. In the example, `status: 'archived'` explains why the test expects to see `Archived`. A named recipe can be clearer when a whole scenario has a name the team already knows.
 
-Selenium recommends using existing APIs to prepare data. Skipping unrelated form steps saves time and removes places where a browser test can fail before it reaches the behaviour it checks. Playwright recommends that each test have its own data and that you control the database state in the test environment. Cypress warns that setting up and clearing server data for every test can slow the suite.
+Selenium recommends using existing APIs to prepare data. Skipping unrelated form steps removes places where the test can fail early. Playwright recommends that each test have its own data and that you control the database state in the test environment. Cypress warns that setting up and clearing server data for every test can slow the suite.
 
 ## When not to use it
 

@@ -33,7 +33,7 @@ Take a text of 10 characters. Reading it twice takes up to 20 visits. Checking e
 
 </div>
 
-When the text doubles, two passes do twice the work. The nested scan's worst case does four times as much. Big O drops the `2` in `2n`, It doubles every row, so it does not change how the work grows. These numbers show growth, not running time.
+When the text doubles, two passes do twice the work. The nested scan's worst case does four times as much. Big O drops the `2` in `2n` because it multiplies the work by the same factor at every input size. These numbers show growth, not running time.
 
 ## How it works
 
