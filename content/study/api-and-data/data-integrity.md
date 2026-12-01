@@ -15,13 +15,14 @@ useWhen:
 avoidWhen:
   - Test cleanup would rely on rolling back writes another connection already committed.
 questionTopics: [sql]
+practiceTopics: [data-integrity]
 sources:
   - { label: "PostgreSQL: Constraints", url: "https://www.postgresql.org/docs/current/ddl-constraints.html", type: primary }
   - { label: "PostgreSQL: Transactions", url: "https://www.postgresql.org/docs/current/tutorial-transactions.html", type: primary }
 ---
 ## What it is
 
-A constraint is a database rule that rejects invalid data. A transaction groups changes so the database can save them together or discard them together.
+A constraint is a database rule that rejects invalid data. A transaction groups changes so the database can save them together or discard them together. `COMMIT` saves them and `ROLLBACK` discards them. A change that happens completely or not at all is called atomic.
 
 ## How it works
 
@@ -35,7 +36,22 @@ For a shop that records orders and adjusts stock, define the rules before testin
 | An order's product must exist. | `FOREIGN KEY` with a required product ID. |
 | Stock cannot fall below zero. | `CHECK` on the stock value, with `NOT NULL` to require it. |
 
-Input: item `1` has one unit in stock and there are no orders. In a test database, try to sell two units. This transaction uses tables with the rules above.
+Input: item `1` has one unit in stock and there are no orders. These tables carry the rules above.
+
+```sql
+CREATE TABLE products (
+  id INTEGER PRIMARY KEY,
+  stock INTEGER NOT NULL CHECK (stock >= 0)
+);
+CREATE TABLE orders (
+  id INTEGER PRIMARY KEY,
+  product_id INTEGER NOT NULL REFERENCES products (id),
+  ref TEXT NOT NULL UNIQUE
+);
+INSERT INTO products (id, stock) VALUES (1, 1);
+```
+
+In a test database, try to sell two units.
 
 ```sql
 BEGIN;
@@ -53,9 +69,11 @@ SELECT stock FROM products WHERE id = 1;
 
 Result: zero orders with ID `42` and one unit still in stock.
 
+Without `BEGIN`, PostgreSQL commits each successful statement on its own. Order `42` would remain after the update failed.
+
 ## Why it helps
 
-A browser check can show an error without proving that the database rejected the write. Test the constraint directly on test data, then read back the affected rows after a failed operation.
+A browser check can show an error without proving that the database rejected the write. Test the constraint directly on test data, then read back the affected rows after a failed operation. To check the app, send the same order through its API and run these two reads.
 
 ## When not to use it
 
