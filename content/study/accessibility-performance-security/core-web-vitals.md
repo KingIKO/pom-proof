@@ -28,9 +28,9 @@ You need to tell whether a ticket page feels slow or shifts while people use it.
 
 | Metric | What it measures | Good |
 | --- | --- | --- |
-| Largest Contentful Paint (LCP) | Time from navigation until the largest visible image, text block or video appears. | 2.5 seconds or less |
-| Interaction to Next Paint (INP) | Time from a click, tap or key press to the next screen update. The score is the visit's slowest, ignoring one outlier per 50 interactions. | 200 milliseconds or less |
-| Cumulative Layout Shift (CLS) | A score for the worst burst of unexpected movement. | 0.1 or less |
+| Largest Contentful Paint (LCP) | Time from navigation until the largest visible image, text block or video appears | 2.5 seconds or less |
+| Interaction to Next Paint (INP) | INP measures the time from a click, tap or key press to the next screen update. The score is the visit's slowest, ignoring one outlier per 50 interactions. | 200 milliseconds or less |
+| Cumulative Layout Shift (CLS) | A score for the worst burst of unexpected movement | 0.1 or less |
 
 ## How it works
 
