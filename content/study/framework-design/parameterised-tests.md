@@ -76,7 +76,7 @@ A parameterised test runs the same steps once for each row of data. Each row hol
 
 ## How it works
 
-You write the test body once and list the rows beside it. Each row then runs as its own test. With ordinary assertions, a loop inside one test body is different: it stops at the first failing row and reports one test. Give each row a name that says what it covers. The report then shows "exactly at the free limit" instead of "row 2".
+You write the test body once and list the rows beside it. Each row then runs as its own test. With ordinary assertions, a loop inside one test named "delivery fee" stops at the first failing row. Give each row its own test name so the report says "exactly at the free limit" instead of "row 2".
 
 ```diagram
 row-reports

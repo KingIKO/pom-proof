@@ -35,7 +35,7 @@ Testing evaluates software and related work, such as requirements, to find defec
 
 ## How it works
 
-Suppose a developer misreads a booking rule. That's an error, a human mistake. The wrong comparison in the code is a defect, a flaw that can cause the system to behave incorrectly. When a user is turned away from a valid time slot, that's a failure. An unclear cutoff in the booking rules could be the root cause, the underlying reason for the mistake.
+Suppose the booking rules say "slots until 12:00" and a developer misreads them. That's an error, a human mistake. A defect is a flaw that can cause the system to behave incorrectly. A failure happens when the system does not behave as expected. A root cause is the underlying reason a problem occurs.
 
 ```diagram
 cause-to-failure

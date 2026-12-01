@@ -44,7 +44,9 @@ sources:
 ---
 ## What it is
 
-Arrange, Act and Assert (AAA) is a way to structure a test. Arrange establishes the starting state. Act performs the behaviour under test, and Assert checks the result. An assertion is a check that can fail the test. Gerard Meszaros's Four-Phase Test names one more phase, teardown, which releases or removes what the test set up.
+Arrange, Act and Assert (AAA) is a way to structure a test. Arrange establishes the starting state. Act performs the behaviour under test, and Assert checks the result. An assertion is a check that can fail the test.
+
+Gerard Meszaros's [Four-Phase Test](http://xunitpatterns.com/Four%20Phase%20Test.html) calls the first three phases Setup, Exercise and Verify. It adds Teardown, which releases or removes what the test set up.
 
 ## How it works
 

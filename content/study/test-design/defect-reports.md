@@ -46,10 +46,7 @@ Record the report ID, its status, who saw the failure and when it happened. Incl
 
 Severity describes the impact, such as an instructor losing sight of a booked class. Priority describes how soon it needs a fix.
 
-The two can point in opposite directions:
-
-- High severity, low priority: the annual bookings export fails for every account. The finance team can still use the app and needs the export only at year-end, months away.
-- Low severity, high priority: the sign-in page shows the old logo on launch day, but customers can still sign in.
+A team might schedule a minor typo on a seldom-read help page for a later release. The two can point in opposite directions.
 
 ```diagram
 severity-priority

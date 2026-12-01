@@ -99,6 +99,8 @@ A locator tied to a role and name can catch a change in how the control is expos
 
 Avoid picking an element by its position if the order can change. A long chain through the page structure can also break when developers move a button. This applies to both CSS selectors, which can match attributes or structure, and XPath, a language that can describe paths through the page. Playwright recommends role and name for controls. In Playwright, fall back to CSS or XPath when user-facing locators and test IDs do not fit.
 
+In the matrix, a structure locator finds a button directly inside the second group, and a position locator picks the second button. After the two groups swap places, a structure or position locator clicks the billing Save.
+
 ```diagram
 locator-changes
 ```

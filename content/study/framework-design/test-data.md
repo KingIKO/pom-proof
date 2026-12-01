@@ -98,7 +98,7 @@ An API lets code send requests directly to the app. Choose the data source by wh
 - Direct database seeding: insert old reports. Cypress says direct database seeding with `cy.task()` is typically faster than doing the same setup in the browser. This skips the app's creation rules, so use records that could occur in real use.
 - Supplied reply: check how the screen handles a reply chosen by the test. This tells you nothing about what the server would send.
 
-The example assumes a test app where `POST /api/reports` creates a report and returns its ID. The test uses that ID to open the report and delete only that record afterwards.
+The example assumes a test app where `POST /api/reports` creates a report and returns its ID.
 
 ```diagram
 one-id

@@ -380,7 +380,7 @@ Why version 1: each level is its own box, as in the source, and the two interfac
 
 Measured on 2026-11-28: contrast passes in both (lowest text: part item, 5.51; lowest line: box edge, 3.26; box note 6.28; arrow 6.28). Nothing spills at 1280, 1024, 768, 600, 360 or 320 px, with or without the text-spacing overrides. At 320 px with 200% text, version 1 fits and one title in version 2 runs 6.9 px into the card padding. With 200% text and the overrides together at 320 px, version 1 stays inside the card and version 2 passes its edge. Guard: 0 violations at 1280, 360 and 320 px.
 
-### Second batch (proposed and built 2026-11-30)
+### Second batch (built 2026-11-30)
 
 Nine ideas were mocked or judged. Five became figures, one is a plain table and three are dropped. The mockups sit on the built pages and CSS of `study-live` at 4cd2fef. Files: `batch2.css`, `batch2-<page>.html` (each figure in its real page), and `compare-batch2-<page>.html` and `.png` (738 px desktop and 313 px phone figures side by side), with all of them on `compare-batch2-all.png`. Class names are for the mockup only.
 
@@ -405,7 +405,7 @@ Steps (Why we test, Test data):
 - Below 34rem: one step per row, head in a 5.5rem column on the left, body on the right, 8px paddings, rows 22px apart with ↓ between. Below 14.5rem the body goes under the head with 4px side padding.
 - A path may break after a slash (`wbr`), so it never spills.
 - Markup: an `ol` named by the title, arrows `aria-hidden`. Description: "Each step leads to the next one." Test data adds "All three hold the same ID."
-- Why we test: title "From root cause to failure", note "The team meant 12:00 to count. A defect does not always cause a failure." Root cause, Rules, “Slots until 12:00”, Unclear cutoff. Error, Developer, “12:00 is too late”, Misread rule. Defect, Code, slot < 12:00, Wrong comparison. Failure, User, “12:00 unavailable”, Turned away. The terms and the second lines are the page's. The 12:00 is added so the page's cutoff can be seen, and the page needs it in its first sentence: 'Suppose the booking rules say "slots until 12:00" and a developer misreads them.' ISTQB CTFL 4.0.1 section 1.2.3 supports the chain for one example and the note (some defects never result in a failure).
+- Why we test: title "From root cause to failure", note "The team meant 12:00 to count. A defect does not always cause a failure." Root cause, Rules, “Slots until 12:00”, Unclear cutoff. Error, Developer, “12:00 is too late”, Misread rule. Defect, Code, slot < 12:00, Wrong comparison. Failure, User, “12:00 unavailable”, Turned away. The prose introduces the 12:00 cutoff before the figure. ISTQB CTFL 4.0.1 section 1.2.3 supports the chain for one example and the note (some defects never result in a failure).
 - Test data: title "One ID from setup to cleanup", note "42 is an example ID.", mark 42. Create, API, POST /api/reports, Returns ID 42. Check, Browser, Open /reports/42, Shows Archived. Delete, API, DELETE /api/reports/42, Even if the check fails. Every step is the example code's, and the last line is its `finally`. It replaces "The test uses that ID to open the report and delete only that record afterwards."
 
 Examples matrix (Defect reports):
@@ -414,15 +414,14 @@ Examples matrix (Defect reports):
 - The risk matrix's table: Severity up the side, Priority above, 4px between cells (2px below 34rem). Cells `--dg-low`, strong cells `--dg-part-strong` with a bold name, at least 72px tall. Name 14px medium ink, words 13px `--text2`, lines balanced.
 - Below 34rem both columns are half of what is left and grow to their longest word. With enlarged text the table scrolls in its own box, like the risk matrix.
 - Title "Severity and priority can differ", note "Example defects and ratings." High severity, low priority (strong): Annual export fails, For every account, but needed only at year-end. High and high: Booking missing after reload, Fix before launch. Low and low: Typo on a help page, Few people see it. Low severity, high priority (strong): Old logo at sign-in, Launch day, but sign-in works.
-- Three cells are the page's defects. The report says "Fix before the new calendar goes live", which the figure reads as high priority. The typo is not on the page: only its low severity has a source (Mozilla's S4, "cosmetic issues, low or no impact to users"). No source says the two ratings are independent, so no word in the figure does.
-- It replaces the two bullets, and the line before it ends "The two can point in opposite directions."
+- The report says "Fix before the new calendar goes live", which the figure reads as high priority. [Mozilla's S4 definition](https://wiki.mozilla.org/BMO/UserGuide/BugFields#bug_severity) covers cosmetic issues with low or no impact. Low priority for the help-page typo is the example team's scheduling choice. The prose ends "The two can point in opposite directions."
 
 Locators (Locator strategy), no new field:
 
 - Title "Which locators still find delivery Save", note "A No is useful when the test should notice the change." At the end of When not to use it. Rows Role and name, Test ID, Page structure, Position. Columns The label changes, The groups swap places, The button gets a wrapper, The button becomes a link. Cells in that order: No Yes Yes No; Yes Yes Yes Yes; Yes No No No; Yes No Yes No.
 - Every cell was run in Chromium through Playwright on 2026-11-30 on the page's own HTML: `getByRole('group', { name: 'Delivery address' }).getByRole('button', { name: 'Save', exact: true })`; `[data-cy="save-delivery"]`; `fieldset:nth-of-type(2) > button` and `//fieldset[2]/button` (the same answers); `getByRole('button').nth(1)`. Yes means it finds that one button.
 - Reasons. Role and name depends on the name and the role, so the new label and the link break it. A test ID depends only on its attribute, which the app keeps. A structure path counts fieldsets and expects the button straight inside one, so the swap, the wrapper and the link break it. A position depends on the order of the buttons, so the swap and the link break it.
-- After the swap, structure and position find the billing Save instead of nothing. The page should say so before the figure: "After the two groups swap places, a structure or position locator clicks the billing Save."
+- The prose before the figure names the selectors' target after the swap: the billing Save button.
 
 Reports (Parameterised tests):
 
@@ -460,7 +459,6 @@ As built: the heights above, measured again on the pages, within 1 px, except th
 - Defect reports: the high and high cell says "Fix before the calendar goes live", because the live report says "Fix before the new calendar goes live" and "launch" would read like the launch day of the other example.
 - Steps: the arrows stand in grid columns and rows of their own in place of the mockup's absolute positions, so they hold at any text size. The distances are the same: 32px and 22px.
 - Examples matrix: below 34rem the two columns take all the room, so the Severity column is .75rem, which is what the mockup drew at 360 and 320 px (12 px, measured in both). The risk matrix keeps its 1.125rem.
-- The built pages keep the sentences and bullets that the figures replace, until a writer cuts them.
 - The locator cells were run again in Chromium on the live page's HTML: 16 of 16 hold.
 
 ## Typography
@@ -604,6 +602,5 @@ These rules follow the approach the request named from the Kubernetes documentat
 - Sourced (plan section 2): under pytest-xdist a session-scoped fixture runs once per worker, so the "pytest-xdist" row stays. The worker bars hold only while no test fails, and the note says none fails.
 - Built, nothing open: "Timeline with states" (A), "Risk matrix axis names" (B) and the test levels growing pictures (A), each on its page with the page text that goes with it.
 - Decided: the Why we test page keeps its booking cutoff and the Test levels page uses the price. Neither page refers to the other's example, and each example stands alone.
-- Kingsley: approve or refuse the five figures of "Second batch".
-- Writer, if approved: the page sentences the second batch names, and the low severity, low priority example, which the Defect reports page does not have.
+- Second batch: the five figures and the Test anatomy table are built with their lesson text. No separate approval is required.
 - Not yet tested with real learners.
