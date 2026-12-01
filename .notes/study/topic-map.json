@@ -671,7 +671,9 @@
       "prerequisites": ["m3-c4"],
       "sources": [
         {"url": "https://www.selenium.dev/documentation/webdriver/elements/locators/", "type": "primary"},
-        {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/locators/", "type": "primary"}
+        {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/locators/", "type": "primary"},
+        {"url": "https://www.selenium.dev/documentation/webdriver/elements/finders/", "type": "primary", "note": "Lookups scoped to an element"},
+        {"url": "https://www.w3.org/TR/1999/REC-xpath-19991116/", "type": "primary", "note": "Text nodes and parent or ancestor axes"}
       ]
     },
     {
