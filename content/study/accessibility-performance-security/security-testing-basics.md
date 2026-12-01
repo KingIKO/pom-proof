@@ -1,0 +1,56 @@
+---
+title: Security testing basics
+module: accessibility-performance-security
+order: 4
+level: extended
+summary: Turn a security risk into a check with a clear expected result. Use OWASP's awareness list, requirements and test guide for different jobs.
+minutes: 2
+prerequisites: [testing-foundations/risk-based-testing, accessibility-performance-security/input-validation]
+outcomes:
+  - Use the right OWASP resource for the risk, requirement or testing method.
+  - Turn a feature's security rules into checks for allowed and denied behaviour.
+useWhen:
+  - A feature changes what people can see, submit or do after signing in.
+avoidWhen:
+  - You would treat a short risk list as proof that the whole app is secure.
+questionTopics: [security]
+whatChanged:
+  checked: 2026-12-01
+  items:
+    - OWASP Top 10:2025 replaced the 2021 edition. Broken Access Control is still first, and Software Supply Chain Failures is third.
+    - ASVS 5.0.0 was published on 30 May 2025. The released Web Security Testing Guide is version 4.2, with version 5.0 in development.
+sources:
+  - { label: "OWASP: Top 10 project", url: "https://owasp.org/projects/top-ten", type: primary }
+  - { label: "OWASP: Top 10 risks for 2025", url: "https://top10.owasp.org/2025/", type: primary }
+  - { label: "OWASP: Web Security Testing Guide", url: "https://owasp.org/projects/web-security-testing-guide", type: primary }
+  - { label: "OWASP: Application Security Verification Standard", url: "https://asvs.owasp.org/", type: primary }
+---
+## What it is
+
+You need to test a new invoice export in a portal you have permission to test. Start with the rules for the feature:
+
+- A billing manager can export an invoice. A viewer who can read it cannot export it.
+- A signed-out user cannot export anything. Check that the reply contains no invoice data.
+- The server rejects an invalid date range and starts no export.
+
+These checks cover access control, which decides what someone may do, and input handling, which decides what the app accepts. Use test accounts and made-up invoices.
+
+## How it works
+
+Use the resources from the Open Worldwide Application Security Project (OWASP) for different questions:
+
+| Resource | Ask it this |
+| --- | --- |
+| OWASP Top 10 | Which common web security risks should I consider? |
+| Application Security Verification Standard (ASVS) | Which requirements should the app meet? |
+| Web Security Testing Guide (WSTG) | How can I plan checks for those requirements? |
+
+Pick the requirements that fit the export. For example, the same permission must apply whether a viewer uses the screen or the application programming interface (API). Record the expected result for each role. Keep the test evidence so the team can repeat the check.
+
+## Why it helps
+
+Broken Access Control sits first in OWASP's 2025 web list. In this example, a viewer who can export has gained a permission the app should deny. A check tied to that rule can catch the same fault when billing code changes again.
+
+## When not to use it
+
+A passing Top 10 checklist doesn't establish full coverage. For example, the export checks say nothing about how the app checks the software it depends on. A penetration test is a deeper security assessment with its own agreed scope. Use your feature checks as evidence for the behaviours you exercised and record what's left untested.

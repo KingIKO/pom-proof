@@ -988,7 +988,7 @@
       "definition": "Security testing looks for weaknesses an attacker could use, guided by shared risk lists and test guides.",
       "practice": "Know the OWASP Top 10 as an awareness list (current release: 2025, led by Broken Access Control), use the Web Security Testing Guide for how to test, and ASVS for requirements to verify against. A QA engineer should at least test access control and input handling on every feature.",
       "tradeoffs": {"use_when": "Test design for auth, permissions, input and session features.", "avoid_when": "Presenting a Top 10 checklist as a penetration test. It is a starting list, not full coverage."},
-      "prerequisites": ["m1-c4"],
+      "prerequisites": ["m1-c4", "m9-c6"],
       "changed": "OWASP Top 10:2025 is the current release (2021 before it); it lists A03 Software Supply Chain Failures. WSTG stable is v4.2. ASVS is at 5.0.0.",
       "sources": [
         {"url": "https://owasp.org/projects/top-ten", "type": "primary"},
