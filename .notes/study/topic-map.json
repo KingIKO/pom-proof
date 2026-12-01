@@ -783,7 +783,8 @@
       "changed": "The latest OpenAPI Specification is v3.2.1, dated 10 September 2026.",
       "sources": [
         {"url": "https://spec.openapis.org/oas/latest.html", "type": "primary"},
-        {"url": "https://json-schema.org/learn/getting-started-step-by-step", "type": "primary"}
+        {"url": "https://json-schema.org/learn/getting-started-step-by-step", "type": "primary"},
+        {"url": "https://ajv.js.org/guide/getting-started.html", "type": "primary", "note": "Compile a schema into a validation function"}
       ]
     },
     {
