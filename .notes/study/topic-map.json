@@ -926,7 +926,7 @@
       "definition": "A hermetic test brings up everything it needs itself and depends on nothing shared or external.",
       "practice": "Start the system under test and its dependencies on the test machine or in containers, with seeded data, and block outside network calls. Google describes a hermetic server as one that starts on a single machine with no network connection and still works. Higher fidelity costs speed and reliability, so keep the largest tests few.",
       "tradeoffs": {"use_when": "Shared test environments are causing failures unrelated to the change.", "avoid_when": "You need to prove the real deployment and configuration. That needs some tests against a production-like environment."},
-      "prerequisites": ["m7-c6"],
+      "prerequisites": ["m7-c6", "m3-c8"],
       "sources": [
         {"url": "https://testcontainers.com/", "type": "primary"},
         {"url": "https://testing.googleblog.com/2012/10/hermetic-servers.html", "type": "practitioner"},
