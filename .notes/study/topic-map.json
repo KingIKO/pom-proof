@@ -907,6 +907,7 @@
       "sources": [
         {"url": "https://playwright.dev/docs/test-sharding", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-parallel", "type": "primary"},
+        {"url": "https://playwright.dev/docs/test-reporters", "type": "primary", "note": "Blob report contents and output directory"},
         {"url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations", "type": "primary"},
         {"url": "https://www.selenium.dev/documentation/grid/", "type": "primary"}
       ]
@@ -915,12 +916,13 @@
       "id": "m8-c3", "slug": "retry-and-quarantine", "module": "CI and running at scale", "order": 3, "level": "extended",
       "concept": "Retry and quarantine policy",
       "definition": "A policy for what happens when a test fails intermittently in CI.",
-      "practice": "Allow a small number of CI retries so one flake does not block a merge, report every test that needed a retry, and give each one an owner and a deadline. Quarantine blocks nothing but must be emptied.",
+      "practice": "Keep CI retries few and use them as evidence, report every test that needed one, decide whether a flaky result fails the job, and give each one an owner and a deadline. Quarantine blocks nothing but must be emptied.",
       "tradeoffs": {"use_when": "Large suites where some flakiness is unavoidable. Google reports about 1.5% of all test runs flaky.", "avoid_when": "Retries with no reporting. They hide real intermittent product bugs."},
       "prerequisites": ["m3-c7"],
       "disputed": "d6",
       "sources": [
         {"url": "https://playwright.dev/docs/test-retries", "type": "primary"},
+        {"url": "https://playwright.dev/docs/test-cli", "type": "primary", "note": "Fail a run when a test passes on retry"},
         {"url": "https://docs.pytest.org/en/stable/explanation/flaky.html", "type": "primary"},
         {"url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html", "type": "practitioner"},
         {"url": "https://martinfowler.com/articles/nonDeterminism.html", "type": "practitioner"}
@@ -948,7 +950,7 @@
       "definition": "A hermetic test brings up everything it needs itself and depends on nothing shared or external.",
       "practice": "Start the system under test and its dependencies on the test machine or in containers, with seeded data, and block outside network calls. Google describes a hermetic server as one that starts on a single machine with no network connection and still works. Higher fidelity costs speed and reliability, so keep the largest tests few.",
       "tradeoffs": {"use_when": "Shared test environments are causing failures unrelated to the change.", "avoid_when": "You need to prove the real deployment and configuration. That needs some tests against a production-like environment."},
-      "prerequisites": ["m7-c6"],
+      "prerequisites": ["m7-c6", "m3-c8"],
       "sources": [
         {"url": "https://testcontainers.com/", "type": "primary"},
         {"url": "https://testing.googleblog.com/2012/10/hermetic-servers.html", "type": "practitioner"},
@@ -998,7 +1000,10 @@
       "tradeoffs": {"use_when": "Front-end performance budgets and release checks.", "avoid_when": "Treating a single lab run as the user experience. The thresholds are defined on field data percentiles."},
       "prerequisites": [],
       "sources": [
-        {"url": "https://web.dev/articles/vitals", "type": "primary"}
+        {"url": "https://web.dev/articles/vitals", "type": "primary"},
+        {"url": "https://web.dev/articles/lcp", "type": "primary"},
+        {"url": "https://web.dev/articles/inp", "type": "primary"},
+        {"url": "https://web.dev/articles/cls", "type": "primary"}
       ]
     },
     {
@@ -1007,7 +1012,7 @@
       "definition": "Security testing looks for weaknesses an attacker could use, guided by shared risk lists and test guides.",
       "practice": "Know the OWASP Top 10 as an awareness list (current release: 2025, led by Broken Access Control), use the Web Security Testing Guide for how to test, and ASVS for requirements to verify against. A QA engineer should at least test access control and input handling on every feature.",
       "tradeoffs": {"use_when": "Test design for auth, permissions, input and session features.", "avoid_when": "Presenting a Top 10 checklist as a penetration test. It is a starting list, not full coverage."},
-      "prerequisites": ["m1-c4"],
+      "prerequisites": ["m1-c4", "m9-c6"],
       "changed": "OWASP Top 10:2025 is the current release (2021 before it); it lists A03 Software Supply Chain Failures. WSTG stable is v4.2. ASVS is at 5.0.0.",
       "sources": [
         {"url": "https://owasp.org/projects/top-ten", "type": "primary"},
@@ -1024,7 +1029,9 @@
       "tradeoffs": {"use_when": "Every API with user-owned resources.", "avoid_when": "Testing authorisation only through the UI, which hides ids the API still accepts."},
       "prerequisites": ["m7-c2", "m9-c4"],
       "sources": [
-        {"url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/", "type": "primary"}
+        {"url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/", "type": "primary"},
+        {"url": "https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/", "type": "primary"},
+        {"url": "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/", "type": "primary"}
       ]
     },
     {
