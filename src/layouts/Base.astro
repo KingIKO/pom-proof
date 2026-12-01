@@ -21,6 +21,8 @@ const practice = { key: practiceContextKey, list: practiceListHref(), everyProbl
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" sizes="192x192" href={url('/favicon.png')} />
+    <link rel="icon" type="image/svg+xml" sizes="any" href={url('/favicon.svg')} />
     <link rel="preload" href={figtreeLatin} as="font" type="font/woff2" crossorigin="anonymous" />
     <title>{title} | POM Proof</title>
     {/* A page script gives the links to the Practice list their filters, and a click can come first. This one

@@ -19,7 +19,8 @@ export function fixtureSite(folder: string) {
       rmSync(out, { recursive: true, force: true });
       const build = spawnSync(process.execPath, [join(root, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build',
         '--root', join(root, 'tests', 'fixtures', folder), '--outDir', join(out, 'site')], {
-        cwd: root, encoding: 'utf8', env: { ...process.env, FIXTURE_CACHE: join(out, 'cache') },
+        // BASE_URL names the site under test (playwright.config.ts). Astro would read it as the fixture's base.
+        cwd: root, encoding: 'utf8', env: { ...process.env, BASE_URL: undefined, FIXTURE_CACHE: join(out, 'cache') },
       });
       if (build.status !== 0) throw new Error(`The fixture build failed:\n${build.stdout}\n${build.stderr}`);
       await use(join(out, 'site'));

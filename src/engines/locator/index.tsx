@@ -1,6 +1,7 @@
 import type { TargetedMouseEvent } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import ResultPanel from '../../components/shell/ResultPanel';
+import WorkspaceControls from '../../components/shell/WorkspaceControls';
 import type { GradeResult, Problem } from '../../lib/contracts';
 import { recordResult, useGradeHook } from '../../lib/workspace';
 import { locatorSyntaxLabel } from '../../runners/locator-expression';
@@ -43,7 +44,7 @@ export default function Locator({ problem }: { problem: Problem<'locator'> }) {
   const misses = details?.fixtures.filter(({ matchedTarget }) => !matchedTarget).map(({ name, matches }) =>
     `${name}: your locator found ${matches} ${matches === 1 ? 'element' : 'elements'}. It must find exactly the elements the problem asks for.`);
 
-  return <div class="locator-workspace" ref={workspace}>
+  return <WorkspaceControls><div class="locator-workspace" ref={workspace}>
     <form class="locator-field" data-card onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <label for="locator-expression">Locator expression</label>
       <div class="locator-entry">
@@ -63,5 +64,5 @@ export default function Locator({ problem }: { problem: Problem<'locator'> }) {
     </ResultPanel>
     {details?.warnings.map((warning) => <p class="locator-warning" key={warning}>Warning: {warning}</p>)}
     <FixtureViewer problem={problem} source={source} submitted={submitted} outcomes={details?.fixtures} run={run} />
-  </div>;
+  </div></WorkspaceControls>;
 }

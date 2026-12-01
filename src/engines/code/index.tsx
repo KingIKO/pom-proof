@@ -1,6 +1,7 @@
 import { useRef, useState } from 'preact/hooks';
 import CodeEditor from '../../components/editor/CodeEditor';
 import ResultPanel from '../../components/shell/ResultPanel';
+import WorkspaceControls from '../../components/shell/WorkspaceControls';
 import type { Answer, Problem } from '../../lib/contracts';
 import { recordResult, useGradeHook } from '../../lib/workspace';
 import { runCode } from '../../runners/code-browser';
@@ -44,7 +45,7 @@ export default function Code({ problem }: { problem: Problem<'code'> }) {
   const vectors = result?.status === 'graded' ? result.details.vectors : [];
 
   return (
-    <div data-engine="code">
+    <WorkspaceControls><div data-engine="code">
       <p class="engine-hint">
         {language === 'python' ? <>Define the function <code>{pythonName(problem.exportName)}</code>.</>
           : <>Export the function <code>{problem.exportName}</code> so the checks can call it.</>}
@@ -56,7 +57,7 @@ export default function Code({ problem }: { problem: Problem<'code'> }) {
         toolbar={<label class="editor-language">
           Language{' '}
           <span class="select-field">
-            <select class="input" disabled={busy} value={language} onChange={(event) => {
+            <select class="input" autoComplete="off" disabled={busy} value={language} onChange={(event) => {
               const next = event.currentTarget.value;
               if (next === 'js' || next === 'ts' || next === 'python') {
                 setLanguage(next);
@@ -102,6 +103,6 @@ export default function Code({ problem }: { problem: Problem<'code'> }) {
           </li>
         ))}
       </ol>}
-    </div>
+    </div></WorkspaceControls>
   );
 }
