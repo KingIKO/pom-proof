@@ -130,6 +130,56 @@ test('export carries review state and import restores it', async ({ page }) => {
   await expect(reviewState(page, question)).toHaveText('Box 1');
 });
 
+test('the message shows under the buttons, in view after Export and after Reset at 1280 by 800', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const message = page.locator('[aria-label="Progress data"] + [role="status"]');
+  const note = page.getByText(/^This browser saves your progress/);
+  const seen = async (text: string | RegExp, focused: string) => {
+    await expect(message).toHaveText(text);
+    await expect(button(focused)).toBeFocused();
+    for (const element of [message, button(focused)]) {
+      await expect(element).toBeInViewport({ ratio: 1 });
+      // The header stays over the top of the window, which counts as in view.
+      const [top, header] = await Promise.all([element.boundingBox(), page.locator('.site-header').boundingBox()]);
+      expect(top!.y, 'not under the header').toBeGreaterThanOrEqual(header!.y + header!.height);
+    }
+  };
+  await openProgress(page);
+  await expect(queue(page)).toBeVisible();
+  await expect(message, 'the live region is there, and empty, before any message').toBeEmpty();
+
+  // A message of one line moves nothing under it.
+  const before = await note.boundingBox();
+  await button('Export').click();
+  await seen('Progress exported.', 'Export');
+  expect(await note.boundingBox()).toEqual(before);
+
+  // The longest message.
+  await page.evaluate((key) => localStorage.setItem(key, '{"version":2,"read":{}}'), studyKey);
+  await page.evaluate(() => scrollTo(0, 0));
+  await button('Export').click();
+  await seen(/^Progress exported without read marks\. A newer/, 'Export');
+
+  // Weak topics push the buttons down the page, here to the bottom edge of the window.
+  const attempts = problems.map(({ id }) => ({ problemId: id, completedAt: start.toISOString(), score: 0.4 }));
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [progressStorageKey, JSON.stringify({ version: 1, attempts })]);
+  await page.reload();
+  await expect(page.locator('.progress-totals')).toContainText(String(attempts.length));
+  const toTheEdge = () => button('Export').evaluate((element) => element.scrollIntoView({ block: 'end' }));
+  for (let time = 0; time < 2; time += 1) {
+    await toTheEdge();
+    await expect(message).not.toBeInViewport();
+    await button('Export').click();
+    await seen(/^Progress exported without read marks\. A newer/, 'Export');
+  }
+
+  // Reset takes the topics away, so the page gets shorter and the buttons move up it.
+  await button('Reset').click();
+  await page.getByRole('dialog', { name: 'Reset progress?' }).getByRole('button', { name: 'Reset progress' }).click();
+  await seen('Attempts and question ratings deleted.', 'Reset');
+});
+
 test('Reset clears attempts and review state only after a confirm, and keeps the read marks', async ({ page }) => {
   await openQuestion(page, question);
   await rateByKeyboard(page, question, 'solid');
