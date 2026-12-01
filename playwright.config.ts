@@ -4,6 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
 // Time budget: the whole run, build included, under 3 minutes on the 16-core desktop at the default
 // 8 workers; each test under 10 s except the Python ones, which may load Pyodide twice (about 10 s
 // measured 2026-11-26 on a fully loaded machine). Unit tests stay under 1 s each.
+// `npm run verify` in package.json names this port too, to find it taken before the first check.
 const port = 4405;
 // BASE_URL points the run at an already running site, such as the live one
 // (BASE_URL=https://kingiko.github.io/pom-proof/ npx playwright test tests/e2e/smoke.spec.ts); then no

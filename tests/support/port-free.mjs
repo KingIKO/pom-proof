@@ -3,9 +3,13 @@
 import { createServer } from 'node:net';
 
 const port = Number(process.argv[2]);
-const server = createServer();
-server.once('error', () => {
-  console.error(`Port ${port} is taken, probably by another test run or a preview. Nothing was built or tested.`);
-  process.exitCode = 1;
-});
-server.listen(port, 'localhost', () => server.close());
+for (const host of ['127.0.0.1', '::1']) {
+  const server = createServer();
+  server.once('error', ({ code, message }) => {
+    // This computer has no such address, as in a container without IPv6.
+    if (code === 'EADDRNOTAVAIL' || code === 'EAFNOSUPPORT') return;
+    console.error(code === 'EADDRINUSE' ? `Port ${port} is taken on ${host}, probably by another test run or a preview. Nothing was built or tested.` : message);
+    process.exitCode = 1;
+  });
+  server.listen(port, host, () => server.close());
+}
