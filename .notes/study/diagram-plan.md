@@ -293,7 +293,7 @@ diagrams:
       - - { id: server-database, title: Server database, strong: true, parts: [{ name: Order for Test A }, { name: Order for Test B }] }
 ```
 
-A chain of steps, from the test data page, and two reports, from the parameterised tests page. Every word is the page's or its example code's. The chain on the Why we test page has four steps and no mark.
+A chain of steps, from the test data page, and two reports, from the parameterised tests page. Every word is the page's or its example code's. The chain on the Why we test page has four steps and no mark. The chain on the Contract testing page marks a field name between quotes.
 
 ```yaml
 diagrams:

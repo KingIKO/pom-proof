@@ -1,4 +1,4 @@
 title: CI and running at scale
 stage: D
 order: 8
-summary: Run tests in CI and keep reports and artefacts that explain failures.
+summary: Run tests in CI, split work across jobs, handle retries and quarantine, keep reports and artefacts, and set up self-contained test environments.

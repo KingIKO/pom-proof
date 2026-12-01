@@ -1,4 +1,4 @@
 title: Framework design
 stage: B
 order: 4
-summary: How to organise a test suite with page objects, fixtures and test data. Run parameterised tests and keep configuration and secrets separate from test code.
+summary: Organise a test suite with page objects, fixtures and test data. Compare framework styles, including behaviour-driven and keyword-driven tests.

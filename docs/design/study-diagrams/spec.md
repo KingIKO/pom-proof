@@ -462,6 +462,20 @@ As built: the heights above, measured again on the pages, within 1 px, except th
 - The locator cells were run again in Chromium on the live page's HTML: 16 of 16 hold.
 - A fact check on 2026-11-30 (c9da00d) reworded captions, descriptions and examples. The pages hold the current words. With them, Defect reports is 358 and 392 px tall at 360 and 320 px, Locator strategy 406, 490 and 510 px at 1280, 360 and 320 px, and Parameterised tests 419 px at 360 and 320 px.
 
+### Third batch (built 2026-12-01)
+
+Three figures in existing kinds, with no new field and no mockups. Facts and sources: `.notes/study/diagram-sourced-facts.md`, last addendum.
+
+| Page | Figure | Why | Height at 1280 | at 1024 |
+|---|---|---|---|---|
+| Consumer-driven contract testing | `blocks` steps, mark `label` | The same field at three places, and the extra field the text mentions without an example. | 252 px | 270 px |
+| Parallelism and sharding in CI | `timeline`, 8 steps | The text says to compare the time to the final report before and after the split. The bars show it, with the wait for the longer shard. | 428 px | 428 px |
+| Selenium Grid and clean browser sessions | `blocks` tiers | The text and the table name the tests, hub, nodes and slots apart. The drawing joins them, and each slot stands under its test. | 356 px | 356 px |
+
+- A step's `where` takes one word, so the contract's is File, and the note gives `checkout-delivery.json`. As the `where`, that name stays on one line and is 132 px wide in a column of 88 px at 360 px.
+- A step's `shows` takes four words, so a step draws the fields of one delivery option without braces. A closing number does not count, as in `"id": 7`.
+- The moment stands at the end of the scale in One job, so its label is on the left. The fixture that drew this first is gone.
+
 ## Typography
 
 Figtree only; no JetBrains Mono in a diagram (numerals use `tabular-nums` instead). Sizes come from the site scale.

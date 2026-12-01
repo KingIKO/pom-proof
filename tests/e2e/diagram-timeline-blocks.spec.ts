@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { drawingProblems, type BlocksData, type TimelineData } from '../support/diagram-drawing';
+import { duration } from '../support/diagram-rules';
 import { blocksTree, expectEveryTextMissed, figureTree, list, type Tree } from '../support/diagram-spoken';
 import { openAt, tightestWide, withScrollbars } from '../support/diagrams';
 import { discoverStudyPages } from '../support/study';
@@ -23,6 +24,9 @@ const calls = 'study/coding-and-algorithms/sync-and-async/';
 const why = 'study/testing-foundations/why-we-test/';
 const data = 'study/framework-design/test-data/';
 const rows = 'study/framework-design/parameterised-tests/';
+const shards = 'study/ci-and-scale/parallelism-and-sharding/';
+const contract = 'study/api-and-data/contract-testing/';
+const grid = 'study/selenium/grid-and-clean-sessions/';
 
 const open = (page: Page, path: string, width: number) => openAt(page, path, { width, text: 100 });
 
@@ -53,6 +57,13 @@ const spoken: Record<string, (stop: string) => Tree> = {
     { text: 'Awaited call Result' },
     list(['Call , from the start, ends at Result', 'Other work , starts and ends before Result'], 'Awaited call'),
   ],
+  // A moment at the end of the scale is said as the end of the bar that reaches it.
+  [shards]: () => [
+    { text: 'One job Final report' },
+    list(['Whole suite , from the start, ends at Final report'], 'One job'),
+    { text: 'Two shards Final report' },
+    list(['Shard 1 , from the start, ends before Final report', 'Shard 2 , from the start, ends before Final report', 'Merge reports , starts before Final report, ends at Final report'], 'Two shards'),
+  ],
 };
 const treeOf = (path: string, figure: TimelineData | BlocksData, stop = '.') =>
   ('lanes' in figure ? figureTree(figure, spoken[path](stop)) : blocksTree(figure));
@@ -70,7 +81,7 @@ for (const { path, figure: data } of drawn) {
       await expect(figure).toMatchAriaSnapshot(treeOf(path, data, width === 320 && text === 200 ? '' : '.'));
       // No image and no second copy, and nothing to operate.
       await expect(figure.locator('svg, img, [role="img"], [tabindex], a, button')).toHaveCount(0);
-      if ('lanes' in data && !('groups' in data)) expect(await figure.textContent(), 'no duration').not.toMatch(/\d/);
+      if ('lanes' in data && !('ticks' in data)) expect(await figure.textContent(), 'no duration').not.toMatch(duration);
       if ('steps' in data && !('lanes' in data)) await expect(figure.locator('ol')).toHaveCount(1);
     });
   }
@@ -90,6 +101,25 @@ test('the result of a panel counts what the panel draws', async ({ page }) => {
       expect((await items.evaluateAll((list) => list.map((item) => item.textContent!.replace(/\s+/g, ' ').trim()))).filter((text) => text.match(counted)).length, name).toBe(Number(result[0]));
     }
   }
+});
+
+// The description says it, and a phone with enlarged text stacks the slots instead.
+test('each slot of the Grid figure stands under the test that asks for its browser', async ({ page }) => {
+  const { figure } = drawn.find((entry) => entry.path === grid)!;
+  const gaps = () => figureOn(page, figure).evaluate((element) => {
+    const centre = (part: Element) => { const { left, right } = part.getBoundingClientRect(); return (left + right) / 2; };
+    const tests = [...element.querySelectorAll('.dg-tier:first-child .dg-box')];
+    return [...element.querySelectorAll('.dg-part')].map((slot) => {
+      const asks = tests.find((test) => test.textContent!.includes(`in ${slot.textContent!.trim().split(' ')[0]}`))!;
+      return Math.abs(centre(slot) - centre(asks)) < asks.getBoundingClientRect().width / 4;
+    });
+  });
+  for (const width of [1280, 1024]) {
+    await open(page, grid, width);
+    expect(await gaps(), `${width}px`).toEqual([true, true]);
+  }
+  await page.addStyleTag({ content: '.dg-parts { direction: rtl; }' });
+  expect(await gaps()).toEqual([false, false]);
 });
 
 test.describe('the drawing checks', () => {
@@ -154,10 +184,19 @@ test.describe('the drawing checks', () => {
     ['report lines that touch', rows, 1280, '.dg-report { gap: 0 !important; }', /"delivery fee: exactly at the free limit" is not 2px under the line before/],
     ['a title past its line', rows, 320, '.dg-report > li > span { white-space: nowrap; }', /"delivery fee: just under the free limit" runs out of its line|Failed is not at the end of "delivery fee: just under the free limit"/],
     ['a report with no edge', rows, 1280, '.dg-report { border-color: transparent !important; }', /the report of "A loop inside one test" has no 1px edge/],
+    ['a moment off the end of the scale', shards, 1280, '.dg-lane:first-child .dg-moment-line { translate: -12px; }', /"Final report" stands -12px off its place/],
+    ['a moment that stops before the last row', shards, 1280, '.dg-lane + .dg-lane .dg-moment-line { block-size: 90px; }', /"Final report" does not run through its rows/],
+    ['a bar that starts before its place', shards, 1024, '[data-strong] > .dg-span { margin-inline-start: -40px !important; }', /a bar of "Merge reports" starts -\d+px off the scale/],
+    ['a last row told apart by nothing but its fill', shards, 1280, '.dg-row-name > span { font-weight: 400 !important; }', /"Merge reports" has the wrong weight/],
+    ['a mark with no fill beside quotes', contract, 1280, '.dg-chain-mark { background: none !important; color: inherit !important; }', /the mark of "Consumer test" is not a filled box/],
+    ['two fields past their step', contract, 1024, '.dg-chain-shows { white-space: nowrap; padding-inline-start: 2rem; }', /"id": 7" runs out of its part in "Provider check"/],
+    ['an arrow that touches the contract', contract, 1280, '.dg-chain > .dg-arrow-across { translate: 12px; }', /the arrow after "Consumer test" does not stand between its steps/],
+    ['an arrow off the hub', grid, 1280, '.dg-arrows-down { translate: 60px; }', /no arrow runs from "Cart in Chrome" to "Hub"/],
+    ['a slot outside the nodes', grid, 1024, '.dg-part { translate: 0 60px; }', /"Chrome slot" is not inside "Nodes"/],
+    ['two tests with uneven boxes', grid, 1280, '.dg-tier:first-child > .dg-box:first-child { margin-inline-end: 12px !important; }', /row 1 has uneven boxes/],
   ] as const) {
     test(`report ${name}`, async ({ page }) => {
-      const type = ([pageObjects, independence, why, data, rows] as string[]).includes(path) ? 'blocks' : 'timeline';
-      const { figure } = drawn.find((entry) => entry.path === path && entry.figure.type === type)!;
+      const { figure } = drawn.find((entry) => entry.path === path)!;
       await open(page, path, width);
       expect(await drawingProblems(page, figure)).toEqual([]);
       await page.addStyleTag({ content: css });
@@ -224,6 +263,21 @@ test.describe('the drawing checks', () => {
     reports.panels![1].report![0].result = 'Passed';
     reports.panels![0].report!.push({ name: 'delivery fee: exactly at the free limit', result: 'Passed' });
     expect((await drawingProblems(page, reports)).join('\n')).toMatch(/the report of "A loop inside one test" has 1 lines for 2[\s\S]*line 1 of "One test per row" reads delivery fee: just under the free limit, Failed/);
+    await open(page, shards, 1280);
+    const jobs = structuredClone(drawn.find(({ path }) => path === shards)!.figure) as TimelineData;
+    jobs.lanes[1].mark!.at = 7;
+    jobs.lanes[1].entries[2].spans[0].from = 4;
+    expect((await drawingProblems(page, jobs)).join('\n')).toMatch(/a bar of "Merge reports" starts \d+px off the scale[\s\S]*"Final report" stands -\d+px off its place/);
+    await open(page, contract, 1280);
+    const field = structuredClone(drawn.find(({ path }) => path === contract)!.figure) as BlocksData;
+    field.mark = 'id';
+    field.steps![1].words = 'Checkout ignores this field';
+    expect((await drawingProblems(page, field)).join('\n')).toMatch(/the mark of "Consumer test" reads "label"[\s\S]*step 2 reads Contract, File, A text label, Checkout uses this field/);
+    await open(page, grid, 1280);
+    const hub = structuredClone(drawn.find(({ path }) => path === grid)!.figure) as BlocksData;
+    hub.tiers![1][0].linkTo = undefined;
+    hub.tiers![2][0].parts![1].name = 'Chrome slot';
+    expect((await drawingProblems(page, hub)).join('\n')).toMatch(/3 arrows for 2 links/);
   });
 
   test('report words said twice and a time scale left in the stacked layout', async ({ page }) => {
@@ -238,7 +292,7 @@ test.describe('the drawing checks', () => {
 
 test('the figures keep their edges, bars and lines in a high-contrast theme', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
-  for (const [path, part] of [[waiting, '.dg-span'], [waiting, '.dg-moment-line'], [retrying, '.dg-read'], [retrying, '.dg-state-lines > span'], [pageObjects, '.dg-box'], [why, '.dg-chain-step'], [rows, '.dg-report']] as const) {
+  for (const [path, part] of [[waiting, '.dg-span'], [waiting, '.dg-moment-line'], [retrying, '.dg-read'], [retrying, '.dg-state-lines > span'], [pageObjects, '.dg-box'], [why, '.dg-chain-step'], [rows, '.dg-report'], [shards, '.dg-span'], [shards, '.dg-moment-line'], [contract, '.dg-chain-step'], [grid, '.dg-box']] as const) {
     await page.goto(path);
     const edge = await page.locator(part).first().evaluate((element) => {
       const style = getComputedStyle(element);
@@ -251,11 +305,13 @@ test('the figures keep their edges, bars and lines in a high-contrast theme', as
 });
 test('a mark stays a filled box in a high-contrast theme', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
-  await page.goto(data);
-  const marks = await page.locator('.dg-chain-mark').evaluateAll((elements) => elements.map((element) => {
-    const { backgroundColor, color, forcedColorAdjust } = getComputedStyle(element);
-    const card = getComputedStyle(element.closest('figure')!).backgroundColor;
-    return { filled: backgroundColor !== card && backgroundColor !== color, adjust: forcedColorAdjust };
-  }));
-  expect(marks).toEqual(Array(3).fill({ filled: true, adjust: 'none' }));
+  for (const path of [data, contract]) {
+    await page.goto(path);
+    const marks = await page.locator('.dg-chain-mark').evaluateAll((elements) => elements.map((element) => {
+      const { backgroundColor, color, forcedColorAdjust } = getComputedStyle(element);
+      const card = getComputedStyle(element.closest('figure')!).backgroundColor;
+      return { filled: backgroundColor !== card && backgroundColor !== color, adjust: forcedColorAdjust };
+    }));
+    expect(marks, path).toEqual(Array(3).fill({ filled: true, adjust: 'none' }));
+  }
 });

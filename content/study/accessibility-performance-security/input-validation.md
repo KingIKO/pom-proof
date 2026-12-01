@@ -1,7 +1,7 @@
 ---
 title: Input validation in the browser and on the server
 module: accessibility-performance-security
-order: 6
+order: 4
 level: extended
 summary: The browser gives quick feedback. Test the server directly to make sure it rejects invalid values and handles valid punctuation as data.
 minutes: 4

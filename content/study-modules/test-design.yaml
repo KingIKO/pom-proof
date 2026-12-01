@@ -1,4 +1,4 @@
 title: Test design and manual testing
 stage: A
 order: 2
-summary: Techniques for choosing test cases, exploring a product and reporting defects.
+summary: Choose cases with input groups, boundaries, decision tables and state transitions. Plan, explore, retest and report defects, including for login and localised pages.

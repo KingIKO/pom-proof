@@ -1,7 +1,7 @@
 ---
 title: pytest and JUnit test runners
 module: selenium
-order: 6
+order: 5
 level: extended
 summary: Selenium drives the browser. pytest and JUnit run the tests, set up each case and report its result.
 minutes: 3

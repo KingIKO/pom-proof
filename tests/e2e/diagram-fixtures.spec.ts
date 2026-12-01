@@ -1,16 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Page } from '@playwright/test';
-import { figures, match, stages, states } from '../fixtures/timeline-blocks/figures';
+import { figures, stages, states } from '../fixtures/timeline-blocks/figures';
 import { drawingProblems } from '../support/diagram-drawing';
 import { blocksTree, expectEveryTextMissed, figureTree, list, type Tree } from '../support/diagram-spoken';
 import { eachState, expectNoViolations, figureOverflow, fitStates, sidewaysScroll, stateGroups, withScrollbars } from '../support/diagrams';
 import { fixtureSite } from '../support/fixture-site';
 import { root } from '../support/problems';
 
-// Timeline and blocks figures that no Study page has yet: a moment at the end of the scale, states over
-// three rows with the strong one first, ticks that are words, the arrow between boxes in one row, four steps
-// that share a mark, and reports of three lines.
+// Timeline and blocks figures that no Study page has yet: states over three rows with the strong one first,
+// ticks that are words, the arrow between boxes in one row, four steps that share a mark, and reports of three
+// lines.
 
 const test = fixtureSite('timeline-blocks');
 test.use(withScrollbars);
@@ -22,11 +22,6 @@ const figureOf = (page: Page, id: string) => page.locator(`figure[data-diagram]:
 
 /** What a screen reader gets from a timeline, under its caption: a bar's words come from its place, so they are written out here. */
 const spoken: Record<string, (stop: string) => Tree> = {
-  [match.id]: () => [
-    { text: 'Match' },
-    // A moment at the end of the scale is said as the end of the bar that reaches it.
-    list(['One read , starts and ends before Match , Too early', 'Repeated reads , starts before Match, ends at Match'], match.title),
-  ],
   // Only where the rows stack do the words of the short bar show, without their full stop.
   [states.id]: (stop) => [
     { text: 'Page text' },

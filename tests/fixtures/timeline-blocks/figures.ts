@@ -1,21 +1,9 @@
 /**
- * Timeline and blocks data for the tests, for what no Study page draws: a moment at the end of the scale,
- * states over three rows with the strong one first, ticks that are words, the arrow between boxes in one row,
- * four steps that share a mark, and reports of three lines with the failure in the middle. All of it is made
- * up. A writer gives the sources when a Study page uses any of it.
+ * Timeline and blocks data for the tests, for what no Study page draws: states over three rows with the strong
+ * one first, ticks that are words, the arrow between boxes in one row, four steps that share a mark, and
+ * reports of three lines with the failure in the middle. All of it is made up. A writer gives the sources when
+ * a Study page uses any of it.
  */
-export const match = {
-  id: 'match',
-  type: 'timeline',
-  title: 'Repeated reads end at a match',
-  description: 'Both rows start at the same point.',
-  steps: 12,
-  lanes: [{
-    mark: { label: 'Match', at: 12 },
-    entries: [{ name: 'One read', spans: [{ from: 5, to: 6 }], outcome: 'Too early' }, { name: 'Repeated reads', spans: [{ from: 5, to: 12 }], strong: true }],
-  }],
-};
-
 export const states = {
   id: 'states',
   type: 'timeline',
@@ -86,4 +74,4 @@ export const runs = {
   ],
 };
 
-export const figures = [match, states, stages, pipeline, chain, runs];
+export const figures = [states, stages, pipeline, chain, runs];

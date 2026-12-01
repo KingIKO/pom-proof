@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { stringify } from 'yaml';
-import { chain, match, pipeline, runs, stages, states } from '../fixtures/timeline-blocks/figures';
+import { chain, pipeline, runs, stages, states } from '../fixtures/timeline-blocks/figures';
 import { kindProblems } from '../support/diagram-rules';
 import { scanProse } from '../support/plain-language';
 import { discoverStudyPages, studyFigure } from '../support/study';
@@ -24,6 +24,9 @@ const cause = studyFigure('cause-to-failure');
 const oneId = studyFigure('one-id');
 const reports = studyFigure('row-reports');
 const severity = studyFigure('severity-priority');
+const shards = studyFigure('shard-time');
+const field = studyFigure('one-field');
+const hub = studyFigure('hub-and-nodes');
 const problems = (figure: Data, body = page?.body ?? '') => kindProblems(figure, body).join('\n');
 
 describe('the number line authoring rules', () => {
@@ -71,8 +74,8 @@ describe('the timeline authoring rules', () => {
   const row = (changes: Data) => lanes({ entries: [{ ...lane.entries[0], ...changes }] });
   const readRow = (changes: Data) => ({ lanes: [{ entries: [{ name: 'One-time assertion', spans: [{ from: 1, to: 2 }], words: 'One read, during Saving', outcome: 'No match', result: 'fails', ...changes }] }] });
 
-  it('accept the figures on the waiting, retry and fixtures pages and every fixture', () => {
-    for (const figure of [waits, retry, scope, match, states, stages]) expect(problems(figure)).toBe('');
+  it('accept the figures on the waiting, retry, fixtures and sharding pages and every fixture', () => {
+    for (const figure of [waits, retry, scope, shards, states, stages]) expect(problems(figure)).toBe('');
   });
 
   it.each([
@@ -108,18 +111,20 @@ describe('the timeline authoring rules', () => {
 
   it('allow numbers that are not durations', () => {
     expect(problems({ ...waits, note: 'Both 2 runs use the same pause. Step 5 states nothing.' })).toBe('');
+    expect(problems({ ...shards, note: 'Shard 1 starts first.' })).toBe('');
+    expect(problems({ ...shards, note: 'Shard 1 runs for 5 minutes.' })).toContain('gives a duration');
   });
 });
 
 describe('the blocks authoring rules', () => {
   const box = (changes: Data) => ({ tiers: [[{ title: 'Test A', ...changes }]] });
 
-  it('accept the figures on the page object and test independence pages and the fixture', () => {
-    for (const figure of [locators, database, pipeline]) expect(problems(figure)).toBe('');
+  it('accept the figures on the page object, test independence and Grid pages and the fixture', () => {
+    for (const figure of [locators, database, hub, pipeline]) expect(problems(figure)).toBe('');
   });
 
-  it('accept the chains and reports on the Why we test, Test data and Parameterised tests pages and the fixtures', () => {
-    for (const figure of [cause, oneId, reports, chain, runs]) expect(problems(figure)).toBe('');
+  it('accept the chains and reports on the Why we test, Test data, Contract testing and Parameterised tests pages and the fixtures', () => {
+    for (const figure of [cause, oneId, field, reports, chain, runs]) expect(problems(figure)).toBe('');
   });
 
   it.each([
@@ -149,6 +154,8 @@ describe('the blocks authoring rules', () => {
   it('leave a closing letter or number out of the count', () => {
     for (const title of ['Order for Test A', 'Order for Test 12']) expect(problems({ ...database, ...box({ title }) })).toBe('');
     expect(problems({ ...database, ...box({ title: 'Order for this Test A' }) })).toContain('box "Order for this Test A" has 4 words');
+    const [, , last] = (field.steps ?? []) as Data[];
+    expect(problems({ ...field, steps: [{ ...last, shows: '"label": "Next day", "id": seven' }] })).toContain('shows of a step ""label": "Next day", "id": seven" has 5 words; write at most 4');
   });
 });
 

@@ -219,3 +219,37 @@ What the declaration says:
 - Across the whole file the only string literals ever given to `scope` are `'test'` and `'worker'`. There is no `'session'`, `'file'`, `'project'` or `'global'` value.
 
 Result: this confirms "Playwright has test and worker scope, and no session scope" from the type itself, not only from the docs page. The recommended wording in section 3 stands.
+
+## Addendum: contract testing, sharding and Grid (2026-12-01)
+
+Three figures on the extended lessons. V = read in the primary source on 2026-12-01, I = inference, L = the lesson's own sentence, which its sources support.
+
+### Contract testing, `one-field`
+
+Sources: https://docs.pact.io/getting_started/how_pact_works and https://docs.pact.io/implementation_guides/javascript/docs/matching
+
+- Consumer test (V): "The consumer test code fires a real request to a mock provider (created by the Pact framework)."
+- Contract file (V): "Once all of the interactions have been tested on the consumer side, the Pact framework generates a pact file". The lesson names it: `pacts/checkout-delivery.json`.
+- Provider check (V): "Provider verification passes if each request generates a response that contains at least the data described in the minimal expected response." So an extra field passes.
+- "A text label" (V and L): `eachLike` matches by type, and its `min` "defaults to 1 if not provided". The lesson says "each with a text `label`". The file itself stores an example value and a type rule, so the figure uses the lesson's words and draws no file text.
+- The replies (L): `jsonBody(MatchersV3.eachLike({ label: 'Next day' }))` makes a list, so a whole reply is `[{ "label": "Next day" }]`. The figure draws the fields of one option, and the note says so.
+- `"id": 7` is an example. The lesson names no extra field. The note says "example delivery option".
+
+### Parallelism and sharding, `shard-time`
+
+Sources: https://playwright.dev/docs/test-sharding and https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs
+
+- The merge waits for both shards (V): Playwright makes "the merge-reports job depend on our sharded playwright-tests job by adding needs", and GitHub's example says a job with two needs "waits for both". In the lesson's workflow the `report` job has `needs: tests`.
+- The merge makes one report (V): `merge-reports` "will produce a standard HTML report". The lesson compares "time to the final report".
+- Uneven shards (V): without `fullyParallel`, "entire test files are assigned to shards", and it may take work "to avoid imbalances".
+- Lengths (I): 8 for one job, 5 and 3 for the shards and 1 for the merge are made up. The note says the lengths are examples. They leave out each job's own setup.
+- Both shards start together only when CI has room for both jobs (L). The note says they do here.
+
+### Selenium Grid, `hub-and-nodes`
+
+Sources: https://www.selenium.dev/documentation/grid/getting_started/ and https://www.selenium.dev/documentation/grid/components/
+
+- Hub and nodes (V): components can be grouped "in Hub & Node". "By default, the server will listen for RemoteWebDriver requests on http://localhost:4444", in the section that starts the hub.
+- Slots (V): "Each Node manages the slots for the available browsers of the machine where it is running." A request goes to a slot when its capabilities "match the capabilities of any of the free Node slots".
+- A slot holds one session (L). The components page implies it and does not say it in those words.
+- The figure names the hub and leaves out the router, distributor and queue inside it. Each slot stands under the test that asks for its browser, which a test checks at 1280 and 1024 px.

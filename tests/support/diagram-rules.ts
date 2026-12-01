@@ -57,7 +57,7 @@ function texts(value: unknown): string[] {
 }
 
 /** A length of time with its unit, such as 500 ms, 2s or 30-second. */
-const duration = /\d[\s-]?(?:ms|milliseconds?|s|secs?|seconds?|mins?|minutes?|hours?)\b/i;
+export const duration = /\d[\s-]?(?:ms|milliseconds?|s|secs?|seconds?|mins?|minutes?|hours?)\b/i;
 
 /**
  * A time scale and a row of states are relative, so a written duration would read as a measured one. A

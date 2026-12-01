@@ -421,6 +421,7 @@
       "prerequisites": ["m4-c1"],
       "disputed": "d1",
       "sources": [
+        {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/", "type": "primary", "note": "Page Component Objects"},
         {"url": "https://www.selenium.dev/documentation/test_practices/design_strategies/", "type": "primary"},
         {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/domain_specific_language/", "type": "primary"},
         {"url": "https://serenity-js.org/handbook/design/screenplay-pattern/", "type": "primary"},
@@ -612,6 +613,7 @@
         {"url": "https://playwright.dev/docs/test-projects", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-parallel", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-sharding", "type": "primary"},
+        {"url": "https://playwright.dev/docs/test-reporters", "type": "primary"},
         {"url": "https://playwright.dev/docs/ci", "type": "primary"}
       ]
     },
@@ -641,7 +643,9 @@
       "sources": [
         {"url": "https://playwright.dev/docs/test-snapshots", "type": "primary"},
         {"url": "https://playwright.dev/docs/aria-snapshots", "type": "primary"},
-        {"url": "https://playwright.dev/docs/release-notes", "type": "primary"}
+        {"url": "https://playwright.dev/docs/api/class-locatorassertions", "type": "primary", "note": "Masking elements in locator screenshots"},
+        {"url": "https://playwright.dev/docs/release-notes", "type": "primary"},
+        {"url": "https://github.com/microsoft/playwright/releases/tag/v1.49.0", "type": "primary", "note": "Release date"}
       ]
     },
 
@@ -671,7 +675,9 @@
       "prerequisites": ["m3-c4"],
       "sources": [
         {"url": "https://www.selenium.dev/documentation/webdriver/elements/locators/", "type": "primary"},
-        {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/locators/", "type": "primary"}
+        {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/locators/", "type": "primary"},
+        {"url": "https://www.selenium.dev/documentation/webdriver/elements/finders/", "type": "primary", "note": "Lookups scoped to an element"},
+        {"url": "https://www.w3.org/TR/1999/REC-xpath-19991116/", "type": "primary", "note": "Text nodes and parent or ancestor axes"}
       ]
     },
     {
@@ -695,23 +701,30 @@
       "prerequisites": ["m4-c1"],
       "sources": [
         {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/", "type": "primary"},
-        {"url": "https://www.selenium.dev/documentation/test_practices/design_strategies/", "type": "primary"}
+        {"url": "https://www.selenium.dev/documentation/test_practices/design_strategies/", "type": "primary"},
+        {"url": "https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/support/ui/LoadableComponent.html", "type": "primary", "note": "Java load and readiness methods"}
       ]
     },
     {
-      "id": "m6-c5", "slug": "grid-and-clean-sessions", "module": "Selenium 4 with Java and Python", "order": 5, "level": "extended",
+      "id": "m6-c5", "slug": "grid-and-clean-sessions", "module": "Selenium 4 with Java and Python", "order": 6, "level": "extended",
       "concept": "Selenium Grid and clean sessions",
       "definition": "Grid routes WebDriver sessions to remote browsers so tests run in parallel across machines and browser versions.",
       "practice": "Use Grid for parallel and cross-browser runs, and start each test with a fresh browser session. Parallel runs only work when tests share no state.",
       "tradeoffs": {"use_when": "The suite is slow on one machine or needs several browser and OS combinations.", "avoid_when": "A small suite that runs quickly locally. Grid adds infrastructure to maintain."},
-      "prerequisites": ["m3-c3"],
+      "prerequisites": ["m3-c3", "m6-c6"],
       "sources": [
         {"url": "https://www.selenium.dev/documentation/grid/", "type": "primary"},
-        {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/fresh_browser_per_test/", "type": "primary"}
+        {"url": "https://www.selenium.dev/documentation/grid/components/", "type": "primary", "note": "Session queue and matching browser slots"},
+        {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/fresh_browser_per_test/", "type": "primary"},
+        {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/avoid_sharing_state/", "type": "primary", "note": "Separate drivers and test data"},
+        {"url": "https://www.selenium.dev/documentation/grid/getting_started/", "type": "primary", "note": "Standalone, hub and node, and firewall guidance"},
+        {"url": "https://www.selenium.dev/documentation/webdriver/drivers/remote_webdriver/", "type": "primary", "note": "Java and Python remote sessions"},
+        {"url": "https://docs.junit.org/current/writing-tests/parallel-execution.html", "type": "primary", "note": "Sequential by default"},
+        {"url": "https://pytest-xdist.readthedocs.io/en/stable/distribution.html", "type": "primary", "note": "Parallel workers with -n auto"}
       ]
     },
     {
-      "id": "m6-c6", "slug": "pytest-and-junit-runners", "module": "Selenium 4 with Java and Python", "order": 6, "level": "extended",
+      "id": "m6-c6", "slug": "pytest-and-junit-runners", "module": "Selenium 4 with Java and Python", "order": 5, "level": "extended",
       "concept": "Runner features: pytest and JUnit 5",
       "definition": "Selenium is a browser library; the test runner supplies fixtures, parameters, ordering and reports.",
       "practice": "In Python, create and quit the driver in a pytest fixture with yield, and parametrize data. In Java, use JUnit 5 lifecycle methods and @ParameterizedTest. Keep the driver per test, not static and shared.",
@@ -769,7 +782,9 @@
         {"url": "https://rest-assured.io/", "type": "primary"},
         {"url": "https://rest-assured.io/docs/usage/specification-reuse/", "type": "primary"},
         {"url": "https://rest-assured.io/docs/usage/examples/", "type": "primary"},
-        {"url": "https://playwright.dev/docs/api-testing", "type": "primary"}
+        {"url": "https://playwright.dev/docs/api-testing", "type": "primary"},
+        {"url": "https://playwright.dev/docs/api/class-testoptions", "type": "primary", "note": "Extra headers on every request"},
+        {"url": "https://playwright.dev/docs/api/class-apirequest", "type": "primary", "note": "Isolated request clients and base URL resolution"}
       ]
     },
     {
@@ -782,7 +797,10 @@
       "changed": "The latest OpenAPI Specification is v3.2.1, dated 10 September 2026.",
       "sources": [
         {"url": "https://spec.openapis.org/oas/latest.html", "type": "primary"},
-        {"url": "https://json-schema.org/learn/getting-started-step-by-step", "type": "primary"}
+        {"url": "https://json-schema.org/learn/getting-started-step-by-step", "type": "primary"},
+        {"url": "https://ajv.js.org/guide/getting-started.html", "type": "primary", "note": "Compile a schema into a validation function"},
+        {"url": "https://ajv.js.org/json-schema.html", "type": "primary", "note": "Ajv2020 supports JSON Schema draft 2020-12"},
+        {"url": "https://json-schema.org/understanding-json-schema/reference/object", "type": "primary", "note": "Extra fields are allowed unless restricted"}
       ]
     },
     {
@@ -794,8 +812,13 @@
       "prerequisites": ["m7-c2", "m3-c8"],
       "sources": [
         {"url": "https://docs.pact.io/", "type": "primary"},
+        {"url": "https://docs.pact.io/getting_started/how_pact_works", "type": "primary", "note": "Consumer test and provider verification sequence"},
         {"url": "https://docs.pact.io/getting_started/what_is_pact_good_for", "type": "primary"},
         {"url": "https://docs.pact.io/consumer/contract_tests_not_functional_tests", "type": "primary"},
+        {"url": "https://docs.pact.io/pact_broker", "type": "primary", "note": "Share pacts and verification results"},
+        {"url": "https://docs.pact.io/implementation_guides/javascript/docs/consumer", "type": "primary", "note": "JavaScript consumer tests"},
+        {"url": "https://docs.pact.io/implementation_guides/javascript/docs/matching", "type": "primary", "note": "eachLike checks item types and defaults to at least one item"},
+        {"url": "https://docs.pact.io/implementation_guides/javascript/docs/provider", "type": "primary", "note": "JavaScript provider verification"},
         {"url": "https://martinfowler.com/bliki/ContractTest.html", "type": "practitioner", "note": "12 January 2011"}
       ]
     },
@@ -810,6 +833,7 @@
       "sources": [
         {"url": "https://testcontainers.com/", "type": "primary", "note": "'Unit tests with real dependencies'"},
         {"url": "https://wiremock.org/docs/", "type": "primary"},
+        {"url": "https://wiremock.org/docs/stubbing/", "type": "primary", "note": "Matching requests and returning a prepared reply"},
         {"url": "https://www.selenium.dev/documentation/test_practices/encouraged/mock_external_services/", "type": "primary"},
         {"url": "https://playwright.dev/docs/best-practices", "type": "primary"},
         {"url": "https://martinfowler.com/bliki/IntegrationTest.html", "type": "practitioner"},
@@ -879,10 +903,11 @@
       "definition": "Parallelism runs tests at the same time on one machine; sharding splits the suite across machines.",
       "practice": "Shard with a CI matrix and merge the reports. In Playwright, run each shard with --shard=x/y and the blob reporter, then merge-reports. Set fail-fast deliberately: leaving shards running shows all failures. In Selenium, a Grid provides the parallel sessions.",
       "tradeoffs": {"use_when": "The run time is too long for the feedback you need.", "avoid_when": "Tests share accounts or data. Parallel runs will expose that as flakiness."},
-      "prerequisites": ["m3-c3", "m8-c1"],
+      "prerequisites": ["m3-c3", "m8-c1", "m5-c6"],
       "sources": [
         {"url": "https://playwright.dev/docs/test-sharding", "type": "primary"},
         {"url": "https://playwright.dev/docs/test-parallel", "type": "primary"},
+        {"url": "https://playwright.dev/docs/test-reporters", "type": "primary", "note": "Blob report contents and output directory"},
         {"url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations", "type": "primary"},
         {"url": "https://www.selenium.dev/documentation/grid/", "type": "primary"}
       ]
@@ -891,12 +916,13 @@
       "id": "m8-c3", "slug": "retry-and-quarantine", "module": "CI and running at scale", "order": 3, "level": "extended",
       "concept": "Retry and quarantine policy",
       "definition": "A policy for what happens when a test fails intermittently in CI.",
-      "practice": "Allow a small number of CI retries so one flake does not block a merge, report every test that needed a retry, and give each one an owner and a deadline. Quarantine blocks nothing but must be emptied.",
+      "practice": "Keep CI retries few and use them as evidence, report every test that needed one, decide whether a flaky result fails the job, and give each one an owner and a deadline. Quarantine blocks nothing but must be emptied.",
       "tradeoffs": {"use_when": "Large suites where some flakiness is unavoidable. Google reports about 1.5% of all test runs flaky.", "avoid_when": "Retries with no reporting. They hide real intermittent product bugs."},
       "prerequisites": ["m3-c7"],
       "disputed": "d6",
       "sources": [
         {"url": "https://playwright.dev/docs/test-retries", "type": "primary"},
+        {"url": "https://playwright.dev/docs/test-cli", "type": "primary", "note": "Fail a run when a test passes on retry"},
         {"url": "https://docs.pytest.org/en/stable/explanation/flaky.html", "type": "primary"},
         {"url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html", "type": "practitioner"},
         {"url": "https://martinfowler.com/articles/nonDeterminism.html", "type": "practitioner"}
@@ -924,7 +950,7 @@
       "definition": "A hermetic test brings up everything it needs itself and depends on nothing shared or external.",
       "practice": "Start the system under test and its dependencies on the test machine or in containers, with seeded data, and block outside network calls. Google describes a hermetic server as one that starts on a single machine with no network connection and still works. Higher fidelity costs speed and reliability, so keep the largest tests few.",
       "tradeoffs": {"use_when": "Shared test environments are causing failures unrelated to the change.", "avoid_when": "You need to prove the real deployment and configuration. That needs some tests against a production-like environment."},
-      "prerequisites": ["m7-c6"],
+      "prerequisites": ["m7-c6", "m3-c8"],
       "sources": [
         {"url": "https://testcontainers.com/", "type": "primary"},
         {"url": "https://testing.googleblog.com/2012/10/hermetic-servers.html", "type": "practitioner"},
@@ -974,37 +1000,45 @@
       "tradeoffs": {"use_when": "Front-end performance budgets and release checks.", "avoid_when": "Treating a single lab run as the user experience. The thresholds are defined on field data percentiles."},
       "prerequisites": [],
       "sources": [
-        {"url": "https://web.dev/articles/vitals", "type": "primary"}
+        {"url": "https://web.dev/articles/vitals", "type": "primary"},
+        {"url": "https://web.dev/articles/lcp", "type": "primary"},
+        {"url": "https://web.dev/articles/inp", "type": "primary"},
+        {"url": "https://web.dev/articles/cls", "type": "primary"}
       ]
     },
     {
-      "id": "m9-c4", "slug": "security-testing-basics", "module": "Accessibility, performance and security", "order": 4, "level": "extended",
+      "id": "m9-c4", "slug": "security-testing-basics", "module": "Accessibility, performance and security", "order": 5, "level": "extended",
       "concept": "Security testing basics",
       "definition": "Security testing looks for weaknesses an attacker could use, guided by shared risk lists and test guides.",
       "practice": "Know the OWASP Top 10 as an awareness list (current release: 2025, led by Broken Access Control), use the Web Security Testing Guide for how to test, and ASVS for requirements to verify against. A QA engineer should at least test access control and input handling on every feature.",
       "tradeoffs": {"use_when": "Test design for auth, permissions, input and session features.", "avoid_when": "Presenting a Top 10 checklist as a penetration test. It is a starting list, not full coverage."},
-      "prerequisites": ["m1-c4"],
+      "prerequisites": ["m1-c4", "m9-c6"],
       "changed": "OWASP Top 10:2025 is the current release (2021 before it); it lists A03 Software Supply Chain Failures. WSTG stable is v4.2. ASVS is at 5.0.0.",
       "sources": [
         {"url": "https://owasp.org/projects/top-ten", "type": "primary"},
         {"url": "https://top10.owasp.org/2025/", "type": "primary"},
+        {"url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/", "type": "primary"},
+        {"url": "https://top10.owasp.org/2025/A05_2025-Injection/", "type": "primary"},
+        {"url": "https://top10.owasp.org/2025/A07_2025-Authentication_Failures/", "type": "primary"},
         {"url": "https://owasp.org/projects/web-security-testing-guide", "type": "primary"},
         {"url": "https://asvs.owasp.org/", "type": "primary"}
       ]
     },
     {
-      "id": "m9-c5", "slug": "api-security-testing", "module": "Accessibility, performance and security", "order": 5, "level": "extended",
+      "id": "m9-c5", "slug": "api-security-testing", "module": "Accessibility, performance and security", "order": 6, "level": "extended",
       "concept": "API security testing",
       "definition": "API security testing checks that an API enforces who may do what to which object.",
       "practice": "Start with the OWASP API Security Top 10 (2023). API1 is Broken Object Level Authorization: request another user's object id and expect a refusal. Add tests for authentication, excessive data in responses and rate limits.",
       "tradeoffs": {"use_when": "Every API with user-owned resources.", "avoid_when": "Testing authorisation only through the UI, which hides ids the API still accepts."},
       "prerequisites": ["m7-c2", "m9-c4"],
       "sources": [
-        {"url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/", "type": "primary"}
+        {"url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/", "type": "primary"},
+        {"url": "https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/", "type": "primary"},
+        {"url": "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/", "type": "primary"}
       ]
     },
     {
-      "id": "m9-c6", "slug": "input-validation", "module": "Accessibility, performance and security", "order": 6, "level": "extended",
+      "id": "m9-c6", "slug": "input-validation", "module": "Accessibility, performance and security", "order": 4, "level": "extended",
       "concept": "Input validation in the browser and on the server",
       "definition": "Input validation checks whether input follows the application's rules. The server must check even when the browser checks too.",
       "practice": "The browser gives quick feedback. Check that the server rejects invalid input with a `4xx` response and saves nothing. A name with an apostrophe can be valid, so use the field's rules to decide what to expect. Whether the field accepts or rejects a quote, it should never expose database error details. Use parameterised queries to keep input separate from SQL instructions.",

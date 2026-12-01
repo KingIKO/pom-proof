@@ -1,4 +1,4 @@
 title: Accessibility, performance and security
 stage: D
 order: 9
-summary: Test accessibility, measure performance under load and check that the server validates input.
+summary: Test accessibility, measure load and Core Web Vitals, and check web security, API permissions and input validation.
