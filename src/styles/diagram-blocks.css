@@ -1,4 +1,4 @@
-/* Blocks (diagram spec, Blocks): a box's boundary means something, so it is white with a 1px edge. A
+/* Blocks (diagram spec, Blocks and Second batch): a box's boundary means something, so it is white with a 1px edge. A
    part inside it is filled and has no border. One kind of thing per figure may be strong. */
 
 .dg-blocks { display: grid; align-content: start; gap: var(--space-8); }
@@ -38,11 +38,60 @@
 .dg-blocks .dg-arrow-across { align-self: center; }
 .dg-arrow-across > :last-child { display: none; }
 
+/* Steps: one leads to the next. The head says where a step is, and the filled body what you see there. */
+ol.dg-chain { margin: 0; padding: 0; list-style: none; grid-template-columns: var(--dg-tracks); }
+.dg-blocks .dg-chain-step { display: grid; grid-template: auto 1fr / minmax(0, 1fr); min-inline-size: 0; border: 1px solid var(--dg-part-edge); background: var(--surface); }
+.dg-chain-head { padding: var(--space-8) var(--space-12); color: var(--text); font-size: var(--type-14); font-weight: var(--weight-bold); line-height: 1.3; }
+.dg-chain-where { display: block; color: var(--text2); font-size: var(--type-13); font-weight: var(--weight-regular); }
+.dg-chain-body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-12) var(--space-12);
+  background: var(--dg-part);
+  color: var(--text2);
+  font-size: var(--type-13);
+  line-height: 1.3;
+}
+.dg-chain-shows { color: var(--text); font-size: var(--type-14); font-weight: var(--weight-medium); }
+/* The one thing every step shares, in the filled box of the number line. */
+.dg-chain-mark {
+  margin-inline: 1px;
+  padding: 1px var(--space-4);
+  background: var(--dg-mark);
+  color: var(--surface);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+@media (forced-colors: active) {
+  .dg-chain-mark { forced-color-adjust: none; background: CanvasText; color: Canvas; }
+}
+
 .dg-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-32); }
 /* The drawings take the spare height, so the two result lines stand level. */
 .dg-panel { display: grid; grid-template-rows: auto 1fr auto; }
 .dg-panel-name { margin-block-end: var(--space-8); font-size: var(--type-14); font-weight: var(--weight-medium); line-height: 1.3; }
 .dg-result { margin-block-start: var(--space-16); font-size: var(--type-16); font-weight: var(--weight-bold); line-height: 1.3; }
+
+/* A test report: one line per result, the title first and the result at the end of the line. */
+ul.dg-report { display: grid; align-content: start; align-self: start; gap: 2px; margin: 0; padding: var(--space-4); border: 1px solid var(--dg-part-edge); background: var(--surface); list-style: none; }
+.dg-report > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  min-block-size: 2.75rem;
+  margin: 0;
+  padding: var(--space-8);
+  background: var(--dg-low);
+  color: var(--text);
+  font-size: var(--type-13);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.dg-report > li[data-result="failed"] { background: var(--dg-part-strong); }
+.dg-report-result { color: var(--text2); }
+[data-result="failed"] > .dg-report-result { color: var(--text); font-weight: var(--weight-bold); }
 
 /* Panels of three boxes side by side: below this width a word such as locator no longer keeps its 12px
    paddings, so the paddings of the narrow layout start here (spec, Blocks, measured at 11 widths). */
@@ -57,6 +106,15 @@
   .dg-blocks [data-across] { column-gap: var(--space-4); }
   .dg-blocks .dg-box { padding: var(--space-8); }
   .dg-blocks .dg-part { padding: var(--space-4); }
+
+  /* A step per row, the body beside its head, and a ↓ between two rows. */
+  ol.dg-chain { grid-template-columns: minmax(0, 1fr); gap: .1875rem; }
+  .dg-blocks .dg-chain-step { grid-template: auto / 5.5rem minmax(0, 1fr); }
+  .dg-chain-head { align-content: center; padding: var(--space-8); }
+  .dg-chain-body { align-content: center; gap: 0; padding: var(--space-8); }
+  .dg-chain > .dg-arrow-across > :first-child { display: none; }
+  .dg-chain > .dg-arrow-across > :last-child { display: inline; }
+  .dg-report > li { padding: var(--space-4) var(--space-8); }
 }
 
 /* Enlarged text on a phone: boxes and parts take the whole width, one under the other, so the arrow
@@ -67,4 +125,9 @@
   .dg-arrow-across > :first-child { display: none; }
   .dg-arrow-across > :last-child { display: inline; }
   .dg-blocks .dg-arrow-across:empty { display: none; }
+
+  /* A step's body goes under its head, and a result under its title. */
+  .dg-blocks .dg-chain-step { grid-template: auto auto / minmax(0, 1fr); }
+  .dg-chain-head, .dg-chain-body { padding-inline: var(--space-4); }
+  .dg-report > li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }

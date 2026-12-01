@@ -1,0 +1,31 @@
+---
+import type { Step } from '../../../lib/diagram-blocks';
+import { label, stepText } from './label';
+
+interface Props {
+  steps: readonly Step[];
+  /** A text every step holds, drawn as a filled box. */
+  mark?: string;
+  /** The title id, which names the list. The note is not repeated with it. */
+  titleId: string;
+}
+
+// A list of steps in order: a head that says where the step is, and a body with what you see there. Between
+// two steps stands a → and a ↓, and the stylesheet shows the one that fits how the steps stand.
+const { steps, mark, titleId } = Astro.props;
+const tracks = `repeat(${steps.length - 1}, minmax(0, 1fr) 1rem) minmax(0, 1fr)`;
+---
+<ol class="dg-blocks dg-chain" role="list" aria-labelledby={titleId} style={`--dg-tracks: ${tracks}`}>
+  {steps.map(({ name, where, shows, words }, index) => (
+    <>
+      {index > 0 && <li class="dg-arrow-across" aria-hidden="true"><span>→</span><span>↓</span></li>}
+      <li class="dg-chain-step">
+        <div class="dg-chain-head"><span set:html={label(name)} /><span class="visually-hidden">, </span><span class="dg-chain-where" set:html={label(where)} /></div>
+        <div class="dg-chain-body">
+          <div class="dg-chain-shows" set:html={stepText(shows, mark)} />
+          <div set:html={stepText(words, mark)} />
+        </div>
+      </li>
+    </>
+  ))}
+</ol>

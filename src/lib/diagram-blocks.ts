@@ -1,11 +1,12 @@
 import { z } from 'astro/zod';
-import { base, description } from './diagram-base';
+import { base, description, repeated } from './diagram-base';
 import { idSchema, textSchema } from './problem-schema';
 
 /**
  * Blocks: boxes in rows, with the parts each one holds and arrows between neighbours (diagram spec,
  * Blocks). A drawing is a list of `tiers`, top to bottom, and each tier is one row of boxes. Nesting
- * stops at a part inside a box, because a box inside a box has no approved drawing.
+ * stops at a part inside a box, because a box inside a box has no approved drawing. `steps` is a chain
+ * instead: boxes of one shape, each leading to the next. A panel may hold a test `report` instead of tiers.
  */
 
 const part = z.strictObject({
@@ -24,6 +25,12 @@ const box = z.strictObject({
   linkTo: z.strictObject({ label: textSchema, target: idSchema }).optional(),
 });
 
+/** One step of a chain: `where` it lives or who does it, what it `shows` there, and that in other `words`. */
+const step = z.strictObject({ name: textSchema, where: textSchema, shows: textSchema, words: textSchema });
+
+/** One line of a test report: a test's title and how it ended. */
+const reportLine = z.strictObject({ name: textSchema, result: z.enum(['Passed', 'Failed']) });
+
 /** The spec draws two or three boxes side by side, down to 320 px. */
 const maxAcross = 3;
 const tiers = z.array(z.array(box).min(1).max(maxAcross)).min(1);
@@ -32,15 +39,25 @@ const shape = z.strictObject({
   ...base,
   type: z.literal('blocks'),
   description,
-  /** One drawing. Give this or `panels`. */
+  /** One drawing. Give this, `panels` or `steps`. */
   tiers: tiers.optional(),
   /** Before and after, in that order. `result` is what the panel comes to, such as "3 edits". */
-  panels: z.array(z.strictObject({ name: textSchema, tiers, result: textSchema })).length(2).optional(),
+  panels: z.array(z.strictObject({
+    name: textSchema,
+    tiers: tiers.optional(),
+    report: z.array(reportLine).min(1).optional(),
+    result: textSchema,
+  })).length(2).optional(),
+  /** A chain, in order. The spec draws three or four. */
+  steps: z.array(step).min(3).max(4).optional(),
+  /** With `steps`: a text every step holds, drawn as a filled box. */
+  mark: textSchema.optional(),
 });
 
 type Blocks = z.infer<typeof shape>;
 export type Tiers = z.infer<typeof tiers>;
 export type Box = z.infer<typeof box>;
+export type Step = z.infer<typeof step>;
 type Path = Array<string | number>;
 
 /** The box a link points to, in the same drawing. */
@@ -58,14 +75,37 @@ export function linkDirection(drawing: Tiers, tier: number, column: number): 'ac
 /** How many of a box's parts stand side by side: all of them, when the box has its row to itself and they fit in one. */
 export const partsAcross = (count: number, alone: boolean) => (alone && count <= maxAcross ? count : 1);
 
+/** A step's text cut around its mark, so that each mark is a piece of its own. A mark is a whole word or number: 42 is not in 142. */
+export const splitMark = (text: string, mark?: string) => (mark
+  ? text.split(new RegExp(`(?<![\\p{L}\\p{N}])(${mark.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?![\\p{L}\\p{N}])`, 'u'))
+  : [text]).filter(Boolean);
+
+/** What makes a chain wrong. Every step holds the mark once, because the mark says that one thing runs through them all. */
+function stepProblems({ steps = [], mark }: Blocks): Array<{ message: string; path: Path }> {
+  const found = repeated(steps.map(({ name }) => name)).map((name) => ({ message: `the step "${name}" is listed twice`, path: ['steps'] as Path }));
+  if (!mark) return found;
+  if (!steps.length) return [{ message: 'only steps hold a mark', path: ['mark'] }];
+  steps.forEach(({ name, shows, words }, index) => {
+    const count = [shows, words].flatMap((text) => splitMark(text, mark)).filter((piece) => piece === mark).length;
+    if (count !== 1) found.push({ message: `"${name}" holds the mark "${mark}" ${count} times. Write it once in shows or words of every step`, path: ['steps', index] });
+  });
+  return found;
+}
+
 /** Data that would draw a wrong picture: each message names the part and the fix. */
-function problems({ tiers: single, panels = [] }: Blocks): Array<{ message: string; path: Path }> {
-  const found: Array<{ message: string; path: Path }> = [];
+function problems(data: Blocks): Array<{ message: string; path: Path }> {
+  const { tiers: single, panels = [], steps } = data;
+  const found = stepProblems(data);
   const add = (path: Path, message: string) => found.push({ message, path });
-  if (Boolean(single) === panels.length > 0) add(['tiers'], 'give tiers for one drawing, or two panels for before and after');
+  if ([single, panels.length, steps].filter(Boolean).length !== 1) add(['tiers'], 'give tiers for one drawing, or two panels for before and after, or steps for a chain');
+  panels.forEach(({ name, tiers: drawing, report = [] }, index) => {
+    if (Boolean(drawing) === report.length > 0) add(['panels', index], `give the panel "${name}" tiers or a report`);
+    for (const line of repeated(report.map((each) => each.name))) add(['panels', index, 'report'], `the line "${line}" is listed twice`);
+  });
+  if (new Set(panels.map(({ report }) => Boolean(report))).size > 1) add(['panels'], 'give both panels tiers, or both a report');
   const drawings: Array<[Path, Tiers]> = [
     ...(single ? [[['tiers'], single] as [Path, Tiers]] : []),
-    ...panels.map((panel, index): [Path, Tiers] => [['panels', index, 'tiers'], panel.tiers]),
+    ...panels.map((panel, index): [Path, Tiers] => [['panels', index, 'tiers'], panel.tiers ?? []]),
   ];
   for (const [at, drawing] of drawings) {
     const ids = drawing.flat().flatMap(({ id }) => id ?? []);

@@ -1,4 +1,4 @@
-/* Matrix (diagram spec, Matrix and Yes/no matrix): a table of tinted blocks with no grid lines. Every
+/* Matrix (diagram spec, Matrix, Yes/no matrix and Second batch): a table of tinted blocks with no grid lines. Every
    cell writes its word in ink or secondary text, so a tint never carries a level or answer alone. */
 
 .dg-scroll { overflow-x: auto; }
@@ -15,15 +15,15 @@
 .dg-matrix-heads { inline-size: 5.5rem; }
 .dg-matrix tbody td { background: var(--dg-low); }
 
-/* Levels: the level word at the top of the cell, example items under it. */
+/* Levels and examples have an axis name on both sides. */
 .dg-matrix thead th.dg-axis-top { padding-block: 0 var(--space-4); }
-.dg-matrix-levels tbody th { text-align: end; vertical-align: middle; }
+.dg-matrix-axes tbody th { text-align: end; vertical-align: middle; }
 /* The row axis name runs up the side, bottom to top, centred on its rows and its column. It is out of flow,
    so its line height never widens the column. The side paddings are the column's least width: it shrinks
    to them only when the table would otherwise scroll. The offsets are physical, because logical ones
    follow the name's own vertical writing mode. */
 .dg-matrix-axis { inline-size: 1.75rem; }
-.dg-matrix-levels tbody th.dg-axis-side { position: relative; padding: 0 .375rem; }
+.dg-matrix-axes tbody th.dg-axis-side { position: relative; padding: 0 .375rem; }
 .dg-axis-side > span {
   position: absolute;
   top: 50%;
@@ -32,12 +32,25 @@
   transform: translate(-50%, -50%) rotate(180deg);
   white-space: nowrap;
 }
+
+/* Levels: the level word at the top of the cell, example items under it. */
 .dg-matrix-levels tbody td { block-size: 5.25rem; color: var(--text); vertical-align: top; }
 .dg-matrix td[data-level="medium"] { background: var(--dg-medium); }
 .dg-matrix td[data-level="high"] { background: var(--dg-high); }
 .dg-level { display: block; font-weight: var(--weight-medium); }
 td[data-level="high"] > .dg-level { font-weight: var(--weight-bold); }
 .dg-placed { display: block; margin-block-start: var(--space-4); color: var(--text2); font-size: var(--type-13); line-height: 1.25; }
+
+/* Examples: what it is, then what it is like. The cells the idea is about are a step stronger. */
+.dg-matrix-examples :is(th, td) { padding: var(--space-8) var(--space-12); }
+.dg-matrix-examples thead th { padding-block: 0 var(--space-4); }
+.dg-matrix-examples thead td { padding: 0; }
+.dg-matrix-examples tbody th[scope="row"] { padding-inline: 0 var(--space-4); }
+.dg-matrix-examples tbody td { block-size: 4.5rem; color: var(--text2); font-size: var(--type-13); text-wrap: balance; vertical-align: top; }
+.dg-matrix td[data-strong] { background: var(--dg-part-strong); }
+.dg-example { display: block; margin-block-end: 2px; color: var(--text); font-size: var(--type-14); font-weight: var(--weight-medium); }
+td[data-strong] > .dg-example { font-weight: var(--weight-bold); }
+.dg-matrix-examples .dg-matrix-heads { inline-size: 3.5rem; }
 
 /* Answers: Yes and the qualified word sit on the part tint, and Yes is bold. */
 .dg-matrix-answers tbody th { text-align: start; }
@@ -51,11 +64,15 @@ td[data-level="high"] > .dg-level { font-weight: var(--weight-bold); }
   .dg-matrix { border-spacing: 2px; }
 
   /* The columns size to their words. If the text still does not fit, the table scrolls in its box. */
-  .dg-matrix-levels { table-layout: auto; }
+  .dg-matrix-axes { table-layout: auto; }
   .dg-matrix-levels :is(th, td) { padding: var(--space-4) 2px; }
   .dg-matrix-levels tbody td { padding-inline: var(--space-4); block-size: 4.5rem; font-size: var(--type-13); }
   .dg-matrix-levels .dg-matrix-heads { inline-size: 3.25rem; }
   .dg-matrix-axis { inline-size: 1.125rem; }
+
+  /* Two columns of examples share the room in halves, so the axis name keeps its least width, and they grow to their longest word. */
+  .dg-matrix-examples tbody td { padding: var(--space-8); inline-size: 50%; }
+  .dg-matrix-examples .dg-matrix-heads { inline-size: 2.375rem; }
 
   /* Turned: the items become the columns and each question heads its own row of answers. */
   .dg-matrix-wide { display: none; }
