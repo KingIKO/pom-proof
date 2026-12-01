@@ -226,7 +226,7 @@ async function withPlant(page: Page, css: string, check: () => Promise<void>) {
 // Wider than the card at every width, so the table has to scroll.
 const wideTable = '.dg-matrix { min-inline-size: 60rem !important; }';
 
-for (const kind of ['levels', 'answers']) {
+for (const kind of ['levels', 'answers', 'examples']) {
   const isKind = (figure: FigureData) => figure.type === 'matrix' && (figure as MatrixData).kind === kind;
   const study = withDiagrams.find(({ frontmatter }) => (frontmatter.diagrams as FigureData[]).some(isKind));
   const listed = (study?.frontmatter.diagrams ?? []) as FigureData[];

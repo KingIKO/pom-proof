@@ -120,7 +120,7 @@ diagrams:
 
 ### Matrix
 
-Two uses, told apart by `kind`. `risk` is on the Risk-based testing page, and `double-roles` is on the Test doubles page. The test double answers follow Meszaros's own table (xunitpatterns.com, "Mocks, Fakes, Stubs and Dummies") and Fowler ("TestDouble"), and the page says, after the figure, where they differ on a cell. They also differ on whether a dummy is a test double, which the page says before it. ISTQB publishes no mapping of likelihood and impact to a risk level, so the levels and the two placed risks are examples. The note and the sentences before the figure say so, in words that match the grid.
+Three uses, told apart by `kind`. `risk` is on the Risk-based testing page, `double-roles` is on the Test doubles page, and `severity-priority` is on the Defect reports page. The test double answers follow Meszaros's own table (xunitpatterns.com, "Mocks, Fakes, Stubs and Dummies") and Fowler ("TestDouble"), and the page says, after the figure, where they differ on a cell. They also differ on whether a dummy is a test double, which the page says before it. ISTQB publishes no mapping of likelihood and impact to a risk level, so the levels and the two placed risks are examples. The note and the sentences before the figure say so, in words that match the grid.
 
 ```yaml
 diagrams:
@@ -151,11 +151,29 @@ diagrams:
       - { head: Spy, cells: [Can, Yes, No, No] }
       - { head: Mock, cells: [Can, No, Yes, No] }
       - { head: Fake, cells: [No, No, No, Yes] }
+  - id: severity-priority
+    type: matrix
+    kind: examples
+    title: Severity and priority can differ
+    note: Example defects and ratings.
+    columnAxis: Priority
+    rowAxis: Severity
+    columns: [Low, High]
+    entries:
+      - head: High
+        cells:
+          - { name: Annual export fails, words: 'For every account, but needed only at year-end', strong: true }
+          - { name: Booking missing after reload, words: Fix before the calendar goes live }
+      - head: Low
+        cells:
+          - { name: Typo on a help page, words: Few people see it }
+          - { name: Old logo at sign-in, words: 'Launch day, but sign-in works', strong: true }
 ```
 
 - At least 2 `columns` and 2 `entries`. Each entry has one cell per column, and no column or row head repeats.
 - `levels`: every cell is Low, Medium or High. `columnAxis` and `rowAxis` are required. The row axis name is drawn up the side of the row heads. `placed` is optional, and each item names a row and a column the matrix has, once.
 - `answers`: cells are Yes, No and at most one other single word, which the note defines (Can above). The note holds it as a whole word, so Can't does not count. That word is drawn on the tint of Yes, so use it only for a limited yes. Yes and No start with a capital, and the build says so when they do not. No axis names and no placed items. A question may be 5 words.
+- `examples`: every cell is an example, with a `name` (at most 5 words) and `words` (at most 9), and no name repeats. `columnAxis` and `rowAxis` are required, there are exactly 2 columns, and nothing is placed. `strong: true` marks the cells the idea is about, so at least one cell has it and at least one does not.
 - `description` is optional, because the table is the text.
 
 ### Timeline
@@ -275,7 +293,45 @@ diagrams:
       - - { id: server-database, title: Server database, strong: true, parts: [{ name: Order for Test A }, { name: Order for Test B }] }
 ```
 
-- `tiers` (one drawing) or `panels` (exactly 2, before then after, each with a `name`, its `tiers` and a `result` such as "3 edits"), never both.
+A chain of steps, from the test data page, and two reports, from the parameterised tests page. Every word is the page's or its example code's. The chain on the Why we test page has four steps and no mark.
+
+```yaml
+diagrams:
+  - id: one-id
+    type: blocks
+    title: One ID from setup to cleanup
+    note: 42 is an example ID.
+    description: Each step leads to the next one. All three hold the same ID.
+    mark: '42'
+    steps:
+      - { name: Create, where: API, shows: POST /api/reports, words: Returns ID 42 }
+      - { name: Check, where: Browser, shows: Open /reports/42, words: Shows Archived }
+      - { name: Delete, where: API, shows: DELETE /api/reports/42, words: Even if the check fails }
+```
+
+```yaml
+diagrams:
+  - id: row-reports
+    type: blocks
+    title: A loop stops at the failing row
+    note: In both, the first of two rows fails.
+    description: The first report has one line. The second has one line for each row.
+    panels:
+      - name: A loop inside one test
+        report:
+          - { name: delivery fee, result: Failed }
+        result: 1 row ran
+      - name: One test per row
+        report:
+          - { name: 'delivery fee: just under the free limit', result: Failed }
+          - { name: 'delivery fee: exactly at the free limit', result: Passed }
+        result: 2 rows ran
+```
+
+- `tiers` (one drawing), `panels` (exactly 2, before then after, each with a `name`, its `tiers` or a `report`, and a `result` such as "3 edits") or `steps` (3 or 4, in order), and only one of them. Both panels hold tiers, or both a report.
+- A step has a `name` (1 to 3 words), a `where` (one word: where it lives or who does it), `shows` (at most 4 words, what you would see there) and `words` (at most 5). Step names differ. A path may break after a slash.
+- `mark` goes with `steps` only: a text that every step holds once, in `shows` or `words`, drawn as the number line's filled box. It is a whole word or number, so 42 is not in 142 or 42.5.
+- A `report` is a list of lines, each a test's `name` (at most 7 words) and a `result`, Passed or Failed. No name repeats in a report.
 - A tier is one row of 1 to 3 boxes, top to bottom. A box has a `title`, optional `parts` (each a `name`, optional `items` and optional `strong`), optional `strong`, and an `id` only when another box links to it.
 - `linkTo` draws an arrow and is read out as "Test 1, calls Sign-in page object". It points to the next box in the same row (→, which becomes ↓ when the row stacks) or to the only box of the row below (↓). Arrows down come from every box of a row or from its last box only, because on a phone with large text the row stacks and the arrows stand under its last box. Ids are unique within a drawing.
 - One kind of thing per figure is strong: boxes or parts, not both.
@@ -309,18 +365,20 @@ diagrams:
 
 ## 3. Components
 
-`src/components/study/diagrams/`: `Diagram.astro` shell switching on `type`, one component per type (`Blocks.astro` draws its rows with `BlockTiers.astro`, `NumberLine.astro` with `NumberLineRow.astro`, `Levels.astro` its form with `LevelsForm.astro`), and `TimelineStates.astro` for a timeline with states, which is a drawing of its own. Shell and layer stack styles in `src/styles/diagrams.css`, each other kind in its own `src/styles/diagram-<kind>.css`, the timeline with states in `diagram-timeline-states.css`; `--dg-*` tokens in `src/styles/tokens.css` under `figure[data-diagram]`.
+`src/components/study/diagrams/`: `Diagram.astro` shell switching on `type`, one component per type (`Blocks.astro` draws its rows with `BlockTiers.astro` and a chain with `BlockSteps.astro`, `NumberLine.astro` with `NumberLineRow.astro`, `Levels.astro` its form with `LevelsForm.astro`), and `TimelineStates.astro` for a timeline with states, which is a drawing of its own. Shell and layer stack styles in `src/styles/diagrams.css`, each other kind in its own `src/styles/diagram-<kind>.css`, the timeline with states in `diagram-timeline-states.css`; `--dg-*` tokens in `src/styles/tokens.css` under `figure[data-diagram]`.
 
 Shell: `<figure data-diagram={type} data-card>`, `<figcaption id>` first (title and note spans), then the description as one `.visually-hidden` paragraph per text, then the drawing. `container-type: inline-size`, 34rem switch as a container query. `overflow-wrap: normal` inside the figure.
 
 | Type | HTML | Accessibility |
 |---|---|---|
 | layer-stack | One block per shape: name, then `ol` of bars top to bottom, width from `width` | Each `ol` `aria-labelledby` its name; widest bar bold with hidden text |
-| matrix | Real `table`, `th scope=col/row`, level word in every cell. In a risk matrix the column axis name is a `th scope=colgroup` above its heads, and the row axis name a `th scope=rowgroup` that spans every row, turned to read up the side in a column of its own, out of flow | `aria-labelledby` the title, without the note; never `role="img"`; scrolls in its own box if needed, and a question of the turned table stays in view while its answers scroll |
+| matrix | Real `table`, `th scope=col/row`, level word in every cell. In a matrix of levels or examples the column axis name is a `th scope=colgroup` above its heads, and the row axis name a `th scope=rowgroup` that spans every row, turned to read up the side in a column of its own, out of flow | `aria-labelledby` the title, without the note; never `role="img"`; scrolls in its own box if needed, and a question of the turned table stays in view while its answers scroll |
 | number-line | Two-entry legend `ul`, band row, `ol` of values, boundary lines as borders | Hidden labels such as "9, 2-value BVA"; a band reads only its label, and the description gives the ranges; narrow layout is a second rendering toggled with `display:none` |
 | timeline | One block per lane: its name, then an `ol` with one `li` per row (name and second line, bars, outcome). Every row repeats the same columns, a name column and equal steps, so all bars share one scale. Tick and group heads above the lanes, the moment's label and 2px line per lane, "Time →" under a scale without ticks | Each bar says its start and end in hidden text ("from the start, ends at App ready", "Worker 1, from Test 1 to Test 2"). The `ol` is labelled by its lane name, or by the figure's title when the lane has none. Heads, the moment's line and "Time →" are `aria-hidden`; the moment's label is read |
 | timeline with states | The states as one strip (an `ol`), over an `ol` with one `li` per row (name, bar with its words, outcome). Strip, rows and state lines share one set of columns, and the lines lie over the strip and the rows | The strip is labelled by its name and the rows by the figure's title. A short bar's words are hidden text until they show, never both. Lines and "Time →" are `aria-hidden` |
 | blocks | One `ul` per row of boxes, each box an `li` with its title and a `ul` of its parts; 1px edge on a box, none on a part. A → has its own column between two boxes, and the ↓ arrows have their own row under the boxes. A pair is two panels (name, drawing, result line) side by side, 32px apart | Reading order follows containment. Arrows are `aria-hidden`, and the box says the link after its title ("Test 1, calls Sign-in page object"). Each panel is a `group` labelled by its name |
+| blocks with steps | One `ol`, each step an `li` with its head (name, where) and its filled body (shows, words). Each → has its own column between two steps, and is a ↓ with its own row below 34rem | The `ol` is labelled by the figure's title. Arrows are `aria-hidden` list items, and the description says that each step leads to the next. In forced colors a mark stays a filled box |
+| blocks with reports | Two panels, each with a `ul` of lines: the test's title, then Passed or Failed at the end of the line | The same groups as a pair of drawings. The result is a word after the title, so fill and weight only add to it |
 | levels | One `ol` of five levels: name, what it tests, drawing. Fields, form, email and connections are plain boxes | The `ol` is labelled by the figure's title. The four drawings are `aria-hidden`, with one hidden sentence each. The person and the question are read. No control roles and no focus |
 
 Where the timeline, blocks and levels change with the figure's width (its content box, in the reader's text size):
@@ -331,6 +389,8 @@ Where the timeline, blocks and levels change with the figure's width (its conten
 - A hyphenated word in a timeline row's second line may break, because with the text-spacing overrides pytest-xdist is 13px wider than its 5.25rem column allows.
 - Timeline with states: below 34rem each name stands above its row, on a white patch over the lines. Below 14.5rem the states and the rows stack, every row shows its words, and the lines and "Time →" go.
 - Levels: four across from 35rem (larger fields from 42.5rem), two by two from 17rem, then the two small steps side by side and the other two on rows of their own, and below 14rem one step to a row with the email under the form.
+- Steps: side by side from 34rem, 32px apart. Below it one step to a row, the head in a 5.5rem column beside the body, with a ↓ between two rows. Below 14.5rem the body goes under the head, a word of the body too long for its step breaks, and a report's result goes under its title.
+- Examples matrix: below 34rem the two columns share the room in halves and grow to their longest word, and the side name's column is .75rem. With enlarged text on a phone the table scrolls in its own box.
 - Risk matrix: below 34rem the side name's column is 1.125rem (1.75rem before), down to .75rem only when the table would otherwise scroll. Below 16rem the level cells take 2px side padding.
 
 SVG exception (only if needed): one Astro component per drawing in `diagrams/svg/`, labels from frontmatter, colours only through classes in `diagrams.css` (no `fill`/`stroke`/`style` attributes), `vector-effect: non-scaling-stroke`, `aria-labelledby` the figcaption and description ids; unit test scans `diagrams/svg/*.astro` for hex colours, colour attributes and banned elements.
@@ -348,9 +408,9 @@ study.test.ts `pageProblems`: unique slug ids, ≤2 per page; each id named by e
 
 study.spec.ts: one `figure[data-diagram]` per entry, each a direct child of `.study-body` that follows body content other than a heading (the same rule as study.test.ts); caption matches frontmatter; no `language-diagram` left.
 
-study-diagrams.spec.ts (scrollbars shown, text enlarged through the browser's default font size): at 1280, 1024, 768, 360 and 320 px no horizontal scroll and no figure part overflows; at those widths and 641 px (the tightest wide layout), at 360 and 320 px with 150% and 200% text or the SC 1.4.12 overrides, at 1280 px with 200% text or the overrides, and at 320 px with both, nothing crosses the card edge and bars draw strictly in the order of their widths across the figure; bars with the same width draw equal, within the differences the spec accepts (1.8 px at 1024, 10 px at 1280 with 200% text, 3.3 px at 1280 with the overrides; not checked at 641 px, or at 320 px with 200% text and the overrides together). Plants for each check, and a check that the scrollbar is showing. Not fit states, so recorded only: width 1 bars differ by 3.9 px at 1008 px and 6.1 px at 992 px (2026-11-28). The same page load per state runs the drawing check of every timeline, blocks, number line, levels and risk matrix figure (`tests/support/diagram-drawing.ts`), checks which matrices scroll in their own box and that the keyboard scrolls them, and at 320 px with 100% and 200% text an axe scan of every figure. A fit failure names only the innermost part that overflows. The states, the scrollbar setup and the fit checks are in `tests/support/diagrams.ts`. The specs of each kind check what a screen reader gets and that every drawing check reports a planted fault. The fixture site for timeline and blocks figures no page has yet is built by `tests/support/fixture-site.ts`, once per worker into a folder of its own, and runs the fit and drawing checks in the same states. A figure leaves it once a page has it.
+study-diagrams.spec.ts (scrollbars shown, text enlarged through the browser's default font size): at 1280, 1024, 768, 360 and 320 px no horizontal scroll and no figure part overflows; at those widths and 641 px (the tightest wide layout), at 360 and 320 px with 150% and 200% text or the SC 1.4.12 overrides, at 1280 px with 200% text or the overrides, and at 320 px with both, nothing crosses the card edge and bars draw strictly in the order of their widths across the figure; bars with the same width draw equal, within the differences the spec accepts (1.8 px at 1024, 10 px at 1280 with 200% text, 3.3 px at 1280 with the overrides; not checked at 641 px, or at 320 px with 200% text and the overrides together). Plants for each check, and a check that the scrollbar is showing. Not fit states, so recorded only: width 1 bars differ by 3.9 px at 1008 px and 6.1 px at 992 px (2026-11-28). The same page load per state runs the drawing check of every timeline, blocks, number line, levels, risk matrix and examples matrix figure (`tests/support/diagram-drawing.ts`), checks which matrices scroll in their own box and that the keyboard scrolls them, and at 320 px with 100% and 200% text an axe scan of every figure. A fit failure names only the innermost part that overflows. The states, the scrollbar setup and the fit checks are in `tests/support/diagrams.ts`. The specs of each kind check what a screen reader gets and that every drawing check reports a planted fault. For timeline, blocks and matrix figures that is the whole accessibility tree, compared with the data (`tests/support/diagram-spoken.ts`), and hiding any one text from it fails the comparison. The fixture site for timeline and blocks figures no page has yet is built by `tests/support/fixture-site.ts`, once per worker into a folder of its own, and runs the fit and drawing checks in the same states. A figure leaves it once a page has it.
 
-a11y.spec.ts: test shapes page at desktop and 320 px, the number line page at 320 px, and the pages of the timeline with states, the risk matrix, the levels, the shared database, the test doubles and the fixture lifetimes at desktop. slop-guard.spec.ts scans every page that has a figure.
+a11y.spec.ts: test shapes page at desktop and 320 px, the number line page at 320 px, and the pages of the timeline with states, the risk matrix, the levels, the steps, the reports, the examples matrix, the shared database, the test doubles and the fixture lifetimes at desktop. slop-guard.spec.ts scans every page that has a figure.
 
 ## 5. Batch 1 content
 

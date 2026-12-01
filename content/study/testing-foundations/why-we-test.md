@@ -15,6 +15,17 @@ useWhen:
 avoidWhen:
   - You want a passing result to stand in for feedback from actual users.
 questionTopics: [fundamentals]
+diagrams:
+  - id: cause-to-failure
+    type: blocks
+    title: From root cause to failure
+    note: The team meant to include 12:00. A defect does not always cause a failure.
+    description: In this example, each step leads to the next one.
+    steps:
+      - { name: Root cause, where: Rules, shows: “Slots until 12:00”, words: Unclear cutoff }
+      - { name: Error, where: Developer, shows: “12:00 is too late”, words: Misread rule }
+      - { name: Defect, where: Code, shows: "slot < 12:00", words: Wrong comparison }
+      - { name: Failure, where: User, shows: “12:00 unavailable”, words: Turned away }
 sources:
   - { label: "ISTQB: Foundation Level syllabus, sections 1.1 to 1.3", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
 ---
@@ -24,7 +35,11 @@ Testing evaluates software and related work, such as requirements, to find defec
 
 ## How it works
 
-Suppose a developer misreads a booking rule. That's an error, a human mistake. The wrong comparison in the code is a defect, a flaw that can cause the system to behave incorrectly. When a user is turned away from a valid time slot, that's a failure. An unclear cutoff in the booking rules could be the root cause, the underlying reason for the mistake.
+Suppose the booking rules say "slots until 12:00" and a developer misreads them. The misreading is an error, a human mistake. A defect is a flaw that can cause the system to behave incorrectly. A failure happens when the system does not behave as expected. A root cause is the underlying reason a problem occurs.
+
+```diagram
+cause-to-failure
+```
 
 Testing exposes the problem. Debugging finds and fixes the cause of the failure. Quality assurance, or QA, improves how the team works to prevent defects. For example, the team could agree on cutoff examples before anyone writes the code.
 

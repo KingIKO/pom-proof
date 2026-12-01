@@ -27,6 +27,8 @@ const pages = [
   // and the timeline with workers. study-diagrams.spec.ts scans each figure at 320px.
   { name: 'study retrying assertions page', url: 'study/automation-fundamentals/assertions-that-retry/' },
   { name: 'study risk page', url: 'study/testing-foundations/risk-based-testing/' },
+  { name: 'study why we test page', url: 'study/testing-foundations/why-we-test/' },
+  { name: 'study defect reports page', url: 'study/test-design/defect-reports/' },
   { name: 'study test levels page', url: 'study/testing-foundations/test-levels-and-types/' },
   { name: 'study test independence page', url: 'study/automation-fundamentals/test-independence/' },
   { name: 'study test doubles page', url: 'study/automation-fundamentals/test-doubles/' },

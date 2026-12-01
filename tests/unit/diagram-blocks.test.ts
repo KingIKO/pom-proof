@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { blocks, linkDirection, partsAcross } from '../../src/lib/diagram-blocks';
+import { blocks, linkDirection, partsAcross, splitMark } from '../../src/lib/diagram-blocks';
 import { diagramSchema } from '../../src/lib/diagram-schema';
-import { pipeline } from '../fixtures/timeline-blocks/figures';
+import { chain, pipeline, runs } from '../fixtures/timeline-blocks/figures';
 import { studyFigure } from '../support/study';
 
 // Blocks whose data does not hold together fail the build: the collection schema rejects them.
@@ -9,6 +9,9 @@ import { studyFigure } from '../support/study';
 type Data = Record<string, unknown>;
 const locators = studyFigure<Data>('locator-change');
 const database = studyFigure<Data>('shared-database');
+const cause = studyFigure<Data>('cause-to-failure');
+const oneId = studyFigure<Data>('one-id');
+const reports = studyFigure<Data>('row-reports');
 const problems = (figure: Data) => {
   const result = diagramSchema.safeParse(figure);
   return result.success ? '' : result.error.issues.map(({ path, message }) => `${path.join('.')} ${message}`.trim()).join('\n');
@@ -54,6 +57,73 @@ describe('the blocks schema', () => {
   ])('rejects %s', (_name, changes, message) => {
     expect(problems(locators)).toBe('');
     expect(problems({ ...locators, ...changes })).toContain(message);
+  });
+});
+
+describe('the steps of a blocks figure', () => {
+  const steps = (oneId.steps ?? []) as Data[];
+  const step = (changes: Data) => ({ steps: [{ ...steps[0], ...changes }, ...steps.slice(1)] });
+
+  it('accepts the chains on the Why we test and Test data pages and the fixture', () => {
+    for (const figure of [cause, oneId, chain]) expect(problems(figure as Data)).toBe('');
+    expect(problems({ ...cause, mark: undefined })).toBe('');
+  });
+
+  it.each([
+    ['two steps', { steps: steps.slice(1) }, 'steps'],
+    ['five steps', { steps: [...steps, { ...steps[0], name: 'Again' }, { ...steps[0], name: 'Once more' }] }, 'steps'],
+    ['a step listed twice', { steps: [steps[0], steps[0], steps[2]] }, 'the step "Create" is listed twice'],
+    ['a step with no place', step({ where: undefined }), 'steps.0.where'],
+    ['a step that shows nothing', step({ shows: '' }), 'steps.0.shows'],
+    ['a step with no words', step({ words: undefined }), 'steps.0.words'],
+    ['a step with an unknown field', step({ strong: true }), 'steps.0'],
+    ['a step without the mark', step({ words: 'Returns the ID' }), 'steps.0 "Create" holds the mark "42" 0 times'],
+    ['a step with the mark inside a longer number', step({ words: 'Returns ID 142' }), '"Create" holds the mark "42" 0 times'],
+    ['a step with the mark inside a decimal', step({ words: 'Returns 42.5' }), '"Create" holds the mark "42" 0 times'],
+    ['a step with the mark twice', step({ shows: 'POST /api/reports/42' }), '"Create" holds the mark "42" 2 times. Write it once in shows or words of every step'],
+    ['steps and tiers', { tiers: [[{ title: 'Create' }]] }, 'give tiers for one drawing, or two panels for before and after, or steps for a chain'],
+    ['steps and panels', { panels: locators.panels }, 'give tiers for one drawing'],
+    ['no description', { description: undefined }, 'description'],
+  ])('rejects %s', (_name, changes, message) => {
+    expect(problems(oneId)).toBe('');
+    expect(problems({ ...oneId, ...changes })).toContain(message);
+  });
+
+  it('rejects a mark without steps', () => {
+    expect(problems({ ...database, mark: 'Cookies' })).toContain('mark only steps hold a mark');
+  });
+
+  it('cuts a text around its mark, and only where the mark is a word or number of its own', () => {
+    expect(splitMark('DELETE /api/reports/42', '42')).toEqual(['DELETE /api/reports/', '42']);
+    expect(splitMark('42 and 142 and 42', '42')).toEqual(['42', ' and 142 and ', '42']);
+    for (const text of ['42.5', '1.42', '42,000', '4,42', '12:42', '42:00', '-42', '42-day', 'A-42', 'id_42', '42_000', '42nd']) expect(splitMark(text, '42'), text).toEqual([text]);
+    expect(splitMark('/reports/42/edit', '42')).toEqual(['/reports/', '42', '/edit']);
+    expect(splitMark('{"id":42}', '42')).toEqual(['{"id":', '42', '}']);
+    for (const end of ['.', ', then', ': done', '?id=']) expect(splitMark(`ID 42${end}`, '42')).toEqual(['ID ', '42', end]);
+    expect(splitMark('Costs $4.20', '$4.20')).toEqual(['Costs ', '$4.20']);
+    expect(splitMark('Shows Archived')).toEqual(['Shows Archived']);
+  });
+});
+
+describe('the reports of a blocks figure', () => {
+  const [loop, perRow] = (reports.panels ?? []) as Data[];
+
+  it('accepts the reports on the Parameterised tests page and the fixture', () => {
+    for (const figure of [reports, runs]) expect(problems(figure as Data)).toBe('');
+  });
+
+  it.each([
+    ['a line with no result', { panels: [{ ...loop, report: [{ name: 'delivery fee' }] }, perRow] }, 'panels.0.report.0.result'],
+    ['a result of another word', { panels: [{ ...loop, report: [{ name: 'delivery fee', result: 'Skipped' }] }, perRow] }, 'panels.0.report.0.result'],
+    ['an empty report', { panels: [{ ...loop, report: [] }, perRow] }, 'panels.0.report'],
+    ['a line listed twice', { panels: [{ ...loop, report: [{ name: 'delivery fee', result: 'Failed' }, { name: 'delivery fee', result: 'Passed' }] }, perRow] }, 'panels.0.report the line "delivery fee" is listed twice'],
+    ['a panel with tiers and a report', { panels: [{ ...loop, tiers: before?.tiers }, perRow] }, 'give the panel "A loop inside one test" tiers or a report'],
+    ['a panel with neither', { panels: [{ ...loop, report: undefined }, perRow] }, 'give the panel "A loop inside one test" tiers or a report'],
+    ['a report beside a drawing', { panels: [before, perRow] }, 'give both panels tiers, or both a report'],
+    ['a panel without a result', { panels: [{ ...loop, result: undefined }, perRow] }, 'panels.0.result'],
+  ])('rejects %s', (_name, changes, message) => {
+    expect(problems(reports)).toBe('');
+    expect(problems({ ...reports, ...changes })).toContain(message);
   });
 });
 
