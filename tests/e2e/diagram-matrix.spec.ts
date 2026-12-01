@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { drawingProblems, type ExamplesData, type MatrixData } from '../support/diagram-drawing';
+import { expectEveryTextMissed, matrixTree } from '../support/diagram-spoken';
 import { figureOverflow, openAt, overlappingHeads, withScrollbars, type FitState } from '../support/diagrams';
 import { discoverStudyPages } from '../support/study';
 
@@ -22,27 +23,21 @@ const openLevels = (page: Page, state: Partial<FitState>) => openAt(page, onLeve
 const openAnswers = (page: Page, state: Partial<FitState>) => openAt(page, onAnswers.path, { width: 1280, text: 100, ...state });
 const openExamples = (page: Page, state: Partial<FitState>) => openAt(page, onExamples.path, { width: 1280, text: 100, ...state });
 const figureOf = (page: Page, { id }: { id: string }) => page.locator(`figure[data-diagram="matrix"]:has(> #dg-${id})`);
-const tidy = (texts: string[]) => texts.map((text) => text.replace(/\s+/g, ' ').trim());
 
 for (const width of [1280, 360, 320]) {
   test(`the levels matrix is one table with its axes, levels and placed items at ${width}px`, async ({ page }) => {
     await openLevels(page, { width });
     const figure = figureOf(page, risk);
     const table = figure.getByRole('table');
-    await expect(table).toHaveCount(1);
-    await expect(figure.getByRole('table', { name: risk.title, exact: true })).toBeVisible();
+    await expect(figure).toMatchAriaSnapshot(matrixTree(risk));
     await expect(figure.locator('[role="img"], svg, img')).toHaveCount(0);
     // Each axis name heads its own heads, so the line of column names holds column names only.
-    await expect(table.getByRole('columnheader')).toHaveText([risk.columnAxis, ...risk.columns]);
-    await expect(table.getByRole('rowheader')).toHaveText([risk.rowAxis, ...risk.entries.map(({ head }) => head)]);
     await expect(table.locator('th[scope="colgroup"]')).toHaveText(risk.columnAxis);
     await expect(table.locator('th[scope="rowgroup"]')).toHaveText(risk.rowAxis);
     expect(await table.locator('th[scope="rowgroup"]').evaluate((head: HTMLTableCellElement) => head.rowSpan)).toBe(risk.entries.length);
     expect(await table.locator('thead td').evaluateAll((cells) => cells.map((cell) => [(cell as HTMLTableCellElement).colSpan, cell.textContent]))).toEqual([[2, ''], [2, '']]);
     for (const { head, cells } of risk.entries) {
       const row = table.getByRole('row').filter({ has: page.getByRole('rowheader', { name: head, exact: true }) });
-      expect(tidy(await row.getByRole('cell').allInnerTexts()), head).toEqual(cells.map((word, index) =>
-        [word, ...risk.placed.filter((item) => item.row === head && item.column === risk.columns[index]).map(({ label }) => label)].join(' ')));
       // Every cell writes its level, and High is bold, so shading carries nothing alone.
       expect(await row.locator('.dg-level').evaluateAll((words) => words.map((word) => [word.textContent, Number(getComputedStyle(word).fontWeight) >= 700])), head)
         .toEqual(cells.map((word) => [word, word === 'High']));
@@ -52,23 +47,15 @@ for (const width of [1280, 360, 320]) {
   test(`the examples matrix is one table, every example with its row and column at ${width}px`, async ({ page }) => {
     await openExamples(page, { width });
     const figure = figureOf(page, severity);
-    const table = figure.getByRole('table', { name: severity.title, exact: true });
-    await expect(table).toHaveCount(1);
+    await expect(figure).toMatchAriaSnapshot(matrixTree(severity));
     await expect(figure.locator('[role="img"], svg, img')).toHaveCount(0);
-    await expect(table.getByRole('columnheader')).toHaveText([severity.columnAxis, ...severity.columns]);
-    await expect(table.getByRole('rowheader')).toHaveText([severity.rowAxis, ...severity.entries.map(({ head }) => head)]);
-    for (const { head, cells } of severity.entries) {
-      const row = table.getByRole('row').filter({ has: page.getByRole('rowheader', { name: head, exact: true }) });
-      expect(tidy(await row.getByRole('cell').allInnerTexts()), head).toEqual(cells.map(({ name, words }) => `${name} ${words}`));
-    }
   });
 
   test(`the answers matrix is read once at ${width}px, every answer with its item and question`, async ({ page }) => {
     await openAnswers(page, { width });
     const figure = figureOf(page, doubles);
-    const table = figure.getByRole('table', { name: doubles.title, exact: true });
-    await expect(table).toHaveCount(1);
-    await expect(figure.getByRole('table')).toHaveCount(1);
+    const table = figure.getByRole('table');
+    await expect(figure).toMatchAriaSnapshot(matrixTree(doubles, width !== 1280));
     await expect(figure.locator('[role="img"], svg, img')).toHaveCount(0);
     const items = doubles.entries.map(({ head }) => head);
     // Each item and question heads the table once, whichever way it is turned.
@@ -90,6 +77,18 @@ for (const width of [1280, 360, 320]) {
     // Every cell writes its answer, and only Yes is bold.
     expect((await table.locator('tbody td').evaluateAll((cells) => cells.map((cell) => [cell.textContent!.trim(), Number(getComputedStyle(cell).fontWeight) >= 700])))
       .filter(([word, bold]) => !word || bold !== (word === 'Yes'))).toEqual([]);
+  });
+}
+
+for (const { path, matrix } of matrices) {
+  test(`a screen reader gets all of "${matrix.title}", and the check misses every text that is hidden from it`, async ({ page }) => {
+    for (const width of matrix.kind === 'answers' ? [1280, 360] : [1280]) {
+      await openAt(page, path, { width, text: 100 });
+      const figure = figureOf(page, matrix);
+      const tree = matrixTree(matrix, matrix.kind === 'answers' && width === 360);
+      await expect(figure).toMatchAriaSnapshot(tree);
+      await expectEveryTextMissed(figure, tree);
+    }
   });
 }
 
@@ -146,8 +145,10 @@ test('the drawing check reports an example the page does not draw', async ({ pag
   const changed = structuredClone(severity);
   changed.entries[1].cells[0].strong = true;
   changed.entries[0].cells[1].words = 'Fix it today';
-  expect((await drawingProblems(page, changed)).join('\n'))
-    .toMatch(/the cell of "Booking missing after reload" holds "Booking missing after reload" and "Fix before the calendar goes live"[\s\S]*"Typo on a help page" has the wrong fill/);
+  const [{ name, words }, { name: plain }] = [severity.entries[0].cells[1], severity.entries[1].cells[0]];
+  const found = (await drawingProblems(page, changed)).join('\n');
+  expect(found).toContain(`the cell of "${name}" holds "${name}" and "${words}"`);
+  expect(found).toContain(`"${plain}" has the wrong fill`);
 });
 
 test('a question stays in view while its answers scroll', async ({ page }) => {
