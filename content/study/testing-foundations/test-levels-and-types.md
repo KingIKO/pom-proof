@@ -14,6 +14,9 @@ useWhen:
   - You need to pick where to check a behaviour or where the check can run.
 avoidWhen:
   - The team uses the same label for tests that need different environments.
+mistakes:
+  - mistake: Count a successful booking as evidence that confirmation is fast enough.
+    instead: Keep the check that the booking succeeds. Also time each confirmation and compare it with the required limit.
 questionTopics: [fundamentals]
 diagrams:
   - id: levels

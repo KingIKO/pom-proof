@@ -13,6 +13,9 @@ useWhen:
   - You want to review the mix of checks in an automated suite.
 avoidWhen:
   - You are adding cases just to meet a target percentage.
+mistakes:
+  - mistake: Run a whole browser journey for every rounding case in the delivery fee.
+    instead: Check the rounding cases with unit tests of the fee calculation. Keep an end-to-end test for a whole order.
 questionTopics: [fundamentals, automation-strategy, api]
 diagrams:
   - id: test-shapes

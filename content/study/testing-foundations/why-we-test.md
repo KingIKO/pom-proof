@@ -14,6 +14,9 @@ useWhen:
   - You need to explain what a set of checks tells the release owner.
 avoidWhen:
   - You want a passing result to stand in for feedback from actual users.
+mistakes:
+  - mistake: Wait for a working booking app before doing any testing.
+    instead: Review the booking rules while the app is still being built. Ask whether the cutoff time itself counts as an available slot.
 questionTopics: [fundamentals]
 diagrams:
   - id: cause-to-failure

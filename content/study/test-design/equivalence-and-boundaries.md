@@ -13,6 +13,9 @@ useWhen:
   - A rule handles whole sets of inputs alike, such as amounts within a limit.
 avoidWhen:
   - The outcome changes when two conditions meet or when earlier actions change the starting state.
+mistakes:
+  - mistake: Check that 20 is accepted and stop there when testing the upper edge.
+    instead: Also check that 21 is rejected. It is the closest whole number in the next partition.
 practiceTopics: [equivalence-partitioning, boundary-testing, string-validation]
 questionTopics: [test-design]
 diagrams:
