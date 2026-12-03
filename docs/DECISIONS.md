@@ -23,3 +23,19 @@ Test-design problems may provide `params`, which enables the table as the defaul
 The worker checks the real implementation before grading faulty versions. It loads fresh Blob modules for each run so module-local test state does not affect the next version. The worker timeout and shadowed network globals limit ordinary mistakes in self-authored exercises; they do not provide a security boundary for running third-party code.
 
 Alternatives considered: a reference envelope containing both formats would change the established `reference` and grade-hook contract. Raw string table inputs would blur values like `false` and `"false"`; typed inputs and JSON expected values keep them distinct.
+
+## Study core path and the read rule
+
+Status: implemented
+
+The 39 core lessons are the default path through Study. Start, Continue, Next and every progress count follow them: the landing, the module cards, the left nav's stages and the Progress page. The 45 extended lessons keep their place in each module, say "extended lesson" in their meta, and are offered under Next as "Optional, extended: <title>". A reader whose marks are all on extended lessons sees "0 of 39 core lessons read"; Kingsley accepted that on 2026-12-02. The functions are in `src/lib/study-path.ts`.
+
+Continue (`resumeLesson`) takes as its anchor the lesson furthest along in reading order among the marks with the latest date. It opens the first unread core lesson after the anchor, else the first unread core lesson anywhere, else the first unread extended lesson, as "Continue: <title> (extended)". With everything read the Progress link is Open Study and the landing says so.
+
+The pager stays inside the module (`pagerOf`). Previous is the lesson before in file order. On a core lesson Next is the next core lesson, with the extended lessons between listed under it; on an extended lesson Next is the next lesson in file order. With no next lesson the forward link is "Finish <module>", which opens the module page; a fragment for a finished section waits for the module page redesign, because the link check fails on a fragment the page lacks.
+
+A plain left click on Next, an optional extended lesson or Finish marks the current lesson read before the browser leaves, only when it is unread, so the first date stays. A click with a modifier key, which opens a new tab or window, marks nothing. A failed write (blocked storage, or marks from a newer version) is caught and the link still opens. Without JavaScript nothing is marked. Mark as read stays, as an outline button, so Next is the one filled button on a lesson page.
+
+The stored value does not change: `pom-proof:study` stays `{ version: 1, read: { <id>: <YYYY-MM-DD> } }`, so exports and imports from before still work.
+
+Alternatives considered: marking a lesson read when the reader scrolls to its end would mark lessons nobody read, because readers scroll to the pager to move around. Counting every lesson made the course 232 minutes where the core is 115, and no core lesson needs an extended one first. Continue from the first gap sent a reader who started at stage E back to stage A every time. A pager that ran across modules gave a module no end. Storing a separate "last opened" key would change the stored format and the export.

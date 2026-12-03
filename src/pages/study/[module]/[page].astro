@@ -5,39 +5,38 @@ import TitleBand from '../../../components/shell/TitleBand.astro';
 import StudyShell from '../../../components/study/StudyShell.astro';
 import Diagram from '../../../components/study/diagrams/Diagram.astro';
 import {
-  checkedDate, inline, levelLabel, plural, practiceLinks, prerequisitesOf, studyBodyParts, studyCatalog, studyModuleUrl,
+  checkedDate, inline, levelWords, plural, practiceLinks, prerequisitesOf, studyBodyParts, studyCatalog, studyModuleUrl,
   studyPageUrl, type StudyModule, type StudyPageSummary,
 } from '../../../components/study/study';
 import Base from '../../../layouts/Base.astro';
+import { pagerOf, type Pager } from '../../../lib/study-path';
 import '../../../styles/questions.css';
 import '../../../components/study/study.css';
 
 export async function getStaticPaths() {
   const { modules, pages, entries } = await studyCatalog();
-  return pages.map((summary, index) => {
+  return pages.map((summary) => {
     const [module, page] = summary.id.split('/');
-    return {
-      params: { module, page },
-      props: { entry: entries.get(summary.id)!, modules, previous: pages[index - 1], next: pages[index + 1] },
-    };
+    const pager = pagerOf(modules.find(({ id }) => id === module)!.pages, summary.id);
+    return { params: { module, page }, props: { entry: entries.get(summary.id)!, modules, pager } };
   });
 }
 
 interface Props {
   entry: CollectionEntry<'study'>;
   modules: StudyModule[];
-  previous?: StudyPageSummary;
-  next?: StudyPageSummary;
+  /** Previous, Next and the optional extended lessons, all inside this lesson's module. */
+  pager: Pager<StudyPageSummary>;
 }
 
-const { entry, modules, previous, next } = Astro.props;
+const { entry, modules, pager } = Astro.props;
+const { previous, next, optional } = pager;
 // Rendering records the entry as this page's content dependency; the body itself comes from its
 // HTML, split at the diagram markers.
 await render(entry);
 const bodyParts = studyBodyParts(entry);
 const data = entry.data;
 const module = modules.find(({ id }) => id === data.module)!;
-const moduleTitle = (id: string) => modules.find((candidate) => candidate.id === id)?.title;
 const prerequisites = prerequisitesOf(entry, modules);
 const practice = await practiceLinks(entry);
 const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
@@ -45,7 +44,7 @@ const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
 <Base title={data.title} section="study" wide>
   <TitleBand slot="title-band" title={data.title}
     breadcrumbs={[{ label: 'Study', href: '/study/' }, { label: module.title, href: `/study/${module.id}/` }, { label: data.title }]}
-    meta={`${data.minutes} min read, ${levelLabel[data.level]}`} />
+    meta={`${data.minutes} min read, ${levelWords(data.level)}`} />
   <StudyShell modules={modules} current={module.id} page={entry.id}>
     <article class="study-article">
       <p class="study-summary prose">{data.summary}</p>
@@ -145,7 +144,7 @@ const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
 
       <div class="study-read" data-study-read-control data-study-id={entry.id} hidden>
         <div data-study-unread>
-          <button class="button primary" type="button" data-study-mark>Mark as read</button>
+          <button class="button outline" type="button" data-study-mark>Mark as read</button>
         </div>
         <div class="study-read-done" data-study-done hidden>
           <span data-study-day></span>
@@ -157,19 +156,28 @@ const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
       </div>
     </article>
 
-    <nav class="study-pager" aria-label="Study pages">
+    {/* Every link marked data-study-forward marks this lesson read when clicked, before the browser
+        leaves. Without scripts the links still work and nothing is marked. */}
+    <nav class="study-pager" aria-label="Lessons" data-study-pager data-study-id={entry.id}>
       {previous && (
         <p class="previous">
-          <span class="muted">{previous.module === module.id ? 'Previous' : `Previous, in ${moduleTitle(previous.module)}`}</span>
-          <a href={studyPageUrl(previous.id)} rel="prev">{previous.title}</a>
+          <span class="muted">Previous</span>
+          {/* Next skips extended lessons and Previous does not, so the label says when it lands on one. */}
+          <a href={studyPageUrl(previous.id)} rel="prev">{previous.title}{previous.level === 'extended' && ' (extended)'}</a>
         </p>
       )}
-      {next && (
-        <p class="next">
-          <span class="muted">{next.module === module.id ? 'Next' : `Next, in ${moduleTitle(next.module)}`}</span>
-          <a href={studyPageUrl(next.id)} rel="next">{next.title}</a>
-        </p>
-      )}
+      <div class="next">
+        {next
+          ? <a class="button primary" href={studyPageUrl(next.id)} rel="next" data-study-forward>Next: {next.title}</a>
+          : <a class="button primary" href={studyModuleUrl(module.id)} data-study-forward data-study-finish>Finish {module.title}</a>}
+        {optional.length > 0 && (
+          <ul class="study-optional" role="list">
+            {optional.map((lesson) => (
+              <li><span class="muted">Optional, extended:</span> <a href={studyPageUrl(lesson.id)} data-study-forward>{lesson.title}</a></li>
+            ))}
+          </ul>
+        )}
+      </div>
       <a class="study-overview" href={studyModuleUrl(module.id)}>Module overview</a>
     </nav>
   </StudyShell>
@@ -177,10 +185,11 @@ const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
 
 <script>
   import { setupCodeExamples } from '../../../components/questions/code-examples';
-  import { setupReadMarks, setupReadToggle, setupTables } from '../../../components/study/study-client';
+  import { setupForwardMarks, setupReadMarks, setupReadToggle, setupTables } from '../../../components/study/study-client';
 
   setupCodeExamples();
   setupReadMarks();
   setupReadToggle();
+  setupForwardMarks();
   setupTables();
 </script>

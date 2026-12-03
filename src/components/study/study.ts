@@ -47,7 +47,17 @@ export const studyModuleUrl = (module: string) => url(`/study/${module}/`);
 export const studyPageUrl = (id: string) => url(`/study/${id}/`);
 
 export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
-export const levelLabel = { core: 'core topic', extended: 'extended topic' } as const;
+
+/** A lesson's level in words, for the lines that give its minutes. */
+export const levelWords = (level: StudyPageSummary['level']) => (level === 'core' ? 'core lesson' : 'extended lesson');
+
+/** "5 core lessons, 18 min. 3 extended." for a module or any list of lessons, with no extended part when there are none. */
+export function lessonCounts(lessons: readonly StudyPageSummary[]) {
+  const minutes = (level: StudyPageSummary['level']) => lessons.filter((lesson) => lesson.level === level).reduce((total, { minutes: each }) => total + each, 0);
+  const core = lessons.filter(({ level }) => level === 'core').length;
+  const extended = lessons.length - core;
+  return { core, extended, coreMinutes: minutes('core'), extendedMinutes: minutes('extended') };
+}
 
 const fail = (message: string): never => {
   throw new Error(message);

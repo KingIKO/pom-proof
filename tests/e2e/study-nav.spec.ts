@@ -93,19 +93,33 @@ for (const path of paths) {
   });
 }
 
-test('each stage row shows its title and progress, and only the current stage is open', async ({ page }) => {
+// Stage counts cover core lessons only, like every Study count (Study redesign plan, D1).
+test('each stage row shows its title and core lesson progress, and only the current stage is open', async ({ page }) => {
+  const isCore = ({ frontmatter }: (typeof pages)[number]) => frontmatter.level === 'core';
   await page.goto(last.path);
   await expect(nav(page).locator('.study-nav-group')).toHaveCount(stages.length);
   for (const label of stages) {
-    const count = inStage(label[0]).length;
-    await expect(stage(page, label).locator('summary')).toContainText(count ? `${count} page${count === 1 ? '' : 's'}` : 'Coming soon');
+    const count = inStage(label[0]).filter(isCore).length;
+    await expect(stage(page, label).locator('summary')).toContainText(count ? `${count} core lesson${count === 1 ? '' : 's'}` : 'Coming soon');
     expect(await stage(page, label).evaluate((element) => (element as HTMLDetailsElement).open), label).toBe(label[0] === stageOf(last.folder));
   }
+  const lessons = inStage(stageOf(last.folder));
+  const total = lessons.filter(isCore).length;
+  const summary = stage(page, stages.find((label) => label[0] === stageOf(last.folder))!).locator('summary');
+  const extended = lessons.find((lesson) => !isCore(lesson))!;
+  const core = lessons.find(isCore)!;
+  expect(extended, 'an extended lesson in the stage').toBeDefined();
+
+  // An extended lesson's mark leaves the count alone.
+  await page.goto(extended.path);
   await page.getByRole('button', { name: 'Mark as read' }).click();
-  const total = inStage(stageOf(last.folder)).length;
-  await expect(stage(page, stages.find((label) => label[0] === stageOf(last.folder))!).locator('summary')).toContainText(`1 of ${total} read`);
+  await expect(page.getByRole('button', { name: 'Mark as unread' })).toBeVisible();
+  await expect(summary).toContainText(`${total} core lessons`);
+  await page.goto(core.path);
+  await page.getByRole('button', { name: 'Mark as read' }).click();
+  await expect(summary).toContainText(`1 of ${total} read`);
   await page.getByRole('button', { name: 'Mark as unread' }).click();
-  await expect(stage(page, stages.find((label) => label[0] === stageOf(last.folder))!).locator('summary')).toContainText(`${total} pages`);
+  await expect(summary).toContainText(`${total} core lessons`);
 });
 
 test('a keyboard opens and closes a stage, and its links follow it in the tab order', async ({ page }) => {

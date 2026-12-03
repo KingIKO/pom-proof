@@ -39,8 +39,11 @@ const studyPages = discoverStudyPages();
 /** Written Study pages in reading order: module order, then page order. */
 const reading = studyModules.flatMap(({ id }) => studyPages.filter(({ folder }) => folder === id)
   .sort((a, b) => Number(a.frontmatter.order) - Number(b.frontmatter.order)));
+/** Core lessons in reading order: the path every Study count and link follows (Study redesign plan, D1). */
+const core = reading.filter(({ frontmatter }) => frontmatter.level === 'core');
+const titleOf = (lesson: (typeof reading)[number]) => String(lesson.frontmatter.title);
 const gone = 'gone-module/gone-page';
-const total = `${reading.length} pages`;
+const total = `${core.length} core lessons`;
 const studyRegion = (page: Page) => page.getByRole('region', { name: 'Study' });
 const studyText = (page: Page) => studyRegion(page).locator('p');
 const studyLink = (page: Page) => studyRegion(page).getByRole('link');
@@ -204,7 +207,7 @@ test('Reset clears attempts and review state only after a confirm, and keeps the
   await rateByKeyboard(page, question, 'solid');
   await openWorkspace(page, bugReport);
   await submitStructured(page, bugReport, 'reference');
-  await storeMarks(page, [reading[0].id, gone]);
+  await storeMarks(page, [core[0].id, gone]);
   const marks = await storedMarks(page);
   await openProgress(page);
   const line = async (when: string) => {
@@ -233,57 +236,72 @@ test('Reset clears attempts and review state only after a confirm, and keeps the
   await expect(reviewState(page, question)).toHaveText('New');
 });
 
-// The Study line from the practice and study plan, section 5, PR 4: pages read of the total and a
-// link to the first unread page, with the read marks carried in export and import.
+// The Study line from the practice and study plan, section 5, PR 4, with the core path of the Study
+// redesign plan (D1, D4): core lessons read of the total and the lesson Continue opens, with the read
+// marks carried in export and import.
 test.describe('the Study line', () => {
   test.skip(!showStudyInNav, 'Study is out of the header, so the Progress page leaves it out');
 
-  test('there are at least three Study pages to read', () => {
-    expect(reading.length).toBeGreaterThanOrEqual(3);
+  test('there are at least three core lessons and an extended one to read', () => {
+    expect(core.length).toBeGreaterThanOrEqual(3);
+    expect(reading.length).toBeGreaterThan(core.length);
   });
 
-  test('counts read pages and links to the first unread one, by keyboard too', async ({ page }) => {
+  test('counts core lessons read and links to the lesson to continue with, by keyboard too', async ({ page }) => {
     await openProgress(page);
     await expect(studyText(page)).toHaveText(`0 of ${total} read`);
-    await expect(studyLink(page)).toHaveText('Start reading');
-    await expect(studyLink(page)).toHaveAttribute('href', `${prefix}${reading[0].path}`);
+    await expect(studyLink(page)).toHaveText(`Start: ${titleOf(core[0])}`);
+    await expect(studyLink(page)).toHaveAttribute('href', `${prefix}${core[0].path}`);
 
-    // Tab goes from the review queue to the Study link, and Enter opens the page.
+    // Tab goes from the review queue to the Study link, and Enter opens the lesson.
     await page.getByRole('link', { name: 'Start review' }).focus();
     await page.keyboard.press('Tab');
     await expect(studyLink(page)).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(`${prefix}${reading[0].path}`);
+    await expect(page).toHaveURL(`${prefix}${core[0].path}`);
     await page.getByRole('button', { name: 'Mark as read' }).click();
     await expect(page.locator('[data-study-day]')).toHaveText(/^Read on /);
 
     await openProgress(page);
     await expect(studyText(page)).toHaveText(`1 of ${total} read`);
-    await expect(studyLink(page)).toHaveText('Continue reading');
-    await expect(studyLink(page)).toHaveAttribute('href', `${prefix}${reading[1].path}`);
+    await expect(studyLink(page)).toHaveText(`Continue: ${titleOf(core[1])}`);
+    await expect(studyLink(page)).toHaveAttribute('href', `${prefix}${core[1].path}`);
 
-    // A mark for a page that no longer exists counts for nothing, and an earlier gap comes first.
-    await storeMarks(page, [reading[1].id, gone]);
+    // A mark for a lesson that no longer exists counts for nothing, and Continue goes on from the
+    // latest mark, past the unread first lesson.
+    await storeMarks(page, [core[1].id, gone]);
     await page.reload();
     await expect(studyText(page)).toHaveText(`1 of ${total} read`);
-    await expect(studyLink(page)).toHaveAttribute('href', `${prefix}${reading[0].path}`);
+    await expect(studyLink(page)).toHaveAttribute('href', `${prefix}${core[2].path}`);
+
+    // Extended marks never count; with every core lesson read, Continue offers the first extended lesson.
+    const extended = reading.find(({ frontmatter }) => frontmatter.level === 'extended')!;
+    await storeMarks(page, [...core.map(({ id }) => id), gone]);
+    await page.reload();
+    await expect(studyText(page)).toHaveText(`${core.length} of ${total} read`);
+    await expect(studyLink(page)).toHaveText(`Continue: ${titleOf(extended)} (extended)`);
+    await expect(studyLink(page)).toHaveAttribute('href', `${prefix}${extended.path}`);
+
+    await storeMarks(page, [extended.id]);
+    await page.reload();
+    await expect(studyText(page)).toHaveText(`0 of ${total} read`);
 
     await storeMarks(page, [...reading.map(({ id }) => id), gone]);
     await page.reload();
-    await expect(studyText(page)).toHaveText(`${reading.length} of ${total} read`);
+    await expect(studyText(page)).toHaveText(`${core.length} of ${total} read`);
     await expect(studyLink(page)).toHaveText('Open Study');
     await expect(studyLink(page)).toHaveAttribute('href', `${prefix}study/`);
   });
 
   test('export carries the read marks, import brings them back, and a file without them keeps them', async ({ page }) => {
     await openProgress(page);
-    await storeMarks(page, [reading[0].id, gone]);
+    await storeMarks(page, [core[0].id, gone]);
     await page.reload();
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export' }).click();
     const data = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
     await expect(page.locator('.progress-message')).toHaveText('Progress exported.');
-    expect(data.study).toEqual({ version: 1, read: marked([reading[0].id, gone]) });
+    expect(data.study).toEqual({ version: 1, read: marked([core[0].id, gone]) });
 
     await page.evaluate((key) => localStorage.removeItem(key), studyKey);
     await page.reload();
@@ -300,7 +318,7 @@ test.describe('the Study line', () => {
     expect(await storedMarks(page)).toBe(restored);
 
     // So does a file whose marks are not in the right shape: nothing is imported.
-    await importFile(page, { version: 1, attempts: [], study: { version: 1, read: { [reading[1].id]: 'yesterday' } } });
+    await importFile(page, { version: 1, attempts: [], study: { version: 1, read: { [core[1].id]: 'yesterday' } } });
     await expect(page.getByRole('status').filter({ hasText: /^The Study/ })).toHaveText('The Study read marks are invalid. Choose a POM Proof export.');
     await expect(studyText(page)).toHaveText(`1 of ${total} read`);
     expect(await storedMarks(page)).toBe(restored);
@@ -322,7 +340,7 @@ test.describe('the Study line', () => {
     await page.getByRole('button', { name: 'Export' }).click();
     expect(JSON.parse(readFileSync(await (await download).path(), 'utf8'))).not.toHaveProperty('study');
     await expect(page.locator('.progress-message')).toHaveText('Progress exported without read marks. A newer version of this site saved them. Reload the page, then export again.');
-    await importFile(page, { version: 1, attempts: [], study: { version: 1, read: marked([reading[0].id]) } });
+    await importFile(page, { version: 1, attempts: [], study: { version: 1, read: marked([core[0].id]) } });
     await expect(page.locator('.progress-message')).toHaveText('A newer version of this site saved your read marks. Reload the page, then import the file again.');
     expect(await storedMarks(page)).toBe(newer);
   });
@@ -337,16 +355,16 @@ test.describe('the Study line', () => {
   test('follows marks made and imported in another tab', async ({ page }) => {
     await openProgress(page);
     const other = await page.context().newPage();
-    await other.goto(reading[0].path);
+    await other.goto(core[0].path);
     await other.getByRole('button', { name: 'Mark as read' }).click();
     await expect(studyText(page)).toHaveText(`1 of ${total} read`);
-    await expect(studyLink(page)).toHaveAttribute('href', `${prefix}${reading[1].path}`);
+    await expect(studyLink(page)).toHaveAttribute('href', `${prefix}${core[1].path}`);
 
     await other.goto('progress/');
-    await importFile(other, { version: 1, attempts: [], study: { version: 1, read: marked([reading[0].id, reading[1].id]) } });
+    await importFile(other, { version: 1, attempts: [], study: { version: 1, read: marked([core[0].id, core[1].id]) } });
     await expect(other.getByRole('status').filter({ hasText: /^Imported/ })).toHaveText('Imported 0 attempts and 2 read marks.');
     await expect(studyText(page)).toHaveText(`2 of ${total} read`);
-    await expect(studyLink(page)).toHaveAttribute('href', `${prefix}${reading[2].path}`);
+    await expect(studyLink(page)).toHaveAttribute('href', `${prefix}${core[2].path}`);
   });
 
   test.describe('without JavaScript', () => {

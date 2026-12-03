@@ -89,7 +89,7 @@ Nothing here has been tested with real users.
 
 | Component | Empty | Loading | Error | Success | Partial or long | Disabled |
 |---|---|---|---|---|---|---|
-| Stage row | "Coming soon" when none of its modules has a page; the number of pages when none is read | n/a, built with the page; the Read counts are set before DOMContentLoaded | Storage blocked: the number of pages | "3 of 12 read" | The name wraps, with the count and chevron on its first line; on a phone with enlarged text the count goes below the name | Never |
+| Stage row | "Coming soon" when none of its modules has a page; "9 core lessons" when none is read | n/a, built with the page; the Read counts are set before DOMContentLoaded | Storage blocked: the number of core lessons | "3 of 9 read", core lessons only; an extended lesson's mark changes no count | The name wraps, with the count and chevron on its first line; on a phone with enlarged text the count goes below the name | Never |
 | Stage row, closed, with the current module in it | n/a | n/a | n/a | Bar, tint and name in the current row's colors | As above | Never |
 | Module row | "Coming soon" in place of a link when it has no page | n/a | n/a | Link; the current one has the bar and lists its pages | The title wraps inside its own space | n/a |
 | Page row | n/a | n/a | Storage blocked: no Read mark | "Read" | Read goes below a title whose longest word cannot fit beside it | n/a |
@@ -109,10 +109,40 @@ Forced colors: the bar is a border, and only the current rows have one, so it is
 | Stage names in normal case, bold, at the size of the links under them | The look is iko-palette's (2026-11-30). |
 | Below 60rem the list is one closed disclosure above the text, and its rows are 44px tall | On a phone the text comes first; 44px is the platform size for touch, above the 24px of WCAG 2.5.8. |
 | On a phone with enlarged text a stage's count goes below its name | Beside it, "Foundations" and "Automation" broke inside the word at 320px with 200% text (WCAG 1.4.4, 1.4.10). |
+| A stage counts core lessons only, and once one is read says "1 of 9 read" without "core lessons" | Every Study count follows the core path (Study redesign plan, D1). The idle text already names the unit, and the long form pushed the stage name onto two lines in the rail. |
+
+## Study lesson pager (`/study/<module>/<lesson>/`)
+
+- Primary action: go on to the next core lesson. Next, or Finish on a module's last lesson, is the one filled button on the page.
+- Task: read the lesson, then go on without first having to mark it read.
+- Read rule: a plain click on Next, an optional extended lesson or Finish marks the lesson read before the browser leaves, unless it is read already, so the first date stays. Opening the link in a new tab or window marks nothing. Without JavaScript nothing is marked. Mark as read stays for a reader who stops here.
+- Checked at 1280 and 1024 px, by keyboard, with axe, in forced colors and without JavaScript. The phone checks that were there still pass; new phone work is out of scope (owner, 2026-12-01).
+
+### State inventory
+
+| Component | Empty | Loading | Error | Success | Partial or long | Disabled |
+|---|---|---|---|---|---|---|
+| Previous | None on a module's first lesson; Next then takes the whole row | n/a, built with the page | n/a | The lesson before in the module, of either level; "<title> (extended)" when it is an extended lesson | The title wraps | Never |
+| Next | n/a | n/a | Storage blocked or marks from a newer version: the link still opens the lesson, and nothing is marked | "Next: <title>", the next core lesson in the module; on an extended lesson, the next lesson in file order | The title wraps inside the button | Never |
+| Finish | n/a | n/a | As Next | "Finish <module>", which opens the module page, when the module has no later lesson to go to | As Next | Never |
+| Optional, extended | Not shown when no extended lesson comes before the next core one | n/a | As Next | "Optional, extended: <title>" under Next or Finish, one per lesson | Each title wraps | Never |
+| Mark as read | n/a | n/a | "The browser could not save this." with what to check, as before | "Read on <day>" and Mark as unread | n/a | Never |
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| Next is the core path, and the extended lessons between are offered under it | 39 of the 84 lessons make a course a reader can finish; the other 45 go deeper (Study redesign plan, D1). Listing them keeps them one click away without making them the default (progressive disclosure). |
+| The pager stays inside the module, and its end is Finish | A module that ran on into the next one had no end a reader could see (visibility of system status, Nielsen 1). |
+| Next marks the lesson read; Mark as read is an outline button | Readers who moved on with Next and never pressed Mark as read had no progress (Study redesign plan, D2). One filled button per page keeps the next step clear (consistency, Nielsen 4). |
+| A failed write never stops the link | Losing a mark costs less than a link that does nothing (help users recover, Nielsen 9). |
+| On a phone the button's side padding is the 8px step, not 12px | At 320px with 200% text the 12px padding broke "synchronisation" inside the word (WCAG 1.4.4, 1.4.10). |
+| Previous says "(extended)" when it lands on an extended lesson | Next skips extended lessons and Previous does not, so without the word a reader on the core path lands somewhere Next never sent them (match to the real world, Nielsen 2). |
+| On the landing, Start or Continue sits beside the title in a block of fixed width (20rem) and height, and its label wraps inside the button | A long lesson title made the block wrap under the title once the script named the reader's lesson, and the page jumped about 75px at 1024px (layout shift 0.57 for 6 of 39 lessons). With the block fixed, the band has one layout for every label, which the tests check for all 39 core lessons at 1280 and 1024. The count line sits under the button on the same right edge. |
 
 ## Progress (`/progress/`)
 
-- Primary action: start the next thing to do, a review or a Study page. Export, Import and Reset are beside and below, because they are rare and Reset cannot be undone.
+- Primary action: start the next thing to do, a review or a Study lesson. Export, Import and Reset are beside and below, because they are rare and Reset cannot be undone.
 - Task: see how far practice, reviews and Study reading have come, then go on with one of them.
 - Phones are out of scope for further development (owner, 2026-12-01). The page is checked at 1280 and 1024 px.
 
@@ -120,16 +150,18 @@ Forced colors: the bar is a border, and only the current rows have one, so it is
 
 | State | What shows |
 |---|---|
-| Before the script runs, and without JavaScript | "62 pages" and Open Study, which goes to `/study/`. The count is built with the page, so its line has the same height before and after. |
-| Nothing read | "0 of 62 pages read" and Start reading, which opens the first page. |
-| Some read | "2 of 62 pages read" and Continue reading, which opens the first unread page in reading order, so a gap comes before later pages. |
-| Everything read | "62 of 62 pages read" and Open Study. |
-| Marks for pages that no longer exist | They count for nothing and no link goes to them. They stay saved, travel in an export, and apply again if the page comes back. |
-| A newer version of the site saved the marks | "62 pages" and Open Study, because this page cannot read them. Export leaves them out and says so. An import that would replace them is refused and says why. |
-| The saved marks are damaged | "0 of 62 pages read" and Start reading. Export leaves them out and says so. |
+| Before the script runs, and without JavaScript | "39 core lessons" and Open Study, which goes to `/study/`. The count is built with the page, so its line has the same height before and after. |
+| Nothing read | "0 of 39 core lessons read" and "Start: <title>", which opens the first core lesson. |
+| Some read | "2 of 39 core lessons read" and "Continue: <title>": the first unread core lesson after the latest mark (the lesson furthest along on that date), else the first unread core lesson. A reader who started at stage E stays in stage E. |
+| Only extended lessons read | "0 of 39 core lessons read" and "Continue: <title>". Extended marks are kept and show as Read, but never count (Kingsley accepted this, 2026-12-02). |
+| Every core lesson read | "39 of 39 core lessons read" and "Continue: <title> (extended)", the first unread extended lesson. |
+| Everything read | "39 of 39 core lessons read" and Open Study. |
+| Marks for lessons that no longer exist | They count for nothing and no link goes to them. They stay saved, travel in an export, and apply again if the lesson comes back. |
+| A newer version of the site saved the marks | "39 core lessons" and Open Study, because this page cannot read them. Export leaves them out and says so. An import that would replace them is refused and says why. |
+| The saved marks are damaged | "0 of 39 core lessons read" and "Start: <title>". Export leaves them out and says so. |
 | The file holds marks from a newer version | Nothing is imported. The message says to reload and import again. |
-| No written Study pages, or Study out of the header | The line is not shown. |
-| Storage blocked | "0 of 62 pages read", as the other numbers show 0. |
+| No written Study lessons, or Study out of the header | The line is not shown. |
+| Storage blocked | "0 of 39 core lessons read", as the other numbers show 0. |
 
 ### Decisions
 
@@ -137,7 +169,8 @@ Forced colors: the bar is a border, and only the current rows have one, so it is
 |---|---|
 | Study is a second callout beside the review queue, in its style | Both answer "what next", so a reader finds them the same way (consistency, Nielsen 4; Jakob's law). Beside it, not below, so nothing under them moves down. |
 | One short line and one link, no page title | Kingsley asked for a short line and no clutter. The page it opens shows its own title. |
-| Start reading, then Continue reading, then Open Study | The label says what the link does now (match to the real world, Nielsen 2), and the link always goes to a page that exists. The Study landing uses the same words for the same link (consistency, Nielsen 4). |
+| "Start: <title>", then "Continue: <title>", then Open Study | The label says what the link does now and names the lesson it opens (match to the real world, Nielsen 2; recognition rather than recall, Nielsen 6), and the link always goes to a lesson that exists. The Study landing uses the same words and the same rule for the same link (consistency, Nielsen 4). |
+| Continue follows the latest mark, not the first gap | The first gap sent a reader who skipped ahead back to stage A every time (Study redesign plan, D4). The first unread core lesson is still where Continue goes once nothing is left after the latest mark. Limit: a mark stores only the day, so among marks made on the same day the lesson furthest along wins. A reader who reads in stage E and then lesson 1 of stage A on the same day is sent on in stage E; once they mark a lesson on a later day, Continue follows that one. A time of day would need a new stored format (D3 keeps version 1). |
 | Read marks are an optional part of the file, and Import says how many it brought | The format stays version 1, so older files still import and keep the current marks. The count answers "did it work" (visibility of system status, Nielsen 1). |
 | Import replaces marks, and Reset keeps them | Import replaces attempts, ratings and sets in the same way, and Reset never covered sets. The Reset dialog says what stays, and the message after it names what was deleted, because "Progress reset" beside a Study count that did not change would look like a fault (Nielsen 1, 5). |
 | The message after Export, Import and Reset is under the buttons, and comes into view with them | Under the paragraph it was below an 800px window, so a click showed nothing (visibility of system status, Nielsen 1). Weak topics push the buttons down the page and Reset shortens it, so the place alone was not enough. The buttons come along so that the focused one is clear of the header (WCAG 2.4.11), and the heading above them so that it is not cut. A message said again is announced again. Nothing scrolls when both are on screen already. |

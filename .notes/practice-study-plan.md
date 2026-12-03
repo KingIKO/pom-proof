@@ -64,6 +64,17 @@ Tests: `tests/unit/practice-sets.test.ts` (decode, duplicate names, export round
 
 ## 3. Study section (PR 3 shell and two pilot pages, beside PR 2)
 
+Purpose (owner, 2026-12-02): a course to read from start to finish, and also a guide to look things up in and a place for best practices.
+- Audience: people with an interview soon, testers moving from manual work to automation, beginners, and experienced testers.
+- Arrivals: about as many readers come from Study itself as from Practice and Questions.
+
+Structure (Candidate B of the Study redesign, owner pick 2026-12-02): the 39 core lessons are the course, and the 45 extended lessons are optional depth inside each module.
+- Start, Continue, Next and every count follow the core lessons. Continue names the lesson and goes on from the reader's latest mark.
+- The pager stays inside a module and ends at "Finish <module>". Extended lessons between two core ones are offered under Next.
+- A plain click on Next, an optional extended lesson or Finish marks the lesson read. Mark as read stays, as an outline button.
+- Built in the redesign's PR 1; `docs/DECISIONS.md`, "Study core path and the read rule", has the rules. Later PRs add module outcomes and stage goals, landing rows, a module page with a "When you finish" section, links between lessons and questions or problems, and paired mistakes.
+- Where the older text below differs, this structure wins.
+
 Routes: `/study/`, `/study/<module>/`, `/study/<module>/<page>/`. Word slugs, so reordering never breaks a URL or a read mark.
 
 Content:
@@ -74,12 +85,12 @@ Content:
 
 Page template, top to bottom: title band with module breadcrumb and minutes, summary, "Read first" (only prerequisites whose pages are written; hidden when none are), then "After this page, you can" beside a short recap ("Use it when" and "Avoid it when"), body, example, what changed (with the date checked), experts disagree, Sources, Practice this, `Mark as read`, pager (Previous, Next, Module overview). Decision (b) below.
 - "Practice this" links to `/?topic=a,b` with a build-time count (`Practice 6 problems`) and to `/questions/?topic=x`. The problems link is omitted when no problem matches; leave `practiceTopics` out when no problem is about the page's subject.
-- `Mark as read` is the page's one filled primary. Once clicked: `Read on 27 Nov` with a `Mark as unread` text button.
+- `Mark as read` is an outline button; Next or Finish in the pager is the page's one filled primary (Study redesign, 2026-12-02). Once clicked: `Read on 27 Nov` with a `Mark as unread` text button.
 - Read state: localStorage `pom-proof:study` as `{ version: 1, read: { "<module>/<page>": date } }`.
 
-Landing: five stage headings, twelve module cards (one-line summary, page count, minutes, pages read), one `Start reading` link (`Continue reading` once a page is read) to the first unread page, and one text link under the intro to stage E, shown once stage E has a page.
+Landing: five stage headings, twelve module cards (one-line summary, core lessons and their minutes, the number of extended lessons, core lessons read), one `Start: <title>` link (`Continue: <title>` once a lesson is read, chosen by `resumeLesson`), a "N of 39 core lessons read" line, and one text link under the intro to stage E, shown once stage E has a page.
 Module page: ordered page list with summary, minutes and read state.
-Left nav: the five stages as native `<details>`, each row with its title and progress (`18 pages`, then `3 of 18 read`). Only the current stage starts open, with its modules and the pages of the current one; the landing keeps the full list. Stages keep their order on every page, so a learner finds a module in the same place (WCAG 3.2.3). From 60rem the list stays beside the text and scrolls itself when it is taller than the window has room for below the title band; a script that runs before the first paint scrolls it so the current module and page are on screen at load. At a window under about 600px tall a long module can push its own row out of the list, but never the page's. Rows are 28px tall, as in the Practice filters, and 44px on narrow or touch screens. Narrow screens: one `<details>` above the content, with the same stages inside.
+Left nav: the five stages as native `<details>`, each row with its title and core lesson progress (`9 core lessons`, then `3 of 9 read`). Only the current stage starts open, with its modules and the pages of the current one; the landing keeps the full list. Stages keep their order on every page, so a learner finds a module in the same place (WCAG 3.2.3). From 60rem the list stays beside the text and scrolls itself when it is taller than the window has room for below the title band; a script that runs before the first paint scrolls it so the current module and page are on screen at load. At a window under about 600px tall a long module can push its own row out of the list, but never the page's. Rows are 28px tall, as in the Practice filters, and 44px on narrow or touch screens. Narrow screens: one `<details>` above the content, with the same stages inside.
 Reading page: a page with examples has a `See the example` text link under its summary, which moves focus to that heading. A table in the body sits in a box of its own that scrolls sideways when the table is too wide, so no word is split; the build adds the box and names it after the column heads, so writers add plain Markdown tables. Below 36rem the pager stacks.
 Header: five links, Practice, Study, Questions, Tracks, Progress, once `showStudyInNav` is on (decision (a) below). The header and the 404 page both read the section list in `src/lib/site-nav.ts`. The nav-count checks in `foundation.spec.ts` and `links.spec.ts` read the switch, so they expect 4 while it is off and 5 after. Check the header at 360px.
 
