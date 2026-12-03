@@ -3,6 +3,8 @@ import { getEntry, render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import ProblemStatement from '../../../components/shell/ProblemStatement.astro';
 import TitleBand from '../../../components/shell/TitleBand.astro';
+import StudyThis from '../../../components/study/StudyThis.astro';
+import { studyThis } from '../../../components/study/study';
 import Structured from '../../../engines/structured/index';
 import { highlightMarkedCode } from '../../../engines/structured/highlight';
 import Mutation from '../../../engines/mutation/index';
@@ -33,6 +35,7 @@ const { Content } = await render(entry);
 const editorial = Astro.params.id ? await getEntry('editorials', Astro.params.id) : undefined;
 const Editorial = editorial ? (await render(editorial)).Content : undefined;
 const markedCode = 'items' in problem ? await highlightMarkedCode(problem.items) : {};
+const study = await studyThis(entry.data.lesson);
 ---
 <Base title={problem.title} section="practice" wide>
   <TitleBand
@@ -46,6 +49,7 @@ const markedCode = 'items' in problem ? await highlightMarkedCode(problem.items)
       <span class="num">{problem.minutes} min</span>
       <span>{problem.roles.map((role) => roleLabel[role]).join(', ')}</span>
     </div>
+    {study && <StudyThis slot="note" link={study} />}
     <span slot="actions" class="status-chip workspace-status" data-workspace-status={problem.id}>Unattempted</span>
   </TitleBand>
   <div class="workspace-grid">

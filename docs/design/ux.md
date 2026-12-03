@@ -118,7 +118,7 @@ Nothing here has been tested with real users.
 
 - Primary action: Start or Continue, naming the module's next lesson. It is the one filled button on the page.
 - Task: decide whether to read this module, see what it teaches and what comes first, then start or go on.
-- Built from mockup B (`docs/design/study-ux/b-2-module-playwright.html`), without its Practice box and Common mistakes, which arrive with PR 6 and PR 9 of the Study redesign plan. The side column and the space above "When you finish" are where they go. Checked at 1280 and 1024 px, with 200% text at 1280, by keyboard, with axe, in forced colors and without JavaScript. The phone checks that were there still pass; new phone work is out of scope (owner, 2026-12-01).
+- Built from mockup B (`docs/design/study-ux/b-2-module-playwright.html`). The Practice box came with PR 6 of the Study redesign plan; Common mistakes comes with PR 9, above "When you finish". Checked at 1280 and 1024 px, with 200% text at 1280, by keyboard, with axe, in forced colors and without JavaScript. The phone checks that were there still pass; new phone work is out of scope (owner, 2026-12-01).
 
 ### State inventory
 
@@ -128,6 +128,7 @@ Nothing here has been tested with real users.
 | Outcomes | n/a, every module has 2 to 5 (content test) | n/a | n/a | "After this module, you can" and the list | Each item wraps at the reading width | n/a |
 | Lesson row | n/a, a module page exists only once a lesson is written | n/a | Storage blocked: no Read marks | Number, title, one line, minutes, "Extended" on an extended lesson, "Read" once marked | The title and line wrap; with 200% text the number goes above the text | n/a |
 | Read first | Not shown when no core lesson needs another module | n/a | Storage blocked: the built counts | Each module with "8 core lessons, 25 min", then "1 of 8 core lessons read" | Titles wrap | n/a |
+| Practice | Not shown when no item names a lesson of the module and its lessons list no topic with questions or problems; the topic links alone when no item names one | n/a, built with the page | n/a | "Questions", then "Problems" with minutes, each in lesson order, then "By topic": one link to the practice list over all the module's topics and one per question topic | Playwright: 7 questions and 15 problems, 28 links in all; titles wrap in the column. Once PR 7 tags the other folders a module can list far more (see the decision below) | n/a |
 | Already know this? | Not shown on the last module | n/a | n/a | "Skip to <next module>" | The title wraps | n/a |
 | When you finish | n/a | n/a | n/a | The extended lessons not read yet, then "Next module: <title>"; on the last module, "That is the end of the course." and Back to Study | No extended list on a module without one, or once they are all read | n/a |
 
@@ -138,7 +139,7 @@ Nothing here has been tested with real users.
 | No left nav on the module page | The page itself lists the module's lessons, so the nav listed them a second time (Study redesign plan, D10). The nav stays on lesson pages, where a reader who arrives from a search or a question needs the other lessons of the module. |
 | The lesson list is the landing's row list | The landing's rows lead here, and the page keeps their shape, so the click does not change the page's look on the way in (D10, consistency, Nielsen 4). |
 | Start or Continue sits at the top of the side column, and comes first in the page | It is the page's next step and the one filled button. First in the page, it is the first stop after the title for Tab, and it stays above the text when the column goes under it, as with 200% text at 1280. |
-| Read first comes right after Start in the page; Already know this? comes last | A box called Read first belongs before the lessons, so a screen reader and Tab reach it before them, and with 200% text at 1280 it sits above the text (PR 4 review: it had been 3942 px down a 4564 px page). Already know this? is for a reader who is leaving the module, so it can come last. Beside the text both sit in the column under Start. |
+| Read first comes right after Start in the page; Already know this? comes after the text | A box called Read first belongs before the lessons, so a screen reader and Tab reach it before them, and with 200% text at 1280 it sits above the text (PR 4 review: it had been 3942 px down a 4564 px page). Already know this? is for a reader who is leaving the module, so it comes after the text, with only Practice after it. Beside the text both sit in the column under Start. |
 | Start or Continue uses the landing's words and block | "Start: <lesson>" names where the button goes, as on the landing (Nielsen 4). The block keeps room for a two-line label and the count, so the script moves nothing (measured layout shift 0 at 1280 and 1024). |
 | The meta line gives the extended minutes: "5 core lessons, 18 min. 3 extended, 9 min." | The full count form for the module page (D10 item 4, as the plan's Changes log settles it). The landing rows keep the shorter form. |
 | The stage is a breadcrumb between Study and the module, on the module page and on its lessons | A reader from a lesson or a search sees where the module sits and can go to its stage on the landing (Nielsen 1), and the path reads the same on both pages (Nielsen 4). |
@@ -147,8 +148,43 @@ Nothing here has been tested with real users.
 | When you finish has the id `finished`, and Finish on a module's last lesson goes there | A module has an end the reader can see, with where to go next (D5, Nielsen 1). Only the extended lessons not read yet are listed, so the list shrinks as the reader goes. |
 | The last module ends the course and names no next module | "That is the end of the course. Back to Study shows what you have left to read." ends it the same way for a reader who read everything and one who skipped half, and Back to Study is where their progress shows. A count of the course's lessons there stated a fact without ending anything (PR 4 review). |
 | "Already know this?" links to the next module | D5: a reader who knows the module can pass it without reading the list. |
+| Practice comes last, after Already know this? | Practice is what a reader does after the lessons, so a screen reader, Tab and the one-column layout reach it after the text. It also runs long: on Playwright it is 1832px tall at 1280 by 800, and placed before Already know this? it pushed that box from the first screen to 2356px down the page. Last, it leaves Already know this? where it was before, at 500px. |
+| Practice lists the items that name the module's lessons, questions first, each kind in lesson order | D7: the `lesson` field is the one source for both directions. Lesson order puts an item next to the items of the lessons around it, the order the reader meets the lessons in. Questions come first because they have no time, so they are the quicker check. |
+| Each problem shows its minutes on its own line; questions have none | The line under the title is the Read first box's pattern, so the column reads one way. Questions have no time in their data. |
+| The topic links come after the items, under "By topic" | The items are chosen for these lessons; the topic links are wider and repeat what each lesson's Practice this offers, so they come second. One problem link covers every topic of the module, so the box has no row per lesson. |
+| The box lists every item, with no limit and no "Show all" | D7 asks for the items, and they are links a reader scans down, not content to read. Playwright's 28 links run the column about 790px past the end of the text at 1280 by 800, below everything else on the page, so they push nothing out of the way. A limit is worth adding once PR 7 has tagged the other folders and a module's list is measured too long to scan. |
+| The side column names no grid areas | With areas, a module without Read first kept an empty row whose gaps doubled the space between Start and the next box (PR 4 review, measured on `/study/testing-foundations/`). Rows in page order leave any empty row at the end, where it shows nothing; a test checks one gap between every two boxes. |
 | Side and finish links are at least 24px tall, 44px below 60rem or on touch | WCAG 2.5.8 and the platform size for touch, as on the landing. |
 | No `aside` for the side column | An `aside` inside `main` is a complementary landmark that axe's best-practice rules flag. Each box is a section named by its heading. |
+
+Nothing here has been tested with real users.
+
+## Lesson links (question, problem and solution pages, and each lesson's Practice this)
+
+- Primary action: on a question, problem or solution page, answering or solving stays primary; "Study this" is the way out to the lesson for a reader who cannot. On a lesson, the items under Practice this are the way to check it.
+- Task: get from an item you could not answer to the lesson that teaches it, and from a lesson to the items that test it (Study redesign plan, D7).
+- Live path, checked by a test: the question `playwright/web-first-assertions`, Study this, the lesson's Practice this, and back to the question.
+- Checked at 1280 and 1024 px, with 200% text at 1280, by keyboard, with axe, in forced colors and without JavaScript. Phones are out of scope (owner, 2026-12-01).
+
+### State inventory
+
+| Component | Empty | Loading | Error | Success | Partial or long | Disabled |
+|---|---|---|---|---|---|---|
+| Study this, on a question, problem or solution page | Not shown when the item names no lesson: 403 of 438 items today | n/a, built with the page | n/a: the build fails on a `lesson` that names no written lesson | "Study this: <lesson title>, N min, in <module title>", the title a link to the lesson | The line wraps under the title; long words break | n/a |
+| Practice this, items, on a lesson | Not shown when no item names the lesson; the topic buttons stay as they were | n/a | n/a | "Questions" and "Problems", each by title, problems with ", N min", then "By topic" over the buttons | Titles wrap; Locators and auto-waiting lists 13 problems | n/a |
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| Study this sits under the title and its meta, in the title band, before Back to questions or Back to exercise | It is about the item, so it reads after the title; it is a way out, so it sits with the band's other way out. In the page it comes after the breadcrumb and before the band's button, so Tab reaches it there. The plan left the place to iko-flow. |
+| It is a sentence with one link, not a button | One filled button per page stays the page's own action, and an outline button would compete with Back to questions. The link is in a sentence, so WCAG 2.5.8's inline exception covers its 17px height. |
+| The line names the minutes and the module | A reader deciding whether to leave a question sees the cost (3 min) and where the lesson sits before they follow it (Nielsen 1). |
+| An item without a lesson shows nothing | D7: no "No lesson yet" line. Topic matching would guess, and an empty promise is noise on 403 pages. |
+| The solution page shows its problem's line | A reader who opened the solution is the one most likely to need the lesson. |
+| A lesson's items come before its topic buttons, under "By topic" once both show | D7. The items were chosen for this lesson; the buttons are the wider pool. The h3 headings keep the two apart for a screen reader (WCAG 1.3.1). |
+| Items are listed by title, questions first | D7 says by title. Questions first, as on the module page, so the two pages agree (Nielsen 4). |
+| No "From Practice" box or row marker | D7 leaves them out: Back and the lesson's own list give the way back. Add one only if a reader is seen to get lost. |
 
 Nothing here has been tested with real users.
 

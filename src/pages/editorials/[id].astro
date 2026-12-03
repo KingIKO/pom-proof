@@ -2,6 +2,8 @@
 import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import CodeSamples from '../../components/shell/CodeSamples.astro';
 import TitleBand from '../../components/shell/TitleBand.astro';
+import StudyThis from '../../components/study/StudyThis.astro';
+import { studyThis } from '../../components/study/study';
 import Base from '../../layouts/Base.astro';
 import { problemUrl } from '../../lib/url';
 
@@ -17,10 +19,12 @@ const problem = await getEntry(entry.data.problem);
 if (!problem) throw new Error(`Editorial "${entry.id}" references missing problem "${entry.data.problem.id}"`);
 const { Content } = await render(entry);
 const title = `${problem.data.title}: solution`;
+const study = await studyThis(problem.data.lesson);
 ---
 <Base title={title} section="practice">
   <TitleBand slot="title-band" title={title} narrow
     breadcrumbs={[{ label: 'POM Proof', href: '/' }, { label: 'Practice', href: '/' }, { label: 'Solution' }]}>
+    {study && <StudyThis slot="note" link={study} />}
     <a slot="actions" class="button outline" href={problemUrl(problem.id)}>Back to exercise</a>
   </TitleBand>
   <article class="editorial-card" data-card>

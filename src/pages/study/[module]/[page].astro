@@ -129,17 +129,29 @@ const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
         </ul>
       </section>
 
-      {(practice.problems || practice.questions.length > 0) && (
-        <section class="study-section">
+      {(practice.items.length > 0 || practice.problems || practice.questions.length > 0) && (
+        <section class="study-section study-practice" data-study-practice-section>
           <h2 id="study-practice">Practice this</h2>
-          <ul class="study-actions" role="list">
+          {[['question', 'Questions'], ['problem', 'Problems']].map(([kind, heading]) => {
+            const items = practice.items.filter((item) => item.kind === kind);
+            return items.length > 0 && (
+              <>
+                <h3>{heading}</h3>
+                <ul class="study-practice-list" data-study-practice-items={kind}>
+                  {items.map((item) => <li><a href={item.href}>{item.title}</a>{item.minutes !== undefined && <>, {item.minutes} min</>}</li>)}
+                </ul>
+              </>
+            );
+          })}
+          {practice.items.length > 0 && (practice.problems || practice.questions.length > 0) && <h3>By topic</h3>}
+          {(practice.problems || practice.questions.length > 0) && <ul class="study-actions" role="list">
             {practice.problems && (
               <li><a class="button outline" href={practice.problems.href} data-study-practice>Practice {plural(practice.problems.count, 'problem')}</a></li>
             )}
             {practice.questions.map(({ label, href, count }) => (
               <li><a class="button outline" href={href}>{label}: {plural(count, 'question')}</a></li>
             ))}
-          </ul>
+          </ul>}
         </section>
       )}
 
