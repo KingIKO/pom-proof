@@ -16,6 +16,11 @@ useWhen:
 avoidWhen:
   - A saved copy of the entire response would fail on changes the contract allows.
   - The result you need to prove is in the browser, such as an error message a user can see.
+mistakes:
+  - mistake: Accept the order total because its value passes the schema check.
+    instead: Calculate the expected total from the known order inputs. Check `totalCents` against that value as well as checking the schema.
+  - mistake: Check only the create reply to decide whether the order was saved correctly.
+    instead: Fetch the order using the returned `id` and compare the saved fields with the expected values.
 questionTopics: [api]
 practiceTopics: [authorization]
 examples:
