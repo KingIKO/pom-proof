@@ -92,11 +92,19 @@ const groups = stages.map((stage) => {
           if (sidebar.style.getPropertyValue('--study-nav-room') !== room) sidebar.style.setProperty('--study-nav-room', room);
         };
         // While the current row is below the box: its stage goes to the top, then its module, then the
-        // list scrolls just far enough.
+        // list scrolls just far enough. Each call starts again from the top of the list, because the Read
+        // marks and the web font can make the list shorter after an earlier call scrolled it. Once the reader
+        // has scrolled, clicked, tapped, typed or moved focus in the list, it stays where they put it. Their
+        // input marks that, not the scroll value: a list that gets shorter also changes its scroll.
+        let moved = false;
+        for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'focusin']) {
+          sidebar.addEventListener(type, () => { moved = true; }, { passive: true });
+        }
         const show = () => {
           const rows = sidebar.querySelectorAll('.study-nav a[aria-current]');
           const last = rows[rows.length - 1];
-          if (!last || !wide.matches) return;
+          if (!last || !wide.matches || moved) return;
+          sidebar.scrollTop = 0;
           const below = () => last.getBoundingClientRect().bottom + edge - box().bottom;
           for (const row of [last.closest('[data-study-stage]'), rows[0]]) {
             if (below() > 0) sidebar.scrollTop += row.getBoundingClientRect().top - edge - box().top;

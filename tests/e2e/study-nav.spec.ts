@@ -173,6 +173,47 @@ test('the list scrolls itself when it is taller than the window, shows each focu
     .toBe(24);
 });
 
+// The list is first placed while the page is parsed. The Read marks and the web font then change how its rows
+// wrap, and a list that gets shorter must not stay scrolled past rows that now fit: on Linux the deploy run of
+// #52 found one. Here a style pads the stage rows until DOMContentLoaded, so the list gets shorter on every system.
+test('the list is placed again from its top when it gets shorter after it was first placed', async ({ page }) => {
+  const [first] = pages.filter(({ folder }) => folder === modules[0].id).sort((a, b) => Number(a.frontmatter.order) - Number(b.frontmatter.order));
+  await page.route(`**/${first.path}`, async (route) => {
+    const response = await route.fetch();
+    const html = (await response.text()).replace('</head>', `<style id="tall">.study-nav-group > summary { padding-block-end: 600px; }</style>
+      <script>addEventListener('DOMContentLoaded', () => { window.parsedScroll = document.querySelector('.study-sidebar').scrollTop; document.getElementById('tall').remove(); });</script></head>`);
+    await route.fulfill({ response, body: html });
+  });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(first.path);
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => (window as unknown as { parsedScroll: number }).parsedScroll), 'scrolled while the stage rows were tall').toBeGreaterThan(0);
+  expect(await page.locator('.study-sidebar').evaluate((element) => element.scrollTop), 'at the top once they are not').toBe(0);
+  for (const row of await page.evaluate(currentRows)) expect(row).toMatchObject({ shown: true });
+});
+
+test('a list the reader has scrolled stays where they put it when the web font arrives', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((done) => { release = done; });
+  await page.route('**/figtree-latin-wght-normal*.woff2', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.setViewportSize({ width: 1280, height: 480 });
+  await page.goto(last.path, { waitUntil: 'domcontentloaded' });
+  const sidebar = page.locator('.study-sidebar');
+  expect(await page.evaluate(() => document.fonts.status), 'the font is still on its way').toBe('loading');
+  expect(await sidebar.evaluate((element) => element.scrollTop), 'the list was scrolled to the current page').toBeGreaterThan(0);
+  // The reader turns the wheel over the list, back to its top.
+  const { x, y, width, height } = (await sidebar.boundingBox())!;
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.wheel(0, -5000);
+  await expect.poll(() => sidebar.evaluate((element) => element.scrollTop)).toBe(0);
+  release();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await sidebar.evaluate((element) => element.scrollTop)).toBe(0);
+});
+
 test('the list takes the room a scrolled page leaves it, and stays below the header to the end of the text', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.goto(last.path);
