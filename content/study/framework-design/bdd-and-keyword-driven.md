@@ -14,7 +14,7 @@ useWhen:
   - You need to assemble tests from a shared set of named actions.
 avoidWhen:
   - The feature file adds another copy of every click in a browser script.
-questionTopics: [bdd, framework-design]
+questionTopics: [bdd, framework-design, agile]
 sources:
   - { label: "Cucumber: Behaviour-driven development", url: "https://cucumber.io/docs/bdd/", type: primary }
   - { label: "Cucumber: Gherkin reference", url: "https://cucumber.io/docs/gherkin/reference/", type: primary }

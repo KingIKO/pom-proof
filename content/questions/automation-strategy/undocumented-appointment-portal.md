@@ -1,6 +1,7 @@
 ---
 title: "Two patients see the last appointment. What check would you require before a release?"
 topic: automation-strategy
+lesson: test-design/test-plans-and-exit-criteria
 roles: [automation, sdet, senior]
 level: senior
 type: scenario

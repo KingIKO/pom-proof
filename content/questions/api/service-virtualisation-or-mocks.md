@@ -1,6 +1,7 @@
 ---
 title: "The carrier returns 503, but checkout shows no quote error. Where would you put the test double?"
 topic: api
+lesson: api-and-data/mocks-or-real-dependencies
 roles: [sdet]
 level: senior
 type: concept

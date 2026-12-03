@@ -1,6 +1,7 @@
 ---
 title: How would you start testing a feature that archives several records at once if nobody wrote down the rules?
 topic: test-design
+lesson: test-design/exploratory-testing
 roles: [manual-qa, automation, sdet, senior]
 level: mid
 type: scenario

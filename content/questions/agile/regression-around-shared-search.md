@@ -1,6 +1,7 @@
 ---
 title: "A search change touches a shared database query. What else would you test this sprint?"
 topic: agile
+lesson: test-design/confirmation-and-regression
 roles: [manual-qa, automation, sdet]
 level: mid
 type: scenario

@@ -1,6 +1,7 @@
 ---
 title: "How do you report an intermittent bug you can't reproduce on demand?"
 topic: bug-reports
+lesson: automation-fundamentals/flaky-tests
 roles: [manual-qa, automation, sdet]
 level: mid
 type: scenario

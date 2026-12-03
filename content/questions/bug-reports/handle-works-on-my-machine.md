@@ -1,6 +1,7 @@
 ---
 title: "What do you do when a developer says a bug works on their machine?"
 topic: bug-reports
+lesson: automation-fundamentals/flaky-tests
 roles: [manual-qa, automation, sdet]
 level: mid
 type: scenario

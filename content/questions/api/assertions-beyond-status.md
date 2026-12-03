@@ -1,6 +1,7 @@
 ---
 title: "After an API returns the expected status, what else do you check?"
 topic: api
+lesson: api-and-data/api-test-design
 roles: [manual-qa, automation, sdet]
 level: mid
 type: scenario

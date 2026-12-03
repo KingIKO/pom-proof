@@ -1,6 +1,7 @@
 ---
 title: "What can a consumer-driven contract test catch that a schema check misses?"
 topic: api
+lesson: api-and-data/contract-testing
 roles: [sdet, senior]
 level: senior
 type: concept

@@ -1,6 +1,7 @@
 ---
 title: The library refuses a renewal and focus stays in the dialog. What should a reader hear and do next?
 topic: test-design
+lesson: accessibility-performance-security/accessibility-testing
 roles: [manual-qa, automation, sdet]
 level: mid
 type: concept

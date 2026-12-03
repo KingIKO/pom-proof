@@ -1,6 +1,7 @@
 ---
 title: "How would you run the same quick billing check in staging and a temporary test environment?"
 topic: framework-design
+lesson: framework-design/configuration-and-secrets
 roles: [automation, sdet]
 level: mid
 type: tooling

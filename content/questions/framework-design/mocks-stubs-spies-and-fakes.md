@@ -1,6 +1,7 @@
 ---
 title: "How would you replace the real email sender in a password reset test?"
 topic: framework-design
+lesson: automation-fundamentals/test-doubles
 roles: [automation, sdet]
 level: mid
 type: concept

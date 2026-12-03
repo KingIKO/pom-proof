@@ -1,6 +1,7 @@
 ---
 title: The app started using July's tax rate on the wrong date. What would you add to the release review?
 topic: fundamentals
+lesson: testing-foundations/why-we-test
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

@@ -1,6 +1,7 @@
 ---
 title: "What problems can you find without running the software?"
 topic: fundamentals
+lesson: testing-foundations/shift-left-and-reviews
 roles: [manual-qa, automation, sdet]
 level: mid
 type: concept

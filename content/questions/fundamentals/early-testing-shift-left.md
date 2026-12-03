@@ -1,6 +1,7 @@
 ---
 title: "What does shift-left testing look like before a team builds a feature?"
 topic: fundamentals
+lesson: testing-foundations/shift-left-and-reviews
 roles: [manual-qa, automation, sdet]
 level: junior
 type: scenario

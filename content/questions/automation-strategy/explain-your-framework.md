@@ -1,6 +1,7 @@
 ---
 title: "How would you explain your automation framework to a new teammate?"
 topic: automation-strategy
+lesson: framework-design/framework-anatomy
 roles: [automation, sdet, senior]
 level: mid
 type: concept

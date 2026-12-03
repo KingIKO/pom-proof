@@ -1,6 +1,7 @@
 ---
 title: How do you contribute to quality throughout a sprint?
 topic: agile
+lesson: test-design/acceptance-criteria-and-atdd
 roles: [manual-qa, automation]
 level: junior
 type: concept

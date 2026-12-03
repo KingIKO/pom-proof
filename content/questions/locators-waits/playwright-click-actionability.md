@@ -1,6 +1,7 @@
 ---
 title: Why might Playwright run out of time trying to click a button that's already visible?
 topic: locators-waits
+lesson: playwright/locators-and-auto-waiting
 roles: [automation, sdet]
 level: junior
 type: tooling

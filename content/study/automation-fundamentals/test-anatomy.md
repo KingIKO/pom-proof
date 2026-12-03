@@ -13,7 +13,7 @@ useWhen:
   - Someone should be able to tell what prompted the result by reading the test once.
 avoidWhen:
   - The same test covers unrelated rules that could each have their own test.
-questionTopics: [framework-design, bdd]
+questionTopics: [framework-design, bdd, fundamentals]
 examples:
   - title: Opening the delivery details reveals the estimate
     variants:

@@ -1,6 +1,7 @@
 ---
 title: "A request that writes data starts returning HTTP 500. How would you find out why?"
 topic: api
+lesson: api-and-data/debugging-a-server-error
 roles: [sdet, senior]
 level: senior
 type: scenario

@@ -1,6 +1,7 @@
 ---
 title: "Why not add retries to a test that fails only sometimes?"
 topic: flaky-tests
+lesson: ci-and-scale/retry-and-quarantine
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

@@ -1,6 +1,7 @@
 ---
 title: How would you use a decision table to test whether checkout offers pickup?
 topic: test-design
+lesson: test-design/decision-tables-and-state-transitions
 roles: [manual-qa, automation, sdet, senior]
 level: mid
 type: concept

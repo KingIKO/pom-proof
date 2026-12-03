@@ -1,6 +1,7 @@
 ---
 title: "A shipping-price patch is ready for review but has no unit tests. How would you handle it?"
 topic: automation-strategy
+lesson: automation-fundamentals/what-to-automate
 roles: [automation, sdet]
 level: mid
 type: concept

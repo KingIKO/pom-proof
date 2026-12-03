@@ -1,6 +1,7 @@
 ---
 title: "A parking permit stays in Draft after you submit it. What should the first automated check tell you?"
 topic: framework-design
+lesson: framework-design/framework-anatomy
 roles: [automation, sdet, senior]
 level: senior
 type: scenario

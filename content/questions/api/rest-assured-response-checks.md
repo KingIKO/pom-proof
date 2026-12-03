@@ -1,6 +1,7 @@
 ---
 title: "Where do you put setup, the request, and checks in a REST Assured test?"
 topic: api
+lesson: api-and-data/api-tests-in-code
 roles: [automation, sdet]
 level: mid
 type: tooling

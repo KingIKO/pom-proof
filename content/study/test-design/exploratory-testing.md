@@ -13,7 +13,7 @@ useWhen:
   - A feature is new or its rules leave room for questions.
 avoidWhen:
   - You need the same known behaviour checked after every change.
-questionTopics: [test-design]
+questionTopics: [test-design, fundamentals]
 sources:
   - { label: "ISTQB CTFL syllabus: Exploratory testing", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
   - { label: "Martin Fowler: Exploratory testing", url: "https://martinfowler.com/bliki/ExploratoryTesting.html", type: practitioner }

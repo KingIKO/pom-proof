@@ -13,7 +13,7 @@ useWhen:
   - You want to review the mix of checks in an automated suite.
 avoidWhen:
   - You are adding cases just to meet a target percentage.
-questionTopics: [fundamentals, automation-strategy]
+questionTopics: [fundamentals, automation-strategy, api]
 diagrams:
   - id: test-shapes
     type: layer-stack

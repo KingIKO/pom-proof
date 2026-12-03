@@ -13,7 +13,7 @@ useWhen:
   - The team checks an important rule often and can state what a pass looks like.
 avoidWhen:
   - Someone needs to judge how a new design feels before the team settles on the intended behaviour.
-questionTopics: [automation-strategy]
+questionTopics: [automation-strategy, ci-git-docker, framework-design]
 sources:
   - { label: "ISTQB: Foundation syllabus, sections 2.1.4, 2.2.3, 4.4.2, 5.1.3, 5.1.6, 5.1.7 and 6.2", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
   - { label: "Selenium: Discouraged behaviours", url: "https://www.selenium.dev/documentation/test_practices/discouraged/", type: primary }

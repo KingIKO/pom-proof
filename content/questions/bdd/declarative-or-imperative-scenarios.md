@@ -1,6 +1,7 @@
 ---
 title: "The pottery class is full. What should the waitlist scenario check?"
 topic: bdd
+lesson: framework-design/bdd-and-keyword-driven
 roles: [manual-qa, automation, sdet]
 level: mid
 type: concept

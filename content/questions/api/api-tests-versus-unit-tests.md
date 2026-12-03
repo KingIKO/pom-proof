@@ -1,6 +1,7 @@
 ---
 title: "Inventory reports nine marker packs available, but three are reserved. Which regression test belongs at the endpoint?"
 topic: api
+lesson: testing-foundations/test-shapes
 roles: [automation, sdet]
 level: junior
 type: concept

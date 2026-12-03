@@ -1,6 +1,7 @@
 ---
 title: What does Selenium wait for with an implicit wait or an explicit wait?
 topic: locators-waits
+lesson: selenium/selenium-waits
 roles: [automation, sdet]
 level: mid
 type: tooling

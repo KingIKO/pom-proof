@@ -1,6 +1,7 @@
 ---
 title: "How do you make a go or no-go recommendation for a risky release?"
 topic: agile
+lesson: test-design/test-plans-and-exit-criteria
 roles: [senior, sdet]
 level: senior
 type: scenario

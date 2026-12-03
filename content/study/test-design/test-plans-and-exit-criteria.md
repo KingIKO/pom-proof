@@ -14,7 +14,7 @@ useWhen:
   - People working on a release need to agree on the checks and how to judge the results.
 avoidWhen:
   - A longer planning document would add no useful detail for a small change.
-questionTopics: [fundamentals, agile, behavioral]
+questionTopics: [fundamentals, agile, behavioral, automation-strategy]
 sources:
   - { label: "ISTQB Foundation Level syllabus: Test planning and reporting, sections 5.1 and 5.3.2", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
   - { label: "ISTQB glossary: Test strategy", url: "https://glossary.istqb.org/en_US/term/test-strategy", type: primary }

@@ -1,6 +1,7 @@
 ---
 title: "Support and billing disagree about Plus access on June 30. Which plan-change scenario would you keep?"
 topic: bdd
+lesson: framework-design/bdd-and-keyword-driven
 roles: [sdet, senior]
 level: senior
 type: concept

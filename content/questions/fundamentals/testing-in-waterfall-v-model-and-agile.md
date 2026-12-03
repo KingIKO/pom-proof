@@ -1,6 +1,7 @@
 ---
 title: How would you test a new payroll export in waterfall, V-model, or agile delivery?
 topic: fundamentals
+lesson: testing-foundations/delivery-models
 roles: [manual-qa, automation]
 level: junior
 type: concept

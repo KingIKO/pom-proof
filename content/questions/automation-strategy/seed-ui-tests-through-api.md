@@ -1,6 +1,7 @@
 ---
 title: "When would you create test data through an API before opening the browser?"
 topic: automation-strategy
+lesson: framework-design/test-data
 roles: [automation, sdet]
 level: mid
 type: scenario

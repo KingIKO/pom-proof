@@ -1,6 +1,7 @@
 ---
 title: "How do smoke, sanity, and regression tests differ?"
 topic: fundamentals
+lesson: test-design/confirmation-and-regression
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

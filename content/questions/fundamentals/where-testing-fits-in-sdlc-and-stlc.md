@@ -1,6 +1,7 @@
 ---
 title: The hotel says cancellation is free until midnight. What would you add to the ticket before release?
 topic: fundamentals
+lesson: testing-foundations/test-process
 roles: [manual-qa, automation]
 level: junior
 type: concept

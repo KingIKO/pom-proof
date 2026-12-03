@@ -1,6 +1,7 @@
 ---
 title: How do you decide what to automate first?
 topic: automation-strategy
+lesson: automation-fundamentals/what-to-automate
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

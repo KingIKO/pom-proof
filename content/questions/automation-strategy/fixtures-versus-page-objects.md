@@ -1,6 +1,7 @@
 ---
 title: "What should a fixture do, and what should a page object do?"
 topic: automation-strategy
+lesson: framework-design/framework-anatomy
 roles: [automation, sdet]
 level: mid
 type: concept

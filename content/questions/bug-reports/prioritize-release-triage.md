@@ -1,6 +1,7 @@
 ---
 title: "Two bugs need attention before release, but you can fix only one. How do you choose?"
 topic: bug-reports
+lesson: test-design/defect-reports
 roles: [manual-qa, automation, sdet, senior]
 level: mid
 type: scenario

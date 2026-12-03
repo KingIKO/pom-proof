@@ -14,7 +14,7 @@ useWhen:
 avoidWhen:
   - Two tests would update the same order or use a record that only one of them creates.
 practiceTopics: [test-isolation, test-data, test-code-review]
-questionTopics: [playwright, framework-design]
+questionTopics: [playwright, framework-design, flaky-tests]
 diagrams:
   - id: shared-database
     type: blocks

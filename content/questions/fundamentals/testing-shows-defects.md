@@ -1,6 +1,7 @@
 ---
 title: "Can a passing test suite prove the product has no defects?"
 topic: fundamentals
+lesson: testing-foundations/why-we-test
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

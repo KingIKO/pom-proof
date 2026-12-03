@@ -1,6 +1,7 @@
 ---
 title: "A Jenkins shipping job fails without a report. What would you change so the next failure is easier to investigate?"
 topic: ci-git-docker
+lesson: ci-and-scale/reports-and-artefacts
 roles: [automation, sdet]
 level: mid
 type: tooling

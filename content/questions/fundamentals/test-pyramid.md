@@ -1,6 +1,7 @@
 ---
 title: "How does the test pyramid change what you automate?"
 topic: fundamentals
+lesson: testing-foundations/test-shapes
 roles: [automation, sdet, senior]
 level: mid
 type: concept

@@ -1,6 +1,7 @@
 ---
 title: The invoice drawer gives its reference field a new ID each time it loads. How would the test find the field?
 topic: locators-waits
+lesson: automation-fundamentals/locator-strategy
 roles: [automation, sdet]
 level: mid
 type: tooling

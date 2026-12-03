@@ -1,6 +1,7 @@
 ---
 title: "How would you test requests an API should reject when they try to write data?"
 topic: api
+lesson: accessibility-performance-security/input-validation
 roles: [manual-qa, automation, sdet]
 level: mid
 type: scenario

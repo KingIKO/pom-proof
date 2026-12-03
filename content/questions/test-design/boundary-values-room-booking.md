@@ -1,6 +1,7 @@
 ---
 title: How would you use boundary value analysis to test a study room's capacity limits?
 topic: test-design
+lesson: test-design/equivalence-and-boundaries
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

@@ -1,6 +1,7 @@
 ---
 title: "A receipt must show four fields. Which failed check should stop the test?"
 topic: framework-design
+lesson: playwright/web-first-assertions
 roles: [automation, sdet]
 level: junior
 type: tooling

@@ -15,7 +15,7 @@ useWhen:
 avoidWhen:
   - Your only evidence is a message displayed before the form sends its request.
 practiceTopics: [string-validation, validation]
-questionTopics: [security, api]
+questionTopics: [security, api, test-design]
 examples:
   - title: Send names to the server without the form
     variants:

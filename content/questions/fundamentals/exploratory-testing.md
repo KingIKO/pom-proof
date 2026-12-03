@@ -1,6 +1,7 @@
 ---
 title: "How would you run a useful exploratory testing session?"
 topic: fundamentals
+lesson: test-design/exploratory-testing
 roles: [manual-qa, automation, senior]
 level: mid
 type: scenario

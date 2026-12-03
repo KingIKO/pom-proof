@@ -1,6 +1,7 @@
 ---
 title: "Several account tests repeat the same REST Assured setup. What would you extract?"
 topic: api
+lesson: api-and-data/api-tests-in-code
 roles: [automation, sdet]
 level: mid
 type: tooling

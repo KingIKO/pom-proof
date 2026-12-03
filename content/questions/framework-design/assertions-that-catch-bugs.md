@@ -1,6 +1,7 @@
 ---
 title: "A basket test checks only that there's a total. How would you make it catch a wrong price?"
 topic: framework-design
+lesson: automation-fundamentals/test-anatomy
 roles: [automation, sdet]
 level: mid
 type: concept

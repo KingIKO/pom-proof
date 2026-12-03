@@ -1,6 +1,7 @@
 ---
 title: "Checkout opens a browser for every postal code. Which tests could leave the browser run before merge?"
 topic: ci-git-docker
+lesson: automation-fundamentals/what-to-automate
 roles: [automation, sdet, senior]
 level: senior
 type: scenario

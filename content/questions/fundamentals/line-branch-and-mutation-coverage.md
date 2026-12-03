@@ -1,6 +1,7 @@
 ---
 title: The refund calculator wrongly charges a fee at 24 hours, but the test passes. What should the test check?
 topic: fundamentals
+lesson: testing-foundations/coverage
 roles: [sdet, senior]
 level: senior
 type: concept

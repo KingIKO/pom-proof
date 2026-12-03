@@ -1,6 +1,7 @@
 ---
 title: How would you test a role change for someone who's already signed in?
 topic: test-design
+lesson: accessibility-performance-security/api-security-testing
 roles: [automation, sdet, senior]
 level: senior
 type: scenario

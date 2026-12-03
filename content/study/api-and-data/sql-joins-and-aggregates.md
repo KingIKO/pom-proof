@@ -14,7 +14,7 @@ useWhen:
 avoidWhen:
   - One table contains all the rows the check needs.
 practiceTopics: [joins, aggregation, data-integrity, ranking, reporting]
-questionTopics: [sql]
+questionTopics: [sql, test-design]
 sources:
   - { label: "PostgreSQL: Joins between tables", url: "https://www.postgresql.org/docs/current/tutorial-join.html", type: primary }
   - { label: "PostgreSQL: Aggregate functions", url: "https://www.postgresql.org/docs/current/tutorial-agg.html", type: primary }

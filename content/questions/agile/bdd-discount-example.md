@@ -1,6 +1,7 @@
 ---
 title: "A shopper switches from pickup to delivery. How would you settle what happens to their discount?"
 topic: agile
+lesson: framework-design/bdd-and-keyword-driven
 roles: [manual-qa, automation, sdet]
 level: mid
 type: scenario

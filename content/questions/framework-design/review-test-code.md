@@ -1,6 +1,7 @@
 ---
 title: "Two orders appear and the cancellation test passes. What would you check before approving it?"
 topic: framework-design
+lesson: ai-assisted-testing/reviewing-ai-written-tests
 roles: [automation, sdet, senior]
 level: senior
 type: concept

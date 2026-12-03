@@ -1,6 +1,7 @@
 ---
 title: "How do you use defect clustering without overlooking other areas?"
 topic: fundamentals
+lesson: testing-foundations/why-we-test
 roles: [manual-qa, automation, sdet]
 level: mid
 type: scenario

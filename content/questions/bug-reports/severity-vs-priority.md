@@ -1,6 +1,7 @@
 ---
 title: What's the difference between defect severity and priority?
 topic: bug-reports
+lesson: test-design/defect-reports
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

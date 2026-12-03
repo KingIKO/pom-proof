@@ -1,6 +1,7 @@
 ---
 title: "A 12-year-old with a travel pass rides free. Where does that case belong in the bus fare feature?"
 topic: bdd
+lesson: framework-design/parameterised-tests
 roles: [manual-qa, automation, sdet]
 level: junior
 type: tooling

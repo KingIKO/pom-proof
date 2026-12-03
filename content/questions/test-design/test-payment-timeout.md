@@ -1,6 +1,7 @@
 ---
 title: What would you check if checkout never gets a payment reply?
 topic: test-design
+lesson: api-and-data/http-semantics
 roles: [manual-qa, automation, sdet]
 level: mid
 type: scenario

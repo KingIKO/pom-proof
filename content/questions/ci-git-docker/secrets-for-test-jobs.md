@@ -1,6 +1,7 @@
 ---
 title: "How do you keep test credentials safe in automated jobs?"
 topic: ci-git-docker
+lesson: framework-design/configuration-and-secrets
 roles: [automation, sdet, senior]
 level: senior
 type: tooling

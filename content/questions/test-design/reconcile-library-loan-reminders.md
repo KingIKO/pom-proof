@@ -1,6 +1,7 @@
 ---
 title: The library's reminder job says it finished. How would you check that it queued the right notices?
 topic: test-design
+lesson: api-and-data/sql-joins-and-aggregates
 roles: [automation, sdet, senior]
 level: senior
 type: scenario

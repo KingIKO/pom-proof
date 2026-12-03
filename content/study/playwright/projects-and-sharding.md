@@ -14,7 +14,7 @@ useWhen:
   - You need independent tests to run on several machines.
 avoidWhen:
   - Tests still rely on another test's data or on running in a certain order.
-questionTopics: [playwright]
+questionTopics: [playwright, framework-design]
 examples:
   - title: Configure two desktop projects
     variants:
