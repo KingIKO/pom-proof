@@ -277,6 +277,9 @@
 .study-side-box li { display: grid; justify-items: start; }
 .study-side-box p { margin: 0; }
 .study-side-note { color: var(--text2); font-size: var(--type-13); font-variant-numeric: tabular-nums; }
+/* A Practice row's counts sit on their own line inside its link. As an inline block the full width of the
+   link, they start a new line and take no underline from it. */
+.study-practice-row .study-side-note { display: inline-block; inline-size: 100%; }
 
 /* The article sets the one reading width at body text size, so the larger summary, the code and
    the boxes all end at the same right edge as the prose. */

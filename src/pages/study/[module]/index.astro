@@ -147,11 +147,12 @@ const extendedRule = extended.length === 0 ? ''
             <ul role="list" data-study-practice-lessons>
               {practice.rows.map((row) => (
                 <li>
-                  <a href={row.href}>{row.title}</a>
-                  <span class="study-side-note">{[
+                  {/* The counts are part of the link, so its name differs from the lesson list's link to the
+                      same lesson, which opens it at the top. */}
+                  <a class="study-practice-row" href={row.href}>{row.title}{row.level === 'extended' && ' (extended)'}<span class="visually-hidden">, </span><span class="study-side-note">{[
                     row.questions > 0 && plural(row.questions, 'question'),
                     row.problems > 0 && plural(row.problems, 'problem'),
-                  ].filter(Boolean).join(', ')}</span>
+                  ].filter(Boolean).join(', ')}</span></a>
                 </li>
               ))}
             </ul>

@@ -230,6 +230,8 @@ export async function practiceLinks(page: PageEntry) {
 /** A row of a module page's Practice box: a lesson that items name, with how many of each kind. */
 export interface PracticeRow {
   title: string;
+  /** An extended lesson's row says so, as the nav and the pager do. */
+  level: StudyPageSummary['level'];
   /** The lesson's own Practice this, which lists the items. */
   href: string;
   questions: number;
@@ -243,10 +245,10 @@ export interface PracticeRow {
  */
 export async function modulePractice(module: StudyModule, entries: ReadonlyMap<string, PageEntry>) {
   const items = await lessonItems();
-  const rows = module.pages.flatMap(({ id, title }): PracticeRow[] => {
+  const rows = module.pages.flatMap(({ id, title, level }): PracticeRow[] => {
     const named = items.filter(({ lesson }) => lesson === id);
     const count = (kind: LessonItem['kind']) => named.filter((item) => item.kind === kind).length;
-    return named.length ? [{ title, href: `${studyPageUrl(id)}#study-practice`, questions: count('question'), problems: count('problem') }] : [];
+    return named.length ? [{ title, level, href: `${studyPageUrl(id)}#study-practice`, questions: count('question'), problems: count('problem') }] : [];
   });
   const lessons = module.pages.map(({ id }) => (entries.get(id) ?? fail(`Study page "${id}" has no entry`)).data);
   const links = await topicLinks([...new Set(lessons.flatMap(({ practiceTopics }) => practiceTopics))],

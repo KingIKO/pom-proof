@@ -43,6 +43,8 @@ const items = [...questions, ...problems];
 const tagged = items.filter(({ lesson }) => lesson);
 const byTitle = (a: Item, b: Item) => a.title.localeCompare(b.title, 'en');
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+/** A lesson's title as its Practice row shows it: " (extended)" after an extended lesson, as in the nav and the pager. */
+const rowTitle = ({ frontmatter }: { frontmatter: Record<string, unknown> }) => `${String(frontmatter.title)}${frontmatter.level === 'extended' ? ' (extended)' : ''}`;
 const byOrder = (a: { frontmatter: Record<string, unknown> }, b: { frontmatter: Record<string, unknown> }) => Number(a.frontmatter.order) - Number(b.frontmatter.order);
 
 /** The words a "Study this" line says for a lesson: its title, minutes and module. */
@@ -118,7 +120,7 @@ test('each lesson lists the questions and then the problems that name it, by tit
   expect(wrong).toEqual([]);
 });
 
-test('each module page\'s Practice box has a row for each of its lessons that items name, in lesson order, with their counts, then its lessons\' topics', async ({ request }) => {
+test('each module page\'s Practice box has a row for each of its lessons that items name, in lesson order, marked when extended, with their counts in the link, then its lessons\' topics', async ({ request }) => {
   const modules = [...new Set([...lessons.values()].map(({ folder }) => folder))];
   const fetched = await fetchAll(request, [...modules.map((id) => `study/${id}/`), ...[...lessons.values()].map(({ path }) => path)]);
   const wrong: string[] = [];
@@ -129,13 +131,13 @@ test('each module page\'s Practice box has a row for each of its lessons that it
       const named = tagged.filter((item) => item.lesson === lesson.id);
       const count = (kind: Item['kind']) => named.filter((item) => item.kind === kind).length;
       const counts = [count('question') && plural(count('question'), 'question'), count('problem') && plural(count('problem'), 'problem')].filter(Boolean).join(', ');
-      return named.length ? [`${String(lesson.frontmatter.title)} -> ${lessonUrl(lesson.id)}#study-practice | ${counts}`] : [];
+      return named.length ? [`${rowTitle(lesson)} -> ${lessonUrl(lesson.id)}#study-practice | ${counts}`] : [];
     });
     const list = listLinks(html, 'data-study-practice-lessons');
+    // A row is one link: the title, a comma for a screen reader, and the counts.
     const found = Array.from((list ?? '').matchAll(/<li>([\s\S]*?)<\/li>/g), ([, row]) => {
-      const [link] = linksIn(row);
-      const note = /<span\b[^>]*class="study-side-note"[^>]*>([\s\S]*?)<\/span>/.exec(row)?.[1] ?? '';
-      return `${link} | ${textOf(note)}`;
+      const parts = /<a\b[^>]*\shref="([^"]*)"[^>]*>([\s\S]*?)<span\b[^>]*class="visually-hidden"[^>]*>, <\/span><span\b[^>]*class="study-side-note"[^>]*>([\s\S]*?)<\/span><\/a>/.exec(row);
+      return parts ? `${textOf(parts[2])} -> ${decode(parts[1])} | ${textOf(parts[3])}` : `a row not shaped as one link: ${textOf(row)}`;
     });
     if (JSON.stringify(found) !== JSON.stringify(want)) wrong.push(`study/${id}/ lesson rows: expected ${JSON.stringify(want)}, found ${JSON.stringify(found)}`);
     if (html.includes('data-study-practice-items')) wrong.push(`study/${id}/ lists items; they belong on the lessons`);
@@ -174,8 +176,10 @@ test('from a question, Study this opens its lesson, which lists the question in 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(question.title);
 });
 
+// Locators and auto-waiting has enough page after its Practice this for the jump to scroll the heading to the top, so
+// without the scroll padding in Base.astro it ends up under the header. Near the end of a page it cannot get there.
 test('a lesson row in the module page\'s Practice box opens that lesson at its Practice this, below the header', async ({ page }) => {
-  const lesson = lessons.get('playwright/web-first-assertions')!;
+  const lesson = lessons.get('playwright/locators-and-auto-waiting')!;
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('study/playwright/');
   const row = page.getByRole('region', { name: 'Practice' }).getByRole('link', { name: String(lesson.frontmatter.title) });
@@ -186,6 +190,27 @@ test('a lesson row in the module page\'s Practice box opens that lesson at its P
   expect(await heading.evaluate((element) => element.getBoundingClientRect().top - document.querySelector('.site-header')!.getBoundingClientRect().bottom), 'below the header').toBeGreaterThanOrEqual(0);
   const named = tagged.filter((item) => item.lesson === lesson.id).length;
   await expect(page.locator('[data-study-practice-section] .study-practice-list li')).toHaveCount(named);
+});
+
+/** A link's accessible name, as the accessibility tree has it. */
+const nameOf = async (link: ReturnType<Page['locator']>) => /^- link "(.*)"/m.exec(await link.ariaSnapshot())?.[1] ?? '';
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+test('each Practice row names its lesson, says when it is extended and carries its counts, so its name differs from the lesson list\'s link', async ({ page }) => {
+  for (const id of ['playwright', 'test-design']) {
+    await page.goto(`study/${id}/`);
+    const own = [...lessons.values()].filter(({ folder }) => folder === id).sort(byOrder).filter((lesson) => tagged.some((item) => item.lesson === lesson.id));
+    expect(own.some(({ frontmatter }) => frontmatter.level === 'extended'), `${id} has a row for an extended lesson`).toBe(true);
+    const rows = page.getByRole('region', { name: 'Practice' }).getByRole('list').first().getByRole('link');
+    await expect(rows).toHaveCount(own.length);
+    for (const [index, lesson] of own.entries()) {
+      const name = await nameOf(rows.nth(index));
+      expect(name, lesson.path).toMatch(new RegExp(`^${escapeRegExp(rowTitle(lesson))} ?, \\d+ (question|problem)s?(, \\d+ problems?)?$`));
+      const listed = await nameOf(page.locator(`[data-study-lessons] a[href="${lessonUrl(lesson.id)}"]`));
+      expect(listed, `the lesson list's link to /${lesson.path}`).not.toBe('');
+      expect(name, `differs from the lesson list's link to /${lesson.path}`).not.toBe(listed);
+    }
+  }
 });
 
 test('a question and a problem that name no lesson show no Study this line', async ({ page }) => {
