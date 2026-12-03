@@ -14,6 +14,9 @@ useWhen:
   - You want to compare how correct solutions handle much larger inputs.
 avoidWhen:
   - You need an exact operation count or a measured running time.
+mistakes:
+  - mistake: Call two full reads of the same text quadratic because there are two loops.
+    instead: Add the work of loops that run one after another. Two full reads do `2n` visits, so their work grows at `O(n)`.
 questionTopics: [java]
 practiceTopics: [test-data]
 sources:

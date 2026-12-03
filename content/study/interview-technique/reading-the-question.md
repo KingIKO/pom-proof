@@ -13,6 +13,9 @@ useWhen:
   - The interviewer gives you a problem to work through.
 avoidWhen:
   - The interviewer asks for a definition on its own.
+mistakes:
+  - mistake: Give only a definition in response to a situational question.
+    instead: State the first action you would take in that situation. Explain why it fits the problem before naming the technique.
 questionTopics: [flaky-tests, behavioral]
 sources:
   - { label: "Playwright: Page object models", url: "https://playwright.dev/docs/pom", type: primary }

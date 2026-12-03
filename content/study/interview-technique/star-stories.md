@@ -15,6 +15,9 @@ useWhen:
   - A question asks you to show a strength or describe a disagreement using your own experience.
 avoidWhen:
   - A short explanation of a term would answer the whole question.
+mistakes:
+  - mistake: Memorise a STAR answer word for word and repeat it unchanged when the question differs.
+    instead: Practise from brief notes for each STAR part so you can adjust what you emphasise to the question.
 questionTopics: [behavioral]
 sources:
   - { label: "National Careers Service: The STAR method", url: "https://nationalcareers.service.gov.uk/careers-advice/interview-advice/the-star-method", type: primary }
