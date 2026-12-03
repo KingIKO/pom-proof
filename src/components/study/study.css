@@ -217,9 +217,11 @@
 .study-pager p { display: grid; gap: var(--space-4); margin: 0; overflow-wrap: anywhere; }
 .study-pager span { font-size: var(--type-14); }
 .study-pager .previous { grid-column: 1; }
-.study-pager .next { grid-column: 2; text-align: end; }
-/* A lone Previous or Next, on the first or last page, takes the whole row. */
-.study-pager > .next:first-child, .study-pager > .previous:has(+ .study-overview) { grid-column: 1 / -1; }
+/* Next or Finish, with any optional extended lessons under it. Every lesson has one. */
+.study-pager .next { display: grid; grid-column: 2; justify-items: end; gap: var(--space-8); text-align: end; overflow-wrap: anywhere; }
+.study-optional { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-14); }
+/* On a module's first lesson, Next is alone and takes the whole row. */
+.study-pager > .next:first-child { grid-column: 1 / -1; }
 .study-overview { grid-column: 1 / -1; justify-self: center; font-size: var(--type-14); }
 
 /* The list stays beside the text and scrolls itself when it is taller than the window has room for.
@@ -257,7 +259,9 @@
   .study-summary { font-size: var(--type-16); }
   .study-start { justify-items: start; }
   .study-pager { grid-template-columns: minmax(0, 1fr); }
-  .study-pager :is(.previous, .next) { grid-column: 1; text-align: start; }
+  .study-pager :is(.previous, .next) { grid-column: 1; justify-items: start; text-align: start; }
+  /* Less side padding gives a long word in Next room to stay whole at 320px with 200% text. */
+  .study-pager .button { padding-inline: var(--space-8); }
   .study-overview { justify-self: start; }
 }
 

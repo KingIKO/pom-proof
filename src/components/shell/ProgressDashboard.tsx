@@ -4,6 +4,7 @@ import { progressStorageKey, type Kind } from '../../lib/contracts';
 import { difficultyLabel, kindLabel } from '../../lib/labels';
 import { bestScores, createProgressStore, notifyProgressChange } from '../../lib/progress';
 import { isNewerStudy, storedStudy, studyKey, type ReadMap } from '../../lib/read-state';
+import { coreProgress, hasStarted, resumeLabel, resumeLesson, type PathLesson } from '../../lib/study-path';
 import { calculateReadiness } from '../../lib/readiness';
 import { dueIds } from '../../lib/review';
 import { problemUrl, url } from '../../lib/url';
@@ -27,26 +28,26 @@ function exportMessage(marks: string | null) {
 }
 
 /**
- * The Study line: pages read of the total and a link to the first unread page in reading order.
- * Before the marks are read, or when a newer version of the site saved them, it shows the page
- * count and links to Study. Marks for pages that no longer exist count for nothing.
+ * The Study line: core lessons read of the total and the lesson Continue opens, the same link the
+ * Study landing shows. Before the marks are read, or when a newer version of the site saved them,
+ * it shows the core lesson count and links to Study. Marks for lessons that no longer exist count for nothing.
  */
-function studyLine(pages: readonly string[], read: ReadMap | null | undefined) {
-  if (!read) return { text: plural(pages.length, 'page'), href: url('/study/'), label: 'Open Study' };
-  const done = pages.filter((id) => Object.hasOwn(read, id)).length;
-  const next = pages.find((id) => !Object.hasOwn(read, id));
+function studyLine(lessons: readonly PathLesson[], read: ReadMap | null | undefined) {
+  const { read: done, total } = coreProgress(lessons, read ?? {});
+  if (!read) return { text: plural(total, 'core lesson'), href: url('/study/'), label: 'Open Study' };
+  const next = resumeLesson(lessons, read);
   return {
-    text: `${done} of ${plural(pages.length, 'page')} read`,
-    href: url(next ? `/study/${next}/` : '/study/'),
-    label: next ? (done ? 'Continue reading' : 'Start reading') : 'Open Study',
+    text: `${done} of ${plural(total, 'core lesson')} read`,
+    href: url(next ? `/study/${next.id}/` : '/study/'),
+    label: next ? resumeLabel(next, hasStarted(lessons, read)) : 'Open Study',
   };
 }
 
-export default function ProgressDashboard({ problems, questionIds, studyPages }: {
+export default function ProgressDashboard({ problems, questionIds, studyLessons }: {
   problems: CatalogProblem[];
   questionIds: string[];
-  /** Study page ids in reading order; empty while Study is not in the site's sections. */
-  studyPages: string[];
+  /** Study lessons in reading order; empty while Study is not in the site's sections. */
+  studyLessons: PathLesson[];
 }) {
   const snapshot = useStudySnapshot();
   const loaded = snapshot !== null;
@@ -127,7 +128,7 @@ export default function ProgressDashboard({ problems, questionIds, studyPages }:
   const unseen = queue.length - due;
   const counts = (rows: CatalogProblem[]) =>
     difficulties.map((difficulty) => rows.filter((problem) => problem.difficulty === difficulty).length);
-  const study = studyLine(studyPages, snapshot?.read);
+  const study = studyLine(studyLessons, snapshot?.read);
 
   return (
     <div class="progress-dashboard">
@@ -153,7 +154,7 @@ export default function ProgressDashboard({ problems, questionIds, studyPages }:
           </div>
           <a class="button outline" href={url('/questions/#review')}>Start review</a>
         </section>
-        {studyPages.length > 0 && (
+        {studyLessons.length > 0 && (
           <section class="callout progress-callout" data-card aria-labelledby="study-heading">
             <div>
               <h2 id="study-heading">Study</h2>

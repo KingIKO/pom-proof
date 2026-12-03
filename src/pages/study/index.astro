@@ -1,26 +1,31 @@
 ---
 import TitleBand from '../../components/shell/TitleBand.astro';
-import { plural, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl } from '../../components/study/study';
+import { lessonCounts, pathData, plural, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl } from '../../components/study/study';
 import Base from '../../layouts/Base.astro';
+import { coreLessons, resumeLesson, resumeLabel } from '../../lib/study-path';
 import '../../components/study/study.css';
 
 const { modules, pages } = await studyCatalog();
-const minutes = pages.reduce((total, page) => total + page.minutes, 0);
-const first = pages[0];
+const counts = lessonCounts(pages);
+const core = coreLessons(pages);
+// With nothing read, the first core lesson. The script names the reader's own lesson.
+const first = resumeLesson(pages, {});
+const extendedText = counts.extended ? ` ${plural(counts.extended, 'extended lesson')} go deeper.` : '';
 ---
 <Base title="Study" section="study" wide>
   <TitleBand slot="title-band" title="Study"
     breadcrumbs={[{ label: 'POM Proof', href: '/' }, { label: 'Study' }]}
-    meta={`Short pages on how QA work is done, in five stages. ${plural(pages.length, 'page')} so far, ${minutes} min in all.`}>
+    meta={`Short lessons on how QA work is done, in five stages. ${plural(counts.core, 'core lesson')}, ${counts.coreMinutes} min.${extendedText}`}>
     {first && (
       <div slot="actions" class="study-start">
         <a class="button primary" href={studyPageUrl(first.id)} data-study-start data-base={studyHomeUrl}
-          data-ids={pages.map(({ id }) => id).join(' ')}>Start reading</a>
-        <p class="muted" data-study-finished hidden>You have read every page.</p>
+          data-lessons={pathData(pages)}>{resumeLabel(first, false)}</a>
+        <p class="muted" data-study-count data-ids={core.map(({ id }) => id).join(' ')} hidden></p>
+        <p class="muted" data-study-finished hidden>You have read every lesson.</p>
       </div>
     )}
   </TitleBand>
-  <p class="study-intro-text prose">Read the stages in order, or open the module you need. Each page explains one idea, shows an example, and says when to use it and when not to.</p>
+  <p class="study-intro-text prose">Read the stages in order, or open the module you need. Each lesson explains one idea, shows an example, and says when to use it and when not to. Next follows the core lessons. Extended lessons go deeper and are optional.</p>
   {modules.some((module) => module.stage === 'E' && module.pages.length > 0) && (
     <p class="study-intro-text study-jump prose">Interview soon? <a href="#study-stage-E">Go to stage E, The interview</a></p>
   )}
@@ -28,24 +33,27 @@ const first = pages[0];
     <section class="study-stage" aria-labelledby={`study-stage-${stage}`}>
       <h2 id={`study-stage-${stage}`}>{label}</h2>
       <ol class="study-module-grid" role="list">
-        {modules.filter((module) => module.stage === stage).map((module) => (
-          <li class="row-card study-module-card" data-card data-study-module={module.id}>
-            <h3 class="study-card-title">
-              {module.pages.length
-                ? <a class="stretched-link" href={studyModuleUrl(module.id)}>{module.title}</a>
-                : <span>{module.title}</span>}
-            </h3>
-            <p class="study-card-summary">{module.summary}</p>
-            <p class="study-card-meta">
-              {module.pages.length ? (
-                <>
-                  <span>{plural(module.pages.length, 'page')}, {module.minutes} min</span>
-                  <span class="status-chip pass" data-study-count data-ids={module.pages.map(({ id }) => id).join(' ')} hidden></span>
-                </>
-              ) : <span class="study-soon">Coming soon</span>}
-            </p>
-          </li>
-        ))}
+        {modules.filter((module) => module.stage === stage).map((module) => {
+          const { core: coreCount, extended, coreMinutes } = lessonCounts(module.pages);
+          return (
+            <li class="row-card study-module-card" data-card data-study-module={module.id}>
+              <h3 class="study-card-title">
+                {module.pages.length
+                  ? <a class="stretched-link" href={studyModuleUrl(module.id)}>{module.title}</a>
+                  : <span>{module.title}</span>}
+              </h3>
+              <p class="study-card-summary">{module.summary}</p>
+              <p class="study-card-meta">
+                {module.pages.length ? (
+                  <>
+                    <span>{plural(coreCount, 'core lesson')}, {coreMinutes} min.{extended ? ` ${extended} extended.` : ''}</span>
+                    <span class="status-chip pass" data-study-count data-ids={coreLessons(module.pages).map(({ id }) => id).join(' ')} hidden></span>
+                  </>
+                ) : <span class="study-soon">Coming soon</span>}
+              </p>
+            </li>
+          );
+        })}
       </ol>
     </section>
   ))}

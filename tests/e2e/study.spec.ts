@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { showStudyInNav, siteSections } from '../../src/lib/site-nav';
+import { expectNoViolations } from '../support/diagrams';
 import { discoverProblems } from '../support/problems';
 import { discoverStudyModules, discoverStudyPages, readTopicMap } from '../support/study';
 import { openStages } from '../support/study-nav';
@@ -18,6 +19,18 @@ const reading = modules.flatMap(({ id }) => pages.filter(({ folder }) => folder 
   .sort((a, b) => Number(a.frontmatter.order) - Number(b.frontmatter.order)));
 /** Written stage E pages. The index links to the stage once there is one. */
 const interviewPages = pages.filter(({ folder }) => modules.some(({ id, data }) => id === folder && data.stage === 'E'));
+type Lesson = (typeof reading)[number];
+const isCore = ({ frontmatter }: Lesson) => frontmatter.level === 'core';
+/** Core lessons in reading order: the default path (Study redesign plan, D1). */
+const coreReading = reading.filter(isCore);
+const titleOf = ({ frontmatter }: Lesson) => String(frontmatter.title);
+const inModule = (folder: string) => reading.filter((lesson) => lesson.folder === folder);
+const coreText = (count: number) => `${count} core lesson${count === 1 ? '' : 's'}`;
+const today = /^\d{4}-\d{2}-\d{2}$/;
+const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('pom-proof:study') ?? 'null'));
+const pagerOf = (page: Page) => page.getByRole('navigation', { name: 'Lessons' });
+/** The forward link: Next, or Finish at the end of a module. Each lesson page has exactly one. */
+const forward = (page: Page) => pagerOf(page).locator('a.button.primary[data-study-forward]');
 
 const header = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 const interviewLink = (page: Page) => page.getByRole('link', { name: 'Go to stage E, The interview' });
@@ -39,11 +52,15 @@ test('the landing lists five stages and every module, with Coming soon for modul
   await expect(cards).toHaveCount(modules.length);
   for (const { id, data } of modules) {
     const card = page.locator(`[data-study-module="${id}"]`);
-    const count = pages.filter(({ folder }) => folder === id).length;
+    const count = inModule(id).length;
+    const core = inModule(id).filter(isCore);
     await expect(card.getByRole('heading', { name: String(data.title) })).toBeVisible();
     if (count) {
       await expect(card.getByRole('link', { name: String(data.title) })).toHaveAttribute('href', `${prefix}study/${id}/`);
-      await expect(card).toContainText(`${count} page${count === 1 ? '' : 's'}`);
+      // Core lessons and their minutes, from the frontmatter; extended lessons only as a number.
+      const minutes = core.reduce((total, { frontmatter }) => total + Number(frontmatter.minutes), 0);
+      const extended = count - core.length;
+      await expect(card.locator('.study-card-meta > span').first()).toHaveText(`${coreText(core.length)}, ${minutes} min.${extended ? ` ${extended} extended.` : ''}`);
       await expect(card).not.toContainText('Coming soon');
     } else {
       await expect(card.getByRole('link')).toHaveCount(0);
@@ -51,8 +68,8 @@ test('the landing lists five stages and every module, with Coming soon for modul
     }
   }
   await expectHeaderStudy(page, 'page');
-  await page.getByRole('link', { name: 'Start reading', exact: true }).click();
-  await expect(page).toHaveURL(`${prefix}${reading[0].path}`);
+  await page.getByRole('link', { name: `Start: ${titleOf(coreReading[0])}`, exact: true }).click();
+  await expect(page).toHaveURL(`${prefix}${coreReading[0].path}`);
 });
 
 for (const width of [1280, 320]) {
@@ -219,19 +236,18 @@ test('Mark as read survives a reload, shows on the module and landing, and Mark 
 
   await page.reload();
   await expect(page.locator('[data-study-day]')).toHaveText(/^Read on /);
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('pom-proof:study') ?? 'null'));
-  expect(stored).toEqual({ version: 1, read: { 'framework-design/page-object-model': expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) } });
+  expect(await stored(page)).toEqual({ version: 1, read: { 'framework-design/page-object-model': expect.stringMatching(today) } });
 
   await page.goto('study/framework-design/');
   await expect(page.locator('[data-study-pages] [data-study-status="framework-design/page-object-model"]')).toHaveText('Read');
   await page.goto('study/');
   const card = page.locator('[data-study-module="framework-design"]');
-  const written = pages.filter(({ folder }) => folder === 'framework-design').length;
-  await expect(card).toContainText(`1 of ${written} read`);
-  const next = reading.find(({ id }) => id !== 'framework-design/page-object-model');
-  if (next) {
-    await expect(page.getByRole('link', { name: 'Continue reading', exact: true })).toHaveAttribute('href', `${prefix}${next.path}`);
-  }
+  await expect(card.locator('[data-study-count]')).toHaveText(`1 of ${coreText(inModule('framework-design').filter(isCore).length)} read`);
+  await expect(page.locator('.study-start [data-study-count]')).toHaveText(`1 of ${coreText(coreReading.length)} read`);
+  // Continue goes on from the latest mark to the next core lesson after it (plan, D4).
+  const at = coreReading.findIndex(({ id }) => id === 'framework-design/page-object-model');
+  const next = coreReading[at + 1];
+  await expect(page.getByRole('link', { name: `Continue: ${titleOf(next)}`, exact: true })).toHaveAttribute('href', `${prefix}${next.path}`);
 
   await page.goto(pageObjects);
   await page.getByRole('button', { name: 'Mark as unread' }).click();
@@ -240,7 +256,8 @@ test('Mark as read survives a reload, shows on the module and landing, and Mark 
   await expect(page.getByRole('button', { name: 'Mark as read' })).toBeVisible();
   await page.goto('study/');
   await expect(card.locator('[data-study-count]')).toBeHidden();
-  await expect(page.getByRole('link', { name: 'Start reading', exact: true })).toBeVisible();
+  await expect(page.locator('.study-start [data-study-count]')).toBeHidden();
+  await expect(page.getByRole('link', { name: `Start: ${titleOf(coreReading[0])}`, exact: true })).toBeVisible();
 });
 
 test('focus stays on the read control when another tab marks the page unread', async ({ page, context }) => {
@@ -275,37 +292,178 @@ test('read marks saved by a newer version are left alone', async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem('pom-proof:study'))).toBe(newer);
 });
 
-test('the pager walks the pages in reading order and links the module overview', async ({ page }) => {
-  expect(reading.length, 'two pilot pages').toBeGreaterThanOrEqual(2);
-  await page.goto(reading[0].path);
-  const pager = page.getByRole('navigation', { name: 'Study pages' });
-  await expect(pager.locator('a[rel="prev"]')).toHaveCount(0);
-  await pager.locator('a[rel="next"]').click();
-  await expect(page).toHaveURL(`${prefix}${reading[1].path}`);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(String(reading[1].frontmatter.title));
-  await pager.locator('a[rel="prev"]').click();
-  await expect(page).toHaveURL(`${prefix}${reading[0].path}`);
-  await pager.getByRole('link', { name: 'Module overview' }).click();
-  await expect(page).toHaveURL(`${prefix}study/${reading[0].folder}/`);
-  await page.goto(reading.at(-1)!.path);
-  await expect(pager.locator('a[rel="next"]')).toHaveCount(0);
+// The pager inside the module (Study redesign plan, D5), worked out here from the frontmatter.
+function expectedPager(lesson: Lesson) {
+  const lessons = inModule(lesson.folder);
+  const index = lessons.indexOf(lesson);
+  const after = lessons.slice(index + 1);
+  const nextCore = after.findIndex(isCore);
+  const next = !isCore(lesson) ? after[0] : nextCore < 0 ? undefined : after[nextCore];
+  const optional = !isCore(lesson) ? [] : nextCore < 0 ? after : after.slice(0, nextCore);
+  return { previous: lessons[index - 1], next, optional };
+}
+
+/** The pager as the page shows it, as link text and path. */
+async function shownPager(page: Page) {
+  const pager = pagerOf(page);
+  const links = async (selector: string) => (await pager.locator(selector).evaluateAll((anchors) => anchors
+    .map((anchor) => [anchor.textContent!.trim(), new URL((anchor as HTMLAnchorElement).href).pathname]))) as Array<[string, string]>;
+  return { previous: await links('a[rel="prev"]'), forward: await links('a.button.primary'), optional: await links('.study-optional a') };
+}
+
+test('the pager stays inside each module: no Previous on its first lesson, Finish on its last, and the extended lessons offered on the way', async ({ page }) => {
+  const written = modules.filter(({ id }) => inModule(id).length);
+  expect(written.length).toBeGreaterThan(1);
+  for (const { id, data } of written) {
+    const lessons = inModule(id);
+    const lastCore = lessons.filter(isCore).at(-1)!;
+    for (const lesson of new Set([lessons[0], lastCore, lessons.at(-1)!])) {
+      const { previous, next, optional } = expectedPager(lesson);
+      await page.goto(lesson.path);
+      expect(await shownPager(page), lesson.path).toEqual({
+        previous: previous ? [[titleOf(previous), `${prefix}${previous.path}`]] : [],
+        forward: [next ? [`Next: ${titleOf(next)}`, `${prefix}${next.path}`] : [`Finish ${String(data.title)}`, `${prefix}study/${id}/`]],
+        optional: optional.map((each) => [titleOf(each), `${prefix}${each.path}`]),
+      });
+    }
+  }
+  await pagerOf(page).getByRole('link', { name: 'Module overview' }).click();
+  await expect(page).toHaveURL(`${prefix}study/${reading.at(-1)!.folder}/`);
 });
 
-test('at a module edge, Previous and Next both name the other module', async ({ page }) => {
-  const title = (folder: string) => String(modules.find(({ id }) => id === folder)!.data.title);
-  const edges = reading.slice(1).map((next, index) => [reading[index], next]).filter(([last, next]) => last.folder !== next.folder);
-  expect(edges.length).toBeGreaterThan(0);
-  const pager = page.getByRole('navigation', { name: 'Study pages' });
-  for (const [last, next] of edges) {
-    await page.goto(last.path);
-    await expect(pager.locator('.next > span')).toHaveText(`Next, in ${title(next.folder)}`);
-    await page.goto(next.path);
-    await expect(pager.locator('.previous > span')).toHaveText(`Previous, in ${title(last.folder)}`);
-  }
-  const [first, second] = reading;
-  expect(first.folder, 'the first two pages share a module').toBe(second.folder);
-  await page.goto(second.path);
-  await expect(pager.locator('.previous > span')).toHaveText('Previous');
+test('Next marks the lesson read, keeps the stored value in version 1, and the landing continues from it', async ({ page }) => {
+  const [lesson, next] = coreReading;
+  expect(lesson.folder, 'the first two core lessons share a module').toBe(next.folder);
+  await page.goto(lesson.path);
+  await expect(page.getByRole('button', { name: 'Mark as read' })).toBeVisible();
+  await forward(page).click();
+  await expect(page).toHaveURL(`${prefix}${next.path}`);
+  expect(await stored(page)).toEqual({ version: 1, read: { [lesson.id]: expect.stringMatching(today) } });
+  await page.goto('study/');
+  await expect(page.locator('.study-start [data-study-count]')).toHaveText(`1 of ${coreText(coreReading.length)} read`);
+  await expect(page.getByRole('link', { name: `Continue: ${titleOf(next)}`, exact: true })).toHaveAttribute('href', `${prefix}${next.path}`);
+});
+
+test('an earlier read date is kept when Next is clicked', async ({ page }) => {
+  const [lesson, next] = coreReading;
+  await page.goto('study/');
+  await page.evaluate((id) => localStorage.setItem('pom-proof:study', JSON.stringify({ version: 1, read: { [id]: '2026-11-30' } })), lesson.id);
+  await page.goto(lesson.path);
+  await forward(page).click();
+  await expect(page).toHaveURL(`${prefix}${next.path}`);
+  expect(await stored(page)).toEqual({ version: 1, read: { [lesson.id]: '2026-11-30' } });
+});
+
+test('an optional extended lesson and Finish, by mouse or keyboard, mark the lesson read too', async ({ page }) => {
+  const module = modules.find(({ id }) => inModule(id).some((lesson) => isCore(lesson) && expectedPager(lesson).optional.length))!;
+  const lessons = inModule(module.id);
+  const withOptional = lessons.find((lesson) => isCore(lesson) && expectedPager(lesson).optional.length)!;
+  const [optional] = expectedPager(withOptional).optional;
+  await page.goto(withOptional.path);
+  await pagerOf(page).getByRole('link', { name: titleOf(optional), exact: true }).click();
+  await expect(page).toHaveURL(`${prefix}${optional.path}`);
+
+  const last = lessons.at(-1)!;
+  await page.goto(last.path);
+  await forward(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${prefix}study/${module.id}/`);
+  expect(await stored(page)).toEqual({ version: 1, read: { [withOptional.id]: expect.stringMatching(today), [last.id]: expect.stringMatching(today) } });
+});
+
+test('a write that fails never stops Next', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('Blocked', 'SecurityError'); };
+  });
+  const [lesson, next] = coreReading;
+  await page.goto(lesson.path);
+  await forward(page).click();
+  await expect(page).toHaveURL(`${prefix}${next.path}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(titleOf(next));
+});
+
+test('on a lesson the forward link is the one filled button, and Mark as read is an outline button', async ({ page }) => {
+  await page.goto(pageObjects);
+  const filled = await page.locator('main a, main button').evaluateAll((controls) => {
+    const primary = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+    const probe = document.createElement('span');
+    probe.style.color = primary;
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return controls.filter((control) => (control as HTMLElement).offsetParent && getComputedStyle(control).backgroundColor === colour)
+      .map((control) => control.textContent!.trim());
+  });
+  expect(filled).toEqual([`Next: ${titleOf(expectedPager(reading.find(({ path }) => path === pageObjects)!).next!)}`]);
+  await expect(page.getByRole('button', { name: 'Mark as read' })).toHaveClass(/\boutline\b/);
+});
+
+// The laptop widths of the Study redesign plan. Phones keep the checks above and in study-reading.spec.ts.
+for (const width of [1280, 1024]) {
+  test(`at ${width}px the pager sets Previous beside Next or Finish, tabs in reading order, passes axe, and keeps the button's edge in forced colors`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const withOptional = reading.find((lesson) => isCore(lesson) && expectedPager(lesson).previous && expectedPager(lesson).next && expectedPager(lesson).optional.length);
+    const finish = reading.find((lesson) => isCore(lesson) && expectedPager(lesson).previous && !expectedPager(lesson).next && expectedPager(lesson).optional.length);
+    expect(withOptional, 'a core lesson with Previous, Next and optional lessons').toBeDefined();
+    expect(finish, 'a core lesson with Previous, Finish and optional lessons').toBeDefined();
+    for (const lesson of [withOptional!, finish!]) {
+      const label = `/${lesson.path} at ${width}px`;
+      await page.goto(lesson.path);
+      const layout = await pagerOf(page).evaluate((nav) => {
+        const row = nav.getBoundingClientRect();
+        const previous = nav.querySelector('.previous')!.getBoundingClientRect();
+        const next = nav.querySelector('.next')!.getBoundingClientRect();
+        const button = nav.querySelector('.button')!.getBoundingClientRect();
+        return {
+          sideBySide: Math.round(previous.top) === Math.round(next.top) && previous.right <= next.left,
+          buttonInside: button.left >= row.left - 0.5 && button.right <= row.right + 0.5,
+          sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      });
+      expect(layout, label).toEqual({ sideBySide: true, buttonInside: true, sideways: 0 });
+
+      // Previous, then Next or Finish, then the optional lessons, then the module overview.
+      const { previous, optional } = expectedPager(lesson);
+      await pagerOf(page).getByRole('link', { name: titleOf(previous!), exact: true }).focus();
+      await page.keyboard.press('Tab');
+      await expect(forward(page), label).toBeFocused();
+      expect(await forward(page).evaluate((link) => getComputedStyle(link).outlineStyle), `${label}: focus ring`).not.toBe('none');
+      for (const each of optional) {
+        await page.keyboard.press('Tab');
+        await expect(pagerOf(page).getByRole('link', { name: titleOf(each), exact: true }), label).toBeFocused();
+      }
+      await page.keyboard.press('Tab');
+      await expect(pagerOf(page).getByRole('link', { name: 'Module overview' }), label).toBeFocused();
+      await expectNoViolations(page, '.study-pager', label);
+    }
+
+    // Forced colors drop the fill, so the button keeps its shape by the border every button has.
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto(withOptional!.path);
+    const edge = await forward(page).evaluate((link) => {
+      const style = getComputedStyle(link);
+      const page = getComputedStyle(document.body).backgroundColor;
+      return {
+        solid: style.borderTopStyle === 'solid' && parseFloat(style.borderTopWidth) >= 1,
+        seen: ![page, 'rgba(0, 0, 0, 0)'].includes(style.borderTopColor),
+        legible: style.color !== style.backgroundColor,
+      };
+    });
+    expect(edge, `forced colors at ${width}px`).toEqual({ solid: true, seen: true, legible: true });
+  });
+}
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('Next still opens the next lesson, and the landing starts at the first core lesson', async ({ page }) => {
+    const [lesson, next] = coreReading;
+    await page.goto(lesson.path);
+    await forward(page).click();
+    await expect(page).toHaveURL(`${prefix}${next.path}`);
+    await page.goto('study/');
+    await expect(page.getByRole('link', { name: `Start: ${titleOf(lesson)}`, exact: true })).toHaveAttribute('href', `${prefix}${lesson.path}`);
+  });
 });
 
 test('Practice this opens the practice list filtered to the page topics', async ({ page }) => {
@@ -476,13 +634,12 @@ test.describe('at 320px', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), 'the open module list').toBe(320);
   });
 
-  test('a lone Next or Previous link takes the whole pager row', async ({ page }) => {
-    for (const [path, rel] of [[reading[0].path, 'next'], [reading.at(-1)!.path, 'prev']] as const) {
-      await page.goto(path);
-      const pager = page.getByRole('navigation', { name: 'Study pages' });
-      const row = (await pager.boundingBox())!;
-      const lone = (await pager.locator(`a[rel="${rel}"]`).locator('..').boundingBox())!;
-      expect(Math.round(lone.width), `${rel} on /${path}`).toBe(Math.round(row.width));
-    }
+  test('a lone Next on a module\'s first lesson takes the whole pager row', async ({ page }) => {
+    await page.goto(reading[0].path);
+    const pager = pagerOf(page);
+    await expect(pager.locator('a[rel="prev"]')).toHaveCount(0);
+    const row = (await pager.boundingBox())!;
+    const lone = (await pager.locator('.next').boundingBox())!;
+    expect(Math.round(lone.width), `Next on /${reading[0].path}`).toBe(Math.round(row.width));
   });
 });

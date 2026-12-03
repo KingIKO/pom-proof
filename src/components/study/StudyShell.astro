@@ -13,9 +13,10 @@ const { modules, current, page } = Astro.props;
 const currentModule = modules.find(({ id }) => id === current);
 // Each stage folds to one row with its progress. Only the stage being read starts open, so the current
 // module and page sit near the top of the list wherever they are in the course.
+// Counts cover core lessons only, like every Study count; extended lessons keep their Read marks.
 const groups = stages.map((stage) => {
   const members = modules.filter((module) => module.stage === stage.id);
-  const ids = members.flatMap((module) => module.pages.map(({ id }) => id));
+  const ids = members.flatMap((module) => module.pages.filter(({ level }) => level === 'core').map(({ id }) => id));
   return { ...stage, members, ids, open: stage.id === currentModule?.stage };
 });
 ---
@@ -33,7 +34,7 @@ const groups = stages.map((stage) => {
               <span class="study-nav-stage">
                 <span class="study-nav-stage-name" id={`study-nav-stage-${stage}`}>{label}</span>
                 {ids.length ? (
-                  <span class="study-nav-note num" data-study-progress data-ids={ids.join(' ')} data-none={plural(ids.length, 'page')}>{plural(ids.length, 'page')}</span>
+                  <span class="study-nav-note num" data-study-progress data-ids={ids.join(' ')} data-none={plural(ids.length, 'core lesson')}>{plural(ids.length, 'core lesson')}</span>
                 ) : <span class="study-nav-note">Coming soon</span>}
               </span>
               <span class="chevron" aria-hidden="true"></span>

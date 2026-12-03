@@ -126,7 +126,8 @@ type Soft = (value: unknown, what: string) => ReturnType<typeof expect.soft>;
 /** Words of a pager whose link breaks, or that do not take the whole row. */
 async function pagerProblems(page: Page) {
   const found = await page.locator('.study-pager').evaluate((pager) => {
-    const boxes = [...pager.querySelectorAll('p')].map((part) => part.getBoundingClientRect());
+    // Previous, and Next or Finish with any optional extended lessons under it.
+    const boxes = [...pager.querySelectorAll(':scope > :is(.previous, .next)')].map((part) => part.getBoundingClientRect());
     return { room: pager.clientWidth, widths: boxes.map(({ width }) => Math.round(width)), overlap: boxes.length > 1 && boxes[0].bottom > boxes[1].top };
   });
   const problems: string[] = [];
