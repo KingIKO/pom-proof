@@ -51,6 +51,9 @@ export interface Prerequisite {
 export const studyHomeUrl = url('/study/');
 export const studyModuleUrl = (module: string) => url(`/study/${module}/`);
 export const studyPageUrl = (id: string) => url(`/study/${id}/`);
+/** Every lesson's mistake pairs on one page. A module with this id would share its URL, so the build refuses one. */
+export const bestPracticesUrl = url('/study/best-practices/');
+const reservedModuleIds = ['best-practices'];
 
 export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -105,6 +108,9 @@ export async function studyCatalog() {
     getCollection('studyModules'), getCollection('study'), getCollection('questions'), getCollection('problems'),
   ]);
   const moduleIds = new Set(moduleEntries.map(({ id }) => id));
+  for (const id of reservedModuleIds) {
+    if (moduleIds.has(id)) fail(`Study module "${id}" would have the URL of the page /study/${id}/. Give the module another file name.`);
+  }
   const entries = new Map(pageEntries.map((page) => [page.id, page]));
   for (const page of pageEntries) checkPage(page, moduleIds);
   checkLessonLinks(questions, entries);
@@ -254,6 +260,25 @@ export async function modulePractice(module: StudyModule, entries: ReadonlyMap<s
   const links = await topicLinks([...new Set(lessons.flatMap(({ practiceTopics }) => practiceTopics))],
     [...new Set(lessons.flatMap(({ questionTopics: asked }) => asked))]);
   return { rows, ...links };
+}
+
+/** A beginner mistake with what to do instead, and the lesson it comes from (Study redesign plan, D8). */
+export interface MistakePair {
+  mistake: string;
+  instead: string;
+  lesson: { id: string; title: string; level: StudyPageSummary['level']; href: string };
+}
+
+/** A lesson's mistake pairs in their order, none when it has no `mistakes`. */
+export function mistakesOf(page: PageEntry): MistakePair[] {
+  const lesson = { id: page.id, title: page.data.title, level: page.data.level, href: studyPageUrl(page.id) };
+  return (page.data.mistakes ?? []).map(({ mistake, instead }) => ({ mistake, instead, lesson }));
+}
+
+/** The mistake pairs of a module's lessons in lesson order, or of its core lessons only, as its module page lists them. */
+export function moduleMistakes(module: StudyModule, entries: ReadonlyMap<string, PageEntry>, lessons: 'core' | 'all') {
+  return module.pages.filter(({ level }) => lessons === 'all' || level === 'core')
+    .flatMap(({ id }) => mistakesOf(entries.get(id) ?? fail(`Study page "${id}" has no entry`)));
 }
 
 type StudyDiagram = NonNullable<PageEntry['data']['diagrams']>[number];

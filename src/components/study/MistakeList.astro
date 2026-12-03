@@ -1,0 +1,28 @@
+---
+import { inline, type MistakePair } from './study';
+
+interface Props {
+  pairs: readonly MistakePair[];
+  /** On the module page and the best practices page each pair links to its lesson; on the lesson it is there already. */
+  withLesson?: boolean;
+}
+
+const { pairs, withLesson = false } = Astro.props;
+---
+{/* The mistake looks like a question's trap and what to do instead like its other callouts. The words
+    Mistake and Do instead carry the meaning, so the colours can go in forced colors. */}
+<ul class="study-mistakes" role="list" data-study-mistakes>
+  {pairs.map(({ mistake, instead, lesson }) => (
+    <li class="study-mistake">
+      <div class="callout trap" data-card>
+        <p class="section-label">Mistake</p>
+        <p set:html={inline(mistake)} />
+      </div>
+      <div class="callout" data-card>
+        <p class="section-label">Do instead</p>
+        <p set:html={inline(instead)} />
+      </div>
+      {withLesson && <p class="study-mistake-lesson">Lesson: <a href={lesson.href}>{lesson.title}{lesson.level === 'extended' && ' (extended)'}</a></p>}
+    </li>
+  ))}
+</ul>
