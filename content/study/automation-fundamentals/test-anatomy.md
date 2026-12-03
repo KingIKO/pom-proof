@@ -13,6 +13,9 @@ useWhen:
   - Someone should be able to tell what prompted the result by reading the test once.
 avoidWhen:
   - The same test covers unrelated rules that could each have their own test.
+mistakes:
+  - mistake: Submit a registration form in Given and use When to look for the confirmation.
+    instead: Describe a filled, unsubmitted form in Given. Submit it in When and check for the confirmation in Then.
 questionTopics: [framework-design, bdd, fundamentals]
 examples:
   - title: Opening the delivery details reveals the estimate

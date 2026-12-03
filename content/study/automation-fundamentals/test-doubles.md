@@ -13,6 +13,9 @@ useWhen:
   - You need a response that would be slow or unreliable to get from the real service.
 avoidWhen:
   - The goal is to see whether two actual systems work together.
+mistakes:
+  - mistake: Assume a passing quote check proves checkout sent the delivery postcode, even though the stub returns the same quote for any postcode.
+    instead: When the request must use the delivery postcode, record the call with a spy. Compare the recorded postcode with the one entered for delivery.
 practiceTopics: [test-isolation, test-code-review]
 questionTopics: [framework-design, api]
 diagrams:

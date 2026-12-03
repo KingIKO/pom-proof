@@ -15,6 +15,9 @@ useWhen:
 avoidWhen:
   - Two tests can change the same preloaded record.
   - The browser steps you would skip are the behaviour you need to check.
+mistakes:
+  - mistake: Copy the full typed report input into many cases that only vary the status. Adding a required field can leave each case missing that field.
+    instead: Use `buildReport` and pass the status each case needs. If the new field has a value the cases can share, set it in the builder.
 practiceTopics: [test-isolation]
 questionTopics: [framework-design, automation-strategy]
 diagrams:

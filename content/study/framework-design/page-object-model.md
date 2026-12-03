@@ -15,6 +15,9 @@ useWhen:
 avoidWhen:
   - The suite is small enough that the extra classes cost more than they save.
   - Page classes extend each other until a reader cannot tell what a test does.
+mistakes:
+  - mistake: Name a page object method `clickSignInButton` when the test only needs to sign in.
+    instead: Name the method `signIn` for the action. If sign-in moves from a button to a menu item, update the method without renaming it.
 questionTopics: [framework-design, automation-strategy]
 diagrams:
   - id: locator-change

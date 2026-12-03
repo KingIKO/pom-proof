@@ -13,6 +13,9 @@ useWhen:
   - A meaningful label or a stable attribute identifies the element you need.
 avoidWhen:
   - A generated class or a row number is the only reason the locator finds the right element today.
+mistakes:
+  - mistake: Use `getByText('Paid')` to check a payment status that can also say `Paid in part`.
+    instead: "Pass `{ exact: true }` to `getByText('Paid')`. A partial match can also find `Paid in part`."
 practiceTopics: [test-code-review, playwright]
 questionTopics: [locators-waits]
 diagrams:

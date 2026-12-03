@@ -13,6 +13,9 @@ useWhen:
   - You want to rerun a failed case without running everything that came before it.
 avoidWhen:
   - Two tests would update the same order or use a record that only one of them creates.
+mistakes:
+  - mistake: Open the order list in one test and expect the next test to start on that screen.
+    instead: Use Playwright Test's `page` fixture and open the order list during each test's setup. The test can then run by itself.
 practiceTopics: [test-isolation, test-data, test-code-review]
 questionTopics: [playwright, framework-design, flaky-tests]
 diagrams:
