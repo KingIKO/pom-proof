@@ -2,3 +2,9 @@ title: Automation fundamentals
 stage: B
 order: 3
 summary: Rules that make automated tests trustworthy in any tool. They cover test structure, isolation, locators, waits, assertions, flaky tests and test doubles.
+outcomes:
+  - Choose the first check to automate based on risk, how often it runs and the cost of upkeep.
+  - Separate setup, action and checks, and give each test the setup it needs to run on its own.
+  - Find the right button when labels repeat and choose what to wait for before and after clicking it.
+  - Choose between a check that runs once and one that can retry, and investigate flaky tests using evidence from the first attempt.
+  - Decide when to test with a real dependency and when to use a stand-in.

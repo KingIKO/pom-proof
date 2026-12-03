@@ -19,6 +19,12 @@ Owner's request: "a study section that contains proper information on all things
 - `practiceTopics`: only topics that exist on problems and actually fit the page (omit if none). `questionTopics`: matching question topics.
 - Explain for an interview: what it is, how it works, why it helps, when not to use it, the trade-off an interviewer will probe.
 
+## Module outcomes and stage goals
+- In each `content/study-modules/*.yaml` file, write 3 to 5 outcomes of one sentence each. Restate what the module's core lessons already list as outcomes. Leave out claims from extended lessons and anything the core outcomes do not support.
+- Group related skills rather than taking the first outcome from each lesson.
+- In `src/components/study/study.ts`, give each stage one goal sentence based on the summaries of its modules.
+- When a core lesson's outcomes or a module summary changes, check the module outcomes or stage goal against the revised text.
+
 ## Check before you report
 - `npx vitest run tests/content` passes (study, examples, plain-language).
 - `npx astro build --outDir .tmp/<your id>-dist` builds. Do not run `npm run verify` (shared port).

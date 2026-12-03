@@ -2,3 +2,9 @@ title: Playwright with TypeScript
 stage: C
 order: 5
 summary: Write Playwright tests with locators, fixtures, routes and snapshots. Run the same tests under different settings and investigate failures with traces.
+outcomes:
+  - Narrow a locator to the right element and explain what Playwright checks before clicking.
+  - Choose a check that retries for a result that can appear late and set its own timeout.
+  - Write a fixture that creates and deletes a draft, and decide which resources each test needs for itself.
+  - Explain what a browser context keeps separate and when to share saved sign-in state or use one account per worker.
+  - Find the failed attempt in the HTML report and explain which attempt `on-first-retry` records.

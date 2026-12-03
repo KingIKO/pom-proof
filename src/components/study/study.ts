@@ -9,12 +9,17 @@ type ModuleEntry = CollectionEntry<'studyModules'>;
 type Stage = ModuleEntry['data']['stage'];
 
 export const stages = [
-  { id: 'A', name: 'Foundations', label: 'A. Foundations' },
-  { id: 'B', name: 'Automation craft', label: 'B. Automation craft' },
-  { id: 'C', name: 'Tools', label: 'C. Tools' },
-  { id: 'D', name: 'Running at scale and beyond', label: 'D. Running at scale and beyond' },
-  { id: 'E', name: 'The interview', label: 'E. The interview' },
-] as const satisfies readonly { id: Stage; name: string; label: string }[];
+  { id: 'A', name: 'Foundations', label: 'A. Foundations',
+    goal: 'Use risk to decide what to check, and choose test cases with input groups, boundaries, decision tables and state transitions.' },
+  { id: 'B', name: 'Automation craft', label: 'B. Automation craft',
+    goal: 'Write independent automated tests and organise shared code, setup and test data.' },
+  { id: 'C', name: 'Tools', label: 'C. Tools',
+    goal: 'Write browser tests with Playwright and Selenium, and test APIs and stored data.' },
+  { id: 'D', name: 'Running at scale and beyond', label: 'D. Running at scale and beyond',
+    goal: 'Run tests in CI, check accessibility and web security, measure performance, and review AI-written tests.' },
+  { id: 'E', name: 'The interview', label: 'E. The interview',
+    goal: 'Solve a small coding problem in an interview and answer QA interview questions with stories from your own work.' },
+] as const satisfies readonly { id: Stage; name: string; label: string; goal: string }[];
 
 export interface StudyPageSummary {
   /** Collection id and read-state key, `<module>/<page>`. */
@@ -31,6 +36,7 @@ export interface StudyModule {
   title: string;
   stage: Stage;
   summary: string;
+  outcomes: ModuleEntry['data']['outcomes'];
   pages: StudyPageSummary[];
   minutes: number;
 }
@@ -118,6 +124,7 @@ export async function studyCatalog() {
       title: data.title,
       stage: data.stage,
       summary: data.summary,
+      outcomes: data.outcomes,
       pages,
       minutes: pages.reduce((total, page) => total + page.minutes, 0),
     };

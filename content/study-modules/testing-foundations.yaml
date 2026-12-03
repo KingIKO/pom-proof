@@ -2,3 +2,9 @@ title: Testing foundations
 stage: A
 order: 1
 summary: Learn why we test, the levels, types and shapes of tests, and the process in each delivery model. Use risk, reviews and coverage to decide what to check.
+outcomes:
+  - Use one example to tell an error, a defect and a failure apart.
+  - Use a feature to explain how a test's level differs from its type.
+  - Compare where the pyramid, trophy and honeycomb put the most testing effort.
+  - Use the likelihood and impact of a problem to decide what to test first.
+  - Explain what happens from test planning to execution and what to report at the end.
