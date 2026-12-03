@@ -215,6 +215,37 @@ test('a list the reader has scrolled stays where they put it when the web font a
   expect(await sidebar.evaluate((element) => element.scrollTop)).toBe(0);
 });
 
+// Moving focus into the list counts as the reader's input. The Tab that moves it there fires its keydown
+// outside the list, so only focusin tells the script, and the late font must not place the list again and
+// leave the row they tabbed to out of view.
+test('a row the reader tabs to before the web font arrives stays in view when it does', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((done) => { release = done; });
+  await page.route('**/figtree-latin-wght-normal*.woff2', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.setViewportSize({ width: 1280, height: 480 });
+  await page.goto(last.path, { waitUntil: 'domcontentloaded' });
+  const sidebar = page.locator('.study-sidebar');
+  expect(await page.evaluate(() => document.fonts.status), 'the font is still on its way').toBe('loading');
+  expect(await sidebar.evaluate((element) => element.scrollTop), 'the list was scrolled to the current page').toBeGreaterThan(0);
+  // The breadcrumb comes just before the list, so one Tab moves into it, to its first row.
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link').last().focus();
+  await page.keyboard.press('Tab');
+  const focused = () => page.evaluate(() => {
+    const row = document.activeElement!;
+    const box = document.querySelector('.study-sidebar')!.getBoundingClientRect();
+    const { top, bottom } = row.getBoundingClientRect();
+    return { name: row.textContent!.trim(), inList: Boolean(row.closest('.study-nav')), shown: top >= box.top - 0.5 && bottom <= box.bottom + 0.5 };
+  });
+  const tabbed = await focused();
+  expect(tabbed, 'the first row of the list, in view').toMatchObject({ inList: true, shown: true });
+  expect(await page.evaluate(() => document.fonts.status), 'the font is still on its way after the Tab').toBe('loading');
+  release();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await focused(), 'the same row, still in view, once the font has arrived').toEqual(tabbed);
+});
 test('the list takes the room a scrolled page leaves it, and stays below the header to the end of the text', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.goto(last.path);

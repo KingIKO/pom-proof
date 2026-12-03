@@ -29,6 +29,8 @@ const tabs = Astro.slots.has('tabs');
       <div class="title-copy">
         <h1>{title}</h1>
         {(meta || Astro.slots.has('meta')) && <div class="page-meta"><slot name="meta">{meta}</slot></div>}
+        {/* A line under the meta, such as the lesson to study for a question or problem. */}
+        <slot name="note" />
       </div>
       {actions && <div class="title-actions"><slot name="actions" /></div>}
     </div>

@@ -3,6 +3,8 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import QuestionAnswer from '../../../components/questions/QuestionAnswer.astro';
 import { questionLevels, questionListUrl, questionTopics, questionTypes } from '../../../components/questions/questions';
 import TitleBand from '../../../components/shell/TitleBand.astro';
+import StudyThis from '../../../components/study/StudyThis.astro';
+import { studyThis } from '../../../components/study/study';
 import Base from '../../../layouts/Base.astro';
 import '../../../styles/questions.css';
 
@@ -20,6 +22,7 @@ interface Props {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const { title, topic, level, type } = entry.data;
+const study = await studyThis(entry.data.lesson);
 ---
 
 <Base title={title} section="questions">
@@ -30,6 +33,7 @@ const { title, topic, level, type } = entry.data;
       <span class="chip question-level" data-chip>{questionLevels[level]}</span>
       <span class="chip question-level" data-chip>{questionTypes[type]}</span>
     </div>
+    {study && <StudyThis slot="note" link={study} />}
     <a slot="actions" class="button outline" href={questionListUrl} data-questions-back>Back to questions</a>
   </TitleBand>
   <article class="question-recall">

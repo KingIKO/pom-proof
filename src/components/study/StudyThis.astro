@@ -1,0 +1,16 @@
+---
+import type { StudyThis } from './study';
+
+// The lesson to read when you cannot answer a question or solve a problem (Study redesign plan, D7).
+// A page shows it only for an item whose `lesson` field names a lesson.
+interface Props {
+  link: StudyThis;
+}
+
+const { link } = Astro.props;
+---
+<p class="study-this" data-study-this>Study this: <a href={link.href}>{link.title}</a>, {link.minutes} min, in {link.module}</p>
+
+<style>
+  .study-this { margin: var(--space-8) 0 0; color: var(--text2); font-size: var(--type-14); overflow-wrap: anywhere; }
+</style>

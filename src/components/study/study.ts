@@ -1,7 +1,7 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { formatDay } from '../../lib/read-state';
-import { url } from '../../lib/url';
-import { questionListUrl, questionTopics, withParams } from '../questions/questions';
+import { problemUrl, url } from '../../lib/url';
+import { questionListUrl, questionTopics, questionUrl, withParams } from '../questions/questions';
 import { boxTables, dropCodeStops } from './body-html';
 
 type PageEntry = CollectionEntry<'study'>;
@@ -167,20 +167,93 @@ export function readFirstModules(module: StudyModule, modules: readonly StudyMod
   return modules.filter(({ id, pages }) => id !== module.id && needed.has(id) && pages.length > 0);
 }
 
-/** The "Practice this" links: matching problems as one filtered list, and each question topic. */
-export async function practiceLinks(page: PageEntry) {
+/** A question or problem whose `lesson` field names a Study lesson (Study redesign plan, D7). */
+export interface LessonItem {
+  kind: 'question' | 'problem';
+  title: string;
+  href: string;
+  /** Problems only: questions have no time. */
+  minutes?: number;
+  /** The lesson it names, `<module>/<page>`. */
+  lesson: string;
+}
+
+/**
+ * Every question and problem that names a lesson, questions first and each kind by title. The check
+ * in `studyCatalog` fails the build on a lesson that is not written.
+ */
+export async function lessonItems(): Promise<LessonItem[]> {
+  const [questions, problems] = await Promise.all([getCollection('questions'), getCollection('problems')]);
+  const byTitle = (a: LessonItem, b: LessonItem) => a.title.localeCompare(b.title, 'en');
+  return [
+    ...questions.flatMap(({ id, data }): LessonItem[] => (data.lesson ? [{ kind: 'question', title: data.title, href: questionUrl(id), lesson: data.lesson }] : [])).sort(byTitle),
+    ...problems.flatMap(({ id, data }): LessonItem[] => (data.lesson ? [{ kind: 'problem', title: data.title, href: problemUrl(id), minutes: data.minutes, lesson: data.lesson }] : [])).sort(byTitle),
+  ];
+}
+
+export interface StudyThis {
+  href: string;
+  title: string;
+  minutes: number;
+  module: string;
+}
+
+/** The "Study this" line on a question, problem or solution page: the lesson its `lesson` field names. */
+export async function studyThis(lesson: string | undefined): Promise<StudyThis | undefined> {
+  if (!lesson) return undefined;
+  const page = (await getEntry('study', lesson)) ?? fail(`Study lesson "${lesson}" is not written`);
+  const module = (await getEntry('studyModules', page.data.module)) ?? fail(`Study module "${page.data.module}" has no entry`);
+  return { href: studyPageUrl(lesson), title: page.data.title, minutes: page.data.minutes, module: module.data.title };
+}
+
+/** Topic links: the problems in these topics as one filtered list, and each question topic with questions. */
+async function topicLinks(practiceTopics: readonly string[], askedTopics: readonly PageEntry['data']['questionTopics'][number][]) {
   const [problems, questions] = await Promise.all([getCollection('problems'), getCollection('questions')]);
-  const topics = page.data.practiceTopics;
-  const problemCount = problems.filter(({ data }) => topics.includes(data.topic)).length;
+  const problemCount = problems.filter(({ data }) => practiceTopics.includes(data.topic)).length;
   return {
-    problems: problemCount ? { href: `${url('/')}?topic=${topics.join(',')}`, count: problemCount } : undefined,
-    questions: page.data.questionTopics.map((topic) => ({
+    problems: problemCount ? { href: `${url('/')}?topic=${practiceTopics.join(',')}`, count: problemCount } : undefined,
+    questions: askedTopics.map((topic) => ({
       topic,
       label: questionTopics[topic],
       href: withParams(questionListUrl, new URLSearchParams({ topic })),
       count: questions.filter(({ data }) => data.topic === topic).length,
     })).filter(({ count }) => count > 0),
   };
+}
+
+/** A lesson's "Practice this": the questions and problems that name it, then its topic links. */
+export async function practiceLinks(page: PageEntry) {
+  const items = (await lessonItems()).filter(({ lesson }) => lesson === page.id);
+  return { items, ...(await topicLinks(page.data.practiceTopics, page.data.questionTopics)) };
+}
+
+/** A row of a module page's Practice box: a lesson that items name, with how many of each kind. */
+export interface PracticeRow {
+  title: string;
+  /** An extended lesson's row says so, as the nav and the pager do. */
+  level: StudyPageSummary['level'];
+  /** The lesson's own Practice this, which lists the items. */
+  href: string;
+  questions: number;
+  problems: number;
+}
+
+/**
+ * A module page's Practice box: one row per lesson that questions or problems name, in lesson order,
+ * then the topic links of all its lessons, each topic once. The items themselves are listed on each
+ * lesson; a module's whole list ran to 3,451px on Test design (review of #59).
+ */
+export async function modulePractice(module: StudyModule, entries: ReadonlyMap<string, PageEntry>) {
+  const items = await lessonItems();
+  const rows = module.pages.flatMap(({ id, title, level }): PracticeRow[] => {
+    const named = items.filter(({ lesson }) => lesson === id);
+    const count = (kind: LessonItem['kind']) => named.filter((item) => item.kind === kind).length;
+    return named.length ? [{ title, level, href: `${studyPageUrl(id)}#study-practice`, questions: count('question'), problems: count('problem') }] : [];
+  });
+  const lessons = module.pages.map(({ id }) => (entries.get(id) ?? fail(`Study page "${id}" has no entry`)).data);
+  const links = await topicLinks([...new Set(lessons.flatMap(({ practiceTopics }) => practiceTopics))],
+    [...new Set(lessons.flatMap(({ questionTopics: asked }) => asked))]);
+  return { rows, ...links };
 }
 
 type StudyDiagram = NonNullable<PageEntry['data']['diagrams']>[number];

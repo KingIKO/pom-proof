@@ -1,7 +1,7 @@
 ---
 import TitleBand from '../../../components/shell/TitleBand.astro';
 import {
-  inline, lessonCounts, plural, readFirstModules, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl, type StudyModule,
+  inline, lessonCounts, modulePractice, plural, readFirstModules, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl, type StudyModule,
 } from '../../../components/study/study';
 import Base from '../../../layouts/Base.astro';
 import { coreLessons, pathLessons, resumeLabel, resumeLesson } from '../../../lib/study-path';
@@ -11,10 +11,10 @@ export async function getStaticPaths() {
   const { modules, entries } = await studyCatalog();
   const written = modules.filter(({ pages: lessons }) => lessons.length);
   // A module with no written lessons is listed as coming soon and gets no page of its own.
-  return written.map((module, index) => ({
+  return Promise.all(written.map(async (module, index) => ({
     params: { module: module.id },
-    props: { module, next: written[index + 1], readFirst: readFirstModules(module, modules, entries) },
-  }));
+    props: { module, next: written[index + 1], readFirst: readFirstModules(module, modules, entries), practice: await modulePractice(module, entries) },
+  })));
 }
 
 interface Props {
@@ -22,9 +22,10 @@ interface Props {
   /** The next written module in module order; none after the last one. */
   next?: StudyModule;
   readFirst: StudyModule[];
+  practice: Awaited<ReturnType<typeof modulePractice>>;
 }
 
-const { module, next, readFirst } = Astro.props;
+const { module, next, readFirst, practice } = Astro.props;
 const stage = stages.find(({ id }) => id === module.stage)!;
 const counts = lessonCounts(module.pages);
 const core = coreLessons(module.pages);
@@ -133,6 +134,39 @@ const extendedRule = extended.length === 0 ? ''
       <section class="study-side-box study-module-skip" aria-labelledby="study-skip" data-card>
         <h2 id="study-skip">Already know this?</h2>
         <p><a href={studyModuleUrl(next.id)}>Skip to {next.title}</a></p>
+      </section>
+    )}
+    {/* Last: each lesson that questions or problems name, with their counts, then the module's topics. It
+        comes after Already know this, which then stays near the top of the column. */}
+    {(practice.rows.length > 0 || practice.problems || practice.questions.length > 0) && (
+      <section class="study-side-box study-module-practice" aria-labelledby="study-practice" data-card>
+        <h2 id="study-practice">Practice</h2>
+        {practice.rows.length > 0 && (
+          <>
+            <h3>By lesson</h3>
+            <ul role="list" data-study-practice-lessons>
+              {practice.rows.map((row) => (
+                <li>
+                  {/* The counts are part of the link, so its name differs from the lesson list's link to the
+                      same lesson, which opens it at the top. */}
+                  <a class="study-practice-row" href={row.href}>{row.title}{row.level === 'extended' && ' (extended)'}<span class="visually-hidden">, </span><span class="study-side-note">{[
+                    row.questions > 0 && plural(row.questions, 'question'),
+                    row.problems > 0 && plural(row.problems, 'problem'),
+                  ].filter(Boolean).join(', ')}</span></a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {(practice.problems || practice.questions.length > 0) && (
+          <>
+            {practice.rows.length > 0 && <h3>By topic</h3>}
+            <ul role="list" data-study-practice-topics>
+              {practice.problems && <li><a href={practice.problems.href}>Practice {plural(practice.problems.count, 'problem')}</a></li>}
+              {practice.questions.map(({ label, href, count }) => <li><a href={href}>{label}: {plural(count, 'question')}</a></li>)}
+            </ul>
+          </>
+        )}
       </section>
     )}
   </div>

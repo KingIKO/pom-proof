@@ -196,9 +196,10 @@ test('the module page has no left nav, and lists each lesson once, in order, wit
   for (const [index, lesson] of lessons.entries()) {
     await expect(rows.nth(index).getByText('Extended', { exact: true }), lesson.path).toHaveCount(isCore(lesson) ? 0 : 1);
   }
-  // One link per lesson. Start or Continue and When you finish name lessons on purpose and are left out.
+  // One link per lesson. Start or Continue, When you finish and the Practice box's rows, which open a lesson
+  // at its Practice this, name lessons on purpose and are left out.
   const links = await page.locator('main a[href]:not([data-study-start])').evaluateAll((anchors) => anchors
-    .filter((anchor) => !anchor.closest('#finished'))
+    .filter((anchor) => !anchor.closest('#finished, .study-module-practice'))
     .map((anchor) => new URL((anchor as HTMLAnchorElement).href).pathname));
   for (const lesson of lessons) expect(links.filter((path) => path === `${prefix}${lesson.path}`), `links to /${lesson.path}`).toHaveLength(1);
 });
