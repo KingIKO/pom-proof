@@ -16,6 +16,11 @@ useWhen:
   - You need to decide whether to retry when a reply never arrives.
 avoidWhen:
   - The method name is the only evidence that a particular API handles repeats correctly.
+mistakes:
+  - mistake: Automatically repeat an order `POST` because no reply came back.
+    instead: Before an automatic retry, confirm either that the API makes the repeat idempotent or that the first request was never applied.
+  - mistake: Try to parse JSON from a `204` reply.
+    instead: If the contract promises `204`, check the status without parsing a body. A `204` reply cannot have one.
 practiceTopics: [payments]
 questionTopics: [api, test-design]
 diagrams:

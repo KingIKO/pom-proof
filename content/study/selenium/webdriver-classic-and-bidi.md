@@ -13,6 +13,9 @@ useWhen:
   - You need evidence from the browser console or from a network request.
 avoidWhen:
   - A standard browser command and a check of the page give you all the evidence you need.
+mistakes:
+  - mistake: Try to enable BiDi in the Chrome options after creating the driver.
+    instead: Before creating the driver, set `webSocketUrl` to `true` in Java or set `enable_bidi` to `True` in Python.
 questionTopics: [selenium]
 examples:
   - title: Receive a browser console message

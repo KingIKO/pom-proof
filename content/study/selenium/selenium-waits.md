@@ -13,6 +13,11 @@ useWhen:
   - The app may finish its work after the command returns.
 avoidWhen:
   - If the driver already has a nonzero implicit wait, avoid adding an explicit wait.
+mistakes:
+  - mistake: Treat the presence of the status element as proof that Save finished.
+    instead: If the next step needs a completed save, wait until the status reads `Saved`.
+  - mistake: Keep the element reference from before clicking Save and read it during the wait.
+    instead: If the page can replace the status, keep its locator. Find the status again on each poll.
 practiceTopics: [selenium, test-code-review]
 questionTopics: [locators-waits, selenium]
 examples:
