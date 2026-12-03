@@ -15,6 +15,9 @@ useWhen:
 avoidWhen:
   - The sign-in form is the feature under test.
   - Workers would update the same account at the same time.
+mistakes:
+  - mistake: Commit the saved sign-in file because the account is only for tests.
+    instead: Keep the state file in an ignored folder, even in a private repo. Its cookies can let someone act as the test user.
 practiceTopics: [test-isolation]
 questionTopics: [playwright]
 examples:

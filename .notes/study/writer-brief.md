@@ -19,6 +19,13 @@ Owner's request: "a study section that contains proper information on all things
 - `practiceTopics`: only topics that exist on problems and actually fit the page (omit if none). `questionTopics`: matching question topics.
 - Explain for an interview: what it is, how it works, why it helps, when not to use it, the trade-off an interviewer will probe.
 
+## Common mistakes
+- Use the optional `mistakes` list for one to three `{ mistake, instead }` pairs. Name a beginner mistake in real work and give a specific action to take instead.
+- Check every claim in each pair against the lesson's `sources`. If you need another source, add it from that concept's `sources` in `.notes/study/topic-map.json` with the same type.
+- Treat the topic map's `practice` and `tradeoffs.avoid_when` as starting notes. Check them against the sources before using them.
+- Avoid restating `avoidWhen` or copying from the lesson body. Keep both fields in plain language and never suggest a fixed wait.
+- In review, record the source URL and supporting passage for each pair.
+
 ## Module outcomes and stage goals
 - In each `content/study-modules/*.yaml` file, write 2 to 5 outcomes of one sentence each. Restate what the module's core lessons already list as outcomes. Leave out claims from extended lessons and anything the core outcomes do not support.
 - Group related skills rather than taking the first outcome from each lesson.

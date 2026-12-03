@@ -15,6 +15,9 @@ useWhen:
 avoidWhen:
   - A long selector depends on where every wrapper sits in the page.
   - A completed click is the only evidence that the app did what you expected.
+mistakes:
+  - mistake: Add `first()` to silence an error when several buttons match.
+    instead: Find the one product card with the right name, then locate its button.
 practiceTopics: [playwright]
 questionTopics: [locators-waits]
 examples:
