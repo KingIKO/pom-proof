@@ -127,16 +127,19 @@ test('the best practices page lists every lesson\'s pairs by stage and module, e
   for (const { id } of written.filter(({ id }) => contents.some((line) => line.endsWith(`#${id}`)))) {
     expect(html.match(new RegExp(`<h3 id="${id}"`, 'g')) ?? [], `one heading for #${id}`).toHaveLength(1);
   }
+  // Each module's pairs end with the way back to the jump list.
+  const modulesShown = Array.from(html.matchAll(/<section aria-labelledby="[^"]*" data-study-best-module="([^"]*)">([\s\S]*?)<\/section>/g), ([, id, inner]) =>
+    `${id}: ${linksIn(inner.slice(inner.lastIndexOf('</ul>'))).join(', ')}`);
+  expect(modulesShown).toEqual(contents.map((line) => `${line.slice(line.indexOf('#') + 1)}: Back to modules -> #study-contents`));
 });
 
-test('the landing links to the best practices page under its title and from the boxes for experienced engineers and for an interview', async ({ page }) => {
+// Once only: the same link in two where-to-start boxes as well broke their one-link pattern (review of #65).
+test('the landing links to the best practices page once, under its title', async ({ page }) => {
   await page.goto('study/');
-  const href = `${prefix}${best}`;
-  const name = 'Best practices and beginner mistakes';
-  await expect(page.locator('.title-band').getByRole('link', { name })).toHaveAttribute('href', href);
-  const boxes = page.getByRole('region', { name: 'Where to start' }).getByRole('listitem');
-  await expect(boxes.filter({ has: page.getByRole('link', { name }) }).locator('h3')).toHaveText(['Experienced engineer', 'Interview soon']);
-  for (const box of await boxes.filter({ has: page.getByRole('link', { name }) }).all()) await expect(box.getByRole('link', { name })).toHaveAttribute('href', href);
+  const link = page.getByRole('link', { name: 'Best practices and beginner mistakes' });
+  await expect(link).toHaveCount(1);
+  await expect(page.locator('.title-band').getByRole('link', { name: 'Best practices and beginner mistakes' })).toHaveAttribute('href', `${prefix}${best}`);
+  for (const box of await page.getByRole('region', { name: 'Where to start' }).getByRole('listitem').all()) await expect(box.getByRole('link')).toHaveCount(1);
 });
 
 test('with the keyboard, a module in the jump list lands below the header, and a pair\'s lesson link opens a lesson with the same pair', async ({ page }) => {
@@ -149,8 +152,8 @@ test('with the keyboard, a module in the jump list lands below the header, and a
   await expect(page).toHaveURL(`${prefix}${best}#api-and-data`);
   const heading = page.getByRole('heading', { level: 3, name: String(module.data.title) });
   await expect(heading).toBeInViewport({ ratio: 1 });
-  const gap = await heading.evaluate((element) => element.getBoundingClientRect().top - document.querySelector('.site-header')!.getBoundingClientRect().bottom);
-  expect(gap, 'the header does not cover the heading').toBeGreaterThanOrEqual(0);
+  const below = (target: typeof heading) => target.evaluate((element) => element.getBoundingClientRect().top - document.querySelector('.site-header')!.getBoundingClientRect().bottom);
+  expect(await below(heading), 'the header does not cover the heading').toBeGreaterThanOrEqual(0);
   // The next stop for Tab after the jump is the module's first lesson link.
   const [first] = inModule(module.id).filter((lesson) => pairsOf(lesson).length);
   await page.keyboard.press('Tab');
@@ -160,6 +163,16 @@ test('with the keyboard, a module in the jump list lands below the header, and a
   const section = page.locator('[data-study-mistakes-section]');
   await expect(section.getByRole('heading', { level: 2 })).toHaveText('Common mistakes');
   await expect(section.locator('.study-mistake').first()).toContainText(plain(pairsOf(first)[0].mistake));
+
+  // Back, then the module's Back to modules link returns to the jump list.
+  await page.goBack();
+  const back = page.locator(`[data-study-best-module="${module.id}"]`).getByRole('link', { name: 'Back to modules' });
+  await back.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${prefix}${best}#study-contents`);
+  const contents = page.getByRole('heading', { level: 2, name: 'Modules' });
+  await expect(contents).toBeInViewport({ ratio: 1 });
+  expect(await below(contents), 'the header does not cover the Modules heading').toBeGreaterThanOrEqual(0);
 });
 
 /** Where a pair's two halves sit: side by side when the second starts at the first one's top. */
