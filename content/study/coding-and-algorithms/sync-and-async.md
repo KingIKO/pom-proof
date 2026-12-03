@@ -14,6 +14,9 @@ useWhen:
   - The test reads a result that a browser action needs to produce first.
 avoidWhen:
   - Your tool's commands do not return promises.
+mistakes:
+  - mistake: Await the status read but leave the preceding Playwright click without `await`.
+    instead: Await `click()` before starting the status read that depends on it. Awaiting the read only waits for that read.
 questionTopics: [javascript-typescript, python]
 diagrams:
   - id: blocking-and-awaiting

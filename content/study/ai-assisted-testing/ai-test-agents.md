@@ -14,6 +14,9 @@ useWhen:
   - You have a feature spec and want a first draft of browser coverage.
 avoidWhen:
   - A passing run would be your only reason to accept the patch.
+mistakes:
+  - mistake: Ask the Playwright planner to explore a signed-in feature without giving it a seed test for that starting state.
+    instead: Give the planner a seed test whose setup signs in and opens the feature before it explores the cases.
 questionTopics: [ai-testing]
 sources:
   - { label: "Playwright: Test Agents", url: "https://playwright.dev/docs/test-agents", type: primary }

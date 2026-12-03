@@ -14,6 +14,9 @@ useWhen:
   - You can discuss your choices during a live coding task.
 avoidWhen:
   - The interview instructions call for a different format.
+mistakes:
+  - mistake: Finish a live coding answer after checking only the example in the question.
+    instead: Choose a case the example leaves out, such as empty input. Agree on the expected answer and follow the code for that case.
 practiceTopics: [test-data, parsing]
 questionTopics: [javascript-typescript, java, python, behavioral]
 sources:

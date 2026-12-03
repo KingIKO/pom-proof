@@ -13,6 +13,9 @@ useWhen:
   - A new or changed flow must work for people who use assistive technology.
 avoidWhen:
   - You are about to infer accessibility from a scanner's empty list.
+mistakes:
+  - mistake: Scan the form as soon as it opens and assume the scan includes its later error message.
+    instead: Submit with a required field empty. Wait until the error is visible, then run axe on that state.
 practiceTopics: [accessibility]
 questionTopics: [test-design]
 examples:

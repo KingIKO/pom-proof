@@ -14,6 +14,9 @@ useWhen:
   - You need to find repeats, find the most common item or compare counts across two lists.
 avoidWhen:
   - You are relying on every lookup to take constant time.
+mistakes:
+  - mistake: Use a Java `HashMap` to pick the first key counted once, assuming its keys follow the text.
+    instead: Count the characters, then walk the input again and return the first character whose saved count is one. The `HashMap` does not promise an order.
 practiceTopics: [test-data, reporting]
 questionTopics: [javascript-typescript, java, python]
 examples:
