@@ -2,7 +2,19 @@
 
 .study-start { display: grid; justify-items: end; gap: var(--space-4); }
 .study-start [hidden] { display: none; }
-.study-start p { margin: 0; font-size: var(--type-14); }
+.study-start p { margin: 0; font-size: var(--type-14); text-align: end; }
+/* Beside the title, Start or Continue keeps one width and one height whatever lesson it names, so the
+   title band does not move when the script fills in the reader's own lesson. The label wraps inside the
+   button, in two lines at most for every title there is (study.spec.ts checks the core ones), and the
+   height holds those two lines and the count under them. */
+@media (width >= 48rem) {
+  .title-row:has(.study-start) .title-copy { flex: 1 1 0; }
+  .study-start {
+    align-content: start;
+    inline-size: 20rem;
+    min-block-size: calc(2 * 1.2 * var(--type-14) + 3 * var(--space-4) + 2px + 1.5 * var(--type-14));
+  }
+}
 .study-intro-text { margin: 0 0 var(--space-8); color: var(--text2); }
 
 .study-stage > h2 { margin: var(--space-32) 0 var(--space-12); font-size: var(--type-20); }

@@ -59,9 +59,6 @@ export function lessonCounts(lessons: readonly StudyPageSummary[]) {
   return { core, extended, coreMinutes: minutes('core'), extendedMinutes: minutes('extended') };
 }
 
-/** The lessons as the reading path needs them in a page's data: id, title and level, in reading order. */
-export const pathData = (lessons: readonly StudyPageSummary[]) => JSON.stringify(lessons.map(({ id, title, level }) => ({ id, title, level })));
-
 const fail = (message: string): never => {
   throw new Error(message);
 };

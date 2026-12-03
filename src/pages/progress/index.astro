@@ -6,13 +6,14 @@ import TitleBand from '../../components/shell/TitleBand.astro';
 import { studyCatalog } from '../../components/study/study';
 import { catalogProblem, orderedProblems } from '../../lib/catalog';
 import { showStudyInNav } from '../../lib/site-nav';
+import { pathLessons } from '../../lib/study-path';
 import '../../styles/progress.css';
 
 const [entries, questions, study] = await Promise.all([orderedProblems(), getCollection('questions'), studyCatalog()]);
 const problems = entries.map(catalogProblem);
 const questionIds = questions.map(({ id }) => id);
 // Study shows here only while it is in the header, the one switch for the section.
-const studyLessons = showStudyInNav ? study.pages.map(({ id, title, level }) => ({ id, title, level })) : [];
+const studyLessons = showStudyInNav ? pathLessons(study.pages) : [];
 ---
 <Base title="Progress" section="progress" wide>
   <TitleBand slot="title-band" title="Progress" meta={studyLessons.length ? 'Practice scores, question reviews, and Study lessons read' : 'Practice scores and question reviews'} />

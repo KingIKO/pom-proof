@@ -14,12 +14,18 @@ export interface PathLesson {
 
 const isRead = (read: ReadMap, { id }: PathLesson) => Object.hasOwn(read, id);
 
+/** Only the fields the path needs, for a page to hand to its script or to the Progress island. */
+export const pathLessons = (lessons: readonly PathLesson[]): PathLesson[] => lessons.map(({ id, title, level }) => ({ id, title, level }));
+
 export const coreLessons = <Lesson extends PathLesson>(lessons: readonly Lesson[]) => lessons.filter(({ level }) => level === 'core');
+
+/** How many of these lesson ids are marked read. */
+export const readCount = (ids: readonly string[], read: ReadMap) => ids.filter((id) => Object.hasOwn(read, id)).length;
 
 /** Core lessons read and in all. Marks for extended lessons or for lessons that no longer exist do not count. */
 export function coreProgress(lessons: readonly PathLesson[], read: ReadMap) {
-  const core = coreLessons(lessons);
-  return { read: core.filter((lesson) => isRead(read, lesson)).length, total: core.length };
+  const core = coreLessons(lessons).map(({ id }) => id);
+  return { read: readCount(core, read), total: core.length };
 }
 
 /** True once any of these lessons is marked read, so the link says Continue rather than Start. */

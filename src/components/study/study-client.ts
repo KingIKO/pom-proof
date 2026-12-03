@@ -1,9 +1,9 @@
 import { formatDay, onStudyChange, readStudy, setRead, studyStorage, type ReadMap } from '../../lib/read-state';
-import { hasStarted, resumeLabel, resumeLesson, type PathLesson } from '../../lib/study-path';
+import { hasStarted, readCount, resumeLabel, resumeLesson, type PathLesson } from '../../lib/study-path';
 
 /** The core lesson ids a count covers. Counts never include extended lessons. */
 const idsOf = (element: HTMLElement) => (element.dataset.ids ?? '').split(' ').filter(Boolean);
-const coreRead = (ids: readonly string[], read: ReadMap) => `${ids.filter((id) => Object.hasOwn(read, id)).length} of ${ids.length} core ${ids.length === 1 ? 'lesson' : 'lessons'} read`;
+const coreRead = (ids: readonly string[], read: ReadMap) => `${readCount(ids, read)} of ${ids.length} core ${ids.length === 1 ? 'lesson' : 'lessons'} read`;
 
 /** Fills every read mark, count and Start link on the page from the stored marks. */
 function paint(read: ReadMap) {
@@ -22,7 +22,7 @@ function paint(read: ReadMap) {
   // keeps the stage name on one line in the rail.
   for (const progress of document.querySelectorAll<HTMLElement>('[data-study-progress]')) {
     const ids = idsOf(progress);
-    const done = ids.filter((id) => Object.hasOwn(read, id)).length;
+    const done = readCount(ids, read);
     progress.textContent = done ? `${done} of ${ids.length} read` : progress.dataset.none ?? '';
   }
   for (const start of document.querySelectorAll<HTMLAnchorElement>('a[data-study-start]')) {
@@ -45,7 +45,7 @@ export function setupReadMarks() {
 }
 
 const unavailable = {
-  blocked: 'This browser is not saving data for this site, so pages cannot be marked as read.',
+  blocked: 'This browser is not saving data for this site, so lessons cannot be marked as read.',
   newer: 'A newer version of this site saved your read marks. Reload the page to change them.',
 } as const;
 

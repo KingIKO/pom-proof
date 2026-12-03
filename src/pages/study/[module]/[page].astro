@@ -162,7 +162,8 @@ const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
       {previous && (
         <p class="previous">
           <span class="muted">Previous</span>
-          <a href={studyPageUrl(previous.id)} rel="prev">{previous.title}</a>
+          {/* Next skips extended lessons and Previous does not, so the label says when it lands on one. */}
+          <a href={studyPageUrl(previous.id)} rel="prev">{previous.title}{previous.level === 'extended' && ' (extended)'}</a>
         </p>
       )}
       <div class="next">

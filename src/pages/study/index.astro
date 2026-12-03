@@ -1,8 +1,8 @@
 ---
 import TitleBand from '../../components/shell/TitleBand.astro';
-import { lessonCounts, pathData, plural, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl } from '../../components/study/study';
+import { lessonCounts, plural, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl } from '../../components/study/study';
 import Base from '../../layouts/Base.astro';
-import { coreLessons, resumeLesson, resumeLabel } from '../../lib/study-path';
+import { coreLessons, pathLessons, resumeLesson, resumeLabel } from '../../lib/study-path';
 import '../../components/study/study.css';
 
 const { modules, pages } = await studyCatalog();
@@ -10,7 +10,7 @@ const counts = lessonCounts(pages);
 const core = coreLessons(pages);
 // With nothing read, the first core lesson. The script names the reader's own lesson.
 const first = resumeLesson(pages, {});
-const extendedText = counts.extended ? ` ${plural(counts.extended, 'extended lesson')} go deeper.` : '';
+const extendedText = counts.extended ? ` ${plural(counts.extended, 'extended lesson')}, ${counts.extendedMinutes} min.` : '';
 ---
 <Base title="Study" section="study" wide>
   <TitleBand slot="title-band" title="Study"
@@ -19,13 +19,13 @@ const extendedText = counts.extended ? ` ${plural(counts.extended, 'extended les
     {first && (
       <div slot="actions" class="study-start">
         <a class="button primary" href={studyPageUrl(first.id)} data-study-start data-base={studyHomeUrl}
-          data-lessons={pathData(pages)}>{resumeLabel(first, false)}</a>
+          data-lessons={JSON.stringify(pathLessons(pages))}>{resumeLabel(first, false)}</a>
         <p class="muted" data-study-count data-ids={core.map(({ id }) => id).join(' ')} hidden></p>
         <p class="muted" data-study-finished hidden>You have read every lesson.</p>
       </div>
     )}
   </TitleBand>
-  <p class="study-intro-text prose">Read the stages in order, or open the module you need. Each lesson explains one idea, shows an example, and says when to use it and when not to. Next follows the core lessons. Extended lessons go deeper and are optional.</p>
+  <p class="study-intro-text prose">Read the stages in order, or open the module you need. Each lesson explains one idea, shows an example, and says when to use it and when not to. Extended lessons go deeper. Skip them on a first read and come back when you need one.</p>
   {modules.some((module) => module.stage === 'E' && module.pages.length > 0) && (
     <p class="study-intro-text study-jump prose">Interview soon? <a href="#study-stage-E">Go to stage E, The interview</a></p>
   )}

@@ -24,6 +24,8 @@ const isCore = ({ frontmatter }: Lesson) => frontmatter.level === 'core';
 /** Core lessons in reading order: the default path (Study redesign plan, D1). */
 const coreReading = reading.filter(isCore);
 const titleOf = ({ frontmatter }: Lesson) => String(frontmatter.title);
+/** A Previous link says when it lands on an extended lesson, since Next skips them. */
+const previousText = (lesson: Lesson) => `${titleOf(lesson)}${isCore(lesson) ? '' : ' (extended)'}`;
 const inModule = (folder: string) => reading.filter((lesson) => lesson.folder === folder);
 const coreText = (count: number) => `${count} core lesson${count === 1 ? '' : 's'}`;
 const today = /^\d{4}-\d{2}-\d{2}$/;
@@ -277,7 +279,7 @@ test('blocked storage replaces Mark as read with a note', async ({ page }) => {
     Storage.prototype.setItem = () => { throw new DOMException('Blocked', 'SecurityError'); };
   });
   await page.goto(pageObjects);
-  await expect(page.locator('[data-study-unavailable]')).toHaveText('This browser is not saving data for this site, so pages cannot be marked as read.');
+  await expect(page.locator('[data-study-unavailable]')).toHaveText('This browser is not saving data for this site, so lessons cannot be marked as read.');
   await expect(page.getByRole('button', { name: 'Mark as read' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Mark as unread' })).toBeHidden();
 });
@@ -321,7 +323,7 @@ test('the pager stays inside each module: no Previous on its first lesson, Finis
       const { previous, next, optional } = expectedPager(lesson);
       await page.goto(lesson.path);
       expect(await shownPager(page), lesson.path).toEqual({
-        previous: previous ? [[titleOf(previous), `${prefix}${previous.path}`]] : [],
+        previous: previous ? [[previousText(previous), `${prefix}${previous.path}`]] : [],
         forward: [next ? [`Next: ${titleOf(next)}`, `${prefix}${next.path}`] : [`Finish ${String(data.title)}`, `${prefix}study/${id}/`]],
         optional: optional.map((each) => [titleOf(each), `${prefix}${each.path}`]),
       });
@@ -424,7 +426,7 @@ for (const width of [1280, 1024]) {
 
       // Previous, then Next or Finish, then the optional lessons, then the module overview.
       const { previous, optional } = expectedPager(lesson);
-      await pagerOf(page).getByRole('link', { name: titleOf(previous!), exact: true }).focus();
+      await pagerOf(page).getByRole('link', { name: previousText(previous!), exact: true }).focus();
       await page.keyboard.press('Tab');
       await expect(forward(page), label).toBeFocused();
       expect(await forward(page).evaluate((link) => getComputedStyle(link).outlineStyle), `${label}: focus ring`).not.toBe('none');
@@ -450,6 +452,94 @@ for (const width of [1280, 1024]) {
       };
     });
     expect(edge, `forced colors at ${width}px`).toEqual({ solid: true, seen: true, legible: true });
+  });
+}
+
+test('only a plain click on a forward link marks the lesson: a Ctrl-click on Next, Previous and Module overview mark nothing', async ({ page, context }) => {
+  const lesson = reading.find((each) => isCore(each) && expectedPager(each).previous && expectedPager(each).next)!;
+  const { previous, next } = expectedPager(lesson);
+  await page.goto(lesson.path);
+  // A Ctrl or Cmd click opens Next in a new tab, and this lesson stays open and unmarked.
+  const opened = context.waitForEvent('page');
+  await forward(page).click({ modifiers: ['ControlOrMeta'] });
+  const tab = await opened;
+  await expect(tab).toHaveURL(`${prefix}${next!.path}`);
+  await tab.close();
+  await expect(page).toHaveURL(`${prefix}${lesson.path}`);
+  expect(await stored(page), 'after a Ctrl-click on Next').toBeNull();
+
+  await pagerOf(page).locator('a[rel="prev"]').click();
+  await expect(page).toHaveURL(`${prefix}${previous!.path}`);
+  expect(await stored(page), 'after Previous').toBeNull();
+
+  await page.goto(lesson.path);
+  await pagerOf(page).getByRole('link', { name: 'Module overview' }).click();
+  await expect(page).toHaveURL(`${prefix}study/${lesson.folder}/`);
+  expect(await stored(page), 'after Module overview').toBeNull();
+});
+
+/**
+ * Where the parts of the landing's title band sit, once its stylesheets and every font face are loaded:
+ * the band, the title with its text, and Start or Continue with the count under it.
+ */
+async function bandLayout(page: Page) {
+  await page.waitForFunction(() => [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every((link) => link.sheet));
+  await page.evaluate(() => Promise.all([...document.fonts].map((face) => face.load())));
+  return page.locator('.title-band').evaluate((band) => {
+    const box = (part: Element) => {
+      const { x, y, width, height } = part.getBoundingClientRect();
+      return [x, y, width, height].map(Math.round);
+    };
+    return { band: box(band), copy: box(band.querySelector('.title-copy')!), start: box(band.querySelector('.study-start')!) };
+  });
+}
+const readOnly = (id?: string) => JSON.stringify({ version: 1, read: id ? { [id]: '2026-12-01' } : {} });
+
+// The landing's title band has the same layout before its script runs and after it names the
+// reader's lesson, however long the title (Study redesign PR 1 review: a 75px jump at 1024px).
+test('at 1024px the landing\'s title band keeps its layout while the script names a long lesson', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  const longest = coreReading.slice(1).reduce((a, b) => (titleOf(b).length > titleOf(a).length ? b : a));
+  await page.goto('study/');
+  await page.evaluate((value) => localStorage.setItem('pom-proof:study', value), readOnly(coreReading[coreReading.indexOf(longest) - 1].id));
+  // The page's scripts wait until the built layout is measured.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/_astro/*.js', async (route) => { await held; await route.continue(); });
+  try {
+    await page.goto('study/', { waitUntil: 'commit' });
+    const start = page.locator('a[data-study-start]');
+    await expect(start).toHaveText(`Start: ${titleOf(coreReading[0])}`);
+    const built = await bandLayout(page);
+    release();
+    await expect(start).toHaveText(`Continue: ${titleOf(longest)}`);
+    await expect(page.locator('.study-start [data-study-count]')).toHaveText(`1 of ${coreText(coreReading.length)} read`);
+    expect(await bandLayout(page)).toEqual(built);
+    await expectNoViolations(page, '.title-band', 'the title band at 1024px with a long Continue');
+  } finally {
+    release();
+  }
+});
+
+for (const width of [1280, 1024]) {
+  test(`at ${width}px the landing's title band has one layout for every core lesson Start or Continue can name`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.route('**/_astro/*.js', (route) => route.abort());
+    await page.goto('study/');
+    const built = await bandLayout(page);
+    await page.unroute('**/_astro/*.js');
+    await page.goto('study/');
+    const start = page.locator('a[data-study-start]');
+    for (const [index, lesson] of coreReading.entries()) {
+      // A mark on the core lesson before this one, so Continue names this one. The page repaints as it
+      // does for a mark made in another tab; the test above covers the first paint after a load.
+      await page.evaluate((value) => {
+        localStorage.setItem('pom-proof:study', value);
+        dispatchEvent(new StorageEvent('storage', { key: 'pom-proof:study' }));
+      }, readOnly(coreReading[index - 1]?.id));
+      await expect(start).toHaveText(`${index ? 'Continue' : 'Start'}: ${titleOf(lesson)}`);
+      expect.soft(await bandLayout(page), `with "${await start.textContent()}"`).toEqual(built);
+    }
   });
 }
 
