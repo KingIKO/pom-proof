@@ -92,6 +92,7 @@ export const collections = {
       stage: z.enum(['A', 'B', 'C', 'D', 'E']),
       order: z.number().int().positive(),
       summary: textSchema,
+      outcomes: z.array(textSchema).min(2).max(5),
     }),
   }),
   study: defineCollection({

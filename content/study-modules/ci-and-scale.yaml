@@ -2,3 +2,6 @@ title: CI and running at scale
 stage: D
 order: 8
 summary: Run tests in CI, split work across jobs, handle retries and quarantine, keep reports and artefacts, and set up self-contained test environments.
+outcomes:
+  - Tell a required check from one that only reports its result.
+  - Decide which checks to run before a merge, after a merge and after deployment.

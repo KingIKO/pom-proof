@@ -2,3 +2,8 @@ title: Test design and manual testing
 stage: A
 order: 2
 summary: Choose cases with input groups, boundaries, decision tables and state transitions. Plan, explore, retest and report defects, including for login and localised pages.
+outcomes:
+  - Pick a value from each input group, including rejected values, and explain which extra values a 3-value boundary check covers.
+  - Write a charter that names what you want to learn, and turn an unexpected result into a follow-up test or question.
+  - Write a defect report another tester can follow from a known starting point, and explain how impact differs from priority.
+  - Ask for the sign-in rules and choose a successful sign-in case and cases that each test one mistake.

@@ -2,3 +2,7 @@ title: AI-assisted testing
 stage: D
 order: 10
 summary: Use test agents, control browsers through the Model Context Protocol (MCP), and review AI-written tests. Write agent instructions and skills, choose workflows and guardrails, use tracker API helpers, and test large language model (LLM) features.
+outcomes:
+  - Explain what the planner, generator and healer agents each receive and produce.
+  - Turn open questions into a test plan you can approve before the agent edits anything.
+  - Decide whether a suggested repair keeps the test checking what it was meant to check.

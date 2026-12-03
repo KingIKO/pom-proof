@@ -52,6 +52,19 @@ const sentences = (text: string) => sentencesOf(normalizeProse(text)).filter((se
 /** One sentence that starts with a capital or a number and ends with a full stop or question mark. */
 const isSentence = (text: string) => /^[\p{Lu}\p{N}`"]/u.test(text.trim()) && /[.?]$/.test(text.trim()) && sentences(text).length === 1;
 
+function outcomeProblems(outcomes: unknown, min: number, max: number): string[] {
+  if (!Array.isArray(outcomes) || outcomes.length < min || outcomes.length > max) {
+    return [`outcomes needs ${min} to ${max} text items, has ${Array.isArray(outcomes) ? outcomes.length : 'none'}`];
+  }
+  return outcomes.flatMap((outcome: unknown, index) => {
+    if (!isText(outcome)) return [`outcomes[${index}] must be non-blank text`];
+    return isSentence(outcome) ? [] : [`outcomes[${index}] must be one sentence: "${outcome}"`];
+  });
+}
+
+const proseProblems = (file: string, source: string) => scanProse(file, source).findings
+  .map(({ line, rule, detail }) => `${file}:${line} ${rule}: ${detail}`);
+
 const fences = /^ {0,3}(`{3,}|~{3,})([^\n]*)\n([\s\S]*?)^ {0,3}\1[^\n]*$/gm;
 const withoutFences = (body: string) => body.replace(fences, '');
 
@@ -192,11 +205,7 @@ function pageProblems(page: DiscoveredStudyPage, context: Context): string[] {
   if (!isText(data.summary)) add('summary must be text');
   else if (sentences(data.summary).length > 2) add(`summary has ${sentences(data.summary).length} sentences; write at most 2`);
 
-  if (!textList(data.outcomes) || data.outcomes.length < 2 || data.outcomes.length > 4) {
-    add(`outcomes needs 2 to 4 text items, has ${Array.isArray(data.outcomes) ? data.outcomes.length : 'none'}`);
-  } else {
-    data.outcomes.forEach((outcome, index) => { if (!isSentence(outcome)) add(`outcomes[${index}] must be one sentence: "${outcome}"`); });
-  }
+  found.push(...outcomeProblems(data.outcomes, 2, 4));
   for (const key of ['useWhen', 'avoidWhen'] as const) {
     const list = data[key];
     if (!textList(list) || list.length === 0) add(`${key} needs at least one text item`);
@@ -395,10 +404,11 @@ function moduleProblems(modules: DiscoveredStudyModule[], map: TopicMap): string
   for (const { id, file, data } of modules) {
     const add = (message: string) => found.push(`${file}: ${message}`);
     if (!slug.test(id)) add('file name must be lowercase words joined by hyphens');
-    for (const key of Object.keys(data)) if (!['title', 'stage', 'order', 'summary'].includes(key)) add(`unknown field ${key}`);
+    for (const key of Object.keys(data)) if (!['title', 'stage', 'order', 'summary', 'outcomes'].includes(key)) add(`unknown field ${key}`);
     if (!isText(data.title)) add('title must be text');
     if (!isText(data.summary)) add('summary must be text');
     else if (sentences(data.summary).length > 2) add(`summary has ${sentences(data.summary).length} sentences; write at most 2`);
+    for (const problem of outcomeProblems(data.outcomes, 2, 5)) add(problem);
     if (!Number.isInteger(data.order)) add('order must be a whole number');
     if (orders.has(data.order)) add(`order ${String(data.order)} is also used by ${orders.get(data.order)}`);
     orders.set(data.order, id);
@@ -439,7 +449,7 @@ describe('the Study topic map', () => {
 });
 
 describe('Study modules', () => {
-  it('match the topic map, one file per module', () => {
+  it('use the allowed fields and outcomes and match the topic map, one file per module', () => {
     expect(modules.length, 'no files in content/study-modules').toBeGreaterThan(0);
     expect(moduleProblems(modules, map)).toEqual([]);
   });
@@ -476,8 +486,7 @@ describe('Study pages', () => {
   });
 
   it.each([...pages.map(({ file }) => file), ...modules.map(({ file }) => file)])('%s follows the plain-language rules', (file) => {
-    const findings = scanProse(file, readFileSync(join(root, file), 'utf8')).findings;
-    expect(findings.map(({ line, rule, detail }) => `${file}:${line} ${rule}: ${detail}`)).toEqual([]);
+    expect(proseProblems(file, readFileSync(join(root, file), 'utf8'))).toEqual([]);
   });
 });
 
@@ -752,5 +761,32 @@ describe('the Study checks catch planted mistakes', () => {
     const renamed = modules.map((module) => module === first ? { ...module, id: 'renamed-module' } : module);
     expect(moduleProblems(renamed, map).join('\n')).toContain('file name "renamed-module" matches no module slug');
     expect(moduleProblems(modules.slice(1), map).join('\n')).toContain(`${modules.length - 1} module files; the topic map has ${map.modules.length}`);
+  });
+
+  describe('module outcomes', () => {
+    const module = modules.find(({ id }) => id === 'ci-and-scale')!;
+
+    it.each<[string, Record<string, unknown>, string]>([
+      ['a module with one outcome', { outcomes: ['Run tests.'] }, 'outcomes needs 2 to 5 text items, has 1'],
+      ['a module with six outcomes', { outcomes: Array(6).fill('Run tests.') }, 'outcomes needs 2 to 5 text items, has 6'],
+      ['a module with no outcomes', { outcomes: undefined }, 'outcomes needs 2 to 5 text items, has none'],
+      ['a blank module outcome', { outcomes: ['Run tests.', ' ', 'Read the results.'] }, 'outcomes[1] must be non-blank text'],
+      ['a two-sentence module outcome', { outcomes: ['Run tests. Read the results.', 'Run checks.', 'Check the report.'] },
+        'outcomes[0] must be one sentence'],
+      ['an unknown module key', { outcome: 'Run tests.' }, 'unknown field outcome'],
+    ])('reports %s', (_name, fields, message) => {
+      const planted = modules.map((entry) => entry === module ? { ...entry, data: { ...entry.data, ...fields } } : entry);
+      expect(moduleProblems(planted, map).join('\n')).toContain(`${module.file}: ${message}`);
+    });
+
+    it('reports a semicolon in a module outcome', () => {
+      const source = readFileSync(join(root, module.file), 'utf8');
+      const planted = source.replace(/(^outcomes:\r?\n  - ).+/m, '$1Run tests; read the results.');
+      expect(planted, 'the first module outcome was replaced').not.toBe(source);
+      expect(proseProblems(module.file, source)).toEqual([]);
+      expect(proseProblems(module.file, planted)).toEqual([
+        expect.stringContaining('semicolon: Run tests; read the results.'),
+      ]);
+    });
   });
 });

@@ -2,3 +2,8 @@ title: Framework design
 stage: B
 order: 4
 summary: Organise a test suite with page objects, fixtures and test data. Compare framework styles, including behaviour-driven and keyword-driven tests.
+outcomes:
+  - Put a screen's selectors and actions in a page object and give a repeated part its own object.
+  - Explain both views on whether a page object should contain assertions.
+  - Pair setup with cleanup and decide whether that setup serves one test or the whole project.
+  - Choose a test data builder or an object mother, and clean up a record you create through an API by its own ID.

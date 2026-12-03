@@ -2,3 +2,9 @@ title: API, contract and database testing
 stage: C
 order: 7
 summary: Learn HTTP rules, design and code API tests, and debug server errors. Check schemas and contracts, choose service stubs and test stored data with SQL.
+outcomes:
+  - Explain when sending the same HTTP request again can repeat its effect.
+  - Choose what to check in a response and explain why an order can match its schema but still have the wrong total.
+  - Test a protected endpoint with credentials missing and with an account that lacks permission.
+  - Read the saved record to check what an API write changed.
+  - Use SQL to find customers with no orders, count orders per customer and spot repeated references.

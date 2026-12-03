@@ -2,3 +2,8 @@ title: Coding and algorithms
 stage: E
 order: 11
 summary: How to solve a small coding problem in an interview. It covers counting with a map, Big O, edge cases, async code and JavaScript equality.
+outcomes:
+  - Ask what the input can contain and what counts as a correct result, then agree on a plan before writing code.
+  - Walk through a counting solution by hand and explain how its time and extra memory use grow.
+  - Count each character with a map, then read the text again to find the earliest character that appears once.
+  - Explain what pauses at `await` and spot a missing `await` on a Playwright click.
