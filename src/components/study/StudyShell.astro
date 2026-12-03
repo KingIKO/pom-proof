@@ -3,9 +3,9 @@ import { plural, stages, studyModuleUrl, studyPageUrl, type StudyModule } from '
 
 interface Props {
   modules: readonly StudyModule[];
-  /** The module being read; only its pages are listed. */
+  /** The module being read; only its lessons are listed. */
   current: string;
-  /** The page being read, when this is a page rather than a module overview. */
+  /** The lesson being read. */
   page?: string;
 }
 
@@ -51,11 +51,11 @@ const groups = stages.map((stage) => {
                     <span class="study-nav-soon"><span>{module.title}</span><span class="study-nav-note">Coming soon</span></span>
                   )}
                   {module.id === current && (
-                    <ol class="study-nav-pages" aria-label={`Pages in ${module.title}`}>
+                    <ol class="study-nav-pages" aria-label={`Lessons in ${module.title}`}>
                       {module.pages.map((entry) => (
                         <li>
                           <a href={studyPageUrl(entry.id)} aria-current={entry.id === page ? 'page' : undefined}>
-                            <span>{entry.title}</span>
+                            <span>{entry.title}{entry.level === 'extended' && ' (extended)'}</span>
                             <span class="status-chip" data-study-status={entry.id}></span>
                           </a>
                         </li>

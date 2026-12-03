@@ -32,17 +32,19 @@ export function coreProgress(lessons: readonly PathLesson[], read: ReadMap) {
 export const hasStarted = (lessons: readonly PathLesson[], read: ReadMap) => lessons.some((lesson) => isRead(read, lesson));
 
 /**
- * The lesson Start or Continue opens. The anchor is the lesson furthest along in reading order among
- * the marks with the latest date. The answer is the first unread core lesson after the anchor, then
- * the first unread core lesson anywhere, then the first unread extended lesson. Undefined once
- * everything is read. A reader who starts at stage E is sent on within stage E, not back to stage A.
+ * The lesson Start or Continue opens. The anchor is the core lesson furthest along in reading order
+ * among the core marks with the latest date. The answer is the first unread core lesson after the
+ * anchor, then the first unread core lesson anywhere, then the first unread extended lesson. Undefined
+ * once everything is read. A reader who starts at stage E is sent on within stage E, not back to
+ * stage A. Extended marks are never the anchor: "When you finish" offers a module's extended lessons
+ * from the first visit, and opening one must not skip the core lessons before it.
  */
 export function resumeLesson<Lesson extends PathLesson>(lessons: readonly Lesson[], read: ReadMap): Lesson | undefined {
   let anchor = -1;
   let latest = '';
   lessons.forEach((lesson, index) => {
     // Dates are YYYY-MM-DD, so they compare as text. On the same date the later lesson wins.
-    if (isRead(read, lesson) && read[lesson.id] >= latest) [anchor, latest] = [index, read[lesson.id]];
+    if (lesson.level === 'core' && isRead(read, lesson) && read[lesson.id] >= latest) [anchor, latest] = [index, read[lesson.id]];
   });
   const unreadCore = (from: number) => lessons.slice(from).find((lesson) => lesson.level === 'core' && !isRead(read, lesson));
   return unreadCore(anchor + 1) ?? unreadCore(0) ?? lessons.find((lesson) => !isRead(read, lesson));

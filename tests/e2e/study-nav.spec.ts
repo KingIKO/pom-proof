@@ -13,7 +13,8 @@ test.use(withScrollbars);
 const modules = discoverStudyModules().toSorted((a, b) => Number(a.data.order) - Number(b.data.order));
 const pages = discoverStudyPages();
 const stages = readTopicMap().meta.stages.map(({ stage }) => stage);
-const paths = [...new Set(pages.map(({ folder }) => `study/${folder}/`)), ...pages.map(({ path }) => path)];
+// Only lessons have the module list: a module page has none (Study redesign plan, D10).
+const paths = pages.map(({ path }) => path);
 const stageOf = (folder: string) => String(modules.find(({ id }) => id === folder)!.data.stage);
 const inStage = (stage: string) => pages.filter(({ folder }) => stageOf(folder) === stage);
 /** The last page of a long module, so its row is far down the list. */
@@ -235,13 +236,21 @@ test('the list takes the room a scrolled page leaves it, and stays below the hea
 });
 
 test('beside a short text the list does not make the page longer while it scrolls', async ({ page }) => {
-  const [folder] = [...new Set(pages.map((each) => each.folder))].sort((a, b) => pages.filter((each) => each.folder === a).length - pages.filter((each) => each.folder === b).length);
+  // Every lesson is longer than the window, so the text of one is cut to 400px before the page loads.
+  await page.route(`**/${last.path}`, async (route) => {
+    const response = await route.fetch();
+    const html = (await response.text()).replace('</head>', '<style>.study-main { max-block-size: 400px; overflow: hidden; contain: paint; }</style></head>');
+    await route.fulfill({ response, body: html });
+  });
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto(`study/${folder}/`);
+  await page.goto(last.path);
   await openStages(page);
   const size = () => page.evaluate(() => ({ page: document.documentElement.scrollHeight, text: document.querySelector('.study-main')!.getBoundingClientRect().height }));
   const before = await size();
   expect(before.text, 'the text is shorter than the window').toBeLessThan(600);
+  // The whole list would reach past the end of the page, so a list that kept growing would make it longer.
+  const listEnd = await page.locator('.study-sidebar').evaluate((list) => list.getBoundingClientRect().top + scrollY + list.scrollHeight);
+  expect(listEnd, 'the whole list is longer than the page').toBeGreaterThan(before.page);
   for (let turn = 0; turn < 5; turn += 1) {
     await page.evaluate(() => new Promise((done) => {
       scrollTo(0, document.documentElement.scrollHeight);

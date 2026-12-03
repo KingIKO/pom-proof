@@ -1,46 +1,141 @@
 ---
 import TitleBand from '../../../components/shell/TitleBand.astro';
-import StudyShell from '../../../components/study/StudyShell.astro';
-import { lessonCounts, levelWords, plural, stages, studyCatalog, studyPageUrl, type StudyModule } from '../../../components/study/study';
+import {
+  inline, lessonCounts, plural, readFirstModules, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl, type StudyModule,
+} from '../../../components/study/study';
 import Base from '../../../layouts/Base.astro';
+import { coreLessons, pathLessons, resumeLabel, resumeLesson } from '../../../lib/study-path';
 import '../../../components/study/study.css';
 
 export async function getStaticPaths() {
-  const { modules } = await studyCatalog();
-  // A module with no written pages is listed as coming soon and gets no page of its own.
-  return modules.filter(({ pages }) => pages.length).map((module) => ({ params: { module: module.id }, props: { module, modules } }));
+  const { modules, entries } = await studyCatalog();
+  const written = modules.filter(({ pages: lessons }) => lessons.length);
+  // A module with no written lessons is listed as coming soon and gets no page of its own.
+  return written.map((module, index) => ({
+    params: { module: module.id },
+    props: { module, next: written[index + 1], readFirst: readFirstModules(module, modules, entries) },
+  }));
 }
 
 interface Props {
   module: StudyModule;
-  modules: StudyModule[];
+  /** The next written module in module order; none after the last one. */
+  next?: StudyModule;
+  readFirst: StudyModule[];
 }
 
-const { module, modules } = Astro.props;
+const { module, next, readFirst } = Astro.props;
 const stage = stages.find(({ id }) => id === module.stage)!;
 const counts = lessonCounts(module.pages);
-const extendedText = counts.extended ? ` ${counts.extended} extended, ${counts.extendedMinutes} min.` : '';
+const core = coreLessons(module.pages);
+const extended = module.pages.filter(({ level }) => level === 'extended');
+// With nothing read, the module's first core lesson. The script names the reader's own lesson.
+const first = resumeLesson(module.pages, {});
+if (!first) throw new Error(`Study module "${module.id}" has no lesson to start with`);
+const ids = (lessons: readonly { id: string }[]) => lessons.map(({ id }) => id).join(' ');
+
+// The skip rule, from the counts: read the core lessons, and leave the extended ones for later.
+const coreRule = core.length === 1
+  ? `Read the core lesson first, ${counts.coreMinutes} min.`
+  : `Read the ${core.length} core lessons in order, ${counts.coreMinutes} min.`;
+const extendedRule = extended.length === 0 ? ''
+  : extended.length === 1 ? ' The extended lesson goes deeper. Skip it on a first read and come back when you need it.'
+  : ` The ${extended.length} extended lessons go deeper. Skip them on a first read and come back when you need one.`;
 ---
 <Base title={module.title} section="study" wide>
   <TitleBand slot="title-band" title={module.title}
-    breadcrumbs={[{ label: 'Study', href: '/study/' }, { label: module.title }]}
-    meta={`Stage ${stage.id}, ${stage.name}. ${plural(counts.core, 'core lesson')}, ${counts.coreMinutes} min.${extendedText}`} />
-  <StudyShell modules={modules} current={module.id}>
-    <p class="study-summary prose">{module.summary}</p>
-    <ol class="study-page-list" role="list" data-study-pages>
-      {module.pages.map((page, index) => (
-        <li class="row-card study-page-card" data-card>
-          <span class="study-page-number" aria-hidden="true">{index + 1}</span>
-          <div class="study-page-copy">
-            <h2 class="study-card-title"><a class="stretched-link" href={studyPageUrl(page.id)}>{page.title}</a></h2>
-            <p class="study-card-summary">{page.summary}</p>
-            <p class="study-card-meta"><span>{page.minutes} min, {levelWords(page.level)}</span></p>
+    breadcrumbs={[{ label: 'Study', href: '/study/' }, { label: stage.label, href: `/study/#study-stage-${stage.id}` }, { label: module.title }]}>
+    <Fragment slot="meta">Stage {stage.id}, {stage.name}. <span class="study-phrase">{plural(counts.core, 'core lesson')}, {counts.coreMinutes} min.</span>{counts.extended > 0 && <> <span class="study-phrase">{counts.extended} extended, {counts.extendedMinutes} min.</span></>}</Fragment>
+  </TitleBand>
+
+  <div class="study-module-page">
+    {/* Start or Continue first, as on the landing: the page's one filled button, beside the text on a laptop. */}
+    <div class="study-start study-module-start">
+      <a class="button primary" href={studyPageUrl(first.id)} data-study-start data-base={studyHomeUrl}
+        data-lessons={JSON.stringify(pathLessons(module.pages))}>{resumeLabel(first, false)}</a>
+      <p class="muted" data-study-count data-ids={ids(core)} hidden></p>
+      <p class="muted" data-study-finished hidden>You have read every lesson in this module.</p>
+    </div>
+
+    {/* Read first comes before the text, so a screen reader and Tab reach it before the lessons. */}
+    {readFirst.length > 0 && (
+      <section class="study-side-box study-module-first" aria-labelledby="study-read-first" data-card>
+        <h2 id="study-read-first">Read first</h2>
+        <ul role="list">
+          {readFirst.map((each) => {
+            const eachCore = coreLessons(each.pages);
+            const minutes = eachCore.reduce((total, { minutes: one }) => total + one, 0);
+            const idle = `${plural(eachCore.length, 'core lesson')}, ${minutes} min`;
+            return (
+              <li>
+                <a href={studyModuleUrl(each.id)}>{each.title}</a>
+                <span class="study-side-note" data-study-progress data-ids={ids(eachCore)} data-none={idle}>{idle}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
+
+    <div class="study-module-main">
+      <p class="study-summary prose">{module.summary}</p>
+
+      <section aria-labelledby="study-outcomes">
+        <h2 id="study-outcomes">After this module, you can</h2>
+        <ul class="study-outcomes">
+          {module.outcomes.map((outcome) => <li set:html={inline(outcome)} />)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="study-lessons">
+        <h2 id="study-lessons">Lessons</h2>
+        <p class="study-skip-rule">{coreRule}{extendedRule}</p>
+        <ol class="study-lesson-list" role="list" data-study-lessons>
+          {module.pages.map((lesson, index) => (
+            <li class="study-lesson-row">
+              <span class="study-lesson-number" aria-hidden="true">{index + 1}</span>
+              <div class="study-lesson-copy">
+                <h3><a class="stretched-link" href={studyPageUrl(lesson.id)}>{lesson.title}</a></h3>
+                <p>{lesson.summary}</p>
+              </div>
+              <p class="study-lesson-side">
+                <span>{lesson.minutes} min</span>
+                <span class="study-lesson-tags">
+                  {lesson.level === 'extended' && <span class="chip" data-chip>Extended</span>}
+                  <span class="status-chip" data-study-status={lesson.id}></span>
+                </span>
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Practice (Study redesign plan, PR 6) and Common mistakes (PR 9) go above this section. */}
+      <section class="study-finished" id="finished" aria-labelledby="study-finished" data-card>
+        <h2 id="study-finished">When you finish</h2>
+        {extended.length > 0 && (
+          <div data-study-unread>
+            <p>{extended.length === 1 ? 'The extended lesson, when you need it:' : 'Extended lessons you have not read, when you need them:'}</p>
+            <ul class="study-finished-list">
+              {extended.map((lesson) => (
+                <li data-study-lesson={lesson.id}><a href={studyPageUrl(lesson.id)}>{lesson.title}</a>, {lesson.minutes} min</li>
+              ))}
+            </ul>
           </div>
-          <span class="status-chip" data-study-status={page.id}></span>
-        </li>
-      ))}
-    </ol>
-  </StudyShell>
+        )}
+        {next
+          ? <p data-study-next-module>Next module: <a href={studyModuleUrl(next.id)}>{next.title}</a></p>
+          : <p data-study-course-end>That is the end of the course. <a href={studyHomeUrl}>Back to Study</a> shows what you have left to read.</p>}
+      </section>
+    </div>
+
+    {next && (
+      <section class="study-side-box study-module-skip" aria-labelledby="study-skip" data-card>
+        <h2 id="study-skip">Already know this?</h2>
+        <p><a href={studyModuleUrl(next.id)}>Skip to {next.title}</a></p>
+      </section>
+    )}
+  </div>
 </Base>
 
 <script>

@@ -60,7 +60,7 @@
 }
 .study-stage-goal { margin: var(--space-4) 0 0; color: var(--text2); font-size: var(--type-14); }
 .study-stage-progress { margin: 0; color: var(--text2); font-size: var(--type-13); font-variant-numeric: tabular-nums; }
-.study-module-list {
+.study-module-list, .study-lesson-list {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -68,27 +68,26 @@
   border-radius: var(--radius-panel);
   background: var(--surface);
 }
-/* A row is one part of its stage's list. Its title link covers the row, which shows hover and focus as a
-   card does, inside the list's rounded corners. */
-.study-module-row {
+/* A row is one part of its list: a module in a stage on the landing, a lesson on a module page. Its title
+   link covers the row, which shows hover and focus as a card does, inside the list's rounded corners. */
+:is(.study-module-row, .study-lesson-row) {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 10rem 12rem;
   align-items: start;
-  gap: var(--space-8) var(--space-32);
   padding: var(--space-16) var(--space-24);
 }
-.study-module-row + .study-module-row { border-block-start: 1px solid var(--divider); }
-.study-module-row:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
-.study-module-row:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
-.study-module-row .stretched-link::after { border-radius: 0; }
-.study-module-row:first-child .stretched-link::after { border-start-start-radius: var(--radius-panel); border-start-end-radius: var(--radius-panel); }
-.study-module-row:last-child .stretched-link::after { border-end-start-radius: var(--radius-panel); border-end-end-radius: var(--radius-panel); }
-.study-module-row:has(.stretched-link:focus-visible) { background: var(--surfaceHover); }
-.study-module-row:has(.stretched-link:focus-visible) .stretched-link { color: var(--link); }
+.study-module-row { grid-template-columns: minmax(0, 1fr) 10rem 12rem; gap: var(--space-8) var(--space-32); }
+:is(.study-module-row, .study-lesson-row) + :is(.study-module-row, .study-lesson-row) { border-block-start: 1px solid var(--divider); }
+:is(.study-module-row, .study-lesson-row):first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+:is(.study-module-row, .study-lesson-row):last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+:is(.study-module-row, .study-lesson-row) .stretched-link::after { border-radius: 0; }
+:is(.study-module-row, .study-lesson-row):first-child .stretched-link::after { border-start-start-radius: var(--radius-panel); border-start-end-radius: var(--radius-panel); }
+:is(.study-module-row, .study-lesson-row):last-child .stretched-link::after { border-end-start-radius: var(--radius-panel); border-end-end-radius: var(--radius-panel); }
+:is(.study-module-row, .study-lesson-row):has(.stretched-link:focus-visible) { background: var(--surfaceHover); }
+:is(.study-module-row, .study-lesson-row):has(.stretched-link:focus-visible) .stretched-link { color: var(--link); }
 @media (hover: hover) {
-  .study-module-row:hover:has(.stretched-link) { background: var(--surfaceHover); }
-  .study-module-row:hover .stretched-link { color: var(--link); }
+  :is(.study-module-row, .study-lesson-row):hover:has(.stretched-link) { background: var(--surfaceHover); }
+  :is(.study-module-row, .study-lesson-row):hover .stretched-link { color: var(--link); }
 }
 .study-row-copy h3 { margin: 0; font-size: var(--type-16); line-height: 1.3; }
 .study-row-copy p { margin: var(--space-4) 0 0; color: var(--text2); font-size: var(--type-14); }
@@ -97,7 +96,7 @@
    line still opens the module. */
 .study-row-next a { position: relative; z-index: 1; }
 /* At least 24px tall to click, without moving the text around them. */
-.study-where-list a, .study-row-next a { display: inline-block; padding-block: var(--space-4); margin-block: calc(-1 * var(--space-4)); }
+.study-where-list a, .study-row-next a, .study-finished a, .study-side-box a { display: inline-block; padding-block: var(--space-4); margin-block: calc(-1 * var(--space-4)); }
 .study-row-meta { margin: 0; color: var(--text2); font-size: var(--type-13); font-variant-numeric: tabular-nums; }
 .study-row-meta span { display: block; }
 .study-row-state { display: grid; gap: var(--space-4); color: var(--text2); font-size: var(--type-13); font-variant-numeric: tabular-nums; }
@@ -108,26 +107,13 @@
   .study-row-meta span { display: inline; }
 }
 
-.study-page-list, .study-positions, .study-actions {
+.study-positions, .study-actions {
   display: grid;
   gap: var(--space-12);
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.study-card-title { margin: 0; font-size: var(--type-16); line-height: 1.3; }
-.study-card-title > span { color: var(--text2); }
-.study-card-summary { margin: 0; color: var(--text2); font-size: var(--type-14); }
-.study-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-12);
-  margin: 0;
-  color: var(--text2);
-  font-size: var(--type-13);
-  font-variant-numeric: tabular-nums;
-}
-.study-card-meta [hidden] { display: none; }
 .study-soon { color: var(--text3); font-weight: var(--weight-medium); }
 
 .study-layout {
@@ -213,25 +199,81 @@
 .study-nav-pages a { font-weight: var(--weight-regular); }
 .study-nav-pages a[aria-current] { font-weight: var(--weight-medium); }
 .study-nav-pages .status-chip { flex: none; }
-.study-nav-pages .status-chip.pass, .study-page-card .status-chip.pass { color: var(--pass); }
+/* After an extended lesson's title, in the words of the module page's tag. */
+.study-nav-pages .status-chip.pass, .study-lesson-row .status-chip.pass { color: var(--pass); }
 
 .study-summary { margin: 0 0 var(--space-24); font-size: var(--type-20); line-height: 1.4; }
-.study-page-card {
+
+/* A module page: the text, and beside it from 60rem a column with Start or Continue, Read first and
+   Already know this. The page's order is Start, Read first, the text, Already know this, so Read first
+   comes before the lessons for a screen reader, for Tab and in one column. One column keeps that order
+   without grid areas, which would keep a gap for a box a module leaves out. Practice (PR 6) joins the
+   column. */
+.study-module-page {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: var(--space-16);
-  min-block-size: 0;
-  padding: var(--space-16) var(--space-24);
+  gap: var(--space-24);
 }
-.study-page-number {
-  min-inline-size: 1.5rem;
+.study-module-main, .study-module-page > .study-side-box { min-inline-size: 0; }
+@media (width >= 60rem) {
+  .study-module-page {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-areas: "main start" "main first" "main skip";
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-48);
+  }
+  .study-module-start { grid-area: start; }
+  .study-module-first { grid-area: first; }
+  .study-module-main { grid-area: main; }
+  .study-module-skip { grid-area: skip; }
+  .study-module-start { justify-items: stretch; }
+  .study-module-start p { text-align: start; }
+}
+.study-module-main > section { margin-block-start: var(--space-32); }
+.study-module-main > .study-summary { max-inline-size: var(--prose); }
+.study-module-main h2 { margin: 0 0 var(--space-12); font-size: var(--type-20); }
+.study-outcomes { display: grid; gap: var(--space-4); margin: 0; padding-inline-start: var(--space-24); max-inline-size: var(--prose); }
+.study-skip-rule { margin: 0 0 var(--space-16); max-inline-size: var(--prose); color: var(--text2); font-size: var(--type-14); }
+
+/* A lesson row: its number, title and one line, and its minutes with the Extended tag and Read. */
+.study-lesson-row { grid-template-columns: 1.5rem minmax(0, 1fr) 8rem; gap: var(--space-4) var(--space-16); }
+.study-lesson-number {
   color: var(--text3);
   font-size: var(--type-16);
   font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
+  line-height: 1.3;
 }
-.study-page-copy { display: grid; gap: var(--space-4); min-inline-size: 0; overflow-wrap: anywhere; }
+.study-lesson-copy { min-inline-size: 0; overflow-wrap: anywhere; }
+.study-lesson-copy h3 { margin: 0; font-size: var(--type-16); line-height: 1.3; }
+.study-lesson-copy p { margin: var(--space-4) 0 0; color: var(--text2); font-size: var(--type-14); }
+.study-lesson-side {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-4);
+  margin: 0;
+  color: var(--text2);
+  font-size: var(--type-13);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.study-lesson-tags { display: flex; flex-wrap: wrap; justify-content: end; align-items: center; gap: var(--space-8); }
+
+/* When you finish: the extended lessons left, and where to go next. */
+.study-finished { padding: var(--space-16) var(--space-24); }
+.study-finished p { margin: 0 0 var(--space-8); }
+.study-finished > :last-child { margin-block-end: 0; }
+.study-finished-list { display: grid; gap: var(--space-4); margin: 0 0 var(--space-16); padding-inline-start: var(--space-24); }
+.study-finished [hidden] { display: none; }
+
+/* A box in the side column: Read first, and Already know this. */
+.study-side-box { padding: var(--space-16); }
+.study-side-box h2 { margin: 0 0 var(--space-8); font-size: var(--type-16); }
+.study-side-box ul { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.study-side-box li { display: grid; justify-items: start; }
+.study-side-box p { margin: 0; }
+.study-side-note { color: var(--text2); font-size: var(--type-13); font-variant-numeric: tabular-nums; }
 
 /* The article sets the one reading width at body text size, so the larger summary, the code and
    the boxes all end at the same right edge as the prose. */
@@ -350,13 +392,15 @@
 @media (width < 60rem), (pointer: coarse) {
   .study-nav { --row: 2.75rem; }
   .study-jump a { display: inline-block; padding-block: var(--space-12); }
-  .study-where-list a, .study-row-next a { display: inline-block; padding-block: var(--space-12); margin-block: calc(-1 * var(--space-8)); }
+  .study-where-list a, .study-row-next a, .study-finished a, .study-side-box a { display: inline-block; padding-block: var(--space-12); margin-block: calc(-1 * var(--space-8)); }
   .study-example-link { margin-block: calc(-1 * var(--space-24)) var(--space-8); }
 }
 
 @media (width < 36rem) {
-  .study-page-card, .study-intro, .study-box { padding: var(--space-16); }
-  .study-page-card { gap: var(--space-12); }
+  .study-lesson-row, .study-finished, .study-intro, .study-box { padding: var(--space-16); }
+  .study-lesson-row { grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: var(--space-12); }
+  .study-lesson-side { grid-column: 2; justify-items: start; text-align: start; }
+  .study-lesson-tags { justify-content: start; }
   .study-summary { font-size: var(--type-16); }
   .study-pager { grid-template-columns: minmax(0, 1fr); }
   .study-pager :is(.previous, .next) { grid-column: 1; justify-items: start; text-align: start; }
@@ -365,13 +409,13 @@
   .study-overview { justify-self: start; }
 }
 
-/* With enlarged text on a phone, the number sits above a page's text and Read below it, so the text
-   keeps the card's width, and the module list gives its words the width of its padding. Both lists are
-   only this narrow in em when text is larger than 100%. */
-.study-page-list, .study-nav-disclosure { container-type: inline-size; }
+/* With enlarged text on a phone, the number sits above a lesson's text and its minutes below it, so the
+   text keeps the row's width, and the module list gives its words the width of its padding. Both lists
+   are only this narrow in em when text is larger than 100%. */
+.study-lesson-list, .study-nav-disclosure { container-type: inline-size; }
 @container (inline-size < 16em) {
-  .study-page-card { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-  .study-page-card > .status-chip:empty { display: none; }
+  .study-lesson-row { grid-template-columns: minmax(0, 1fr); }
+  .study-lesson-side { grid-column: 1; }
   .study-nav { padding: var(--space-8); }
   .study-nav-group > summary, .study-nav-links a, .study-nav-soon { padding-inline: var(--space-4); }
   :is(.study-nav-group:not([open]):has([aria-current]) > summary, .study-nav-links a[aria-current]) { padding-inline-start: calc(var(--space-4) - 3px); }
