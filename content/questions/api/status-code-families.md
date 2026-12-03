@@ -1,6 +1,7 @@
 ---
 title: "A reading-list API returns 200 for every action. Which status codes would you check?"
 topic: api
+lesson: api-and-data/http-semantics
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

@@ -1,6 +1,7 @@
 ---
 title: "How would you agree on useful entry and exit criteria for testing?"
 topic: fundamentals
+lesson: test-design/test-plans-and-exit-criteria
 roles: [sdet, senior]
 level: senior
 type: scenario

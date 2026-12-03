@@ -1,6 +1,7 @@
 ---
 title: "A shipping label's address overlaps its barcode, but the text check passes. What would you compare?"
 topic: automation-strategy
+lesson: playwright/visual-and-aria-snapshots
 roles: [automation, sdet]
 level: mid
 type: concept

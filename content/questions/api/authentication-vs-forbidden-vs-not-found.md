@@ -1,6 +1,7 @@
 ---
 title: "What do HTTP 401, 403, and 404 tell a caller?"
 topic: api
+lesson: accessibility-performance-security/api-security-testing
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

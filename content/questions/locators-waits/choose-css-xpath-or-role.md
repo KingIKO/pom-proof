@@ -1,6 +1,7 @@
 ---
 title: How would you choose between role, CSS, and XPath when finding an element?
 topic: locators-waits
+lesson: automation-fundamentals/locator-strategy
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

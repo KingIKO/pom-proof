@@ -1,6 +1,7 @@
 ---
 title: A test waits five seconds after filtering orders. What would tell you it's ready to continue?
 topic: locators-waits
+lesson: automation-fundamentals/waiting-and-synchronisation
 roles: [manual-qa, automation, sdet]
 level: junior
 type: tooling

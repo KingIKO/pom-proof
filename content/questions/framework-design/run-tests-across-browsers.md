@@ -1,6 +1,7 @@
 ---
 title: "How would you check a delivery picker in every browser the team supports?"
 topic: framework-design
+lesson: playwright/projects-and-sharding
 roles: [automation, sdet]
 level: junior
 type: tooling

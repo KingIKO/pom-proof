@@ -1,6 +1,7 @@
 ---
 title: How would you use equivalence partitioning to test a pickup alert preference?
 topic: test-design
+lesson: test-design/equivalence-and-boundaries
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

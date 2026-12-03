@@ -1,6 +1,7 @@
 ---
 title: How would you test state changes in a listing approval workflow?
 topic: test-design
+lesson: test-design/decision-tables-and-state-transitions
 roles: [manual-qa, automation, sdet]
 level: mid
 type: concept

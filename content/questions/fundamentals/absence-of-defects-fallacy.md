@@ -1,6 +1,7 @@
 ---
 title: "How can a feature meet its requirements and still fail users?"
 topic: fundamentals
+lesson: testing-foundations/why-we-test
 roles: [manual-qa, automation, senior]
 level: junior
 type: concept

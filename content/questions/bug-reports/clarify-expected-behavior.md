@@ -1,6 +1,7 @@
 ---
 title: "What do you do if you find a possible bug but the rule is unclear?"
 topic: bug-reports
+lesson: test-design/defect-reports
 roles: [manual-qa, automation]
 level: junior
 type: scenario

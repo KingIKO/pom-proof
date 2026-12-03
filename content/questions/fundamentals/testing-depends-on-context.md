@@ -1,6 +1,7 @@
 ---
 title: "When would two features that look alike need different tests?"
 topic: fundamentals
+lesson: testing-foundations/why-we-test
 roles: [manual-qa, automation, senior]
 level: mid
 type: scenario

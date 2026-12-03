@@ -1,6 +1,7 @@
 ---
 title: "Several automated jobs edit customer addresses. How do you keep their test data apart?"
 topic: framework-design
+lesson: framework-design/test-data
 roles: [automation, sdet, senior]
 level: mid
 type: concept

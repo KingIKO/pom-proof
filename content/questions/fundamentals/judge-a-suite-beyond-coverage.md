@@ -1,6 +1,7 @@
 ---
 title: The shipping label shows the old apartment number after you save the new one. What CI result would you trust next time?
 topic: fundamentals
+lesson: testing-foundations/coverage
 roles: [sdet, senior]
 level: senior
 type: scenario

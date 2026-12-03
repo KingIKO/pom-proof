@@ -14,7 +14,7 @@ useWhen:
   - An endpoint accepts a record identifier or returns fields that different roles may see.
 avoidWhen:
   - Your only evidence is a hidden button or a filtered list in the browser.
-questionTopics: [security, api]
+questionTopics: [security, api, test-design]
 practiceTopics: [authorization, api-testing, file-upload]
 sources:
   - { label: "OWASP: API Security Top 10 (2023)", url: "https://api-security.owasp.org/editions/2023/en/0x11-t10/", type: primary }

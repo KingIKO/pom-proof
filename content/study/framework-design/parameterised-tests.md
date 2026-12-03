@@ -15,7 +15,7 @@ avoidWhen:
   - Cases differ in their steps or checks, not only in their data.
   - You need only a few of the combinations that stacked lists would make.
 practiceTopics: [boundary-testing, equivalence-partitioning, decision-tables, test-code-review]
-questionTopics: [test-design, framework-design]
+questionTopics: [test-design, framework-design, bdd]
 diagrams:
   - id: row-reports
     type: blocks

@@ -1,6 +1,7 @@
 ---
 title: A second library branch places a hold on a loan. How would that change the tests you choose?
 topic: fundamentals
+lesson: testing-foundations/test-levels-and-types
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

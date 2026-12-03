@@ -1,6 +1,7 @@
 ---
 title: "When would you replace an API dependency with a mock, and when would you call the real service?"
 topic: api
+lesson: api-and-data/mocks-or-real-dependencies
 roles: [automation, sdet, senior]
 level: senior
 type: scenario

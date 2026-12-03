@@ -1,6 +1,7 @@
 ---
 title: "The tests fail only when they run at the same time. Where do you look first?"
 topic: flaky-tests
+lesson: automation-fundamentals/test-independence
 roles: [automation, sdet]
 level: mid
 type: scenario

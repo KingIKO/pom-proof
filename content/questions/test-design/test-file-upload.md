@@ -1,6 +1,7 @@
 ---
 title: How would you test a form that lets customers upload a PDF?
 topic: test-design
+lesson: accessibility-performance-security/input-validation
 roles: [manual-qa, automation, sdet]
 level: junior
 type: scenario

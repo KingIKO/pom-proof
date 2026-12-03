@@ -1,6 +1,7 @@
 ---
 title: What causes a stale element reference in Selenium, and how would you handle it?
 topic: locators-waits
+lesson: selenium/selenium-waits
 roles: [automation, sdet]
 level: mid
 type: scenario

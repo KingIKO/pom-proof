@@ -1,6 +1,7 @@
 ---
 title: "What does ISTQB mean by 'tests wear out'?"
 topic: fundamentals
+lesson: testing-foundations/why-we-test
 roles: [manual-qa, automation, sdet]
 level: mid
 type: concept

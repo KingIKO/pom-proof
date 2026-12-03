@@ -1,6 +1,7 @@
 ---
 title: "An address test fails after a redesign. What do you check first?"
 topic: flaky-tests
+lesson: interview-technique/reading-the-question
 roles: [automation, sdet]
 level: mid
 type: concept

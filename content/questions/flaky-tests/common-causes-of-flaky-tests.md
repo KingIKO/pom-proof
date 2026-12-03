@@ -1,6 +1,7 @@
 ---
 title: "Order search shows results from the last query. What would you compare between runs?"
 topic: flaky-tests
+lesson: automation-fundamentals/flaky-tests
 roles: [automation, sdet]
 level: mid
 type: concept

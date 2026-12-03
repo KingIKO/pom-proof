@@ -1,6 +1,7 @@
 ---
 title: "A set of claims tests has doubled in size. What would you keep, move, or remove?"
 topic: framework-design
+lesson: automation-fundamentals/what-to-automate
 roles: [sdet, senior]
 level: senior
 type: concept

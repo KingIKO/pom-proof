@@ -1,6 +1,7 @@
 ---
 title: "When did a sprint retrospective change how your team tested?"
 topic: agile
+lesson: automation-fundamentals/flaky-tests
 roles: [senior, sdet]
 level: senior
 type: behavioral

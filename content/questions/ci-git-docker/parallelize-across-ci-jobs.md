@@ -1,6 +1,7 @@
 ---
 title: "How do you safely split a slow test suite across CI jobs?"
 topic: ci-git-docker
+lesson: ci-and-scale/parallelism-and-sharding
 roles: [automation, sdet, senior]
 level: mid
 type: tooling

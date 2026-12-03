@@ -1,6 +1,7 @@
 ---
 title: School staff like the demo of the new attendance app. What would you check before more schools start using it?
 topic: fundamentals
+lesson: testing-foundations/test-levels-and-types
 roles: [manual-qa, automation]
 level: junior
 type: concept

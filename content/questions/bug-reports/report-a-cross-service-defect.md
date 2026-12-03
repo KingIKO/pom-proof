@@ -1,6 +1,7 @@
 ---
 title: "How do you report a bug when several services could be responsible?"
 topic: bug-reports
+lesson: api-and-data/debugging-a-server-error
 roles: [automation, sdet, senior]
 level: mid
 type: scenario

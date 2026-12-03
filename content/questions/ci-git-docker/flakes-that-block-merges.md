@@ -1,6 +1,7 @@
 ---
 title: "A test sometimes fails and blocks a merge. What should happen next?"
 topic: ci-git-docker
+lesson: ci-and-scale/retry-and-quarantine
 roles: [automation, sdet, senior]
 level: senior
 type: scenario

@@ -14,7 +14,7 @@ useWhen:
   - An API reports an unexpected failure and you need to explain what went wrong.
 avoidWhen:
   - You are about to resend a write without knowing what it already did.
-questionTopics: [api]
+questionTopics: [api, bug-reports]
 sources:
   - { label: "IETF: HTTP Semantics, sections 9.2 and 15.6.1", url: "https://www.rfc-editor.org/rfc/rfc9110.html", type: primary }
   - { label: "ISTQB: Foundation level syllabus, testing and debugging", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }

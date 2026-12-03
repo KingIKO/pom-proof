@@ -1,6 +1,7 @@
 ---
 title: "What does it mean for an HTTP method to be idempotent?"
 topic: api
+lesson: api-and-data/http-semantics
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

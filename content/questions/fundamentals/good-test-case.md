@@ -1,6 +1,7 @@
 ---
 title: "What would you write so someone else can run your test and judge the result?"
 topic: fundamentals
+lesson: automation-fundamentals/test-anatomy
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

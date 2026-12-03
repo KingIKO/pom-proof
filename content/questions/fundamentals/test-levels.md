@@ -1,6 +1,7 @@
 ---
 title: "What would you check at each test level for checkout?"
 topic: fundamentals
+lesson: testing-foundations/test-levels-and-types
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

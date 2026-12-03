@@ -1,6 +1,7 @@
 ---
 title: What would you check first when a page asks for an email address and password?
 topic: test-design
+lesson: test-design/test-a-login-page
 roles: [manual-qa, automation, sdet]
 level: junior
 type: scenario

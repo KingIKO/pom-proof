@@ -1,6 +1,7 @@
 ---
 title: "How do you choose what to test for a risky change when you know little about it?"
 topic: fundamentals
+lesson: testing-foundations/risk-based-testing
 roles: [sdet, senior]
 level: senior
 type: scenario

@@ -1,6 +1,7 @@
 ---
 title: "A test passes on your machine but sometimes fails in CI. What do you do?"
 topic: flaky-tests
+lesson: automation-fundamentals/flaky-tests
 roles: [automation, sdet]
 level: mid
 type: scenario

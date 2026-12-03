@@ -15,7 +15,7 @@ useWhen:
 avoidWhen:
   - You are about to run a large suite without asking which parts the change can affect.
 practiceTopics: [checkout]
-questionTopics: [fundamentals, ci-git-docker]
+questionTopics: [fundamentals, ci-git-docker, agile]
 sources:
   - { label: "ISTQB Foundation Level syllabus: Changes and entry criteria, sections 2.2.3 and 5.1.3", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
   - { label: "ISTQB glossary: Smoke testing", url: "https://glossary.istqb.org/en_US/term/smoke-testing", type: primary }

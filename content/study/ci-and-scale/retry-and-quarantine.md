@@ -14,7 +14,7 @@ useWhen:
 avoidWhen:
   - A rerun would overwrite the evidence you need to find the fault.
 practiceTopics: [reporting]
-questionTopics: [flaky-tests]
+questionTopics: [flaky-tests, ci-git-docker]
 examples:
   - title: Keep a pass on retry visible in the job result
     variants:

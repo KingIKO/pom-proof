@@ -1,6 +1,7 @@
 ---
 title: "What do acceptance criteria check, and what does the Definition of Done check?"
 topic: agile
+lesson: testing-foundations/delivery-models
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

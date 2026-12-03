@@ -1,6 +1,7 @@
 ---
 title: How would you check that a filtered CSV export includes exactly the records it should?
 topic: test-design
+lesson: api-and-data/sql-joins-and-aggregates
 roles: [manual-qa, automation, sdet]
 level: mid
 type: scenario

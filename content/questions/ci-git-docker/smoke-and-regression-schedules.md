@@ -1,6 +1,7 @@
 ---
 title: "Which tests belong on every pull request, and which should run on a schedule?"
 topic: ci-git-docker
+lesson: ci-and-scale/tests-in-ci
 roles: [manual-qa, automation, sdet, senior]
 level: mid
 type: scenario

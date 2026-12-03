@@ -1,6 +1,7 @@
 ---
 title: "A story is ready to test on the sprint's last afternoon. What do you do?"
 topic: agile
+lesson: testing-foundations/risk-based-testing
 roles: [manual-qa, automation, senior]
 level: mid
 type: scenario

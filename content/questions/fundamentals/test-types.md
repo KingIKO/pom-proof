@@ -1,6 +1,7 @@
 ---
 title: "How does a test level differ from a test type?"
 topic: fundamentals
+lesson: testing-foundations/test-levels-and-types
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

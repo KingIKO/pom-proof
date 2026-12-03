@@ -1,6 +1,7 @@
 ---
 title: What test results and artifacts should CI save when browser tests fail?
 topic: ci-git-docker
+lesson: ci-and-scale/reports-and-artefacts
 roles: [manual-qa, automation, sdet]
 level: mid
 type: tooling

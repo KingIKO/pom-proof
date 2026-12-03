@@ -1,6 +1,7 @@
 ---
 title: "How would you test an API's rate limit without swamping a shared environment?"
 topic: api
+lesson: accessibility-performance-security/api-security-testing
 roles: [sdet, senior]
 level: senior
 type: scenario

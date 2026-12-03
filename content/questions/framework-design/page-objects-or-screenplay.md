@@ -1,6 +1,7 @@
 ---
 title: "The same account actions span five screens. Would you use page objects or Screenplay?"
 topic: framework-design
+lesson: framework-design/beyond-page-objects
 roles: [sdet, senior]
 level: senior
 type: concept

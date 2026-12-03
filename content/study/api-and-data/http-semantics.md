@@ -17,7 +17,7 @@ useWhen:
 avoidWhen:
   - The method name is the only evidence that a particular API handles repeats correctly.
 practiceTopics: [payments]
-questionTopics: [api]
+questionTopics: [api, test-design]
 diagrams:
   - id: http-method-properties
     type: matrix

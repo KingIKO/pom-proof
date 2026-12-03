@@ -1,6 +1,7 @@
 ---
 title: "How would you use a three amigos meeting to settle an appointment waitlist rule?"
 topic: agile
+lesson: test-design/acceptance-criteria-and-atdd
 roles: [manual-qa, automation, senior]
 level: mid
 type: scenario

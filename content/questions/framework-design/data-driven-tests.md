@@ -1,6 +1,7 @@
 ---
 title: "How would you test four parcel weight bands without copying the test?"
 topic: framework-design
+lesson: framework-design/parameterised-tests
 roles: [automation, sdet]
 level: junior
 type: tooling

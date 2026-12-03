@@ -1,6 +1,7 @@
 ---
 title: "What belongs in a test strategy, and what belongs in a test plan?"
 topic: fundamentals
+lesson: test-design/test-plans-and-exit-criteria
 roles: [manual-qa, automation, senior]
 level: junior
 type: concept

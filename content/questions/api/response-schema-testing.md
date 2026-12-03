@@ -1,6 +1,7 @@
 ---
 title: "What does a response schema test catch, and what would you check separately?"
 topic: api
+lesson: api-and-data/schema-validation
 roles: [automation, sdet]
 level: mid
 type: concept

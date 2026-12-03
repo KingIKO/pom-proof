@@ -1,6 +1,7 @@
 ---
 title: "How would you test PUT and PATCH on the same record?"
 topic: api
+lesson: api-and-data/http-semantics
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

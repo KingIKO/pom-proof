@@ -1,6 +1,7 @@
 ---
 title: "How would you test an API in Playwright without opening a browser page?"
 topic: api
+lesson: api-and-data/api-tests-in-code
 roles: [automation, sdet]
 level: mid
 type: tooling

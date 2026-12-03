@@ -1,6 +1,7 @@
 ---
 title: "When would you quarantine a flaky test?"
 topic: flaky-tests
+lesson: ci-and-scale/retry-and-quarantine
 roles: [automation, sdet, senior]
 level: mid
 type: scenario

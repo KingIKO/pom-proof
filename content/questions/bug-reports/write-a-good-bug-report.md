@@ -1,6 +1,7 @@
 ---
 title: "What goes in a bug report so another person can repeat the failure?"
 topic: bug-reports
+lesson: test-design/defect-reports
 roles: [manual-qa, automation, sdet]
 level: junior
 type: concept

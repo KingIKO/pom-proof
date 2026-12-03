@@ -1,6 +1,7 @@
 ---
 title: "When would you add a page object, and when would you keep the actions in the test?"
 topic: automation-strategy
+lesson: framework-design/page-object-model
 roles: [automation, sdet]
 level: mid
 type: concept

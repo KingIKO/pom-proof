@@ -1,6 +1,7 @@
 ---
 title: "How would you run tests on every pull request and require them to pass before merge?"
 topic: ci-git-docker
+lesson: ci-and-scale/tests-in-ci
 roles: [manual-qa, automation, sdet]
 level: junior
 type: tooling

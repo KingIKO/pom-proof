@@ -1,6 +1,7 @@
 ---
 title: The release is two hours away. Which tests would you run first?
 topic: test-design
+lesson: testing-foundations/risk-based-testing
 roles: [manual-qa, sdet, senior]
 level: senior
 type: scenario
