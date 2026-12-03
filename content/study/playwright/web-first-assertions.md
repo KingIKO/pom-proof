@@ -16,6 +16,9 @@ useWhen:
 avoidWhen:
   - A soft check would let the test continue on the wrong screen.
   - A block retried with `toPass` could submit the same request twice.
+mistakes:
+  - mistake: Check `isVisible()` once for a banner that appears after saving.
+    instead: Pass the banner's locator to `expect` and await `toBeVisible()`. Playwright can then check again until the banner appears or the check times out.
 practiceTopics: [assertions, test-code-review, playwright]
 questionTopics: [playwright, framework-design]
 examples:

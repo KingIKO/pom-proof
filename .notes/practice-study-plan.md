@@ -80,6 +80,7 @@ Routes: `/study/`, `/study/<module>/`, `/study/<module>/<page>/`. Word slugs, so
 Content:
 - `content/study-modules/<module>.yaml`: `title`, `stage` (A to E), `order`, `summary`.
 - `content/study/<module>/<page>.md`: frontmatter as in the example in section 4, plus optional `expertsDisagree: [{ question, note, positions: [{ view, holdsWhen, source }] }]` with at least two positions. `source` is one URL or a list, and each URL must also be in the page's `sources`.
+- Lessons can also have `mistakes`, a list of one to three `{ mistake, instead }` pairs about beginner mistakes in real work. Check every claim against the lesson's `sources`. Add any extra source from that concept's `sources` in `.notes/study/topic-map.json` with its listed type. Treat the topic map's `practice` and `tradeoffs.avoid_when` as starting notes and check them against the sources before use. Record the supporting passage and URL for each pair in review. Use plain language and write the pair in fresh words, without restating `avoidWhen`.
 - The file name is the concept's `slug` in `.notes/study/topic-map.json`, and the folder is the module's `slug`. A page beyond the 84 planned concepts first gets its own concept entry in the map.
 - `examples` reuses `exampleSchema` (`src/content.config.ts`); `CodeExamples.astro` only needs its props type widened.
 

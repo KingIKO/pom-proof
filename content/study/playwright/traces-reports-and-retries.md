@@ -16,6 +16,9 @@ useWhen:
 avoidWhen:
   - Recording every attempt would spend more time and disk space than the suite needs.
   - A clean-looking rerun would close the bug without explaining the first result.
+mistakes:
+  - mistake: Open an `on-first-retry` trace expecting to see the original failure.
+    instead: Use `retain-on-first-failure` when you need the original failure. Playwright records the first attempt and keeps its trace if that attempt fails.
 questionTopics: [playwright, flaky-tests]
 examples:
   - title: Name the export steps in the report

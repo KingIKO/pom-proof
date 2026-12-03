@@ -20,12 +20,12 @@ import {
 
 const headings = ['What it is', 'How it works', 'Why it helps', 'When not to use it'];
 const required = ['title', 'module', 'order', 'level', 'summary', 'minutes', 'outcomes', 'useWhen', 'avoidWhen', 'sources'];
-const allowed = new Set([...required, 'prerequisites', 'practiceTopics', 'questionTopics', 'examples', 'diagrams', 'whatChanged', 'expertsDisagree']);
+const allowed = new Set([...required, 'prerequisites', 'practiceTopics', 'questionTopics', 'examples', 'diagrams', 'whatChanged', 'expertsDisagree', 'mistakes']);
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const levels = ['core', 'extended'];
 const sourceTypes = ['primary', 'practitioner'];
 const pageId = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
-/** A recap item may share at most this many words in a row with the body. */
+/** Maximum consecutive words a recap item or mistake pair can reuse. */
 const sharedLimit = 4;
 /**
  * Diagram captions (diagram spec, Captions): a short title that is not a label for the figure itself,
@@ -154,7 +154,7 @@ function bodyWords(body: string) {
 /** Lowercase words without punctuation or code marks, for comparing wording. */
 const wordsOf = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) ?? [];
 
-/** The first run of more than `sharedLimit` words that `item` takes from the body, if any. */
+/** The first run of more than `sharedLimit` words that `item` takes from the given text, if any. */
 function sharedRun(item: string, body: string) {
   const prose = ` ${wordsOf(withoutFences(body)).join(' ')} `;
   const words = wordsOf(item);
@@ -163,6 +163,36 @@ function sharedRun(item: string, body: string) {
     if (prose.includes(` ${run} `)) return run;
   }
   return undefined;
+}
+
+function mistakeProblems(mistakes: unknown, body: string, avoidWhen: unknown): string[] {
+  if (!Array.isArray(mistakes) || mistakes.length < 1 || mistakes.length > 3) {
+    return ['mistakes needs 1 to 3 pairs'];
+  }
+  const found: string[] = [];
+  const avoidItems = textList(avoidWhen) ? avoidWhen : [];
+  mistakes.forEach((pair, index) => {
+    const at = `mistakes[${index}]`;
+    if (!isRecord(pair)) {
+      found.push(`${at} needs a mistake and an instead`);
+      return;
+    }
+    for (const key of Object.keys(pair)) {
+      if (key !== 'mistake' && key !== 'instead') found.push(`${at} has unknown field ${key}`);
+    }
+    for (const key of ['mistake', 'instead'] as const) {
+      const item = pair[key];
+      if (!isText(item)) {
+        found.push(`${at}.${key} needs text`);
+        continue;
+      }
+      const inBody = sharedRun(item, body);
+      if (inBody) found.push(`${at}.${key} repeats "${inBody}" from the body`);
+      const inAvoid = avoidItems.map((avoid) => sharedRun(item, avoid)).find(Boolean);
+      if (inAvoid) found.push(`${at}.${key} repeats "${inAvoid}" from avoidWhen`);
+    }
+  });
+  return found;
 }
 
 interface Context {
@@ -218,6 +248,8 @@ function pageProblems(page: DiscoveredStudyPage, context: Context): string[] {
       });
     }
   }
+
+  if ('mistakes' in data) found.push(...mistakeProblems(data.mistakes, page.body, data.avoidWhen));
 
   const words = bodyWords(page.body);
   if (words < 200 || words > 450) add(`body has ${words} words outside code; write 200 to 450`);
@@ -525,6 +557,23 @@ describe('the Study checks catch planted mistakes', () => {
     expect(pageProblems(plant({ minutes }, bodyWith(words)), context)).toEqual([]);
   });
 
+  const mistakePair = { mistake: 'Name a field after its colour.', instead: 'Name the field after its purpose.' };
+
+  it('accepts a mistake pair in the lesson frontmatter', () => {
+    expect(pageProblems(plant({ mistakes: [mistakePair] }), context)).toEqual([]);
+  });
+
+  it('checks plain language on both sides of a mistake pair', () => {
+    const source = [
+      '---', 'mistakes:', '  - mistake: Read the heading once; it may change.',
+      `    instead: ${sentence(26)}`, '---',
+    ].join('\n');
+    expect(proseProblems(base!.file, source)).toEqual([
+      expect.stringContaining('semicolon: Read the heading once; it may change.'),
+      expect.stringContaining('long sentence: 26 words:'),
+    ]);
+  });
+
   it.each([
     ['sections out of order', {}, bodyOf(['What it is', 'Why it helps', 'How it works', 'When not to use it']), 'body sections must be'],
     ['a missing section', {}, bodyOf(['What it is', 'How it works', 'Why it helps']), 'body sections must be'],
@@ -539,6 +588,18 @@ describe('the Study checks catch planted mistakes', () => {
     ['a recap that repeats the body', { minutes: 3, avoidWhen: ['Several tests open the same checkout screen.'] },
       bodyWith(300).replace('## How it works\n\n', '## How it works\n\nSeveral tests open the same checkout screen. '),
       'avoidWhen[0] repeats "several tests open the same" from the body'],
+    ['a mistake pair with no instead text', { mistakes: [{ mistake: mistakePair.mistake }] },
+      undefined, 'mistakes[0].instead needs text'],
+    ['four mistake pairs on one lesson', { mistakes: Array(4).fill(mistakePair) },
+      undefined, 'mistakes needs 1 to 3 pairs'],
+    ['a mistake that copies five words from avoidWhen', {
+      avoidWhen: ['The test covers only book returns.'],
+      mistakes: [{ ...mistakePair, mistake: 'Assume the test covers only book renewals.' }],
+    }, undefined, 'mistakes[0].mistake repeats "the test covers only book" from avoidWhen'],
+    ['an instead that copies five words from the body', {
+      minutes: 3, mistakes: [mistakePair],
+    }, bodyWith(300).replace('## How it works\n\n', '## How it works\n\nName the field after its role. '),
+    'mistakes[0].instead repeats "name the field after its" from the body'],
     ['a module that does not match the folder', { module: 'playwright' }, undefined, 'must match its folder'],
     ['a level that differs from the topic map', { level: 'extended' }, undefined, 'differs from topic map m4-c1'],
     ['a prerequisite that is not a planned page', { prerequisites: ['automation-fundamentals/knives'] }, undefined, 'is not a planned page'],
