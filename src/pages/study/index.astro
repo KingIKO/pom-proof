@@ -10,53 +10,103 @@ const counts = lessonCounts(pages);
 const core = coreLessons(pages);
 // With nothing read, the first core lesson. The script names the reader's own lesson.
 const first = resumeLesson(pages, {});
-const extendedText = counts.extended ? ` ${plural(counts.extended, 'extended lesson')}, ${counts.extendedMinutes} min.` : '';
+const ids = (lessons: readonly { id: string }[]) => lessons.map(({ id }) => id).join(' ');
+
+// "Where to start": the drafted copy of the Study redesign plan (PR 3), with numbers and links from data.
+const automation = modules.find(({ id }) => id === 'automation-fundamentals');
+if (!first || !automation?.pages.length) throw new Error('Study needs a first core lesson and the Automation fundamentals module for "Where to start"');
+const starts = [
+  {
+    title: 'New to testing',
+    text: `Start at lesson 1 and read the core lessons in order. ${core.length} lessons, about ${counts.coreMinutes} minutes.`,
+    href: studyPageUrl(first.id), link: `Start with ${first.title}`,
+  },
+  {
+    title: 'Moving from manual testing to automation',
+    text: `You know most of stage A. Start at ${automation.title}, then pick one tool in stage C.`,
+    href: studyModuleUrl(automation.id), link: `Go to ${automation.title}`,
+  },
+  { title: 'Experienced engineer', text: 'Open the module for your tool and read what is new to you.', href: '#study-stage-C', link: 'Go to stage C, Tools' },
+  // Only once stage E has a lesson to go to.
+  ...(modules.some((module) => module.stage === 'E' && module.pages.length > 0)
+    ? [{ title: 'Interview soon', text: 'Start with stage E, The interview.', href: '#study-stage-E', link: 'Go to stage E, The interview' }]
+    : []),
+];
 ---
 <Base title="Study" section="study" wide>
-  <TitleBand slot="title-band" title="Study"
-    breadcrumbs={[{ label: 'POM Proof', href: '/' }, { label: 'Study' }]}
-    meta={`Short lessons on how QA work is done, in five stages. ${plural(counts.core, 'core lesson')}, ${counts.coreMinutes} min.${extendedText}`}>
-    {first && (
-      <div slot="actions" class="study-start">
-        <a class="button primary" href={studyPageUrl(first.id)} data-study-start data-base={studyHomeUrl}
-          data-lessons={JSON.stringify(pathLessons(pages))}>{resumeLabel(first, false)}</a>
-        <p class="muted" data-study-count data-ids={core.map(({ id }) => id).join(' ')} hidden></p>
-        <p class="muted" data-study-finished hidden>You have read every lesson.</p>
-      </div>
-    )}
+  <TitleBand slot="title-band" title="Study" breadcrumbs={[{ label: 'POM Proof', href: '/' }, { label: 'Study' }]}>
+    {/* Each count stays whole on its line, so "45 extended lessons, 117 min." never splits. */}
+    <Fragment slot="meta">Short lessons on how QA work is done, in five stages. <span class="study-phrase">{plural(counts.core, 'core lesson')}, {counts.coreMinutes} min.</span>{counts.extended > 0 && <> <span class="study-phrase">{plural(counts.extended, 'extended lesson')}, {counts.extendedMinutes} min.</span></>}</Fragment>
+    <div slot="actions" class="study-start">
+      <a class="button primary" href={studyPageUrl(first.id)} data-study-start data-base={studyHomeUrl}
+        data-lessons={JSON.stringify(pathLessons(pages))}>{resumeLabel(first, false)}</a>
+      <p class="muted" data-study-count data-ids={ids(core)} hidden></p>
+      <p class="muted" data-study-finished hidden>You have read every lesson.</p>
+    </div>
   </TitleBand>
-  <p class="study-intro-text prose">Read the stages in order, or open the module you need. Each lesson explains one idea, shows an example, and says when to use it and when not to. Extended lessons go deeper. Skip them on a first read and come back when you need one.</p>
-  {modules.some((module) => module.stage === 'E' && module.pages.length > 0) && (
-    <p class="study-intro-text study-jump prose">Interview soon? <a href="#study-stage-E">Go to stage E, The interview</a></p>
-  )}
-  {stages.map(({ id: stage, label }) => (
-    <section class="study-stage" aria-labelledby={`study-stage-${stage}`}>
-      <h2 id={`study-stage-${stage}`}>{label}</h2>
-      <ol class="study-module-grid" role="list">
-        {modules.filter((module) => module.stage === stage).map((module) => {
-          const { core: coreCount, extended, coreMinutes } = lessonCounts(module.pages);
-          return (
-            <li class="row-card study-module-card" data-card data-study-module={module.id}>
-              <h3 class="study-card-title">
-                {module.pages.length
-                  ? <a class="stretched-link" href={studyModuleUrl(module.id)}>{module.title}</a>
-                  : <span>{module.title}</span>}
-              </h3>
-              <p class="study-card-summary">{module.summary}</p>
-              <p class="study-card-meta">
+
+  <section class="study-where" aria-labelledby="study-where">
+    <h2 id="study-where">Where to start</h2>
+    <ul class="study-where-list" role="list">
+      {starts.map(({ title, text, href, link }) => (
+        <li data-card>
+          <h3>{title}</h3>
+          <p>{text}</p>
+          <a href={href}>{link}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="study-legend">Core lessons make the course. Extended lessons go deeper. Skip them on a first read and come back when you need one.</p>
+  </section>
+
+  {stages.map((stage) => {
+    const members = modules.filter((module) => module.stage === stage.id);
+    const stageCore = members.flatMap((module) => coreLessons(module.pages));
+    const stageMinutes = stageCore.reduce((total, { minutes }) => total + minutes, 0);
+    return (
+      <section class="study-stage" aria-labelledby={`study-stage-${stage.id}`}>
+        <div class="study-stage-head">
+          <div>
+            <h2 id={`study-stage-${stage.id}`}>{stage.label}</h2>
+            <p class="study-stage-goal">{stage.goal}</p>
+          </div>
+          {stageCore.length > 0 && (
+            <p class="study-stage-progress" data-study-progress data-ids={ids(stageCore)}
+              data-none={`${plural(stageCore.length, 'core lesson')}, ${stageMinutes} min`}>{plural(stageCore.length, 'core lesson')}, {stageMinutes} min</p>
+          )}
+        </div>
+        <ol class="study-module-list" role="list">
+          {members.map((module) => {
+            const { core: coreCount, extended, coreMinutes } = lessonCounts(module.pages);
+            return (
+              <li class="study-module-row" data-study-module={module.id} data-study-row
+                data-lessons={JSON.stringify(module.pages.map(({ id, title, level, minutes }) => ({ id, title, level, minutes })))}>
+                <div class="study-row-copy">
+                  <h3>
+                    {module.pages.length
+                      ? <a class="stretched-link" href={studyModuleUrl(module.id)}>{module.title}</a>
+                      : <span>{module.title}</span>}
+                  </h3>
+                  <p>{module.summary}</p>
+                  {/* On a module in progress, the lesson to read next in it, set by the script. */}
+                  <p class="study-row-next" data-study-next hidden>Next: <a href={studyHomeUrl} data-base={studyHomeUrl}></a>, <span></span> min</p>
+                </div>
                 {module.pages.length ? (
                   <>
-                    <span>{plural(coreCount, 'core lesson')}, {coreMinutes} min.{extended ? ` ${extended} extended.` : ''}</span>
-                    <span class="status-chip pass" data-study-count data-ids={coreLessons(module.pages).map(({ id }) => id).join(' ')} hidden></span>
+                    <p class="study-row-meta"><span>{plural(coreCount, 'core lesson')}, {coreMinutes} min.</span>{extended > 0 && <> <span>{extended} extended.</span></>}</p>
+                    <div class="study-row-state" data-study-state>
+                      <progress class="progress-bar" max={Math.max(coreCount, 1)} value="0" aria-hidden="true" hidden></progress>
+                      <span></span>
+                    </div>
                   </>
-                ) : <span class="study-soon">Coming soon</span>}
-              </p>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  ))}
+                ) : <p class="study-row-meta study-soon">Coming soon</p>}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    );
+  })}
 </Base>
 
 <script>

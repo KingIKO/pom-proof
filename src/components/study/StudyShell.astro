@@ -34,7 +34,7 @@ const groups = stages.map((stage) => {
               <span class="study-nav-stage">
                 <span class="study-nav-stage-name" id={`study-nav-stage-${stage}`}>{label}</span>
                 {ids.length ? (
-                  <span class="study-nav-note num" data-study-progress data-ids={ids.join(' ')} data-none={plural(ids.length, 'core lesson')}>{plural(ids.length, 'core lesson')}</span>
+                  <span class="study-nav-note num" data-study-progress data-short data-ids={ids.join(' ')} data-none={plural(ids.length, 'core lesson')}>{plural(ids.length, 'core lesson')}</span>
                 ) : <span class="study-nav-note">Coming soon</span>}
               </span>
               <span class="chevron" aria-hidden="true"></span>
