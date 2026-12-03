@@ -47,8 +47,11 @@ describe('resumeLesson', () => {
     expect(resumeLesson(course, read)?.id).toBe('basics/one');
   });
 
-  test('an extended mark is an anchor too', () => {
-    expect(resumeLesson(course, marks({ 'tools/two': '2026-12-01' }))?.id).toBe('tools/three');
+  test('an extended mark is never the anchor, so opening one from When you finish skips no core lesson', () => {
+    // basics/one read, then the extended tools/four opened later: Continue stays on basics/three.
+    expect(resumeLesson(course, marks({ 'basics/one': '2026-12-01', 'tools/four': '2026-12-02' }))?.id).toBe('basics/three');
+    // Only an extended lesson read: the first core lesson.
+    expect(resumeLesson(course, marks({ 'tools/two': '2026-12-01' }))?.id).toBe('basics/one');
   });
 
   test('with every core lesson read it is the first unread extended lesson, and then nothing', () => {

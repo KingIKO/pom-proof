@@ -8,13 +8,12 @@ import { coreLessons, pathLessons, resumeLabel, resumeLesson } from '../../../li
 import '../../../components/study/study.css';
 
 export async function getStaticPaths() {
-  const { modules, pages, entries } = await studyCatalog();
+  const { modules, entries } = await studyCatalog();
   const written = modules.filter(({ pages: lessons }) => lessons.length);
-  const course = lessonCounts(pages);
   // A module with no written lessons is listed as coming soon and gets no page of its own.
   return written.map((module, index) => ({
     params: { module: module.id },
-    props: { module, next: written[index + 1], readFirst: readFirstModules(module, modules, entries), course },
+    props: { module, next: written[index + 1], readFirst: readFirstModules(module, modules, entries) },
   }));
 }
 
@@ -23,10 +22,9 @@ interface Props {
   /** The next written module in module order; none after the last one. */
   next?: StudyModule;
   readFirst: StudyModule[];
-  course: ReturnType<typeof lessonCounts>;
 }
 
-const { module, next, readFirst, course } = Astro.props;
+const { module, next, readFirst } = Astro.props;
 const stage = stages.find(({ id }) => id === module.stage)!;
 const counts = lessonCounts(module.pages);
 const core = coreLessons(module.pages);
@@ -58,6 +56,26 @@ const extendedRule = extended.length === 0 ? ''
       <p class="muted" data-study-count data-ids={ids(core)} hidden></p>
       <p class="muted" data-study-finished hidden>You have read every lesson in this module.</p>
     </div>
+
+    {/* Read first comes before the text, so a screen reader and Tab reach it before the lessons. */}
+    {readFirst.length > 0 && (
+      <section class="study-side-box study-module-first" aria-labelledby="study-read-first" data-card>
+        <h2 id="study-read-first">Read first</h2>
+        <ul role="list">
+          {readFirst.map((each) => {
+            const eachCore = coreLessons(each.pages);
+            const minutes = eachCore.reduce((total, { minutes: one }) => total + one, 0);
+            const idle = `${plural(eachCore.length, 'core lesson')}, ${minutes} min`;
+            return (
+              <li>
+                <a href={studyModuleUrl(each.id)}>{each.title}</a>
+                <span class="study-side-note" data-study-progress data-ids={ids(eachCore)} data-none={idle}>{idle}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
 
     <div class="study-module-main">
       <p class="study-summary prose">{module.summary}</p>
@@ -107,36 +125,16 @@ const extendedRule = extended.length === 0 ? ''
         )}
         {next
           ? <p data-study-next-module>Next module: <a href={studyModuleUrl(next.id)}>{next.title}</a></p>
-          : <p data-study-course-end>This is the last module of the course, which has {plural(course.core, 'core lesson')}, {course.coreMinutes} min. <a href={studyHomeUrl}>Back to Study</a></p>}
+          : <p data-study-course-end>That is the end of the course. <a href={studyHomeUrl}>Back to Study</a> shows what you have left to read.</p>}
       </section>
     </div>
 
-    <div class="study-module-side">
-      {readFirst.length > 0 && (
-        <section class="study-side-box" aria-labelledby="study-read-first" data-card>
-          <h2 id="study-read-first">Read first</h2>
-          <ul role="list">
-            {readFirst.map((each) => {
-              const eachCore = coreLessons(each.pages);
-              const minutes = eachCore.reduce((total, { minutes: one }) => total + one, 0);
-              const idle = `${plural(eachCore.length, 'core lesson')}, ${minutes} min`;
-              return (
-                <li>
-                  <a href={studyModuleUrl(each.id)}>{each.title}</a>
-                  <span class="study-side-note" data-study-progress data-ids={ids(eachCore)} data-none={idle}>{idle}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-      {next && (
-        <section class="study-side-box" aria-labelledby="study-skip" data-card>
-          <h2 id="study-skip">Already know this?</h2>
-          <p><a href={studyModuleUrl(next.id)}>Skip to {next.title}</a></p>
-        </section>
-      )}
-    </div>
+    {next && (
+      <section class="study-side-box study-module-skip" aria-labelledby="study-skip" data-card>
+        <h2 id="study-skip">Already know this?</h2>
+        <p><a href={studyModuleUrl(next.id)}>Skip to {next.title}</a></p>
+      </section>
+    )}
   </div>
 </Base>
 

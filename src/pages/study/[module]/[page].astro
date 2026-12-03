@@ -5,7 +5,7 @@ import TitleBand from '../../../components/shell/TitleBand.astro';
 import StudyShell from '../../../components/study/StudyShell.astro';
 import Diagram from '../../../components/study/diagrams/Diagram.astro';
 import {
-  checkedDate, inline, levelWords, plural, practiceLinks, prerequisitesOf, studyBodyParts, studyCatalog, studyModuleUrl,
+  checkedDate, inline, levelWords, plural, practiceLinks, prerequisitesOf, stages, studyBodyParts, studyCatalog, studyModuleUrl,
   studyPageUrl, type StudyModule, type StudyPageSummary,
 } from '../../../components/study/study';
 import Base from '../../../layouts/Base.astro';
@@ -37,13 +37,14 @@ await render(entry);
 const bodyParts = studyBodyParts(entry);
 const data = entry.data;
 const module = modules.find(({ id }) => id === data.module)!;
+const stage = stages.find(({ id }) => id === module.stage)!;
 const prerequisites = prerequisitesOf(entry, modules);
 const practice = await practiceLinks(entry);
 const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
 ---
 <Base title={data.title} section="study" wide>
   <TitleBand slot="title-band" title={data.title}
-    breadcrumbs={[{ label: 'Study', href: '/study/' }, { label: module.title, href: `/study/${module.id}/` }, { label: data.title }]}
+    breadcrumbs={[{ label: 'Study', href: '/study/' }, { label: stage.label, href: `/study/#study-stage-${stage.id}` }, { label: module.title, href: `/study/${module.id}/` }, { label: data.title }]}
     meta={`${data.minutes} min read, ${levelWords(data.level)}`} />
   <StudyShell modules={modules} current={module.id} page={entry.id}>
     <article class="study-article">

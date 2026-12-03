@@ -55,7 +55,7 @@ const groups = stages.map((stage) => {
                       {module.pages.map((entry) => (
                         <li>
                           <a href={studyPageUrl(entry.id)} aria-current={entry.id === page ? 'page' : undefined}>
-                            <span>{entry.title}{entry.level === 'extended' && <> <span class="study-nav-tag">Extended</span></>}</span>
+                            <span>{entry.title}{entry.level === 'extended' && ' (extended)'}</span>
                             <span class="status-chip" data-study-status={entry.id}></span>
                           </a>
                         </li>

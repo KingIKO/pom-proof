@@ -203,8 +203,11 @@ test('the module page has no left nav, and lists each lesson once, in order, wit
   for (const lesson of lessons) expect(links.filter((path) => path === `${prefix}${lesson.path}`), `links to /${lesson.path}`).toHaveLength(1);
 });
 
-test('on a lesson the left nav opens only the current stage and module, and tags its extended lessons', async ({ page }) => {
+test('on a lesson the left nav opens only the current stage and module and marks its extended lessons, and the breadcrumb names the stage', async ({ page }) => {
   await page.goto(pageObjects);
+  const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
+  await expect(breadcrumb.getByRole('link')).toHaveText(['Study', 'B. Automation craft', 'Framework design']);
+  await expect(breadcrumb.getByRole('link', { name: 'B. Automation craft' })).toHaveAttribute('href', `${prefix}study/#study-stage-B`);
   const nav = page.getByRole('navigation', { name: 'Study modules' });
   await expect(nav.locator('.study-nav-group > summary .study-nav-stage-name')).toHaveText(stages);
   await expect(nav.locator('.study-nav-group[open] > summary .study-nav-stage-name')).toHaveText(['B. Automation craft']);
@@ -216,7 +219,7 @@ test('on a lesson the left nav opens only the current stage and module, and tags
   await expect(nav.locator('.study-nav-pages')).toHaveCount(1);
   const list = nav.getByRole('list', { name: 'Lessons in Framework design' });
   await expect(list).toBeVisible();
-  await expect(list.locator(':scope > li')).toHaveText(inModule('framework-design').map((lesson) => `${titleOf(lesson)}${isCore(lesson) ? '' : ' Extended'}`));
+  await expect(list.locator(':scope > li')).toHaveText(inModule('framework-design').map((lesson) => `${titleOf(lesson)}${isCore(lesson) ? '' : ' (extended)'}`));
   await expect(nav.getByRole('link', { name: 'Page Object Model' })).toHaveAttribute('aria-current', 'page');
   await expect(nav.getByRole('link', { name: 'Framework design' })).toHaveAttribute('aria-current', 'true');
   await expectHeaderStudy(page, 'location');
@@ -260,6 +263,8 @@ test('Read first on each module page lists the other modules that hold a prerequ
     await expect(box.getByRole('link').first()).toHaveAttribute('href', `${prefix}study/${expected[0].id}/`);
     const first = inModule(expected[0].id).filter(isCore);
     await expect(box.locator('[data-study-progress]').first()).toHaveText(`${coreText(first.length)}, ${minutesOf(first)} min`);
+    expect(await box.evaluate((element) => Boolean(element.compareDocumentPosition(document.querySelector('[data-study-lessons]')!) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      `${module.id}: Read first comes before the lessons`).toBe(true);
   }
   // The plan's example (D6).
   expect(shown.playwright).toEqual(['Automation fundamentals', 'Framework design']);
@@ -280,7 +285,8 @@ test('each module page ends with When you finish: the next module, or the course
       await expect(finished.locator('[data-study-course-end]')).toHaveCount(0);
     } else {
       await expect(finished.getByText(/Next module/), module.id).toHaveCount(0);
-      await expect(finished.locator('[data-study-course-end]')).toContainText(`This is the last module of the course, which has ${coreText(coreReading.length)}, ${minutesOf(coreReading)} min.`);
+      await expect(finished.locator('[data-study-course-end]')).toHaveText('That is the end of the course. Back to Study shows what you have left to read.');
+      await expect(finished.getByRole('link', { name: 'Back to Study' })).toHaveAttribute('href', `${prefix}study/`);
       await expect(skip, 'no module to skip to after the last one').toHaveCount(0);
     }
   }
@@ -303,17 +309,17 @@ test('Finish on a module\'s last lesson lands on When you finish below the heade
   expect(Object.keys((await stored(page)).read).toSorted()).toEqual([extended[0].id, lastCore.id].toSorted());
 });
 
-/** Where the module page's parts sit: Start or Continue and its block, the column under it, and the text. */
+/** Where the module page's parts sit: Start or Continue and its block, Read first, Already know this, and the text. */
 const modulePlaces = (page: Page) => page.evaluate(() => {
   const box = (selector: string) => {
     const { x, y, width, height } = document.querySelector(selector)!.getBoundingClientRect();
     return [x, y, width, height].map(Math.round);
   };
-  return { start: box('.study-module-start'), button: box('a[data-study-start]').slice(0, 3), side: box('.study-module-side').slice(0, 3), main: box('.study-module-main').slice(0, 3) };
+  return { start: box('.study-module-start'), button: box('a[data-study-start]').slice(0, 3), first: box('.study-module-first').slice(0, 3), skip: box('.study-module-skip').slice(0, 3), main: box('.study-module-main').slice(0, 3) };
 });
 
 for (const width of [1280, 1024]) {
-  test(`at ${width}px the module page sets Start or Continue and its boxes beside the text, keeps them in place while the script names the lesson, tabs from Start into the lessons, and passes axe and forced colors`, async ({ page }) => {
+  test(`at ${width}px the module page sets Start or Continue and its boxes beside the text, keeps them in place while the script names the lesson, tabs from Start through Read first into the lessons, and passes axe and forced colors`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const core = inModule('playwright').filter(isCore);
     await page.route('**/_astro/*.js', (route) => route.abort());
@@ -321,7 +327,9 @@ for (const width of [1280, 1024]) {
     const built = await modulePlaces(page);
     await page.unroute('**/_astro/*.js');
     expect(built.start[0], 'the column is right of the text').toBeGreaterThan(built.main[0] + built.main[2]);
-    expect(built.side[1], 'the boxes are under Start').toBeGreaterThanOrEqual(built.start[1] + built.start[3]);
+    expect(built.first[1], 'Read first is under Start').toBeGreaterThanOrEqual(built.start[1] + built.start[3]);
+    expect(built.first[0], 'in the same column').toBe(built.start[0]);
+    expect(built.skip[1], 'Already know this is under Read first').toBeGreaterThan(built.first[1]);
 
     await page.evaluate((value) => localStorage.setItem('pom-proof:study', value), readOnly(core[0].id, core[1].id, 'automation-fundamentals/test-anatomy'));
     await page.goto('study/playwright/');
@@ -333,8 +341,13 @@ for (const width of [1280, 1024]) {
     const start = page.locator('a[data-study-start]');
     await start.focus();
     expect(await start.evaluate((link) => getComputedStyle(link).outlineStyle), 'focus ring').not.toBe('none');
+    const readFirst = page.getByRole('region', { name: 'Read first' }).getByRole('link');
+    for (let index = 0; index < await readFirst.count(); index += 1) {
+      await page.keyboard.press('Tab');
+      await expect(readFirst.nth(index), 'after Start, Read first').toBeFocused();
+    }
     await page.keyboard.press('Tab');
-    await expect(page.locator('[data-study-lessons] a').first(), 'after Start, the first lesson').toBeFocused();
+    await expect(page.locator('[data-study-lessons] a').first(), 'then the first lesson').toBeFocused();
     await expectNoViolations(page, 'main', `the module page at ${width}px, part way through`);
 
     // Forced colors drop fills and tints: the lesson list keeps its border and the lines between rows.
@@ -348,7 +361,7 @@ for (const width of [1280, 1024]) {
   });
 }
 
-test('at 1280px with 200% text the module page puts Start or Continue above the text and has no sideways scroll', async ({ page }) => {
+test('at 1280px with 200% text the module page puts Start or Continue and Read first above the text, Already know this after it, and has no sideways scroll', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
@@ -356,7 +369,9 @@ test('at 1280px with 200% text the module page puts Start or Continue above the 
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('32px');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'sideways scroll').toBe(0);
   const places = await modulePlaces(page);
-  expect(places.button[1], 'Start is above the text').toBeLessThan(places.main[1]);
+  expect(places.button[1], 'Start is above Read first').toBeLessThan(places.first[1]);
+  expect(places.first[1], 'Read first is above the text').toBeLessThan(places.main[1]);
+  expect(places.skip[1], 'Already know this is after the text').toBeGreaterThan(places.main[1]);
 });
 
 test('a reading page opens with outcomes and the recap, and ends with sources, practice, the read mark and the pager', async ({ page }) => {
