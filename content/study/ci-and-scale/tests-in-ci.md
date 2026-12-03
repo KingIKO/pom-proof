@@ -13,9 +13,10 @@ useWhen:
   - You want a failing test to keep a change out of the shared branch.
 avoidWhen:
   - The required job takes so long or fails so often by mistake that the team stops trusting it.
-mistakes:
-  - mistake: Enable a GitHub merge queue and leave the required Actions check listening only for `pull_request`.
-    instead: Add `merge_group` to the workflow triggers so the merge queue gets a result for its required check.
+habits:
+  - habit: "Assuming a required check runs on every path to merge."
+    ask: "What starts this check for the change that will actually merge?"
+    why: "A required check holds the merge until the check reports a status GitHub accepts. With GitHub Actions, the merge queue uses a separate event, so check that the workflow runs for that event too."
 practiceTopics: [ci]
 questionTopics: [ci-git-docker]
 examples:

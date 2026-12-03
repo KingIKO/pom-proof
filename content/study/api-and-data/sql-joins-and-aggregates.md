@@ -13,11 +13,13 @@ useWhen:
   - You need to check a saved record or find a missing link between records.
 avoidWhen:
   - One table contains all the rows the check needs.
-mistakes:
-  - mistake: Use `COUNT(*)` to count each customer's orders after a `LEFT JOIN`.
-    instead: Count the order ID with `COUNT(o.id)`. A customer with no match has a joined row but no order ID to count.
-  - mistake: Put `COUNT(*) > 1` in `WHERE` to find duplicate receipt references.
-    instead: Group the orders by receipt reference and use `HAVING COUNT(*) > 1`. Keep row filters, such as skipping missing references, in `WHERE`.
+habits:
+  - habit: "Counting joined rows as if each one were a match."
+    ask: "What exactly am I counting after this join?"
+    why: "A left join keeps unmatched rows from the left table so you can spot missing links. To count matches, count a right table column that has a value in every matched row."
+  - habit: "Using a group total to filter individual rows."
+    ask: "Am I deciding what goes into the total or which totals belong in the result?"
+    why: "A row filter decides which values an aggregate sees. If a condition depends on a total, filter the groups after the totals are calculated."
 practiceTopics: [joins, aggregation, data-integrity, ranking, reporting]
 questionTopics: [sql, test-design]
 sources:

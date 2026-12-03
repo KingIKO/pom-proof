@@ -15,9 +15,10 @@ useWhen:
 avoidWhen:
   - A shared fixture hands out an account that different tests edit.
   - A short setup step used by just one case is easier to read in place.
-mistakes:
-  - mistake: Put `quit()` only after `yield` in a pytest fixture that opens the browser and signs in before yielding.
-    instead: Use a function-scoped fixture that yields the browser and quits it in teardown. Request that fixture from a separate sign-in fixture.
+habits:
+  - habit: "Making fixture cleanup depend on all of setup succeeding."
+    ask: "What needs cleaning up if setup fails partway through?"
+    why: "A fixture's cleanup should release what setup acquired. When one pytest fixture fails during setup, pytest still tries to tear down the fixtures that already ran. Arrange cleanup for each resource before the next setup step can fail."
 practiceTopics: [test-code-review, test-isolation]
 questionTopics: [framework-design, playwright, python]
 diagrams:
