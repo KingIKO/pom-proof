@@ -1,6 +1,7 @@
 ---
 title: How would you use a Playwright trace to find why an automated run failed?
 topic: playwright
+lesson: playwright/traces-reports-and-retries
 roles: [manual-qa, automation, sdet]
 level: junior
 type: tooling

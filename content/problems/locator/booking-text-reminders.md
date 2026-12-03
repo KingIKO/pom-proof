@@ -2,6 +2,7 @@
 title: Find the checkbox for booking text reminders
 kind: locator
 topic: playwright
+lesson: playwright/locators-and-auto-waiting
 difficulty: easy
 minutes: 4
 roles: [manual-qa, automation, sdet]

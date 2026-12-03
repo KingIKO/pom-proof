@@ -64,6 +64,33 @@ export const discoverStudyPages = once((): DiscoveredStudyPage[] => {
   });
 });
 
+const writtenLessons = once(() => new Map(discoverStudyPages().map((page) => [page.id, page])));
+const lessonIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function lessonLinkProblem(data: { lesson?: unknown; topic?: unknown }, field: 'questionTopics' | 'practiceTopics') {
+  const { lesson, topic } = data;
+  if (!('lesson' in data)) return;
+  if (typeof lesson !== 'string' || !lessonIdPattern.test(lesson)) return 'lesson must be <module>/<page>';
+  const page = writtenLessons().get(lesson);
+  if (!page) return `lesson "${lesson}" does not exist`;
+  const topics = page.frontmatter[field];
+  if (!Array.isArray(topics) || !topics.includes(topic)) {
+    return `lesson "${lesson}" does not list topic "${String(topic)}" in ${field}`;
+  }
+}
+
+export function reportLessonTags(collection: 'Questions' | 'Problems', items: readonly { folder: string; lesson: unknown }[]) {
+  const counts = new Map<string, { total: number; tagged: number }>();
+  for (const { folder, lesson } of items) {
+    const count = counts.get(folder) ?? { total: 0, tagged: 0 };
+    count.total += 1;
+    if (typeof lesson === 'string') count.tagged += 1;
+    counts.set(folder, count);
+  }
+  console.log(`${collection} linked to Study lessons:\n${[...counts].map(([folder, { tagged, total }]) =>
+    `  ${folder}: tagged ${tagged} of ${total}`).join('\n')}`);
+}
+
 /** The `examples` field as written, unvalidated. */
 export function studyExamples(page: DiscoveredStudyPage): QuestionExample[] {
   const { examples } = page.frontmatter;

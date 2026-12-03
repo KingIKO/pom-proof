@@ -2,6 +2,7 @@
 title: Find Confirm in the visible booking cancellation dialog
 kind: locator
 topic: playwright
+lesson: playwright/locators-and-auto-waiting
 difficulty: medium
 minutes: 6
 roles: [automation, sdet]

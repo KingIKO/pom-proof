@@ -2,6 +2,7 @@
 title: Two settings panels have a Save button
 kind: diagnosis
 topic: playwright
+lesson: automation-fundamentals/locator-strategy
 difficulty: easy
 minutes: 5
 roles: [automation, sdet]

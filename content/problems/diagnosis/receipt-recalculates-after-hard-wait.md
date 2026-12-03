@@ -2,6 +2,7 @@
 title: A receipt total still shows the old price
 kind: diagnosis
 topic: playwright
+lesson: playwright/web-first-assertions
 difficulty: easy
 minutes: 5
 roles: [automation, sdet]

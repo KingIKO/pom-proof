@@ -14,6 +14,7 @@ useWhen:
   - You need to set up test data without clicking through unrelated screens.
 avoidWhen:
   - Replacing the response would remove the connection the test needs to prove.
+practiceTopics: [playwright]
 questionTopics: [playwright]
 examples:
   - title: Show an empty catalog and check a draft save

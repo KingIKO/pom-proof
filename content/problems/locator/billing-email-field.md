@@ -3,6 +3,7 @@ title: Find the billing email field
 kind: locator
 syntax: playwright
 topic: playwright
+lesson: playwright/locators-and-auto-waiting
 difficulty: easy
 minutes: 4
 roles: [manual-qa, automation, sdet]

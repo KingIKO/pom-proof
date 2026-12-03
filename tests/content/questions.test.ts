@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   discoverQuestions, exampleLanguages, questionTopics, switchableLanguages, type DiscoveredQuestion,
 } from '../support/questions';
+import { lessonLinkProblem, reportLessonTags } from '../support/study';
 
 // Checks every question file against the Phase 2 brief and the phase 5 examples schema,
 // independently of the collection schema.
@@ -10,7 +11,7 @@ const roles = ['manual-qa', 'automation', 'sdet', 'senior'];
 const levels = ['junior', 'mid', 'senior'];
 const types = ['concept', 'scenario', 'behavioral', 'tooling'];
 const required = ['title', 'topic', 'roles', 'level', 'type', 'oneLine', 'looksFor', 'trap', 'followUps'];
-const allowed = new Set([...required, 'sources', 'examples']);
+const allowed = new Set([...required, 'sources', 'examples', 'lesson']);
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
@@ -70,6 +71,8 @@ function problemsOf({ frontmatter: data, body, folder, slug }: DiscoveredQuestio
 
   for (const key of required) if (!(key in data)) add(`missing ${key}`);
   for (const key of Object.keys(data)) if (!allowed.has(key)) add(`unknown field ${key}`);
+  const linkProblem = lessonLinkProblem(data, 'questionTopics');
+  if (linkProblem) add(linkProblem);
 
   for (const key of ['title', 'oneLine', 'trap']) if (key in data && !isText(data[key])) add(`${key} must be text`);
   if ('topic' in data) {
@@ -156,6 +159,10 @@ describe('question files', () => {
     expect(Object.values(counts).reduce((sum, count) => sum + count, 0)).toBe(questions.length);
   });
 
+  it('report tagged counts per folder', () => {
+    reportLessonTags('Questions', questions.map(({ folder, frontmatter }) => ({ folder, lesson: frontmatter.lesson })));
+  });
+
   it.each(questions.map((question) => [question.file, question] as const))('%s matches the brief', (_file, question) => {
     expect(problemsOf(question)).toEqual([]);
   });
@@ -184,6 +191,10 @@ describe('the question checks catch planted mistakes', () => {
   it('accepts a valid planted question', () => {
     expect(base, 'a question file to copy').toBeDefined();
     expect(problemsOf(valid)).toEqual([]);
+  });
+
+  it('accepts a lesson with the question topic', () => {
+    expect(problemsOf({ ...valid, frontmatter: { ...valid.frontmatter, lesson: 'playwright/contexts-and-auth-state' } })).toEqual([]);
   });
 
   it.each([80, 300])('accepts a %i-word body', (count) => {
@@ -222,6 +233,11 @@ describe('the question checks catch planted mistakes', () => {
     ['six looksFor items', { frontmatter: { ...valid?.frontmatter, looksFor: ['1', '2', '3', '4', '5', '6'] } }, 'looksFor needs 3 to 5'],
     ['a topic outside the list', { frontmatter: { ...valid?.frontmatter, topic: 'pens' } }, 'is not one of'],
     ['a typo in a field name', { frontmatter: { ...valid?.frontmatter, followups: [] } }, 'unknown field followups'],
+    ['a misspelt lesson key', { frontmatter: { ...valid.frontmatter, lessons: 'playwright/contexts-and-auth-state' } }, 'unknown field lessons'],
+    ['a malformed lesson id', { frontmatter: { ...valid.frontmatter, lesson: 'playwright' } }, 'lesson must be <module>/<page>'],
+    ['a missing Study lesson', { frontmatter: { ...valid.frontmatter, lesson: 'playwright/not-written' } }, 'lesson "playwright/not-written" does not exist'],
+    ['a lesson without the question topic', { frontmatter: { ...valid.frontmatter, lesson: 'testing-foundations/why-we-test' } },
+      'lesson "testing-foundations/why-we-test" does not list topic "playwright" in questionTopics'],
     ['four follow-ups', { frontmatter: { ...valid?.frontmatter, followUps: Array(4).fill({ question: 'Q?', answer: 'A.' }) } }, 'followUps needs 1 to 3'],
     ['a 79-word body', { body: `${'word '.repeat(76)}\n\n### Example\n\nOne line.\n` }, 'write 80 to 300'],
     ['a 301-word body', { body: `${'word '.repeat(298)}\n\n### Example\n\nOne line.\n` }, 'write 80 to 300'],

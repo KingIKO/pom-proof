@@ -2,6 +2,7 @@
 title: Find the visible button for the appointment calendar
 kind: locator
 topic: playwright
+lesson: playwright/locators-and-auto-waiting
 difficulty: medium
 minutes: 6
 roles: [automation, sdet]

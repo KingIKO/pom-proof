@@ -3,6 +3,7 @@ title: Find the button that removes an on-call email address
 kind: locator
 syntax: playwright
 topic: playwright
+lesson: playwright/locators-and-auto-waiting
 difficulty: hard
 minutes: 8
 roles: [automation, sdet, senior]

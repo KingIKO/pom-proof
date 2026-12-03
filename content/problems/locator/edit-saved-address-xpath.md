@@ -3,6 +3,7 @@ title: Find the Edit button in a saved address row
 kind: locator
 syntax: xpath
 topic: playwright
+lesson: selenium/selenium-locators
 difficulty: medium
 minutes: 7
 roles: [automation, sdet]

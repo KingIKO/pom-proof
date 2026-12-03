@@ -3,6 +3,7 @@ title: Find the link for the current billing page in account settings
 kind: locator
 syntax: css
 topic: playwright
+lesson: selenium/selenium-locators
 difficulty: hard
 minutes: 8
 roles: [automation, sdet, senior]

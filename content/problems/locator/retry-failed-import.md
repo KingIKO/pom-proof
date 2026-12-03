@@ -3,6 +3,7 @@ title: Find the button that retries a failed inventory import
 kind: locator
 syntax: xpath
 topic: playwright
+lesson: selenium/selenium-locators
 difficulty: easy
 minutes: 5
 roles: [automation, sdet]

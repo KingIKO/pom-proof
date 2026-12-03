@@ -13,7 +13,7 @@ useWhen:
   - A meaningful label or a stable attribute identifies the element you need.
 avoidWhen:
   - A generated class or a row number is the only reason the locator finds the right element today.
-practiceTopics: [test-code-review]
+practiceTopics: [test-code-review, playwright]
 questionTopics: [locators-waits]
 diagrams:
   - id: locator-changes

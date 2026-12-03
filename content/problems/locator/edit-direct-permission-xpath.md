@@ -3,6 +3,7 @@ title: Find Edit for a permission granted directly
 kind: locator
 syntax: xpath
 topic: playwright
+lesson: selenium/selenium-locators
 difficulty: hard
 minutes: 9
 roles: [automation, sdet, senior]

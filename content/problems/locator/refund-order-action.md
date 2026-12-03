@@ -3,6 +3,7 @@ title: Find a specific order's refund button
 kind: locator
 syntax: playwright
 topic: playwright
+lesson: playwright/locators-and-auto-waiting
 difficulty: easy
 minutes: 6
 roles: [automation, sdet]

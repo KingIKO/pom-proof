@@ -3,6 +3,7 @@ title: Find the link that downloads the invoice PDF
 kind: locator
 syntax: css
 topic: playwright
+lesson: selenium/selenium-locators
 difficulty: easy
 minutes: 5
 roles: [automation, sdet]

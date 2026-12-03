@@ -2,6 +2,7 @@
 title: Diagnose a shipping stub that starts too late
 kind: diagnosis
 topic: playwright
+lesson: playwright/network-mocking-and-api-calls
 difficulty: medium
 minutes: 7
 roles: [automation, sdet]

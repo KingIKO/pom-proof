@@ -2,6 +2,7 @@
 title: Find Edit on the right team member's row
 kind: locator
 topic: playwright
+lesson: playwright/locators-and-auto-waiting
 difficulty: medium
 minutes: 6
 roles: [automation, sdet]

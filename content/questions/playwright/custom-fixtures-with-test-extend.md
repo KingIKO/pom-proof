@@ -1,6 +1,7 @@
 ---
 title: Each event test needs its own draft. How would a Playwright fixture set that up?
 topic: playwright
+lesson: playwright/custom-fixtures
 roles: [automation, sdet]
 level: mid
 type: tooling

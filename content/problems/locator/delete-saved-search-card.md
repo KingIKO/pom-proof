@@ -2,6 +2,7 @@
 title: Find the Delete button on a saved search card
 kind: locator
 topic: playwright
+lesson: playwright/locators-and-auto-waiting
 difficulty: medium
 minutes: 6
 roles: [automation, sdet]

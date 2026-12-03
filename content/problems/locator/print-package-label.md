@@ -3,6 +3,7 @@ title: Find the button that prints a package's shipping label
 kind: locator
 syntax: css
 topic: playwright
+lesson: selenium/selenium-locators
 difficulty: medium
 minutes: 6
 roles: [automation, sdet]

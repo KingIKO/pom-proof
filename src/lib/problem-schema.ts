@@ -1,6 +1,9 @@
 import { z } from 'astro/zod';
 
 export const idSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+/** Only checks the ID format. Item links require a written lesson; prerequisites can name planned ones. */
+export const studyPageId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/,
+  'Use <module>/<page> in lowercase words joined by hyphens');
 export const textSchema = z.string().trim().min(1);
 const source = z.string().refine((value) => value.trim().length > 0, 'Provide source text');
 export const roleSchema = z.enum(['manual-qa', 'automation', 'sdet', 'senior']);
@@ -60,6 +63,7 @@ const codeAnswer = sourceAnswer.extend({ language });
 const common = {
   title: textSchema,
   topic: idSchema,
+  lesson: studyPageId.optional(),
   difficulty: z.enum(['easy', 'medium', 'hard']),
   minutes: z.number().int().positive(),
   roles: z.array(roleSchema).min(1),
