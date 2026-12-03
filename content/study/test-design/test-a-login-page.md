@@ -15,6 +15,9 @@ useWhen:
   - A sign-in form is new or the rules for getting into an account are changing.
 avoidWhen:
   - You have an input list but still need agreement on what each result should be.
+mistakes:
+  - mistake: Mark a password reset test as passed when the email arrives.
+    instead: Open the reset link for a test account and set a new password. Check that it works through the usual sign-in form.
 questionTopics: [test-design]
 practiceTopics: [authentication]
 sources:

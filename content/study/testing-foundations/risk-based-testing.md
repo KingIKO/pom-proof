@@ -14,6 +14,9 @@ useWhen:
   - You have a deadline and need to decide which checks get the most attention.
 avoidWhen:
   - You would call an area low risk only because nobody has assessed it.
+mistakes:
+  - mistake: Give a possible double charge low priority just because it rarely happens.
+    instead: Rate the likelihood of a double charge and the impact on the customer. Use both ratings to decide when to test it.
 practiceTopics: [release-risk]
 questionTopics: [fundamentals, test-design, behavioral, agile]
 diagrams:

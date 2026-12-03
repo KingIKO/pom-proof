@@ -13,6 +13,9 @@ useWhen:
   - Someone else needs enough detail to investigate a problem you saw.
 avoidWhen:
   - The report claims a cause you have only guessed.
+mistakes:
+  - mistake: File a screenshot of the calendar without the booking as the entire defect report.
+    instead: Include the starting booking and the steps that made it disappear. Attach the screenshot as evidence.
 practiceTopics: [defect-reporting]
 questionTopics: [bug-reports]
 diagrams:

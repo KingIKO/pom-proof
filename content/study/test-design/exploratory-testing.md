@@ -13,6 +13,9 @@ useWhen:
   - A feature is new or its rules leave room for questions.
 avoidWhen:
   - You need the same known behaviour checked after every change.
+mistakes:
+  - mistake: Start an exploratory session with a charter that only says “test checkout.”
+    instead: Give the charter a question to answer, such as whether the delivery quote refreshes after an address edit.
 questionTopics: [test-design, fundamentals]
 sources:
   - { label: "ISTQB CTFL syllabus: Exploratory testing", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }
