@@ -51,9 +51,14 @@ export interface Prerequisite {
 export const studyHomeUrl = url('/study/');
 export const studyModuleUrl = (module: string) => url(`/study/${module}/`);
 export const studyPageUrl = (id: string) => url(`/study/${id}/`);
-/** Every lesson's mistake pairs on one page. A module with this id would share its URL, so the build refuses one. */
-export const bestPracticesUrl = url('/study/best-practices/');
-const reservedModuleIds = ['best-practices'];
+/**
+ * Every lesson's habits on one page (Study redesign plan, D8): its title, which is also the landing's link text,
+ * and its URL. Another name for it (the plan's open question 4) changes these lines and the page's file name. A
+ * module with the page's id would share its URL, so the build refuses one.
+ */
+export const habitsTitle = 'Common habits to question';
+export const habitsUrl = url('/study/habits/');
+const reservedModuleIds = ['habits'];
 
 export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -262,23 +267,23 @@ export async function modulePractice(module: StudyModule, entries: ReadonlyMap<s
   return { rows, ...links };
 }
 
-/** A beginner mistake with what to do instead, and the lesson it comes from (Study redesign plan, D8). */
-export interface MistakePair {
-  mistake: string;
-  instead: string;
+/** A common habit, the question to ask about it, why it matters, and the lesson it comes from (Study redesign plan, D8). */
+export interface Habit {
+  habit: string;
+  ask: string;
+  why: string;
   lesson: { id: string; title: string; level: StudyPageSummary['level']; href: string };
 }
 
-/** A lesson's mistake pairs in their order, none when it has no `mistakes`. */
-export function mistakesOf(page: PageEntry): MistakePair[] {
+/** A lesson's habits in their order, none when it has no `habits`. A lesson's old `mistakes` pairs show nowhere. */
+export function habitsOf(page: PageEntry): Habit[] {
   const lesson = { id: page.id, title: page.data.title, level: page.data.level, href: studyPageUrl(page.id) };
-  return (page.data.mistakes ?? []).map(({ mistake, instead }) => ({ mistake, instead, lesson }));
+  return (page.data.habits ?? []).map(({ habit, ask, why }) => ({ habit, ask, why, lesson }));
 }
 
-/** The mistake pairs of a module's lessons in lesson order, or of its core lessons only, as its module page lists them. */
-export function moduleMistakes(module: StudyModule, entries: ReadonlyMap<string, PageEntry>, lessons: 'core' | 'all') {
-  return module.pages.filter(({ level }) => lessons === 'all' || level === 'core')
-    .flatMap(({ id }) => mistakesOf(entries.get(id) ?? fail(`Study page "${id}" has no entry`)));
+/** The habits of a module's lessons in lesson order, as the habits page lists them. */
+export function moduleHabits(module: StudyModule, entries: ReadonlyMap<string, PageEntry>) {
+  return module.pages.flatMap(({ id }) => habitsOf(entries.get(id) ?? fail(`Study page "${id}" has no entry`)));
 }
 
 type StudyDiagram = NonNullable<PageEntry['data']['diagrams']>[number];

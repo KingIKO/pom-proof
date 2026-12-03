@@ -1,0 +1,32 @@
+---
+import { inline, type Habit } from './study';
+
+interface Props {
+  habits: readonly Habit[];
+  /** On the habits page each entry links to its lesson; on the lesson it is there already. */
+  withLesson?: boolean;
+}
+
+const { habits, withLesson = false } = Astro.props;
+---
+{/* Three labelled parts. The question is the part a reader should leave with, so it alone is in a callout and in
+    larger text. The words carry the meaning, so forced colors, which drop the tint, lose nothing. */}
+<ul class="study-habits" role="list" data-study-habits>
+  {habits.map(({ habit, ask, why, lesson }) => (
+    <li class="study-habit">
+      <div class="study-habit-part">
+        <p class="section-label">The habit</p>
+        <p set:html={inline(habit)} />
+      </div>
+      <div class="callout study-habit-ask" data-card>
+        <p class="section-label">Ask yourself</p>
+        <p set:html={inline(ask)} />
+      </div>
+      <div class="study-habit-part study-habit-why">
+        <p class="section-label">Why it matters</p>
+        <p set:html={inline(why)} />
+      </div>
+      {withLesson && <p class="study-habit-lesson">Lesson: <a href={lesson.href}>{lesson.title}{lesson.level === 'extended' && ' (extended)'}</a></p>}
+    </li>
+  ))}
+</ul>

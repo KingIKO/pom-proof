@@ -18,7 +18,7 @@ const pages = [
   { name: 'track page', url: 'tracks/automation/' },
   { name: 'study landing', url: 'study/' },
   { name: 'study module page', url: 'study/framework-design/' },
-  { name: 'study best practices page', url: 'study/best-practices/' },
+  { name: 'study habits page', url: 'study/habits/' },
   // The two pilot pages: one with a dispute and two examples, one with a "what changed" box.
   { name: 'study page object page', url: 'study/framework-design/page-object-model/' },
   { name: 'study parameterised tests page', url: 'study/framework-design/parameterised-tests/' },
