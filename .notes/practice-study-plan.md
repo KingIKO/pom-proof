@@ -72,7 +72,7 @@ Structure (Candidate B of the Study redesign, owner pick 2026-12-02): the 39 cor
 - Start, Continue, Next and every count follow the core lessons. Continue names the lesson and goes on from the reader's latest mark.
 - The pager stays inside a module and ends at "Finish <module>". Extended lessons between two core ones are offered under Next.
 - A plain click on Next, an optional extended lesson or Finish marks the lesson read. Mark as read stays, as an outline button.
-- Built in the redesign's PR 1; `docs/DECISIONS.md`, "Study core path and the read rule", has the rules. Later PRs add module outcomes and stage goals, landing rows, a module page with a "When you finish" section, links between lessons and questions or problems, and paired mistakes.
+- Built in the redesign's PR 1; `docs/DECISIONS.md`, "Study core path and the read rule", has the rules. Later PRs add module outcomes and stage goals, landing rows, a module page with a "When you finish" section, links between lessons and questions or problems, and habits to question.
 - Where the older text below differs, this structure wins.
 
 Routes: `/study/`, `/study/<module>/`, `/study/<module>/<page>/`. Word slugs, so reordering never breaks a URL or a read mark.
@@ -80,7 +80,7 @@ Routes: `/study/`, `/study/<module>/`, `/study/<module>/<page>/`. Word slugs, so
 Content:
 - `content/study-modules/<module>.yaml`: `title`, `stage` (A to E), `order`, `summary`.
 - `content/study/<module>/<page>.md`: frontmatter as in the example in section 4, plus optional `expertsDisagree: [{ question, note, positions: [{ view, holdsWhen, source }] }]` with at least two positions. `source` is one URL or a list, and each URL must also be in the page's `sources`.
-- Lessons can also have `mistakes`, a list of one to three `{ mistake, instead }` pairs about beginner mistakes in real work. Check every claim against the lesson's `sources`. Add any extra source from that concept's `sources` in `.notes/study/topic-map.json` with its listed type. Treat the topic map's `practice` and `tradeoffs.avoid_when` as starting notes and check them against the sources before use. Record the supporting passage and URL for each pair in review. Use plain language and write the pair in fresh words, without restating `avoidWhen`.
+- Lessons can also have `habits`, a list of one to three `{ habit, ask, why }` entries. Name a habit that applies outside the lesson example, ask one question, and explain the purpose and what to do next. Follow the sourcing and review rules in `.notes/study/writer-brief.md`. During the rewrite a lesson may keep its `mistakes` pairs until it has `habits`. A lesson cannot have both.
 - The file name is the concept's `slug` in `.notes/study/topic-map.json`, and the folder is the module's `slug`. A page beyond the 84 planned concepts first gets its own concept entry in the map.
 - `examples` reuses `exampleSchema` (`src/content.config.ts`); `CodeExamples.astro` only needs its props type widened.
 

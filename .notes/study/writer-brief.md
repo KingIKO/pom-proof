@@ -19,12 +19,24 @@ Owner's request: "a study section that contains proper information on all things
 - `practiceTopics`: only topics that exist on problems and actually fit the page (omit if none). `questionTopics`: matching question topics.
 - Explain for an interview: what it is, how it works, why it helps, when not to use it, the trade-off an interviewer will probe.
 
-## Common mistakes
-- Use the optional `mistakes` list for one to three `{ mistake, instead }` pairs. Name a beginner mistake in real work and give a specific action to take instead.
-- Check every claim in each pair against the lesson's `sources`. If you need another source, add it from that concept's `sources` in `.notes/study/topic-map.json` with the same type.
+## Habits to question
+- Use the optional `habits` list for one to three `{ habit, ask, why }` entries. An entry shapes how the reader thinks, so it must apply to situations the lesson does not mention. One entry is normal. Write a second only for a different habit.
+- `habit`: name a common habit in one sentence that starts with an "-ing" word. Use the lesson's subject words. Name no product, screen, data value or code. Keep examples in the lesson body.
+- `ask`: write one question the reader can ask at work. Use no code.
+- `why`: write one to three sentences. Say what the thing is for, then the better action that follows. You may state a fact about the tool when the sources support it.
+- Test the entry: name one situation outside the lesson's example where the same habit and question apply. If you cannot, leave the entry out and report the lesson.
+- Check every claim against the lesson's `sources`. If you need another source, add it from that concept's `sources` in `.notes/study/topic-map.json` with the same type.
 - Treat the topic map's `practice` and `tradeoffs.avoid_when` as starting notes. Check them against the sources before using them.
-- Avoid restating `avoidWhen` or copying from the lesson body. Keep both fields in plain language and never suggest a fixed wait.
-- In review, record the source URL and supporting passage for each pair.
+- Avoid restating `avoidWhen` or copying from the lesson body. Keep every part in plain language and never suggest a fixed wait.
+- In review, record the source URL, the supporting passage and the outside situation for each entry.
+
+Examples the owner approved on 2026-12-03:
+
+| The habit | Ask yourself | Why it matters |
+| --- | --- | --- |
+| Reporting only how many tests passed. | What is this report for? | People use it to decide whether to release. They need the real state: what failed, what is still open, what wasn't tested, and the risk that's left. |
+| Waiting for a working app before testing starts. | Where is a problem cheapest to find? | Requirements and designs can be wrong before any code exists. A question asked early costs less than a bug found late. |
+| Changing a locator until the error goes away. | What is the error telling me? | A strict mode error means the locator matches more than one element. The fix is a locator that names the one you mean, not one that hides the problem. |
 
 ## Module outcomes and stage goals
 - In each `content/study-modules/*.yaml` file, write 2 to 5 outcomes of one sentence each. Restate what the module's core lessons already list as outcomes. Leave out claims from extended lessons and anything the core outcomes do not support.

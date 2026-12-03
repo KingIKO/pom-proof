@@ -20,12 +20,12 @@ import {
 
 const headings = ['What it is', 'How it works', 'Why it helps', 'When not to use it'];
 const required = ['title', 'module', 'order', 'level', 'summary', 'minutes', 'outcomes', 'useWhen', 'avoidWhen', 'sources'];
-const allowed = new Set([...required, 'prerequisites', 'practiceTopics', 'questionTopics', 'examples', 'diagrams', 'whatChanged', 'expertsDisagree', 'mistakes']);
+const allowed = new Set([...required, 'prerequisites', 'practiceTopics', 'questionTopics', 'examples', 'diagrams', 'whatChanged', 'expertsDisagree', 'mistakes', 'habits']);
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const levels = ['core', 'extended'];
 const sourceTypes = ['primary', 'practitioner'];
 const pageId = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
-/** Maximum consecutive words a recap item or mistake pair can reuse. */
+/** Maximum consecutive words a recap item, mistake pair or habit entry can reuse. */
 const sharedLimit = 4;
 /**
  * Diagram captions (diagram spec, Captions): a short title that is not a label for the figure itself,
@@ -195,6 +195,44 @@ function mistakeProblems(mistakes: unknown, body: string, avoidWhen: unknown): s
   return found;
 }
 
+const habitKeys: readonly string[] = ['habit', 'ask', 'why'];
+
+function habitProblems(habits: unknown, body: string, avoidWhen: unknown): string[] {
+  if (!Array.isArray(habits) || habits.length < 1 || habits.length > 3) {
+    return [`habits needs 1 to 3 entries, has ${Array.isArray(habits) ? habits.length : 'none'}`];
+  }
+  const found: string[] = [];
+  const avoidItems = textList(avoidWhen) ? avoidWhen : [];
+  habits.forEach((entry, index) => {
+    const at = `habits[${index}]`;
+    if (!isRecord(entry)) {
+      found.push(`${at} needs a habit, an ask and a why`);
+      return;
+    }
+    for (const key of Object.keys(entry)) if (!habitKeys.includes(key)) found.push(`${at} has unknown field ${key}`);
+    for (const key of habitKeys) {
+      const item = entry[key];
+      if (!isText(item)) {
+        found.push(`${at}.${key} needs text`);
+        continue;
+      }
+      if (key === 'why') {
+        const count = sentences(item).length;
+        if (count < 1 || count > 3) found.push(`${at}.why has ${count} sentences; write 1 to 3`);
+      } else {
+        if (!isSentence(item)) found.push(`${at}.${key} must be one sentence: "${item}"`);
+        else if (key === 'ask' && !item.trim().endsWith('?')) found.push(`${at}.ask must end in a question mark: "${item}"`);
+        if (item.includes('`')) found.push(`${at}.${key} uses inline code; keep code in the lesson body`);
+      }
+      const inBody = sharedRun(item, body);
+      if (inBody) found.push(`${at}.${key} repeats "${inBody}" from the body`);
+      const inAvoid = avoidItems.map((avoid) => sharedRun(item, avoid)).find(Boolean);
+      if (inAvoid) found.push(`${at}.${key} repeats "${inAvoid}" from avoidWhen`);
+    }
+  });
+  return found;
+}
+
 interface Context {
   modules: ReadonlySet<string>;
   /** Planned pages by id, `<module slug>/<concept slug>`. */
@@ -250,6 +288,8 @@ function pageProblems(page: DiscoveredStudyPage, context: Context): string[] {
   }
 
   if ('mistakes' in data) found.push(...mistakeProblems(data.mistakes, page.body, data.avoidWhen));
+  if ('habits' in data) found.push(...habitProblems(data.habits, page.body, data.avoidWhen));
+  if ('mistakes' in data && 'habits' in data) add('has both mistakes and habits; replace the mistakes with habits in the same edit');
 
   const words = bodyWords(page.body);
   if (words < 200 || words > 450) add(`body has ${words} words outside code; write 200 to 450`);
@@ -494,6 +534,13 @@ describe('Study pages', () => {
       `  ${id.padEnd(36)} ${pages.filter(({ folder }) => folder === id).length}`).join('\n')}`);
   });
 
+  it('report how many core lessons have habits and how many still have mistake pairs', () => {
+    const core = pages.filter(({ frontmatter }) => frontmatter.level === 'core');
+    const withHabits = core.filter(({ frontmatter }) => 'habits' in frontmatter).length;
+    const withPairs = core.filter(({ frontmatter }) => 'mistakes' in frontmatter).length;
+    console.log(`habits on ${withHabits} of ${core.length} core lessons, ${withPairs} still pairs`);
+  });
+
   it.each(pages.map((page) => [page.file, page] as const))('%s follows the authoring rules', (_file, page) => {
     expect(pageProblems(page, context)).toEqual([]);
   });
@@ -525,7 +572,7 @@ describe('Study pages', () => {
 describe('the Study checks catch planted mistakes', () => {
   const base = pages.find(({ id }) => id === 'framework-design/page-object-model');
   /** The page object page with fields replaced. A planted body has no diagram marker, so the figure goes with the old one. */
-  const plant = (frontmatter: Record<string, unknown> = {}, body?: string, file?: { folder: string; slug: string }) => {
+  const plant = (frontmatter: Record<string, unknown> = {}, body?: string, file?: { folder: string; slug: string }): DiscoveredStudyPage => {
     const { diagrams, ...fields } = base!.frontmatter;
     return {
       ...base!,
@@ -560,7 +607,9 @@ describe('the Study checks catch planted mistakes', () => {
   const mistakePair = { mistake: 'Name a field after its colour.', instead: 'Name the field after its purpose.' };
 
   it('accepts a mistake pair in the lesson frontmatter', () => {
-    expect(pageProblems(plant({ mistakes: [mistakePair] }), context)).toEqual([]);
+    const page = plant({ mistakes: [mistakePair] });
+    delete page.frontmatter.habits;
+    expect(pageProblems(page, context)).toEqual([]);
   });
 
   it('checks plain language on both sides of a mistake pair', () => {
@@ -572,6 +621,66 @@ describe('the Study checks catch planted mistakes', () => {
       expect.stringContaining('semicolon: Read the heading once; it may change.'),
       expect.stringContaining('long sentence: 26 words:'),
     ]);
+  });
+
+  describe('habits', () => {
+    const entry = {
+      habit: 'Naming page object methods after the controls they click.',
+      ask: 'What does the user want to get done here?',
+      why: 'A method name tells a reader what the test does. Name it for the task, so a new screen layout does not rename it.',
+    };
+    /** The page with `habits` in place of whichever of mistakes or habits it has now. */
+    const withHabits = (page: DiscoveredStudyPage, habits: unknown, fields: Record<string, unknown> = {}) => ({
+      ...page,
+      frontmatter: {
+        ...Object.fromEntries(Object.entries(page.frontmatter).filter(([key]) => key !== 'mistakes' && key !== 'habits')),
+        habits,
+        ...fields,
+      },
+    });
+    /** Front matter holding only `habits`, for the plain-language scan. */
+    const habitsSource = (entries: ReadonlyArray<Record<string, string>>) => ['---', 'habits:', ...entries.flatMap(({ habit, ask, why }) =>
+      [`  - habit: ${JSON.stringify(habit)}`, `    ask: ${JSON.stringify(ask)}`, `    why: ${JSON.stringify(why)}`]), '---'].join('\n');
+
+    it('accepts one habits entry, and three entries with a three-sentence why', () => {
+      expect(base, 'the page object page').toBeDefined();
+      expect(pageProblems(withHabits(base!, [entry]), context)).toEqual([]);
+      const threeSentences = { ...entry, why: 'A method name tells a reader what the test does. Layouts change often. Name it for the task.' };
+      expect(pageProblems(withHabits(base!, [entry, threeSentences, entry]), context)).toEqual([]);
+    });
+
+    it('runs the plain-language rules on habits: a 25-word why sentence passes and a 26-word one fails', () => {
+      expect(base, 'the page object page').toBeDefined();
+      expect(proseProblems(base!.file, habitsSource([{ ...entry, why: sentence(25) }]))).toEqual([]);
+      // Line 5 is the why line, so the finding comes from that key.
+      expect(proseProblems(base!.file, habitsSource([{ ...entry, why: sentence(26) }]))).toEqual([
+        expect.stringContaining(`${base!.file}:5 long sentence: 26 words:`),
+      ]);
+    });
+
+    it.each<[string, unknown, Record<string, unknown>, string]>([
+      ['an entry with no ask', [{ habit: entry.habit, why: entry.why }], {}, 'habits[0].ask needs text'],
+      ['an ask that ends in a period', [{ ...entry, ask: 'What does the user want to get done here.' }], {},
+        'habits[0].ask must end in a question mark: "What does the user want to get done here."'],
+      ['a habit with inline code', [{ ...entry, habit: 'Adding `first()` until the click stops failing.' }], {},
+        'habits[0].habit uses inline code; keep code in the lesson body'],
+      ['an entry with the old key instead', [{ ...entry, instead: 'Name the method for the action.' }], {},
+        'habits[0] has unknown field instead'],
+      ['four entries on one lesson', Array(4).fill(entry), {}, 'habits needs 1 to 3 entries, has 4'],
+      ['a why with four sentences', [{ ...entry, why: 'Names carry intent. Layouts change often. Tasks change less. Name the task.' }], {},
+        'habits[0].why has 4 sentences; write 1 to 3'],
+      ['a habit that copies five words from avoidWhen', [{ ...entry, habit: 'Trusting that the suite checks only the happy path.' }],
+        { avoidWhen: ['The suite checks only the happy path today.'] }, 'habits[0].habit repeats "the suite checks only the" from avoidWhen'],
+    ])('reports %s, and nothing else', (_name, habits, fields, message) => {
+      expect(base, 'the page object page').toBeDefined();
+      expect(pageProblems(withHabits(base!, habits, fields), context)).toEqual([message]);
+    });
+
+    it('reports a lesson with both mistakes and habits, and nothing else', () => {
+      expect(base, 'the page object page').toBeDefined();
+      expect(pageProblems(withHabits(base!, [entry], { mistakes: [mistakePair] }), context))
+        .toEqual(['has both mistakes and habits; replace the mistakes with habits in the same edit']);
+    });
   });
 
   it.each([

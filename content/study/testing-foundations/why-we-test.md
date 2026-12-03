@@ -14,9 +14,10 @@ useWhen:
   - You need to explain what a set of checks tells the release owner.
 avoidWhen:
   - You want a passing result to stand in for feedback from actual users.
-mistakes:
-  - mistake: Wait for a working booking app before doing any testing.
-    instead: Review the booking rules while the app is still being built. Ask whether the cutoff time itself counts as an available slot.
+habits:
+  - habit: "Waiting for a working app before testing starts."
+    ask: "Where is a problem cheapest to find?"
+    why: "Requirements and designs can be wrong before any code exists. A question asked early costs less than a bug found late."
 questionTopics: [fundamentals]
 diagrams:
   - id: cause-to-failure

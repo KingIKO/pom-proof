@@ -39,3 +39,11 @@ A plain left click on Next, an optional extended lesson or Finish marks the curr
 The stored value does not change: `pom-proof:study` stays `{ version: 1, read: { <id>: <YYYY-MM-DD> } }`, so exports and imports from before still work.
 
 Alternatives considered: marking a lesson read when the reader scrolls to its end would mark lessons nobody read, because readers scroll to the pager to move around. Counting every lesson made the course 232 minutes where the core is 115, and no core lesson needs an extended one first. Continue from the first gap sent a reader who started at stage E back to stage A every time. A pager that ran across modules gave a module no end. Storing a separate "last opened" key would change the stored format and the export.
+
+## Study habits in place of mistake pairs
+
+Status: implemented
+
+Study lessons use `habits: [{ habit, ask, why }]` to teach judgment that carries over to other situations. Each entry names a common habit, gives the reader a question, and explains the purpose and the better action that follows.
+
+Alternatives considered: each `{ mistake, instead }` pair gave one scenario and prescribed one action. Adding a question to the pair would keep that prescription. During the rewrite, lessons can use either field, and the content tests reject a lesson that uses both.

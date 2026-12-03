@@ -15,9 +15,10 @@ useWhen:
 avoidWhen:
   - A long selector depends on where every wrapper sits in the page.
   - A completed click is the only evidence that the app did what you expected.
-mistakes:
-  - mistake: Add `first()` so the click stops failing when several buttons match.
-    instead: Filter the rows to the one with the right text, then find the button inside that row. `first()` may click another row's button after the page changes.
+habits:
+  - habit: "Changing a locator until the error goes away."
+    ask: "What is the error telling me?"
+    why: "A strict mode error means the locator matches more than one element. The fix is a locator that names the one you mean, not one that hides the problem."
 practiceTopics: [playwright]
 questionTopics: [locators-waits]
 examples:
