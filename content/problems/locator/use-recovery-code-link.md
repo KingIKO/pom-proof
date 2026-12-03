@@ -2,6 +2,7 @@
 title: Find the link for signing in with a recovery code
 kind: locator
 topic: playwright
+lesson: automation-fundamentals/locator-strategy
 difficulty: easy
 minutes: 4
 roles: [manual-qa, automation, sdet]

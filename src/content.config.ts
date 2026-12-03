@@ -2,7 +2,7 @@ import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { diagramsSchema } from './lib/diagram-schema';
-import { idSchema, problemSchema, roleSchema, textSchema } from './lib/problem-schema';
+import { idSchema, problemSchema, roleSchema, studyPageId, textSchema } from './lib/problem-schema';
 
 const load = (base: string, extension: 'md' | 'yaml') => glob({
   base: `./content/${base}`,
@@ -36,9 +36,6 @@ const questionTopic = z.enum([
   'system-design', 'sql', 'java', 'python', 'javascript-typescript', 'containers',
 ]);
 
-/** A Study page id, `<module>/<page>`; a prerequisite may name a page that is not written yet. */
-const studyPageId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/,
-  'Use <module>/<page> in lowercase words joined by hyphens');
 const studySource = z.strictObject({
   label: textSchema,
   url: z.url({ protocol: /^https$/ }),
@@ -59,6 +56,7 @@ export const collections = {
     schema: z.strictObject({
       title: textSchema,
       topic: questionTopic,
+      lesson: studyPageId.optional(),
       roles: z.array(roleSchema).min(1),
       level: z.enum(['junior', 'mid', 'senior']),
       type: z.enum(['concept', 'scenario', 'behavioral', 'tooling']),

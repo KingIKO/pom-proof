@@ -2,6 +2,7 @@
 title: Find the approval action for a timesheet
 kind: locator
 topic: playwright
+lesson: playwright/locators-and-auto-waiting
 difficulty: medium
 minutes: 6
 roles: [automation, sdet]

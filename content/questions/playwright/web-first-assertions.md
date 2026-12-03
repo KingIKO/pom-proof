@@ -1,6 +1,7 @@
 ---
 title: Why use a web-first assertion instead of reading the element yourself?
 topic: playwright
+lesson: playwright/web-first-assertions
 roles: [manual-qa, automation, sdet]
 level: junior
 type: tooling

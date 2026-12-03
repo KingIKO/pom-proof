@@ -2,6 +2,7 @@
 title: Find the button that exports the ledger as CSV
 kind: locator
 topic: playwright
+lesson: playwright/locators-and-auto-waiting
 difficulty: easy
 minutes: 4
 roles: [automation, sdet]

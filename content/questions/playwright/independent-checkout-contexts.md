@@ -1,6 +1,7 @@
 ---
 title: When should a Playwright test use two browser contexts?
 topic: playwright
+lesson: playwright/contexts-and-auth-state
 roles: [automation, sdet]
 level: mid
 type: tooling

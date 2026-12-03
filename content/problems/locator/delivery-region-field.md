@@ -2,6 +2,7 @@
 title: Find Region in the delivery address form
 kind: locator
 topic: playwright
+lesson: automation-fundamentals/locator-strategy
 difficulty: medium
 minutes: 6
 roles: [manual-qa, automation, sdet]

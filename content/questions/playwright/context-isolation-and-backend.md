@@ -1,6 +1,7 @@
 ---
 title: What does a fresh Playwright browser context keep separate between tests?
 topic: playwright
+lesson: automation-fundamentals/test-independence
 roles: [automation, sdet]
 level: junior
 type: concept

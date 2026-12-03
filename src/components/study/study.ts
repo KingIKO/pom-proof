@@ -88,15 +88,27 @@ function checkPage(page: PageEntry, moduleIds: ReadonlySet<string>) {
   }
 }
 
+function checkLessonLinks(items: readonly CollectionEntry<'questions' | 'problems'>[], pages: ReadonlyMap<string, PageEntry>) {
+  for (const { collection, id, data: { lesson } } of items) {
+    if (lesson !== undefined && !pages.has(lesson)) {
+      fail(`content/${collection}/${id}.md names missing Study lesson "${lesson}"`);
+    }
+  }
+}
+
 /**
  * Modules in their order, each with its written pages in order, plus every page in reading order.
- * Throws on a page outside its module folder, a repeated order value, or a dispute citing a
- * source the page does not list, so a broken page fails the build.
+ * The build checks page placement, order, dispute sources and links to written lessons here.
  */
 export async function studyCatalog() {
-  const [moduleEntries, pageEntries] = await Promise.all([getCollection('studyModules'), getCollection('study')]);
+  const [moduleEntries, pageEntries, questions, problems] = await Promise.all([
+    getCollection('studyModules'), getCollection('study'), getCollection('questions'), getCollection('problems'),
+  ]);
   const moduleIds = new Set(moduleEntries.map(({ id }) => id));
+  const entries = new Map(pageEntries.map((page) => [page.id, page]));
   for (const page of pageEntries) checkPage(page, moduleIds);
+  checkLessonLinks(questions, entries);
+  checkLessonLinks(problems, entries);
 
   const moduleOrders = new Map<number, string>();
   for (const { id, data } of moduleEntries) {
@@ -130,7 +142,6 @@ export async function studyCatalog() {
     };
   });
   const pages = modules.flatMap((module) => module.pages);
-  const entries = new Map(pageEntries.map((page) => [page.id, page]));
   return { modules, pages, entries };
 }
 

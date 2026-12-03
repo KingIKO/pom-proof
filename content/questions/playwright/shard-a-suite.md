@@ -1,6 +1,7 @@
 ---
 title: What changes when you split a Playwright suite into shards?
 topic: playwright
+lesson: playwright/projects-and-sharding
 roles: [automation, sdet]
 level: mid
 type: tooling

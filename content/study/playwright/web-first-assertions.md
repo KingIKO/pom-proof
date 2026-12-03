@@ -16,7 +16,7 @@ useWhen:
 avoidWhen:
   - A soft check would let the test continue on the wrong screen.
   - A block retried with `toPass` could submit the same request twice.
-practiceTopics: [assertions, test-code-review]
+practiceTopics: [assertions, test-code-review, playwright]
 questionTopics: [playwright, framework-design]
 examples:
   - title: Check a finished import

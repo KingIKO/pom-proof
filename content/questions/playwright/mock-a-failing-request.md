@@ -1,6 +1,7 @@
 ---
 title: How would you use Playwright to test the interface when a request returns an error?
 topic: playwright
+lesson: playwright/network-mocking-and-api-calls
 roles: [automation, sdet]
 level: mid
 type: tooling

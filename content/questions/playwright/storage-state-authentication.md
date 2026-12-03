@@ -1,6 +1,7 @@
 ---
 title: How would you reuse a Playwright sign-in and still let tests run independently?
 topic: playwright
+lesson: playwright/contexts-and-auth-state
 roles: [automation, sdet]
 level: mid
 type: tooling

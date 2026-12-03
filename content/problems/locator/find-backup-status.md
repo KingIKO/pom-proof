@@ -3,6 +3,7 @@ title: Find the status for a backup waiting for storage
 kind: locator
 syntax: xpath
 topic: playwright
+lesson: selenium/selenium-locators
 difficulty: easy
 minutes: 5
 roles: [automation, sdet]

@@ -14,6 +14,7 @@ useWhen:
   - You need to find one control among several that have the same label.
 avoidWhen:
   - A selector would depend on a row's position even though the row has a stable identifier.
+practiceTopics: [playwright]
 questionTopics: [selenium, locators-waits]
 examples:
   - title: Find Open inside order 42

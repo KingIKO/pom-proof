@@ -3,6 +3,7 @@ title: Find the button that closes the open export history dialog
 kind: locator
 syntax: css
 topic: playwright
+lesson: selenium/selenium-locators
 difficulty: medium
 minutes: 6
 roles: [automation, sdet]
