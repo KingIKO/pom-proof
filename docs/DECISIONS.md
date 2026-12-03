@@ -39,3 +39,15 @@ A plain left click on Next, an optional extended lesson or Finish marks the curr
 The stored value does not change: `pom-proof:study` stays `{ version: 1, read: { <id>: <YYYY-MM-DD> } }`, so exports and imports from before still work.
 
 Alternatives considered: marking a lesson read when the reader scrolls to its end would mark lessons nobody read, because readers scroll to the pager to move around. Counting every lesson made the course 232 minutes where the core is 115, and no core lesson needs an extended one first. Continue from the first gap sent a reader who started at stage E back to stage A every time. A pager that ran across modules gave a module no end. Storing a separate "last opened" key would change the stored format and the export.
+
+## Study common mistakes and the best practices page
+
+Status: implemented
+
+A lesson may list 1 to 3 `mistakes` pairs, `{ mistake, instead }`, checked against its sources (content test). The pairs show in three places, all from that one field: the lesson's "Common mistakes" section, the last before Sources; its module page, for core lessons only, after the lesson list; and `/study/best-practices/`, every lesson's pairs by stage and module in course order, with a jump list of modules. On the module page and the best practices page each pair links to its lesson. A lesson, module or stage without pairs shows no heading. The landing links to the page under its title and from the Experienced engineer and Interview soon boxes. The functions are `mistakesOf` and `moduleMistakes` in `src/components/study/study.ts`, and `MistakeList.astro` draws the pairs.
+
+The page owns the URL `/study/best-practices/`, so `studyCatalog` fails the build if a module file is named `best-practices`; that module's page would have the same URL.
+
+"Use it when" and "Avoid it when" stay in the lesson's top box. Moving them to an "In short" section with Common mistakes (Study redesign plan, D9) waits for Kingsley; the section already sits where "In short" would.
+
+Alternatives considered: the question `trap` as the source has no "do instead" half and describes interview answers rather than work habits (D8). A table of mistakes and fixes per module would wrap into narrow cells at 1024 and with large text. Listing the pairs in the module page's side column would push the Practice box down, which ended 12px above the text on Automation fundamentals at 1280.

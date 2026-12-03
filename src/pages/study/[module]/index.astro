@@ -1,7 +1,8 @@
 ---
 import TitleBand from '../../../components/shell/TitleBand.astro';
+import MistakeList from '../../../components/study/MistakeList.astro';
 import {
-  inline, lessonCounts, modulePractice, plural, readFirstModules, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl, type StudyModule,
+  inline, lessonCounts, moduleMistakes, modulePractice, plural, readFirstModules, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl, type StudyModule,
 } from '../../../components/study/study';
 import Base from '../../../layouts/Base.astro';
 import { coreLessons, pathLessons, resumeLabel, resumeLesson } from '../../../lib/study-path';
@@ -13,7 +14,10 @@ export async function getStaticPaths() {
   // A module with no written lessons is listed as coming soon and gets no page of its own.
   return Promise.all(written.map(async (module, index) => ({
     params: { module: module.id },
-    props: { module, next: written[index + 1], readFirst: readFirstModules(module, modules, entries), practice: await modulePractice(module, entries) },
+    props: {
+      module, next: written[index + 1], readFirst: readFirstModules(module, modules, entries), practice: await modulePractice(module, entries),
+      mistakes: moduleMistakes(module, entries, 'core'),
+    },
   })));
 }
 
@@ -23,9 +27,11 @@ interface Props {
   next?: StudyModule;
   readFirst: StudyModule[];
   practice: Awaited<ReturnType<typeof modulePractice>>;
+  /** The core lessons' mistake pairs, in lesson order. */
+  mistakes: ReturnType<typeof moduleMistakes>;
 }
 
-const { module, next, readFirst, practice } = Astro.props;
+const { module, next, readFirst, practice, mistakes } = Astro.props;
 const stage = stages.find(({ id }) => id === module.stage)!;
 const counts = lessonCounts(module.pages);
 const core = coreLessons(module.pages);
@@ -111,7 +117,13 @@ const extendedRule = extended.length === 0 ? ''
         </ol>
       </section>
 
-      {/* Practice (Study redesign plan, PR 6) and Common mistakes (PR 9) go above this section. */}
+      {mistakes.length > 0 && (
+        <section aria-labelledby="study-mistakes">
+          <h2 id="study-mistakes">Common mistakes</h2>
+          <MistakeList pairs={mistakes} withLesson />
+        </section>
+      )}
+
       <section class="study-finished" id="finished" aria-labelledby="study-finished" data-card>
         <h2 id="study-finished">When you finish</h2>
         {extended.length > 0 && (

@@ -4,8 +4,9 @@ import CodeExamples from '../../../components/questions/CodeExamples.astro';
 import TitleBand from '../../../components/shell/TitleBand.astro';
 import StudyShell from '../../../components/study/StudyShell.astro';
 import Diagram from '../../../components/study/diagrams/Diagram.astro';
+import MistakeList from '../../../components/study/MistakeList.astro';
 import {
-  checkedDate, inline, levelWords, plural, practiceLinks, prerequisitesOf, stages, studyBodyParts, studyCatalog, studyModuleUrl,
+  checkedDate, inline, levelWords, mistakesOf, plural, practiceLinks, prerequisitesOf, stages, studyBodyParts, studyCatalog, studyModuleUrl,
   studyPageUrl, type StudyModule, type StudyPageSummary,
 } from '../../../components/study/study';
 import Base from '../../../layouts/Base.astro';
@@ -40,6 +41,7 @@ const module = modules.find(({ id }) => id === data.module)!;
 const stage = stages.find(({ id }) => id === module.stage)!;
 const prerequisites = prerequisitesOf(entry, modules);
 const practice = await practiceLinks(entry);
+const mistakes = mistakesOf(entry);
 const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
 ---
 <Base title={data.title} section="study" wide>
@@ -117,6 +119,14 @@ const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
               </ol>
             </div>
           ))}
+        </section>
+      )}
+
+      {/* Last before Sources, where a reader who has read the page looks for what to remember. */}
+      {mistakes.length > 0 && (
+        <section class="study-section" data-study-mistakes-section>
+          <h2 id="study-mistakes">Common mistakes</h2>
+          <MistakeList pairs={mistakes} />
         </section>
       )}
 
