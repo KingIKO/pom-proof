@@ -39,6 +39,8 @@ const title = 'Best practices and beginner mistakes';
             <section aria-labelledby={module.id} data-study-best-module={module.id}>
               <h3 id={module.id}>{module.title}</h3>
               <MistakeList pairs={own} withLesson />
+              {/* The page runs about 12 screens at 1280, so each module ends with the way back to the list. */}
+              <p class="study-back-link"><a href="#study-contents">Back to modules</a></p>
             </section>
           ))}
         </section>

@@ -97,7 +97,7 @@
    line still opens the module. */
 .study-row-next a { position: relative; z-index: 1; }
 /* At least 24px tall to click, without moving the text around them. */
-.study-where-list a, .study-row-next a, .study-finished a, .study-side-box a, .study-practice-list a, .study-mistake-lesson a, .study-contents a, .study-band-link a { display: inline-block; padding-block: var(--space-4); margin-block: calc(-1 * var(--space-4)); }
+.study-where-list a, .study-row-next a, .study-finished a, .study-side-box a, .study-practice-list a, .study-mistake-lesson a, .study-contents a, .study-band-link a, .study-back-link a { display: inline-block; padding-block: var(--space-4); margin-block: calc(-1 * var(--space-4)); }
 .study-row-meta { margin: 0; color: var(--text2); font-size: var(--type-13); font-variant-numeric: tabular-nums; }
 .study-row-meta span { display: block; }
 .study-row-state { display: grid; gap: var(--space-4); color: var(--text2); font-size: var(--type-13); font-variant-numeric: tabular-nums; }
@@ -371,6 +371,8 @@
 }
 .study-best > section > h2 { margin: var(--space-48) 0 0; font-size: var(--type-20); }
 .study-best h3 { margin: var(--space-24) 0 var(--space-12); font-size: var(--type-16); }
+/* As far below the last pair as two pairs are apart, so it reads as the module's, not the pair's. */
+.study-back-link { margin: var(--space-24) 0 0; font-size: var(--type-14); }
 
 .study-read {
   display: grid;
@@ -431,7 +433,7 @@
 @media (width < 60rem), (pointer: coarse) {
   .study-nav { --row: 2.75rem; }
   .study-jump a { display: inline-block; padding-block: var(--space-12); }
-  .study-where-list a, .study-row-next a, .study-finished a, .study-side-box a, .study-practice-list a, .study-mistake-lesson a, .study-contents a, .study-band-link a { display: inline-block; padding-block: var(--space-12); margin-block: calc(-1 * var(--space-8)); }
+  .study-where-list a, .study-row-next a, .study-finished a, .study-side-box a, .study-practice-list a, .study-mistake-lesson a, .study-contents a, .study-band-link a, .study-back-link a { display: inline-block; padding-block: var(--space-12); margin-block: calc(-1 * var(--space-8)); }
   .study-example-link { margin-block: calc(-1 * var(--space-24)) var(--space-8); }
 }
 

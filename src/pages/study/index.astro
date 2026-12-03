@@ -18,7 +18,7 @@ const craft = stages.find(({ id }) => id === 'B')!;
 if (!first || !automation?.pages.length || automation.stage !== craft.id) throw new Error('Study needs a first core lesson and the Automation fundamentals module in stage B for "Where to start"');
 const interviewCore = coreLessons(modules.filter((module) => module.stage === 'E').flatMap((module) => module.pages));
 const interviewMinutes = interviewCore.reduce((total, { minutes }) => total + minutes, 0);
-const starts: { title: string; text: string; href: string; link: string; practices?: boolean }[] = [
+const starts = [
   {
     title: 'New to testing',
     text: `Start at lesson 1 and read the core lessons in order. ${core.length} lessons, about ${counts.coreMinutes} minutes.`,
@@ -30,13 +30,13 @@ const starts: { title: string; text: string; href: string; link: string; practic
     text: `You know most of stage A. Read stage ${craft.id}, ${craft.name}, then pick one tool in stage C.`,
     href: studyModuleUrl(automation.id), link: `Go to ${automation.title}`,
   },
-  { title: 'Experienced engineer', text: 'Open the module for your tool and read what is new to you.', href: '#study-stage-C', link: 'Go to stage C, Tools', practices: true },
+  { title: 'Experienced engineer', text: 'Open the module for your tool and read what is new to you.', href: '#study-stage-C', link: 'Go to stage C, Tools' },
   // Only once stage E has a core lesson to go to.
   ...(interviewCore.length > 0
     ? [{
       title: 'Interview soon',
       text: `Stage E covers a coding problem and QA interview questions. ${plural(interviewCore.length, 'core lesson')}, ${interviewMinutes} min.`,
-      href: '#study-stage-E', link: 'Go to stage E, The interview', practices: true,
+      href: '#study-stage-E', link: 'Go to stage E, The interview',
     }]
     : []),
 ];
@@ -57,12 +57,11 @@ const starts: { title: string; text: string; href: string; link: string; practic
   <section class="study-where" aria-labelledby="study-where">
     <h2 id="study-where">Where to start</h2>
     <ul class="study-where-list" role="list">
-      {starts.map(({ title, text, href, link, practices }) => (
+      {starts.map(({ title, text, href, link }) => (
         <li data-card>
           <h3>{title}</h3>
           <p>{text}</p>
           <a href={href}>{link}</a>
-          {practices && <a href={bestPracticesUrl}>Best practices and beginner mistakes</a>}
         </li>
       ))}
     </ul>
