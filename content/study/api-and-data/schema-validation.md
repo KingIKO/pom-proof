@@ -13,7 +13,7 @@ useWhen:
   - You need to check that an API reply still fits the agreed format.
 avoidWhen:
   - The only check for a calculated value is whether its type matches.
-questionTopics: [api]
+questionTopics: [api, javascript-typescript]
 examples:
   - title: Validate a catalog item's price
     variants:

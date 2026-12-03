@@ -1,6 +1,7 @@
 ---
 title: "Tell me about a requirement that changed just before release. What did you do?"
 topic: behavioral
+lesson: testing-foundations/risk-based-testing
 roles: [manual-qa, automation, sdet]
 level: junior
 type: behavioral

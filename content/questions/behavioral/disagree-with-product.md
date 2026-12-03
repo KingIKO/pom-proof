@@ -1,6 +1,7 @@
 ---
 title: "Tell me about a product decision you disagreed with."
 topic: behavioral
+lesson: interview-technique/star-stories
 roles: [manual-qa, automation, sdet, senior]
 level: mid
 type: behavioral

@@ -1,6 +1,7 @@
 ---
 title: "An incident summary reads well but gives the wrong delivery count. How should the evaluation catch that?"
 topic: ai-testing
+lesson: ai-assisted-testing/testing-llm-features
 roles: [sdet]
 level: senior
 type: concept

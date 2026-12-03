@@ -1,6 +1,7 @@
 ---
 title: "The vote container started, but ballot submission failed. What should CI report?"
 topic: containers
+lesson: ci-and-scale/hermetic-environments
 roles: [automation, sdet]
 level: mid
 type: tooling

@@ -1,6 +1,7 @@
 ---
 title: "The delivery bot promised a ticket, but the support queue is empty. What should the tests prove?"
 topic: ai-testing
+lesson: ai-assisted-testing/testing-llm-features
 roles: [sdet, senior]
 level: senior
 type: scenario

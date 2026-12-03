@@ -1,6 +1,7 @@
 ---
 title: "Tell me about a group of tests that failed inconsistently. How did you make it more reliable?"
 topic: behavioral
+lesson: automation-fundamentals/flaky-tests
 roles: [automation, sdet, senior]
 level: mid
 type: behavioral

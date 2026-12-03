@@ -13,7 +13,7 @@ useWhen:
   - You need to test a database write or force an external service error on demand.
 avoidWhen:
   - The suite would depend on a shared service it cannot reset or control.
-questionTopics: [api]
+questionTopics: [api, containers]
 practiceTopics: [test-isolation]
 sources:
   - { label: "Testcontainers: Real dependencies in tests", url: "https://testcontainers.com/", type: primary }

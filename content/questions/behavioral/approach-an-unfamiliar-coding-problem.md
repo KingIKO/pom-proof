@@ -1,6 +1,7 @@
 ---
 title: "A later failure comes first in the interview log. How did that change your solution?"
 topic: behavioral
+lesson: coding-and-algorithms/solving-a-coding-problem
 roles: [sdet, automation]
 level: mid
 type: scenario

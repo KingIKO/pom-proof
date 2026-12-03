@@ -1,6 +1,7 @@
 ---
 title: "A self-healing checkout test opened the gift card panel. What should count as a pass?"
 topic: ai-testing
+lesson: ai-assisted-testing/ai-test-agents
 roles: [automation, sdet]
 level: mid
 type: concept

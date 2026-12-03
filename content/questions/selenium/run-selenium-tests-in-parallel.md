@@ -1,6 +1,7 @@
 ---
 title: How would you run profile tests at the same time without sharing a Selenium session?
 topic: selenium
+lesson: selenium/grid-and-clean-sessions
 roles: [automation, sdet]
 level: senior
 type: tooling

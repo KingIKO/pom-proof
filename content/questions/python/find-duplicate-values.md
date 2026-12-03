@@ -1,6 +1,7 @@
 ---
 title: Invoice I-17 appears on rows 1, 3, and 6. How should the export check report it?
 topic: python
+lesson: coding-and-algorithms/counting-with-a-map
 roles: [automation, sdet]
 level: junior
 type: concept
