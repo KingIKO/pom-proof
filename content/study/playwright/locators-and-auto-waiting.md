@@ -16,8 +16,8 @@ avoidWhen:
   - A long selector depends on where every wrapper sits in the page.
   - A completed click is the only evidence that the app did what you expected.
 mistakes:
-  - mistake: Add `first()` to silence an error when several buttons match.
-    instead: Find the one product card with the right name, then locate its button.
+  - mistake: Add `first()` so the click stops failing when several buttons match.
+    instead: Filter the rows to the one with the right text, then find the button inside that row. `first()` may click another row's button after the page changes.
 practiceTopics: [playwright]
 questionTopics: [locators-waits]
 examples:

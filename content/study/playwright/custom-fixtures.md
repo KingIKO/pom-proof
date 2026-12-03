@@ -16,7 +16,7 @@ avoidWhen:
   - Moving a single setup step would make the test harder to follow.
   - Tests would leave edits in a resource used by other tests.
 mistakes:
-  - mistake: Ask for `draftId` in a spec that imports the built-in `test`.
+  - mistake: Ask for `draftId` in a test file that imports `test` from `@playwright/test`.
     instead: Import `test` from the file that exports the version with `draftId`.
 practiceTopics: [test-code-review, test-isolation]
 questionTopics: [playwright, automation-strategy]
