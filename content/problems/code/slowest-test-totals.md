@@ -2,6 +2,7 @@
 title: "List the tests with the longest total run times"
 kind: code
 topic: reporting
+lesson: coding-and-algorithms/counting-with-a-map
 difficulty: medium
 minutes: 20
 roles: [automation, sdet]

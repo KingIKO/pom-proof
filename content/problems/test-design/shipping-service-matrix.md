@@ -2,6 +2,7 @@
 title: Check how weight and service affect the shipping price
 kind: test-design
 topic: decision-tables
+lesson: test-design/decision-tables-and-state-transitions
 difficulty: medium
 minutes: 12
 roles: [manual-qa, automation, sdet]

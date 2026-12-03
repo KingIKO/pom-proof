@@ -2,6 +2,7 @@
 title: Check which public usernames signup accepts
 kind: test-design
 topic: string-validation
+lesson: test-design/equivalence-and-boundaries
 difficulty: medium
 minutes: 10
 roles: [manual-qa, automation, sdet]

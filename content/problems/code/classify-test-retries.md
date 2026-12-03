@@ -2,6 +2,7 @@
 title: Turn test attempts into one result
 kind: code
 topic: reporting
+lesson: ci-and-scale/retry-and-quarantine
 difficulty: easy
 minutes: 10
 roles: [automation, sdet]

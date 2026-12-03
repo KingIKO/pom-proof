@@ -2,6 +2,7 @@
 title: List each active employee and their manager
 kind: sql
 topic: joins
+lesson: api-and-data/sql-joins-and-aggregates
 difficulty: easy
 minutes: 7
 roles: [manual-qa, automation]

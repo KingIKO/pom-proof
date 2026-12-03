@@ -16,6 +16,7 @@ useWhen:
   - You need to decide whether to retry when a reply never arrives.
 avoidWhen:
   - The method name is the only evidence that a particular API handles repeats correctly.
+practiceTopics: [payments]
 questionTopics: [api]
 diagrams:
   - id: http-method-properties

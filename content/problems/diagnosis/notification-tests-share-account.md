@@ -2,6 +2,7 @@
 title: Notification tests share a workspace account
 kind: diagnosis
 topic: test-isolation
+lesson: automation-fundamentals/test-independence
 difficulty: hard
 minutes: 8
 roles: [sdet, senior]

@@ -2,6 +2,7 @@
 title: Report an invoice PDF that cuts off the total
 kind: bug-report
 topic: defect-reporting
+lesson: test-design/defect-reports
 difficulty: medium
 minutes: 9
 roles: [manual-qa, automation, senior]

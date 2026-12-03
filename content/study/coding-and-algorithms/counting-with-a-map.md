@@ -14,7 +14,7 @@ useWhen:
   - You need to find repeats, find the most common item or compare counts across two lists.
 avoidWhen:
   - You are relying on every lookup to take constant time.
-practiceTopics: [test-data]
+practiceTopics: [test-data, reporting]
 questionTopics: [javascript-typescript, java, python]
 examples:
   - title: Search again for each character

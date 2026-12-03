@@ -2,6 +2,7 @@
 title: Find everyone who earns their department's highest salary
 kind: sql
 topic: ranking
+lesson: api-and-data/sql-joins-and-aggregates
 difficulty: medium
 minutes: 9
 roles: [manual-qa, automation, sdet]

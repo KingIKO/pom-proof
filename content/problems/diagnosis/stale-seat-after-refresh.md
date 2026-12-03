@@ -2,6 +2,7 @@
 title: A seat button click fails after the map refreshes
 kind: diagnosis
 topic: selenium
+lesson: selenium/selenium-waits
 difficulty: medium
 minutes: 6
 roles: [automation, sdet]

@@ -2,6 +2,7 @@
 title: Report a work order edit lost while offline
 kind: bug-report
 topic: defect-reporting
+lesson: test-design/defect-reports
 difficulty: hard
 minutes: 10
 roles: [manual-qa, sdet, senior]

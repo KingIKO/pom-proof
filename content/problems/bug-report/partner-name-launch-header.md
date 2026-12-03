@@ -2,6 +2,7 @@
 title: Report the old partner name on a launch page
 kind: bug-report
 topic: defect-reporting
+lesson: test-design/defect-reports
 difficulty: easy
 minutes: 8
 roles: [manual-qa, senior]

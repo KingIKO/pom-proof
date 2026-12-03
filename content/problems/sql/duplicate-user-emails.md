@@ -2,6 +2,7 @@
 title: Find email addresses that appear on more than one user row
 kind: sql
 topic: data-integrity
+lesson: api-and-data/sql-joins-and-aggregates
 difficulty: medium
 minutes: 8
 roles: [manual-qa, automation, sdet]

@@ -2,6 +2,7 @@
 title: "Remove repeated test IDs from a rerun queue"
 kind: code
 topic: test-data
+lesson: coding-and-algorithms/arrays-and-ordered-maps
 difficulty: easy
 minutes: 10
 roles: [automation, sdet]

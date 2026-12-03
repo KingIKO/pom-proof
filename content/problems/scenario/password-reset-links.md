@@ -2,6 +2,7 @@
 title: Test when a password reset link stops working
 kind: scenario
 topic: authentication
+lesson: test-design/test-a-login-page
 difficulty: medium
 minutes: 8
 roles: [manual-qa, automation, sdet]

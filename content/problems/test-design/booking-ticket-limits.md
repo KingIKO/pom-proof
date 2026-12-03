@@ -2,6 +2,7 @@
 title: Check age and ticket limits for a booking
 kind: test-design
 topic: boundary-testing
+lesson: test-design/equivalence-and-boundaries
 difficulty: easy
 minutes: 8
 roles: [manual-qa, automation]

@@ -14,7 +14,7 @@ useWhen:
   - A function may finish without finding a match.
 avoidWhen:
   - Your sentinel could also come from the input.
-practiceTopics: [validation, parsing]
+practiceTopics: [validation, parsing, reporting]
 questionTopics: [javascript-typescript, java, python]
 sources:
   - { label: "MDN: String indexOf", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/indexOf", type: primary }

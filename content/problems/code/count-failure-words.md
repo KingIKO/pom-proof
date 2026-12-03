@@ -2,6 +2,7 @@
 title: "Count how often each word appears in failure notes"
 kind: code
 topic: reporting
+lesson: coding-and-algorithms/counting-with-a-map
 difficulty: medium
 minutes: 20
 roles: [automation, sdet]

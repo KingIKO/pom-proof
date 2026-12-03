@@ -2,6 +2,7 @@
 title: Check when an order changes status
 kind: test-design
 topic: state-transitions
+lesson: test-design/decision-tables-and-state-transitions
 difficulty: medium
 minutes: 11
 roles: [manual-qa, automation, sdet]

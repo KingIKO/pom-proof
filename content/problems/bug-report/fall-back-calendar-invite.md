@@ -2,6 +2,7 @@
 title: Report an invite for the earlier of two time slots
 kind: bug-report
 topic: defect-reporting
+lesson: test-design/defect-reports
 difficulty: hard
 minutes: 10
 roles: [automation, sdet, senior]

@@ -2,6 +2,7 @@
 title: Report a shipment email that waits too long in the queue
 kind: bug-report
 topic: defect-reporting
+lesson: test-design/defect-reports
 difficulty: medium
 minutes: 9
 roles: [manual-qa, automation, sdet]

@@ -2,6 +2,7 @@
 title: Find release tests that ran at least three times
 kind: sql
 topic: aggregation
+lesson: api-and-data/sql-joins-and-aggregates
 difficulty: medium
 minutes: 7
 roles: [automation, sdet]

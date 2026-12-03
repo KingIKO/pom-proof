@@ -2,6 +2,7 @@
 title: Report a search count that stays the same after filtering
 kind: bug-report
 topic: defect-reporting
+lesson: test-design/defect-reports
 difficulty: easy
 minutes: 8
 roles: [manual-qa, automation]

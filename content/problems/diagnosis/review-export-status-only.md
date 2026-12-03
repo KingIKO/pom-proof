@@ -2,6 +2,7 @@
 title: Review status checks for export presets
 kind: diagnosis
 topic: test-code-review
+lesson: framework-design/parameterised-tests
 difficulty: medium
 minutes: 6
 roles: [sdet, senior]

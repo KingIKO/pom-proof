@@ -2,6 +2,7 @@
 title: Check when discount codes apply
 kind: test-design
 topic: equivalence-partitioning
+lesson: test-design/equivalence-and-boundaries
 difficulty: easy
 minutes: 8
 roles: [manual-qa, automation]

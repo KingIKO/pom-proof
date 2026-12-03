@@ -2,6 +2,7 @@
 title: List users who changed their email and their password
 kind: sql
 topic: aggregation
+lesson: api-and-data/sql-joins-and-aggregates
 difficulty: medium
 minutes: 7
 roles: [manual-qa, automation, sdet]

@@ -2,6 +2,7 @@
 title: "Find tests that pass and fail on the same commit"
 kind: code
 topic: reporting
+lesson: automation-fundamentals/flaky-tests
 difficulty: medium
 minutes: 20
 roles: [automation, sdet]

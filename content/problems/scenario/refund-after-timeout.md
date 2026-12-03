@@ -2,6 +2,7 @@
 title: Test what happens when a refund reply goes missing
 kind: scenario
 topic: payments
+lesson: api-and-data/http-semantics
 difficulty: hard
 minutes: 10
 roles: [automation, sdet, senior]

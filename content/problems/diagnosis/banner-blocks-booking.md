@@ -2,6 +2,7 @@
 title: A banner blocks the booking click
 kind: diagnosis
 topic: selenium
+lesson: automation-fundamentals/waiting-and-synchronisation
 difficulty: medium
 minutes: 6
 roles: [automation, sdet]

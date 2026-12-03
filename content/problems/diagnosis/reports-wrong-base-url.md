@@ -2,6 +2,7 @@
 title: A report test opens the wrong deployment
 kind: diagnosis
 topic: test-config
+lesson: framework-design/configuration-and-secrets
 difficulty: easy
 minutes: 5
 roles: [automation, sdet]

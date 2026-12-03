@@ -2,6 +2,7 @@
 title: Review repeated setup for draft reports
 kind: diagnosis
 topic: test-code-review
+lesson: playwright/custom-fixtures
 difficulty: medium
 minutes: 6
 roles: [automation, sdet, senior]

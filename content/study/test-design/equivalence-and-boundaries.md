@@ -13,7 +13,7 @@ useWhen:
   - A rule handles whole sets of inputs alike, such as amounts within a limit.
 avoidWhen:
   - The outcome changes when two conditions meet or when earlier actions change the starting state.
-practiceTopics: [equivalence-partitioning, boundary-testing]
+practiceTopics: [equivalence-partitioning, boundary-testing, string-validation]
 questionTopics: [test-design]
 diagrams:
   - id: boundary-values

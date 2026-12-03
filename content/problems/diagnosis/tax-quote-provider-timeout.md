@@ -2,6 +2,7 @@
 title: Checkout stalls on a live tax quote
 kind: diagnosis
 topic: test-isolation
+lesson: api-and-data/mocks-or-real-dependencies
 difficulty: hard
 minutes: 7
 roles: [automation, sdet, senior]

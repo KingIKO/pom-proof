@@ -15,7 +15,7 @@ useWhen:
 avoidWhen:
   - Your only evidence is a hidden button or a filtered list in the browser.
 questionTopics: [security, api]
-practiceTopics: [authorization, api-testing]
+practiceTopics: [authorization, api-testing, file-upload]
 sources:
   - { label: "OWASP: API Security Top 10 (2023)", url: "https://api-security.owasp.org/editions/2023/en/0x11-t10/", type: primary }
   - { label: "OWASP: Broken Authentication", url: "https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/", type: primary }
