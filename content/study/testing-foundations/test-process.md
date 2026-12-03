@@ -14,9 +14,10 @@ useWhen:
   - A new feature needs a clear path from its requirements to a test report.
 avoidWhen:
   - You are treating the activities as handoffs that can each happen only once.
-mistakes:
-  - mistake: Send the release test report with only a pass count.
-    instead: Add each defect that is still unresolved and each risk that remains open, so the people deciding on the release can consider them.
+habits:
+  - habit: "Reporting only how many tests passed."
+    ask: "What is this report for?"
+    why: "People use it to decide whether to release. They need the real state: what failed, what is still open, what wasn't tested, and the risk that's left."
 questionTopics: [fundamentals, test-design]
 sources:
   - { label: "ISTQB Foundation Level syllabus: Test activities and changes, sections 1.4.1 and 2.2.3", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }

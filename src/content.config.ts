@@ -107,6 +107,7 @@ export const collections = {
       useWhen: z.array(textSchema).min(1),
       avoidWhen: z.array(textSchema).min(1),
       mistakes: z.array(z.strictObject({ mistake: textSchema, instead: textSchema })).min(1).max(3).optional(),
+      habits: z.array(z.strictObject({ habit: textSchema, ask: textSchema, why: textSchema })).min(1).max(3).optional(),
       practiceTopics: z.array(idSchema).default([]),
       questionTopics: z.array(questionTopic).default([]),
       examples: z.array(exampleSchema).min(1).max(2).optional(),
