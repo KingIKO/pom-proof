@@ -27,7 +27,11 @@ function paint(read: ReadMap) {
     else progress.textContent = progress.dataset.short === undefined ? coreRead(ids, read) : `${done} of ${ids.length} read`;
   }
   const started = Object.keys(read).length > 0;
-  for (const row of document.querySelectorAll<HTMLElement>('[data-study-row]')) paintRow(row, read, started);
+  // The rows read their lessons from the one list the page carries, on its Start link, with minutes.
+  const course = JSON.parse(document.querySelector<HTMLElement>('a[data-study-start]')?.dataset.lessons ?? '[]') as TimedLesson[];
+  for (const row of document.querySelectorAll<HTMLElement>('[data-study-row]')) {
+    paintRow(row, course.filter(({ id }) => id.startsWith(`${row.dataset.studyModule}/`)), read, started);
+  }
   for (const start of document.querySelectorAll<HTMLAnchorElement>('a[data-study-start]')) {
     const lessons = JSON.parse(start.dataset.lessons ?? '[]') as PathLesson[];
     const next = resumeLesson(lessons, read);
@@ -41,21 +45,24 @@ function paint(read: ReadMap) {
   }
 }
 
+type TimedLesson = PathLesson & { minutes: number };
+
 /**
  * A module row on the landing: a bar and "2 of 5 core lessons read", and on a module in progress the
- * lesson to read next in it, the one Continue would give for this module alone. A module with no core
- * lesson read says "Not started" once the reader has read anything, and nothing before.
+ * lesson to read next in it, the one Continue would give for this module alone. A module with only
+ * extended lessons read says "0 of 5 core lessons read". One with nothing read says "Not started" once
+ * the reader has read anything, and nothing before.
  */
-function paintRow(row: HTMLElement, read: ReadMap, started: boolean) {
-  const lessons = JSON.parse(row.dataset.lessons ?? '[]') as Array<PathLesson & { minutes: number }>;
+function paintRow(row: HTMLElement, lessons: readonly TimedLesson[], read: ReadMap, started: boolean) {
   const ids = lessons.filter(({ level }) => level === 'core').map(({ id }) => id);
   const done = readCount(ids, read);
+  const touched = lessons.some(({ id }) => Object.hasOwn(read, id));
   const bar = row.querySelector<HTMLProgressElement>('[data-study-state] progress');
   const words = row.querySelector<HTMLElement>('[data-study-state] span');
   if (bar && words) {
     bar.hidden = !done;
     bar.value = done;
-    words.textContent = done ? coreRead(ids, read) : started && ids.length ? 'Not started' : '';
+    words.textContent = touched ? coreRead(ids, read) : started && ids.length ? 'Not started' : '';
     words.classList.toggle('pass', done > 0 && done === ids.length);
   }
   const line = row.querySelector<HTMLElement>('[data-study-next]');

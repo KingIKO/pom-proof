@@ -96,7 +96,13 @@ test('each "where to start" box links where its words say', async ({ page }) => 
   await expect(boxes.getByRole('heading')).toHaveText(['New to testing', 'Moving from manual testing to automation', 'Experienced engineer', ...(interviewPages.length ? ['Interview soon'] : [])]);
   await expect(boxes.nth(0)).toContainText(`Start at lesson 1 and read the core lessons in order. ${coreReading.length} lessons, about ${coreMinutes} minutes.`);
   await expect(boxes.nth(0).getByRole('link')).toHaveAttribute('href', `${prefix}${coreReading[0].path}`);
+  await expect(boxes.nth(1)).toContainText('You know most of stage A. Read stage B, Automation craft, then pick one tool in stage C.');
   await expect(boxes.nth(1).getByRole('link', { name: `Go to ${String(automation.data.title)}` })).toHaveAttribute('href', `${prefix}study/automation-fundamentals/`);
+  if (interviewPages.length) {
+    const interviewCore = coreReading.filter(({ folder }) => interviewPages.some((lesson) => lesson.folder === folder));
+    const minutes = interviewCore.reduce((total, { frontmatter }) => total + Number(frontmatter.minutes), 0);
+    await expect(boxes.nth(3)).toContainText(`Stage E covers a coding problem and QA interview questions. ${coreText(interviewCore.length)}, ${minutes} min.`);
+  }
   await expect(boxes.nth(2).getByRole('link', { name: 'Go to stage C, Tools' })).toHaveAttribute('href', '#study-stage-C');
   await boxes.nth(2).getByRole('link').click();
   await expect(page.getByRole('heading', { level: 2, name: 'C. Tools' })).toBeInViewport({ ratio: 1 });
@@ -430,6 +436,32 @@ test('a module in progress shows its core progress and the lesson to read next, 
   await page.goBack();
   await link.click();
   await expect(page).toHaveURL(`${prefix}${next.path}`);
+  // The rest of its line still opens the module: the word "Next:" and the space after the line's words.
+  for (const end of ['start', 'end'] as const) {
+    await page.goto('study/');
+    const line = row.locator('[data-study-next]');
+    await line.scrollIntoViewIfNeeded();
+    const box = (await line.boundingBox())!;
+    await page.mouse.click(end === 'start' ? box.x + 4 : box.x + box.width - 4, box.y + box.height / 2);
+    await expect(page, `a click at the ${end} of the Next line`).toHaveURL(`${prefix}study/${module.id}/`);
+  }
+});
+
+test('a row names the lesson after the latest mark in its module, none once its core lessons are read, and counts 0 when only extended lessons are read', async ({ page }) => {
+  const [middle, done, extendedOnly] = ['automation-fundamentals', 'testing-foundations', 'framework-design'];
+  const middleCore = inModule(middle).filter(isCore);
+  expect(middleCore.length, 'a module with four core lessons or more').toBeGreaterThan(3);
+  const doneCore = inModule(done).filter(isCore);
+  const extended = inModule(extendedOnly).find((lesson) => !isCore(lesson))!;
+  await page.addInitScript((value) => localStorage.setItem('pom-proof:study', value), readOnly(middleCore[2].id, ...doneCore.map(({ id }) => id), extended.id));
+  await page.goto('study/');
+  const row = (id: string) => page.locator(`[data-study-module="${id}"]`);
+  // Only the third core lesson is read: Next is the fourth, not the first one unread.
+  await expect(row(middle).locator('[data-study-next]')).toHaveText(`Next: ${titleOf(middleCore[3])}, ${Number(middleCore[3].frontmatter.minutes)} min`);
+  await expect(row(done).locator('[data-study-state]')).toHaveText(`${doneCore.length} of ${coreText(doneCore.length)} read`);
+  await expect(row(done).locator('[data-study-next]')).toBeHidden();
+  await expect(row(extendedOnly).locator('[data-study-state]')).toHaveText(`0 of ${coreText(inModule(extendedOnly).filter(isCore).length)} read`);
+  await expect(row(extendedOnly).locator('[data-study-next]')).toBeHidden();
 });
 
 for (const width of [1280, 1024]) {

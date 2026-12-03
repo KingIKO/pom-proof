@@ -2,7 +2,7 @@
 import TitleBand from '../../components/shell/TitleBand.astro';
 import { lessonCounts, plural, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl } from '../../components/study/study';
 import Base from '../../layouts/Base.astro';
-import { coreLessons, pathLessons, resumeLesson, resumeLabel } from '../../lib/study-path';
+import { coreLessons, resumeLesson, resumeLabel } from '../../lib/study-path';
 import '../../components/study/study.css';
 
 const { modules, pages } = await studyCatalog();
@@ -14,7 +14,10 @@ const ids = (lessons: readonly { id: string }[]) => lessons.map(({ id }) => id).
 
 // "Where to start": the drafted copy of the Study redesign plan (PR 3), with numbers and links from data.
 const automation = modules.find(({ id }) => id === 'automation-fundamentals');
-if (!first || !automation?.pages.length) throw new Error('Study needs a first core lesson and the Automation fundamentals module for "Where to start"');
+const craft = stages.find(({ id }) => id === 'B')!;
+if (!first || !automation?.pages.length || automation.stage !== craft.id) throw new Error('Study needs a first core lesson and the Automation fundamentals module in stage B for "Where to start"');
+const interviewCore = coreLessons(modules.filter((module) => module.stage === 'E').flatMap((module) => module.pages));
+const interviewMinutes = interviewCore.reduce((total, { minutes }) => total + minutes, 0);
 const starts = [
   {
     title: 'New to testing',
@@ -23,13 +26,18 @@ const starts = [
   },
   {
     title: 'Moving from manual testing to automation',
-    text: `You know most of stage A. Start at ${automation.title}, then pick one tool in stage C.`,
+    // Stage B holds the prerequisites of the tool modules, Framework design among them, so the advice names the stage.
+    text: `You know most of stage A. Read stage ${craft.id}, ${craft.name}, then pick one tool in stage C.`,
     href: studyModuleUrl(automation.id), link: `Go to ${automation.title}`,
   },
   { title: 'Experienced engineer', text: 'Open the module for your tool and read what is new to you.', href: '#study-stage-C', link: 'Go to stage C, Tools' },
-  // Only once stage E has a lesson to go to.
-  ...(modules.some((module) => module.stage === 'E' && module.pages.length > 0)
-    ? [{ title: 'Interview soon', text: 'Start with stage E, The interview.', href: '#study-stage-E', link: 'Go to stage E, The interview' }]
+  // Only once stage E has a core lesson to go to.
+  ...(interviewCore.length > 0
+    ? [{
+      title: 'Interview soon',
+      text: `Stage E covers a coding problem and QA interview questions. ${plural(interviewCore.length, 'core lesson')}, ${interviewMinutes} min.`,
+      href: '#study-stage-E', link: 'Go to stage E, The interview',
+    }]
     : []),
 ];
 ---
@@ -39,7 +47,7 @@ const starts = [
     <Fragment slot="meta">Short lessons on how QA work is done, in five stages. <span class="study-phrase">{plural(counts.core, 'core lesson')}, {counts.coreMinutes} min.</span>{counts.extended > 0 && <> <span class="study-phrase">{plural(counts.extended, 'extended lesson')}, {counts.extendedMinutes} min.</span></>}</Fragment>
     <div slot="actions" class="study-start">
       <a class="button primary" href={studyPageUrl(first.id)} data-study-start data-base={studyHomeUrl}
-        data-lessons={JSON.stringify(pathLessons(pages))}>{resumeLabel(first, false)}</a>
+        data-lessons={JSON.stringify(pages.map(({ id, title, level, minutes }) => ({ id, title, level, minutes })))}>{resumeLabel(first, false)}</a>
       <p class="muted" data-study-count data-ids={ids(core)} hidden></p>
       <p class="muted" data-study-finished hidden>You have read every lesson.</p>
     </div>
@@ -79,8 +87,7 @@ const starts = [
           {members.map((module) => {
             const { core: coreCount, extended, coreMinutes } = lessonCounts(module.pages);
             return (
-              <li class="study-module-row" data-study-module={module.id} data-study-row
-                data-lessons={JSON.stringify(module.pages.map(({ id, title, level, minutes }) => ({ id, title, level, minutes })))}>
+              <li class="study-module-row" data-study-module={module.id} data-study-row>
                 <div class="study-row-copy">
                   <h3>
                     {module.pages.length
