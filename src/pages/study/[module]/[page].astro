@@ -169,7 +169,7 @@ const sourceLabel = new Map(data.sources.map(({ url, label }) => [url, label]));
       <div class="next">
         {next
           ? <a class="button primary" href={studyPageUrl(next.id)} rel="next" data-study-forward>Next: {next.title}</a>
-          : <a class="button primary" href={studyModuleUrl(module.id)} data-study-forward data-study-finish>Finish {module.title}</a>}
+          : <a class="button primary" href={`${studyModuleUrl(module.id)}#finished`} data-study-forward data-study-finish>Finish {module.title}</a>}
         {optional.length > 0 && (
           <ul class="study-optional" role="list">
             {optional.map((lesson) => (

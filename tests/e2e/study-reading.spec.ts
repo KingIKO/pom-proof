@@ -186,11 +186,11 @@ for (const path of ['study/', ...new Set(pages.map(({ folder }) => `study/${fold
   });
 }
 
-test('a page card keeps the number beside its text at normal size and gives the text the card width with 200% text', async ({ page }) => {
+test('a lesson row on a module page keeps the number beside its text at normal size and gives the text the row width with 200% text', async ({ page }) => {
   const folder = withLists[0].folder;
-  const card = () => page.locator('.study-page-card').first().evaluate((element) => {
-    const copy = element.querySelector('.study-page-copy')!.getBoundingClientRect();
-    const number = element.querySelector('.study-page-number')!.getBoundingClientRect();
+  const card = () => page.locator('.study-lesson-row').first().evaluate((element) => {
+    const copy = element.querySelector('.study-lesson-copy')!.getBoundingClientRect();
+    const number = element.querySelector('.study-lesson-number')!.getBoundingClientRect();
     const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(element);
     return { beside: number.right <= copy.left, share: copy.width / (element.clientWidth - parseFloat(paddingInlineStart) - parseFloat(paddingInlineEnd)) };
   });

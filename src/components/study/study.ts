@@ -146,6 +146,16 @@ export function prerequisitesOf(page: PageEntry, modules: readonly StudyModule[]
   });
 }
 
+/**
+ * A module's "Read first": the other written modules that hold a prerequisite of one of its core
+ * lessons, in module order (Study redesign plan, D6).
+ */
+export function readFirstModules(module: StudyModule, modules: readonly StudyModule[], entries: ReadonlyMap<string, PageEntry>) {
+  const needed = new Set(module.pages.filter(({ level }) => level === 'core')
+    .flatMap(({ id }) => (entries.get(id) ?? fail(`Study page "${id}" has no entry`)).data.prerequisites.map((prerequisite) => prerequisite.split('/')[0])));
+  return modules.filter(({ id, pages }) => id !== module.id && needed.has(id) && pages.length > 0);
+}
+
 /** The "Practice this" links: matching problems as one filtered list, and each question topic. */
 export async function practiceLinks(page: PageEntry) {
   const [problems, questions] = await Promise.all([getCollection('problems'), getCollection('questions')]);

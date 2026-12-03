@@ -30,6 +30,10 @@ const titleOf = ({ frontmatter }: Lesson) => String(frontmatter.title);
 const previousText = (lesson: Lesson) => `${titleOf(lesson)}${isCore(lesson) ? '' : ' (extended)'}`;
 const inModule = (folder: string) => reading.filter((lesson) => lesson.folder === folder);
 const coreText = (count: number) => `${count} core lesson${count === 1 ? '' : 's'}`;
+const minutesOf = (lessons: readonly Lesson[]) => lessons.reduce((total, { frontmatter }) => total + Number(frontmatter.minutes), 0);
+/** Modules with a written lesson, in order: each has a module page. */
+const written = modules.filter(({ id }) => inModule(id).length);
+const stageLabel = (stage: unknown) => stages.find((label) => label.startsWith(`${String(stage)}. `))!;
 const today = /^\d{4}-\d{2}-\d{2}$/;
 const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('pom-proof:study') ?? 'null'));
 const pagerOf = (page: Page) => page.getByRole('navigation', { name: 'Lessons' });
@@ -167,12 +171,40 @@ test('a link to a stage lands with its heading below the sticky header', async (
   expect((await place()).gap, 'the check can fail').toBeLessThan(0);
 });
 
-test('the module page lists its pages in order and the left nav opens only the current stage and module', async ({ page }) => {
-  await page.goto('study/framework-design/');
-  await expect(page.locator('[data-study-pages] h2')).toHaveText(reading.filter(({ folder }) => folder === 'framework-design')
-    .map(({ frontmatter }) => String(frontmatter.title)));
-  // One list carries the name "Pages in Framework design": the one in the module nav.
-  await expect(page.getByRole('list', { name: /Framework design/ })).toHaveCount(1);
+// The module page (Study redesign plan, PR 4 and D10): no left nav, the lesson list once, and a column
+// beside it with Start or Continue, Read first and Already know this.
+test('the module page has no left nav, and lists each lesson once, in order, with its minutes, Extended tag and outcomes', async ({ page }) => {
+  const module = modules.find(({ id }) => id === 'framework-design')!;
+  const lessons = inModule(module.id);
+  const core = lessons.filter(isCore);
+  const extended = lessons.filter((lesson) => !isCore(lesson));
+  expect(core.length > 1 && extended.length > 1, 'more than one lesson of each level').toBe(true);
+  await page.goto(`study/${module.id}/`);
+  await expect(page.getByRole('navigation', { name: 'Study modules' })).toHaveCount(0);
+  await expect(page.locator('details[data-study-nav]')).toHaveCount(0);
+  await expect(page.getByRole('complementary')).toHaveCount(0);
+  const label = stageLabel(module.data.stage);
+  const [stageId, stageName] = label.split('. ');
+  await expect(page.locator('.page-meta')).toHaveText(`Stage ${stageId}, ${stageName}. ${coreText(core.length)}, ${minutesOf(core)} min. ${extended.length} extended, ${minutesOf(extended)} min.`);
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: label })).toHaveAttribute('href', `${prefix}study/#study-stage-${stageId}`);
+  await expect(page.locator('.study-outcomes > li')).toHaveText((module.data.outcomes as string[]).map((outcome) => outcome.replaceAll('`', '')));
+  await expect(page.locator('.study-skip-rule')).toHaveText(`Read the ${core.length} core lessons in order, ${minutesOf(core)} min. The ${extended.length} extended lessons go deeper. Skip them on a first read and come back when you need one.`);
+  const rows = page.locator('[data-study-lessons] > li');
+  await expect(rows.locator('h3')).toHaveText(lessons.map(titleOf));
+  await expect(rows.locator('.study-lesson-number')).toHaveText(lessons.map((_, index) => String(index + 1)));
+  await expect(rows.locator('.study-lesson-side > span:first-child')).toHaveText(lessons.map(({ frontmatter }) => `${Number(frontmatter.minutes)} min`));
+  for (const [index, lesson] of lessons.entries()) {
+    await expect(rows.nth(index).getByText('Extended', { exact: true }), lesson.path).toHaveCount(isCore(lesson) ? 0 : 1);
+  }
+  // One link per lesson. Start or Continue and When you finish name lessons on purpose and are left out.
+  const links = await page.locator('main a[href]:not([data-study-start])').evaluateAll((anchors) => anchors
+    .filter((anchor) => !anchor.closest('#finished'))
+    .map((anchor) => new URL((anchor as HTMLAnchorElement).href).pathname));
+  for (const lesson of lessons) expect(links.filter((path) => path === `${prefix}${lesson.path}`), `links to /${lesson.path}`).toHaveLength(1);
+});
+
+test('on a lesson the left nav opens only the current stage and module, and tags its extended lessons', async ({ page }) => {
+  await page.goto(pageObjects);
   const nav = page.getByRole('navigation', { name: 'Study modules' });
   await expect(nav.locator('.study-nav-group > summary .study-nav-stage-name')).toHaveText(stages);
   await expect(nav.locator('.study-nav-group[open] > summary .study-nav-stage-name')).toHaveText(['B. Automation craft']);
@@ -182,15 +214,149 @@ test('the module page lists its pages in order and the left nav opens only the c
   await nav.getByText('E. The interview').click();
   await expect(interview.locator(':scope > li')).toContainText(['Coding and algorithms', 'Interview technique']);
   await expect(nav.locator('.study-nav-pages')).toHaveCount(1);
-  await expect(nav.getByRole('link', { name: 'Framework design' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('complementary')).toHaveCount(0);
-
-  await page.goto(pageObjects);
-  await expect(nav.locator('.study-nav-pages')).toHaveCount(1);
-  await expect(nav.getByRole('list', { name: 'Pages in Framework design' })).toBeVisible();
+  const list = nav.getByRole('list', { name: 'Lessons in Framework design' });
+  await expect(list).toBeVisible();
+  await expect(list.locator(':scope > li')).toHaveText(inModule('framework-design').map((lesson) => `${titleOf(lesson)}${isCore(lesson) ? '' : ' Extended'}`));
   await expect(nav.getByRole('link', { name: 'Page Object Model' })).toHaveAttribute('aria-current', 'page');
   await expect(nav.getByRole('link', { name: 'Framework design' })).toHaveAttribute('aria-current', 'true');
   await expectHeaderStudy(page, 'location');
+});
+
+test('a module page starts at its first core lesson, continues from the reader\'s marks in it, and says when every lesson is read', async ({ page }) => {
+  const module = modules.find(({ id }) => id === 'playwright')!;
+  const lessons = inModule(module.id);
+  const core = lessons.filter(isCore);
+  await page.goto(`study/${module.id}/`);
+  const start = page.locator('a[data-study-start]');
+  const count = page.locator('.study-module-start [data-study-count]');
+  await expect(start).toHaveText(`Start: ${titleOf(core[0])}`);
+  await expect(start).toHaveAttribute('href', `${prefix}${core[0].path}`);
+  await expect(count).toBeHidden();
+  await page.evaluate((value) => localStorage.setItem('pom-proof:study', value), readOnly(core[0].id, core[1].id));
+  await page.reload();
+  await expect(start).toHaveText(`Continue: ${titleOf(core[2])}`);
+  await expect(start).toHaveAttribute('href', `${prefix}${core[2].path}`);
+  await expect(count).toHaveText(`2 of ${coreText(core.length)} read`);
+  await expect(page.locator('[data-study-lessons] [data-study-status]')).toHaveText(lessons.map(({ id }) => ([core[0].id, core[1].id].includes(id) ? 'Read' : '')));
+  await page.evaluate((value) => localStorage.setItem('pom-proof:study', value), readOnly(...lessons.map(({ id }) => id)));
+  await page.reload();
+  await expect(start).toBeHidden();
+  await expect(page.getByText('You have read every lesson in this module.')).toBeVisible();
+  await expect(page.locator('#finished [data-study-unread]')).toBeHidden();
+});
+
+test('Read first on each module page lists the other modules that hold a prerequisite of its core lessons, with their core progress', async ({ page }) => {
+  const shown: Record<string, string[]> = {};
+  for (const module of written) {
+    const needed = new Set(inModule(module.id).filter(isCore)
+      .flatMap(({ frontmatter }) => (frontmatter.prerequisites as string[] ?? []).map((id) => id.split('/')[0])));
+    const expected = written.filter(({ id }) => id !== module.id && needed.has(id));
+    await page.goto(`study/${module.id}/`);
+    const box = page.getByRole('region', { name: 'Read first' });
+    await expect(box, module.id).toHaveCount(expected.length ? 1 : 0);
+    if (!expected.length) continue;
+    shown[module.id] = await box.getByRole('link').allTextContents();
+    expect(shown[module.id], module.id).toEqual(expected.map(({ data }) => String(data.title)));
+    await expect(box.getByRole('link').first()).toHaveAttribute('href', `${prefix}study/${expected[0].id}/`);
+    const first = inModule(expected[0].id).filter(isCore);
+    await expect(box.locator('[data-study-progress]').first()).toHaveText(`${coreText(first.length)}, ${minutesOf(first)} min`);
+  }
+  // The plan's example (D6).
+  expect(shown.playwright).toEqual(['Automation fundamentals', 'Framework design']);
+});
+
+test('each module page ends with When you finish: the next module, or the course on the last one', async ({ page }) => {
+  expect(written.length).toBeGreaterThan(1);
+  for (const [index, module] of written.entries()) {
+    const next = written[index + 1];
+    await page.goto(`study/${module.id}/`);
+    const finished = page.locator('#finished');
+    await expect(finished.getByRole('heading', { level: 2 }), module.id).toHaveText('When you finish');
+    const skip = page.getByRole('region', { name: 'Already know this?' });
+    if (next) {
+      await expect(finished.locator('[data-study-next-module]'), module.id).toHaveText(`Next module: ${String(next.data.title)}`);
+      await expect(finished.getByRole('link', { name: String(next.data.title), exact: true })).toHaveAttribute('href', `${prefix}study/${next.id}/`);
+      await expect(skip.getByRole('link'), module.id).toHaveText(`Skip to ${String(next.data.title)}`);
+      await expect(finished.locator('[data-study-course-end]')).toHaveCount(0);
+    } else {
+      await expect(finished.getByText(/Next module/), module.id).toHaveCount(0);
+      await expect(finished.locator('[data-study-course-end]')).toContainText(`This is the last module of the course, which has ${coreText(coreReading.length)}, ${minutesOf(coreReading)} min.`);
+      await expect(skip, 'no module to skip to after the last one').toHaveCount(0);
+    }
+  }
+});
+
+test('Finish on a module\'s last lesson lands on When you finish below the header, which lists the extended lessons not read', async ({ page }) => {
+  const module = modules.find(({ id }) => id === 'playwright')!;
+  const lessons = inModule(module.id);
+  const lastCore = lessons.filter(isCore).at(-1)!;
+  expect(expectedPager(lastCore).next, 'the last core lesson ends with Finish').toBeUndefined();
+  const extended = lessons.filter((lesson) => !isCore(lesson));
+  await page.goto(lastCore.path);
+  await page.evaluate((value) => localStorage.setItem('pom-proof:study', value), readOnly(extended[0].id));
+  await forward(page).click();
+  await expect(page).toHaveURL(`${prefix}study/${module.id}/#finished`);
+  const heading = page.getByRole('heading', { level: 2, name: 'When you finish' });
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  expect(await heading.evaluate((element) => element.getBoundingClientRect().top - document.querySelector('.site-header')!.getBoundingClientRect().bottom), 'below the header').toBeGreaterThanOrEqual(0);
+  await expect(page.locator('#finished [data-study-lesson]:visible')).toHaveText(extended.slice(1).map((lesson) => `${titleOf(lesson)}, ${Number(lesson.frontmatter.minutes)} min`));
+  expect(Object.keys((await stored(page)).read).toSorted()).toEqual([extended[0].id, lastCore.id].toSorted());
+});
+
+/** Where the module page's parts sit: Start or Continue and its block, the column under it, and the text. */
+const modulePlaces = (page: Page) => page.evaluate(() => {
+  const box = (selector: string) => {
+    const { x, y, width, height } = document.querySelector(selector)!.getBoundingClientRect();
+    return [x, y, width, height].map(Math.round);
+  };
+  return { start: box('.study-module-start'), button: box('a[data-study-start]').slice(0, 3), side: box('.study-module-side').slice(0, 3), main: box('.study-module-main').slice(0, 3) };
+});
+
+for (const width of [1280, 1024]) {
+  test(`at ${width}px the module page sets Start or Continue and its boxes beside the text, keeps them in place while the script names the lesson, tabs from Start into the lessons, and passes axe and forced colors`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const core = inModule('playwright').filter(isCore);
+    await page.route('**/_astro/*.js', (route) => route.abort());
+    await page.goto('study/playwright/');
+    const built = await modulePlaces(page);
+    await page.unroute('**/_astro/*.js');
+    expect(built.start[0], 'the column is right of the text').toBeGreaterThan(built.main[0] + built.main[2]);
+    expect(built.side[1], 'the boxes are under Start').toBeGreaterThanOrEqual(built.start[1] + built.start[3]);
+
+    await page.evaluate((value) => localStorage.setItem('pom-proof:study', value), readOnly(core[0].id, core[1].id, 'automation-fundamentals/test-anatomy'));
+    await page.goto('study/playwright/');
+    await expect(page.locator('a[data-study-start]')).toHaveText(`Continue: ${titleOf(core[2])}`);
+    await expect(page.locator('.study-module-start [data-study-count]')).toHaveText(`2 of ${coreText(core.length)} read`);
+    await expect(page.getByRole('region', { name: 'Read first' }).locator('[data-study-progress]').first()).toHaveText(`1 of ${coreText(inModule('automation-fundamentals').filter(isCore).length)} read`);
+    expect(await modulePlaces(page), 'the same layout once the script has run').toEqual(built);
+
+    const start = page.locator('a[data-study-start]');
+    await start.focus();
+    expect(await start.evaluate((link) => getComputedStyle(link).outlineStyle), 'focus ring').not.toBe('none');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('[data-study-lessons] a').first(), 'after Start, the first lesson').toBeFocused();
+    await expectNoViolations(page, 'main', `the module page at ${width}px, part way through`);
+
+    // Forced colors drop fills and tints: the lesson list keeps its border and the lines between rows.
+    await page.emulateMedia({ forcedColors: 'active' });
+    const lines = await page.locator('[data-study-lessons]').evaluate((list) => {
+      const shown = (style: CSSStyleDeclaration, side: string) => style.getPropertyValue(`border-${side}-style`) === 'solid'
+        && ![getComputedStyle(document.body).backgroundColor, 'rgba(0, 0, 0, 0)'].includes(style.getPropertyValue(`border-${side}-color`));
+      return { list: shown(getComputedStyle(list), 'top'), rows: [...list.children].slice(1).every((row) => shown(getComputedStyle(row), 'top')) };
+    });
+    expect(lines, `forced colors at ${width}px`).toEqual({ list: true, rows: true });
+  });
+}
+
+test('at 1280px with 200% text the module page puts Start or Continue above the text and has no sideways scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+  await page.goto('study/playwright/');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('32px');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'sideways scroll').toBe(0);
+  const places = await modulePlaces(page);
+  expect(places.button[1], 'Start is above the text').toBeLessThan(places.main[1]);
 });
 
 test('a reading page opens with outcomes and the recap, and ends with sources, practice, the read mark and the pager', async ({ page }) => {
@@ -295,7 +461,7 @@ test('Mark as read survives a reload, shows on the module and landing, and Mark 
   expect(await stored(page)).toEqual({ version: 1, read: { 'framework-design/page-object-model': expect.stringMatching(today) } });
 
   await page.goto('study/framework-design/');
-  await expect(page.locator('[data-study-pages] [data-study-status="framework-design/page-object-model"]')).toHaveText('Read');
+  await expect(page.locator('[data-study-lessons] [data-study-status="framework-design/page-object-model"]')).toHaveText('Read');
   await page.goto('study/');
   const row = page.locator('[data-study-module="framework-design"] [data-study-state]');
   await expect(row).toHaveText(`1 of ${coreText(inModule('framework-design').filter(isCore).length)} read`);
@@ -366,7 +532,7 @@ function expectedPager(lesson: Lesson) {
 async function shownPager(page: Page) {
   const pager = pagerOf(page);
   const links = async (selector: string) => (await pager.locator(selector).evaluateAll((anchors) => anchors
-    .map((anchor) => [anchor.textContent!.trim(), new URL((anchor as HTMLAnchorElement).href).pathname]))) as Array<[string, string]>;
+    .map((anchor) => { const { pathname, hash } = new URL((anchor as HTMLAnchorElement).href); return [anchor.textContent!.trim(), `${pathname}${hash}`]; }))) as Array<[string, string]>;
   return { previous: await links('a[rel="prev"]'), forward: await links('a.button.primary'), optional: await links('.study-optional a') };
 }
 
@@ -381,7 +547,7 @@ test('the pager stays inside each module: no Previous on its first lesson, Finis
       await page.goto(lesson.path);
       expect(await shownPager(page), lesson.path).toEqual({
         previous: previous ? [[previousText(previous), `${prefix}${previous.path}`]] : [],
-        forward: [next ? [`Next: ${titleOf(next)}`, `${prefix}${next.path}`] : [`Finish ${String(data.title)}`, `${prefix}study/${id}/`]],
+        forward: [next ? [`Next: ${titleOf(next)}`, `${prefix}${next.path}`] : [`Finish ${String(data.title)}`, `${prefix}study/${id}/#finished`]],
         optional: optional.map((each) => [titleOf(each), `${prefix}${each.path}`]),
       });
     }
@@ -505,7 +671,7 @@ test('an optional extended lesson and Finish, by mouse or keyboard, mark the les
   await page.goto(last.path);
   await forward(page).focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(`${prefix}study/${module.id}/`);
+  await expect(page).toHaveURL(`${prefix}study/${module.id}/#finished`);
   expect(await stored(page)).toEqual({ version: 1, read: { [withOptional.id]: expect.stringMatching(today), [last.id]: expect.stringMatching(today) } });
 });
 
@@ -709,6 +875,16 @@ for (const width of [1280, 1024]) {
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('a module page starts at its first core lesson and lists every extended lesson under When you finish', async ({ page }) => {
+    const lessons = inModule('playwright');
+    const [first] = lessons.filter(isCore);
+    await page.goto('study/playwright/');
+    await expect(page.locator('a[data-study-start]')).toHaveText(`Start: ${titleOf(first)}`);
+    await expect(page.locator('a[data-study-start]')).toHaveAttribute('href', `${prefix}${first.path}`);
+    await expect(page.locator('#finished [data-study-lesson]')).toHaveText(lessons.filter((lesson) => !isCore(lesson))
+      .map((lesson) => `${titleOf(lesson)}, ${Number(lesson.frontmatter.minutes)} min`));
+  });
 
   test('Next still opens the next lesson, and the landing starts at the first core lesson', async ({ page }) => {
     const [lesson, next] = coreReading;

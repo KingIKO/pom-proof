@@ -26,6 +26,12 @@ function paint(read: ReadMap) {
     if (!done) progress.textContent = progress.dataset.none ?? '';
     else progress.textContent = progress.dataset.short === undefined ? coreRead(ids, read) : `${done} of ${ids.length} read`;
   }
+  // "When you finish" on a module page: its extended lessons not read yet, and the list only while one is left.
+  for (const list of document.querySelectorAll<HTMLElement>('[data-study-unread]')) {
+    const items = [...list.querySelectorAll<HTMLElement>('[data-study-lesson]')];
+    for (const item of items) item.hidden = Object.hasOwn(read, item.dataset.studyLesson ?? '');
+    list.hidden = items.every(({ hidden }) => hidden);
+  }
   const started = Object.keys(read).length > 0;
   // The rows read their lessons from the one list the page carries, on its Start link, with minutes.
   const course = JSON.parse(document.querySelector<HTMLElement>('a[data-study-start]')?.dataset.lessons ?? '[]') as TimedLesson[];

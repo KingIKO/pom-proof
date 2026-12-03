@@ -114,7 +114,45 @@ Nothing here has been tested with real users.
 | No space is kept for a row's Next line | Keeping a line on every row adds empty space for every new reader and without JavaScript. Measured for a returning reader: layout shift 0.01 to 0.013, from the rows under a module in progress, and none in the title band. 0.1 is the "good" limit in Core Web Vitals. |
 
 Nothing here has been tested with real users.
-## Study module list (beside the text on `/study/*` module and reading pages)
+## Study module page (`/study/<module>/`)
+
+- Primary action: Start or Continue, naming the module's next lesson. It is the one filled button on the page.
+- Task: decide whether to read this module, see what it teaches and what comes first, then start or go on.
+- Built from mockup B (`docs/design/study-ux/b-2-module-playwright.html`), without its Practice box and Common mistakes, which arrive with PR 6 and PR 9 of the Study redesign plan. The side column and the space above "When you finish" are where they go. Checked at 1280 and 1024 px, with 200% text at 1280, by keyboard, with axe, in forced colors and without JavaScript. The phone checks that were there still pass; new phone work is out of scope (owner, 2026-12-01).
+
+### State inventory
+
+| Component | Empty | Loading | Error | Success | Partial or long | Disabled |
+|---|---|---|---|---|---|---|
+| Start or Continue | "Start: <first core lesson of the module>" with nothing read in it | Built as Start; the script names the reader's lesson and nothing moves | Storage blocked: as with nothing read | "Continue: <lesson>" and "2 of 5 core lessons read"; "(extended)" once every core lesson is read; "You have read every lesson in this module." at the end | The label wraps to two lines inside the button, in a block that keeps room for two lines and the count | Never |
+| Outcomes | n/a, every module has 2 to 5 (content test) | n/a | n/a | "After this module, you can" and the list | Each item wraps at the reading width | n/a |
+| Lesson row | n/a, a module page exists only once a lesson is written | n/a | Storage blocked: no Read marks | Number, title, one line, minutes, "Extended" on an extended lesson, "Read" once marked | The title and line wrap; with 200% text the number goes above the text | n/a |
+| Read first | Not shown when no core lesson needs another module | n/a | Storage blocked: the built counts | Each module with "8 core lessons, 25 min", then "1 of 8 core lessons read" | Titles wrap | n/a |
+| Already know this? | Not shown on the last module | n/a | n/a | "Skip to <next module>" | The title wraps | n/a |
+| When you finish | n/a | n/a | n/a | The extended lessons not read yet, then "Next module: <title>"; on the last module, the course line with its core count and minutes | No extended list on a module without one, or once they are all read | n/a |
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| No left nav on the module page | The page itself lists the module's lessons, so the nav listed them a second time (Study redesign plan, D10). The nav stays on lesson pages, where a reader who arrives from a search or a question needs the other lessons of the module. |
+| The lesson list is the landing's row list | The landing's rows lead here, and the page keeps their shape, so the click does not change the page's look on the way in (D10, consistency, Nielsen 4). |
+| Start or Continue sits at the top of the side column, and comes first in the page | It is the page's next step and the one filled button. First in the page, it is the first stop after the title for Tab, and it stays above the text when the column goes under it, as with 200% text at 1280. |
+| Read first and Already know this? follow When you finish in the page order | They are side notes to the list, so Tab goes from Start through the lessons first. Beside the text they sit under Start. The cost: when the column goes under the text, as with 200% text at 1280, they come last on the page. If readers miss Read first there, move the side boxes before the lesson list. |
+| Start or Continue uses the landing's words and block | "Start: <lesson>" names where the button goes, as on the landing (Nielsen 4). The block keeps room for a two-line label and the count, so the script moves nothing (measured layout shift 0 at 1280 and 1024). |
+| The meta line gives the extended minutes: "5 core lessons, 18 min. 3 extended, 9 min." | The full count form for the module page (D10 item 4, as the plan's Changes log settles it). The landing rows keep the shorter form. |
+| The stage is a breadcrumb between Study and the module | A reader from a lesson or a search sees where the module sits and can go to its stage on the landing (Nielsen 1). |
+| The skip rule is built from the counts | "Read the 5 core lessons in order, 18 min. The 3 extended lessons go deeper." stays true when lessons change. It repeats the landing's legend in this module's numbers. |
+| Read first lists modules, not lessons | D6: the distinct modules that hold a prerequisite of this module's core lessons, each with its core progress. A list of the lessons themselves ran to seven links for Playwright in the mockup. |
+| When you finish has the id `finished`, and Finish on a module's last lesson goes there | A module has an end the reader can see, with where to go next (D5, Nielsen 1). Only the extended lessons not read yet are listed, so the list shrinks as the reader goes. |
+| The last module gives the course line and no next module | There is no module after it; the line says the course has ended, with its core count, and links back to Study. |
+| "Already know this?" links to the next module | D5: a reader who knows the module can pass it without reading the list. |
+| Side and finish links are at least 24px tall, 44px below 60rem or on touch | WCAG 2.5.8 and the platform size for touch, as on the landing. |
+| No `aside` for the side column | An `aside` inside `main` is a complementary landmark that axe's best-practice rules flag. Each box is a section named by its heading. |
+
+Nothing here has been tested with real users.
+
+## Study module list (beside the text on `/study/<module>/<lesson>/` lesson pages)
 
 - Primary action: go to another page or module of the course. The primary action of the page itself stays reading, so the list never takes the first screen on a phone.
 - Task: see where this page sits in the course and how much is read, then open another one.
@@ -125,8 +163,8 @@ Nothing here has been tested with real users.
 |---|---|---|---|---|---|---|
 | Stage row | "Coming soon" when none of its modules has a page; "9 core lessons" when none is read | n/a, built with the page; the Read counts are set before DOMContentLoaded | Storage blocked: the number of core lessons | "3 of 9 read", core lessons only; an extended lesson's mark changes no count | The name wraps, with the count and chevron on its first line; on a phone with enlarged text the count goes below the name | Never |
 | Stage row, closed, with the current module in it | n/a | n/a | n/a | Bar, tint and name in the current row's colors | As above | Never |
-| Module row | "Coming soon" in place of a link when it has no page | n/a | n/a | Link; the current one has the bar and lists its pages | The title wraps inside its own space | n/a |
-| Page row | n/a | n/a | Storage blocked: no Read mark | "Read" | Read goes below a title whose longest word cannot fit beside it | n/a |
+| Module row | "Coming soon" in place of a link when it has no lesson | n/a | n/a | Link; the current one has the bar and lists its lessons | The title wraps inside its own space | n/a |
+| Lesson row | n/a | n/a | Storage blocked: no Read mark | "Read"; "Extended" after the title of an extended lesson | Read goes below a title whose longest word cannot fit beside it | n/a |
 | List | n/a | n/a | Without scripts: the whole list, unscrolled | The current module and page on screen at load | Scrolls itself from 60rem, and keeps to the room it has in the window | n/a |
 
 Forced colors: the bar is a border, and only the current rows have one, so it is the one mark that stays.
