@@ -108,7 +108,7 @@ test('each "where to start" box links where its words say', async ({ page }) => 
     await expect(boxes.nth(3)).toContainText(`Stage E covers a coding problem and QA interview questions. ${coreText(interviewCore.length)}, ${minutes} min.`);
   }
   await expect(boxes.nth(2).getByRole('link', { name: 'Go to stage C, Tools' })).toHaveAttribute('href', '#study-stage-C');
-  await boxes.nth(2).getByRole('link').click();
+  await boxes.nth(2).getByRole('link', { name: 'Go to stage C, Tools' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'C. Tools' })).toBeInViewport({ ratio: 1 });
 });
 
@@ -375,7 +375,7 @@ test('at 1280px with 200% text the module page puts Start or Continue and Read f
   expect(places.skip[1], 'Already know this is after the text').toBeGreaterThan(places.main[1]);
 });
 
-test('a reading page opens with outcomes and the recap, and ends with sources, practice, the read mark and the pager', async ({ page }) => {
+test('a reading page opens with outcomes and the recap, and ends with Common habits to question when it has them, sources, practice, the read mark and the pager', async ({ page }) => {
   await page.goto(parameterised);
   await expect(page.locator('.study-article h2')).toHaveText([
     'Read first', 'After this page, you can', 'Use it when', 'Avoid it when',
@@ -392,6 +392,15 @@ test('a reading page opens with outcomes and the recap, and ends with sources, p
   const readFirst = page.locator('.study-read-first');
   await expect(readFirst.getByRole('link')).toHaveCount(2);
   await expect(readFirst.getByRole('link').first()).toHaveAttribute('href', /\/study\/test-design\/equivalence-and-boundaries\/$/);
+
+  // A core lesson with habits, an example and What changed: its habits come after them both.
+  // The recap stays in the top box until Kingsley answers the plan's open question 1 (D9).
+  await page.goto('study/playwright/locators-and-auto-waiting/');
+  await expect(page.locator('.study-intro .study-recap .section-label')).toHaveText(['Use it when', 'Avoid it when']);
+  const withHabits = await page.evaluate(() => [...document.querySelectorAll('.study-article > *, .study-pager')]
+    .map((element) => element.querySelector('h2')?.textContent
+      ?? (element.matches('[data-study-read-control]') ? 'read mark' : element.matches('.study-pager') ? 'pager' : element.className)));
+  expect(withHabits.slice(-7)).toEqual(['Example', 'What changed', 'Common habits to question', 'Sources', 'Practice this', 'read mark', 'pager']);
 });
 
 const withExamples = pages.filter(({ frontmatter }) => Array.isArray(frontmatter.examples));

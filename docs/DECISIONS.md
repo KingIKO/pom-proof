@@ -47,3 +47,15 @@ Status: implemented
 Study lessons use `habits: [{ habit, ask, why }]` to teach judgment that carries over to other situations. Each entry names a common habit, gives the reader a question, and explains the purpose and the better action that follows.
 
 Alternatives considered: each `{ mistake, instead }` pair gave one scenario and prescribed one action. Adding a question to the pair would keep that prescription. During the rewrite, lessons can use either field, and the content tests reject a lesson that uses both.
+
+## Study habits on the pages
+
+Status: implemented
+
+A lesson's `habits` show in two places, both from that one field. The lesson has a "Common habits to question" section, the last before Sources, each entry as three labelled parts: "The habit", "Ask yourself" and "Why it matters". `/study/habits/` lists every lesson's entries by stage and module in course order, with a jump list of modules, a Back to modules link after each module, and a link from each entry to its lesson. A lesson, module or stage without habits shows no heading. A lesson's old `mistakes` pairs show nowhere. The module page lists no entries. It has one link after its lessons, "Common habits to question in <module title>", to its section of the habits page, and no link when its lessons have no habits. The landing links to the page once, under its title. The functions are `habitsOf` and `moduleHabits` in `src/components/study/study.ts`, and `HabitList.astro` draws the entries.
+
+The title and URL are constants beside each other in `study.ts` (`habitsTitle`, `habitsUrl`). The page owns `/study/habits/`, so `studyCatalog` fails the build if a module file is named `habits`, since that module's page would have the same URL.
+
+"Use it when" and "Avoid it when" stay in the lesson's top box. Moving them to an "In short" section beside the habits (Study redesign plan, D9) waits for Kingsley. The section already sits where "In short" would.
+
+Alternatives considered: listing the entries on the module page, as #65 did with the pairs, measured up to 1,842px of pairs on a module page at 1024, and three parts are longer than two. The page title "Best practices and beginner mistakes" promised rules to follow. The question trap's amber callout for the habit would mark it as a weak interview answer, so only the question is in a callout, the plain one. The question `trap` as the source has no question to ask and describes interview answers rather than work habits (D8). A table per module would wrap into narrow cells at 1024 and with large text.

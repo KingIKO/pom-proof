@@ -1,7 +1,7 @@
 ---
 import TitleBand from '../../../components/shell/TitleBand.astro';
 import {
-  inline, lessonCounts, modulePractice, plural, readFirstModules, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl, type StudyModule,
+  habitsTitle, habitsUrl, inline, lessonCounts, moduleHabits, modulePractice, plural, readFirstModules, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl, type StudyModule,
 } from '../../../components/study/study';
 import Base from '../../../layouts/Base.astro';
 import { coreLessons, pathLessons, resumeLabel, resumeLesson } from '../../../lib/study-path';
@@ -13,7 +13,10 @@ export async function getStaticPaths() {
   // A module with no written lessons is listed as coming soon and gets no page of its own.
   return Promise.all(written.map(async (module, index) => ({
     params: { module: module.id },
-    props: { module, next: written[index + 1], readFirst: readFirstModules(module, modules, entries), practice: await modulePractice(module, entries) },
+    props: {
+      module, next: written[index + 1], readFirst: readFirstModules(module, modules, entries), practice: await modulePractice(module, entries),
+      habits: moduleHabits(module, entries).length,
+    },
   })));
 }
 
@@ -23,9 +26,11 @@ interface Props {
   next?: StudyModule;
   readFirst: StudyModule[];
   practice: Awaited<ReturnType<typeof modulePractice>>;
+  /** How many habits the module's lessons list; the habits page has a section for the module when there are any. */
+  habits: number;
 }
 
-const { module, next, readFirst, practice } = Astro.props;
+const { module, next, readFirst, practice, habits } = Astro.props;
 const stage = stages.find(({ id }) => id === module.stage)!;
 const counts = lessonCounts(module.pages);
 const core = coreLessons(module.pages);
@@ -111,7 +116,10 @@ const extendedRule = extended.length === 0 ? ''
         </ol>
       </section>
 
-      {/* Practice (Study redesign plan, PR 6) and Common mistakes (PR 9) go above this section. */}
+      {/* One link to the module's section of the habits page, not the entries: in full they ran to 1,842px on a
+          module page at 1024 (review of #65). A module without habits has no section there, so no link. */}
+      {habits > 0 && <p class="study-habits-link"><a href={`${habitsUrl}#${module.id}`}>{habitsTitle} in {module.title}</a></p>}
+
       <section class="study-finished" id="finished" aria-labelledby="study-finished" data-card>
         <h2 id="study-finished">When you finish</h2>
         {extended.length > 0 && (

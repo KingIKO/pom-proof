@@ -44,6 +44,7 @@
 .study-where-list p { margin: 0; color: var(--text2); font-size: var(--type-14); }
 .study-where-list a { justify-self: start; font-size: var(--type-14); font-weight: var(--weight-medium); }
 .study-legend { margin: var(--space-16) 0 0; color: var(--text2); font-size: var(--type-14); }
+.study-band-link { margin: var(--space-8) 0 0; font-size: var(--type-14); }
 
 /* A stage: its name, its goal and its core progress, over one list of module rows. */
 .study-stage { margin-block-start: var(--space-32); }
@@ -96,7 +97,7 @@
    line still opens the module. */
 .study-row-next a { position: relative; z-index: 1; }
 /* At least 24px tall to click, without moving the text around them. */
-.study-where-list a, .study-row-next a, .study-finished a, .study-side-box a, .study-practice-list a { display: inline-block; padding-block: var(--space-4); margin-block: calc(-1 * var(--space-4)); }
+.study-where-list a, .study-row-next a, .study-finished a, .study-side-box a, .study-practice-list a, .study-habit-lesson a, .study-habits-link a, .study-contents a, .study-band-link a, .study-back-link a { display: inline-block; padding-block: var(--space-4); margin-block: calc(-1 * var(--space-4)); }
 .study-row-meta { margin: 0; color: var(--text2); font-size: var(--type-13); font-variant-numeric: tabular-nums; }
 .study-row-meta span { display: block; }
 .study-row-state { display: grid; gap: var(--space-4); color: var(--text2); font-size: var(--type-13); font-variant-numeric: tabular-nums; }
@@ -221,7 +222,7 @@
     grid-template-columns: minmax(0, 1fr) 20rem;
     /* A row for each of the four boxes, then one that takes the rest of the text's height, so a tall
        text never stretches a box's row. A box a module leaves out leaves an empty row under the last
-       box, where its gaps show nothing. Common mistakes (PR 9) adds a row. */
+       box, where its gaps show nothing. */
     grid-template-rows: repeat(4, auto) 1fr;
     column-gap: var(--space-48);
   }
@@ -346,6 +347,47 @@
 .study-practice-list a { overflow-wrap: anywhere; }
 .study-sources .muted { font-size: var(--type-14); }
 
+/* Common habits to question: the habit, the question to ask, and why it matters, on a lesson and on the habits
+   page. The question is the part to leave with, so it alone is in a callout and in larger text. Where the list is
+   at least 48em wide, the question sits beside the habit and why it matters runs under both at a prose measure,
+   so the eye meets habit, question, why in the order a screen reader and the stacked layout give them. Why it
+   matters holds the better action, so it never comes before the question (review of #68). In a lesson's column
+   and with large text the parts stack. */
+.study-habits { display: grid; gap: var(--space-24); margin: 0; padding: 0; list-style: none; container-type: inline-size; }
+.study-habit { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); overflow-wrap: anywhere; }
+.study-habit + .study-habit { padding-block-start: var(--space-24); border-block-start: 1px solid var(--divider); }
+.study-habit-part > p, .study-habit-lesson { margin: 0; }
+.study-habit-part > .section-label { margin-block-end: var(--space-4); }
+.study-habit-ask > p:last-child { font-size: var(--type-20); font-weight: var(--weight-medium); line-height: 1.35; }
+.study-habit-lesson { font-size: var(--type-14); }
+@container (inline-size >= 48em) {
+  .study-habit { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-24); }
+  /* The habit's label lines up with the question's, inside the callout's padding. */
+  .study-habit-part:first-child { padding-block-start: var(--space-8); }
+  .study-habit-ask { grid-column: 2; grid-row: 1; align-self: start; }
+  .study-habit-why { grid-column: 1 / -1; grid-row: 2; max-inline-size: var(--prose); }
+  .study-habit-lesson { grid-column: 1 / -1; }
+}
+
+/* The module page's one link to its section of the habits page, under the lessons. */
+.study-habits-link { margin: var(--space-16) 0 0; }
+
+/* The habits page: the modules to jump to, then each stage's modules with their habits. */
+.study-contents { margin-block-end: var(--space-8); }
+.study-contents h2 { margin: 0 0 var(--space-8); }
+.study-contents ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-8) var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.study-habits-page > section > h2 { margin: var(--space-48) 0 0; font-size: var(--type-20); }
+.study-habits-page h3 { margin: var(--space-24) 0 var(--space-12); font-size: var(--type-16); }
+/* As far below the last entry as two entries are apart, so it reads as the module's, not the entry's. */
+.study-back-link { margin: var(--space-24) 0 0; font-size: var(--type-14); }
+
 .study-read {
   display: grid;
   gap: var(--space-8);
@@ -405,7 +447,7 @@
 @media (width < 60rem), (pointer: coarse) {
   .study-nav { --row: 2.75rem; }
   .study-jump a { display: inline-block; padding-block: var(--space-12); }
-  .study-where-list a, .study-row-next a, .study-finished a, .study-side-box a, .study-practice-list a { display: inline-block; padding-block: var(--space-12); margin-block: calc(-1 * var(--space-8)); }
+  .study-where-list a, .study-row-next a, .study-finished a, .study-side-box a, .study-practice-list a, .study-habit-lesson a, .study-habits-link a, .study-contents a, .study-band-link a, .study-back-link a { display: inline-block; padding-block: var(--space-12); margin-block: calc(-1 * var(--space-8)); }
   .study-example-link { margin-block: calc(-1 * var(--space-24)) var(--space-8); }
 }
 

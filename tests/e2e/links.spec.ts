@@ -87,9 +87,10 @@ test('every internal link on every problem page answers 200 under /pom-proof/', 
 });
 
 // Study pages draw their read marks from a script but no links, so the rendered page holds every
-// link: the module list, prerequisites, Practice this, sources and the pager.
+// link: the module list, prerequisites, Practice this, sources and the pager, and on the habits page
+// the jump list, each entry's lesson and Back to modules.
 test('every internal link on every Study module and page answers 200 under /pom-proof/', async ({ page, request, baseURL }, testInfo) => {
-  const paths = [...studyModulePaths(studyPages), ...studyPages.map(({ path }) => path)];
+  const paths = ['study/habits/', ...studyModulePaths(studyPages), ...studyPages.map(({ path }) => path)];
   expect(studyPages.length, 'Study pages to crawl').toBeGreaterThan(0);
   const links: Link[] = [];
   for (const path of paths) links.push(...await renderedLinks(page, path));

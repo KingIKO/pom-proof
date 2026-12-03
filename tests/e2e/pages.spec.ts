@@ -16,7 +16,7 @@ const editorials = readdirSync(join(root, 'content', 'editorials')).filter((file
 const tracks = readdirSync(join(root, 'content', 'tracks')).filter((file) => /\.ya?ml$/.test(file)).map((file) => file.replace(/\.ya?ml$/, ''));
 const studyPages = discoverStudyPages();
 const pages = [
-  '', 'study/', 'questions/', 'tracks/', 'progress/',
+  '', 'study/', 'study/habits/', 'questions/', 'tracks/', 'progress/',
   ...discoverProblems().map(({ path }) => path),
   ...editorials.map((id) => `editorials/${id}/`),
   ...discoverQuestions().map(({ path }) => path),

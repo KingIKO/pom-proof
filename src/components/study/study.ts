@@ -51,6 +51,14 @@ export interface Prerequisite {
 export const studyHomeUrl = url('/study/');
 export const studyModuleUrl = (module: string) => url(`/study/${module}/`);
 export const studyPageUrl = (id: string) => url(`/study/${id}/`);
+/**
+ * Every lesson's habits on one page (Study redesign plan, D8): its title, which is also the landing's link text,
+ * and its URL. Another name for it (the plan's open question 4) changes these lines and the page's file name. A
+ * module with the page's id would share its URL, so the build refuses one.
+ */
+export const habitsTitle = 'Common habits to question';
+export const habitsUrl = url('/study/habits/');
+const reservedModuleIds = ['habits'];
 
 export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -105,6 +113,9 @@ export async function studyCatalog() {
     getCollection('studyModules'), getCollection('study'), getCollection('questions'), getCollection('problems'),
   ]);
   const moduleIds = new Set(moduleEntries.map(({ id }) => id));
+  for (const id of reservedModuleIds) {
+    if (moduleIds.has(id)) fail(`Study module "${id}" would have the URL of the page /study/${id}/. Give the module another file name.`);
+  }
   const entries = new Map(pageEntries.map((page) => [page.id, page]));
   for (const page of pageEntries) checkPage(page, moduleIds);
   checkLessonLinks(questions, entries);
@@ -254,6 +265,25 @@ export async function modulePractice(module: StudyModule, entries: ReadonlyMap<s
   const links = await topicLinks([...new Set(lessons.flatMap(({ practiceTopics }) => practiceTopics))],
     [...new Set(lessons.flatMap(({ questionTopics: asked }) => asked))]);
   return { rows, ...links };
+}
+
+/** A common habit, the question to ask about it, why it matters, and the lesson it comes from (Study redesign plan, D8). */
+export interface Habit {
+  habit: string;
+  ask: string;
+  why: string;
+  lesson: { id: string; title: string; level: StudyPageSummary['level']; href: string };
+}
+
+/** A lesson's habits in their order, none when it has no `habits`. A lesson's old `mistakes` pairs show nowhere. */
+export function habitsOf(page: PageEntry): Habit[] {
+  const lesson = { id: page.id, title: page.data.title, level: page.data.level, href: studyPageUrl(page.id) };
+  return (page.data.habits ?? []).map(({ habit, ask, why }) => ({ habit, ask, why, lesson }));
+}
+
+/** The habits of a module's lessons in lesson order, as the habits page lists them. */
+export function moduleHabits(module: StudyModule, entries: ReadonlyMap<string, PageEntry>) {
+  return module.pages.flatMap(({ id }) => habitsOf(entries.get(id) ?? fail(`Study page "${id}" has no entry`)));
 }
 
 type StudyDiagram = NonNullable<PageEntry['data']['diagrams']>[number];
