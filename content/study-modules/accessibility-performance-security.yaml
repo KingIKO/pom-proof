@@ -3,6 +3,5 @@ stage: D
 order: 9
 summary: Test accessibility, measure load and Core Web Vitals, and check web security, API permissions and input validation.
 outcomes:
-  - Choose which accessibility checks to automate.
-  - Decide which tasks to try by hand to check accessibility.
+  - Choose which accessibility checks to automate and which tasks to try by hand.
   - Check whether someone can find and fix a form error without a mouse.

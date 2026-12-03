@@ -53,11 +53,13 @@ const sentences = (text: string) => sentencesOf(normalizeProse(text)).filter((se
 const isSentence = (text: string) => /^[\p{Lu}\p{N}`"]/u.test(text.trim()) && /[.?]$/.test(text.trim()) && sentences(text).length === 1;
 
 function outcomeProblems(outcomes: unknown, min: number, max: number): string[] {
-  if (!textList(outcomes) || outcomes.length < min || outcomes.length > max) {
+  if (!Array.isArray(outcomes) || outcomes.length < min || outcomes.length > max) {
     return [`outcomes needs ${min} to ${max} text items, has ${Array.isArray(outcomes) ? outcomes.length : 'none'}`];
   }
-  return outcomes.flatMap((outcome, index) =>
-    isSentence(outcome) ? [] : [`outcomes[${index}] must be one sentence: "${outcome}"`]);
+  return outcomes.flatMap((outcome: unknown, index) => {
+    if (!isText(outcome)) return [`outcomes[${index}] must be non-blank text`];
+    return isSentence(outcome) ? [] : [`outcomes[${index}] must be one sentence: "${outcome}"`];
+  });
 }
 
 const proseProblems = (file: string, source: string) => scanProse(file, source).findings
@@ -406,7 +408,7 @@ function moduleProblems(modules: DiscoveredStudyModule[], map: TopicMap): string
     if (!isText(data.title)) add('title must be text');
     if (!isText(data.summary)) add('summary must be text');
     else if (sentences(data.summary).length > 2) add(`summary has ${sentences(data.summary).length} sentences; write at most 2`);
-    for (const problem of outcomeProblems(data.outcomes, 3, 5)) add(problem);
+    for (const problem of outcomeProblems(data.outcomes, 2, 5)) add(problem);
     if (!Number.isInteger(data.order)) add('order must be a whole number');
     if (orders.has(data.order)) add(`order ${String(data.order)} is also used by ${orders.get(data.order)}`);
     orders.set(data.order, id);
@@ -765,10 +767,10 @@ describe('the Study checks catch planted mistakes', () => {
     const module = modules.find(({ id }) => id === 'ci-and-scale')!;
 
     it.each<[string, Record<string, unknown>, string]>([
-      ['a module with two outcomes', { outcomes: ['Run tests.', 'Read the results.'] }, 'outcomes needs 3 to 5 text items, has 2'],
-      ['a module with six outcomes', { outcomes: Array(6).fill('Run tests.') }, 'outcomes needs 3 to 5 text items, has 6'],
-      ['a module with no outcomes', { outcomes: undefined }, 'outcomes needs 3 to 5 text items, has none'],
-      ['a blank module outcome', { outcomes: ['Run tests.', ' ', 'Read the results.'] }, 'outcomes needs 3 to 5 text items'],
+      ['a module with one outcome', { outcomes: ['Run tests.'] }, 'outcomes needs 2 to 5 text items, has 1'],
+      ['a module with six outcomes', { outcomes: Array(6).fill('Run tests.') }, 'outcomes needs 2 to 5 text items, has 6'],
+      ['a module with no outcomes', { outcomes: undefined }, 'outcomes needs 2 to 5 text items, has none'],
+      ['a blank module outcome', { outcomes: ['Run tests.', ' ', 'Read the results.'] }, 'outcomes[1] must be non-blank text'],
       ['a two-sentence module outcome', { outcomes: ['Run tests. Read the results.', 'Run checks.', 'Check the report.'] },
         'outcomes[0] must be one sentence'],
       ['an unknown module key', { outcome: 'Run tests.' }, 'unknown field outcome'],

@@ -10,13 +10,13 @@ type Stage = ModuleEntry['data']['stage'];
 
 export const stages = [
   { id: 'A', name: 'Foundations', label: 'A. Foundations',
-    goal: 'Use risk to decide what to check, and choose test cases with input groups, boundaries, decision tables and state transitions.' },
+    goal: 'Use risk to decide what to test first, and choose test cases from input groups and boundaries.' },
   { id: 'B', name: 'Automation craft', label: 'B. Automation craft',
-    goal: 'Write independent automated tests and organise shared code, setup and test data.' },
+    goal: 'Write independent automated tests and organise page objects, fixtures and test data.' },
   { id: 'C', name: 'Tools', label: 'C. Tools',
-    goal: 'Write browser tests with Playwright and Selenium, and test APIs and stored data.' },
+    goal: 'Write Playwright tests, use Selenium waits and browser events, and test APIs and stored data.' },
   { id: 'D', name: 'Running at scale and beyond', label: 'D. Running at scale and beyond',
-    goal: 'Run tests in CI, check accessibility and web security, measure performance, and review AI-written tests.' },
+    goal: "Choose which CI checks run before and after a merge, check accessibility, and review an AI agent's test plan and repairs." },
   { id: 'E', name: 'The interview', label: 'E. The interview',
     goal: 'Solve a small coding problem in an interview and answer QA interview questions with stories from your own work.' },
 ] as const satisfies readonly { id: Stage; name: string; label: string; goal: string }[];

@@ -6,5 +6,5 @@ outcomes:
   - Use one example to tell an error, a defect and a failure apart.
   - Use a feature to explain how a test's level differs from its type.
   - Compare where the pyramid, trophy and honeycomb put the most testing effort.
-  - Use the likelihood and impact of a problem to decide what to test first.
+  - Use the likelihood and impact of a risk to decide which tests to run first.
   - Explain what happens from test planning to execution and what to report at the end.
