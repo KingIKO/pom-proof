@@ -13,6 +13,9 @@ useWhen:
   - The app may need time to display the outcome you want to check.
 avoidWhen:
   - The value is already final, so checking again cannot tell you anything new.
+mistakes:
+  - mistake: Read the export status from the API once and check for `Ready` while the export may still be running.
+    instead: Put the API read in the function passed to `expect.poll`. Await the check for `Ready` so Playwright can fetch an updated status on each try.
 practiceTopics: [assertions]
 questionTopics: [playwright, framework-design]
 examples:

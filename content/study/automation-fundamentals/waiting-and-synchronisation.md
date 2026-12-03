@@ -14,6 +14,9 @@ useWhen:
 avoidWhen:
   - Your tool already checks that the action is safe to take.
   - A longer timeout would only hide the reason the page never becomes ready.
+mistakes:
+  - mistake: In Selenium, click to reveal a hidden input and type as soon as `findElement` returns it.
+    instead: Use `WebDriverWait` to wait until the input is displayed, then type. Selenium can find a hidden input before it is ready for typing.
 practiceTopics: [selenium, playwright]
 questionTopics: [locators-waits]
 diagrams:

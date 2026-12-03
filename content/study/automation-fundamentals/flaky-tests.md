@@ -14,6 +14,9 @@ useWhen:
 avoidWhen:
   - Your team would discard the first failure and count only the final result.
   - No one will take responsibility for fixing a test removed from the main run.
+mistakes:
+  - mistake: Close a sign-in bug after the test passes once on its own.
+    instead: Run the sign-in test several times with `--repeat-each` and `--retries=0`. A test that fails intermittently may still pass once.
 practiceTopics: [test-isolation, reporting]
 questionTopics: [flaky-tests, behavioral, agile, bug-reports]
 sources:
