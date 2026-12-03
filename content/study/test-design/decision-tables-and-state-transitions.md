@@ -14,7 +14,7 @@ useWhen:
   - You need to test the same event from different starting states.
 avoidWhen:
   - The result depends on one independent input and its boundary values.
-practiceTopics: [decision-tables, state-transitions]
+practiceTopics: [decision-tables, state-transitions, combinatorial-testing]
 questionTopics: [test-design]
 sources:
   - { label: "ISTQB: Foundation syllabus, §4.2.3 and §4.2.4", url: "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", type: primary }

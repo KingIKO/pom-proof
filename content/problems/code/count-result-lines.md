@@ -2,6 +2,7 @@
 title: "Count pass, fail, and skip tags"
 kind: code
 topic: reporting
+lesson: coding-and-algorithms/edge-cases-and-no-answer
 difficulty: easy
 minutes: 10
 roles: [automation, sdet]

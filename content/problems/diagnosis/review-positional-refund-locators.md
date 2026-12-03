@@ -2,6 +2,7 @@
 title: Review locators in a refund test
 kind: diagnosis
 topic: test-code-review
+lesson: automation-fundamentals/locator-strategy
 difficulty: easy
 minutes: 5
 roles: [automation, sdet]

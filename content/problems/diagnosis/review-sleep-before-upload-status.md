@@ -2,6 +2,7 @@
 title: Review a fixed wait before checking upload status
 kind: diagnosis
 topic: test-code-review
+lesson: selenium/selenium-waits
 difficulty: easy
 minutes: 5
 roles: [automation, sdet]

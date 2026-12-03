@@ -13,7 +13,7 @@ useWhen:
   - You need to check a saved record or find a missing link between records.
 avoidWhen:
   - One table contains all the rows the check needs.
-practiceTopics: [joins, aggregation]
+practiceTopics: [joins, aggregation, data-integrity, ranking, reporting]
 questionTopics: [sql]
 sources:
   - { label: "PostgreSQL: Joins between tables", url: "https://www.postgresql.org/docs/current/tutorial-join.html", type: primary }

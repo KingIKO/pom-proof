@@ -2,6 +2,7 @@
 title: Test who can download an uploaded document and when
 kind: scenario
 topic: file-upload
+lesson: accessibility-performance-security/api-security-testing
 difficulty: medium
 minutes: 8
 roles: [manual-qa, automation, sdet]

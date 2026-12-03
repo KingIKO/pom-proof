@@ -2,6 +2,7 @@
 title: Check how the form counts password length
 kind: test-design
 topic: boundary-testing
+lesson: test-design/equivalence-and-boundaries
 difficulty: medium
 minutes: 9
 roles: [manual-qa, automation, sdet]

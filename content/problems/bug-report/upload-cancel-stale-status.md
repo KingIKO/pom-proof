@@ -2,6 +2,7 @@
 title: Report an upload row that stays stuck after canceling
 kind: bug-report
 topic: defect-reporting
+lesson: test-design/defect-reports
 difficulty: easy
 minutes: 8
 roles: [manual-qa, automation]

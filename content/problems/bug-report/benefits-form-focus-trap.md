@@ -2,6 +2,7 @@
 title: Report a keyboard trap in the benefits form
 kind: bug-report
 topic: defect-reporting
+lesson: test-design/defect-reports
 difficulty: medium
 minutes: 9
 roles: [manual-qa, automation, senior]

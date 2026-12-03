@@ -2,6 +2,7 @@
 title: Check totals when checkout applies a discount
 kind: scenario
 topic: checkout
+lesson: test-design/confirmation-and-regression
 difficulty: easy
 minutes: 7
 roles: [manual-qa, automation]

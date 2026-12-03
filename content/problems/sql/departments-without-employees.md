@@ -2,6 +2,7 @@
 title: Find departments with no employees
 kind: sql
 topic: joins
+lesson: api-and-data/sql-joins-and-aggregates
 difficulty: easy
 minutes: 6
 roles: [manual-qa, automation]

@@ -2,6 +2,7 @@
 title: Test how an API limits writes over time
 kind: scenario
 topic: api-testing
+lesson: accessibility-performance-security/api-security-testing
 difficulty: medium
 minutes: 8
 roles: [automation, sdet]

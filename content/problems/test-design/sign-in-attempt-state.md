@@ -2,6 +2,7 @@
 title: Check when an account locks and how to reset it
 kind: test-design
 topic: state-transitions
+lesson: test-design/decision-tables-and-state-transitions
 difficulty: hard
 minutes: 13
 roles: [manual-qa, automation, sdet, senior]

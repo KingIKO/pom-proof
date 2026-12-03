@@ -2,6 +2,7 @@
 title: "Find the latest attempt for each test shard"
 kind: code
 topic: ci
+lesson: coding-and-algorithms/arrays-and-ordered-maps
 difficulty: medium
 minutes: 20
 roles: [automation, sdet]

@@ -13,7 +13,7 @@ useWhen:
   - The app may finish its work after the command returns.
 avoidWhen:
   - If the driver already has a nonzero implicit wait, avoid adding an explicit wait.
-practiceTopics: [selenium]
+practiceTopics: [selenium, test-code-review]
 questionTopics: [locators-waits, selenium]
 examples:
   - title: Check the current status after clicking Save

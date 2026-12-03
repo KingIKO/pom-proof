@@ -15,7 +15,7 @@ useWhen:
 avoidWhen:
   - You would have to edit the test or store a credential in Git to make the run work.
 questionTopics: [framework-design, ci-git-docker]
-practiceTopics: [test-config]
+practiceTopics: [test-config, test-code-review]
 examples:
   - title: The same check on any site
     variants:

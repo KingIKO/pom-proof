@@ -2,6 +2,7 @@
 title: "Find repeated email addresses in test data"
 kind: code
 topic: test-data
+lesson: coding-and-algorithms/counting-with-a-map
 difficulty: easy
 minutes: 10
 roles: [automation, sdet]

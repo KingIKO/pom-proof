@@ -2,6 +2,7 @@
 title: Review a saved search shared across tests
 kind: diagnosis
 topic: test-code-review
+lesson: automation-fundamentals/test-independence
 difficulty: hard
 minutes: 7
 roles: [automation, sdet, senior]

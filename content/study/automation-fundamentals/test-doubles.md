@@ -13,7 +13,7 @@ useWhen:
   - You need a response that would be slow or unreliable to get from the real service.
 avoidWhen:
   - The goal is to see whether two actual systems work together.
-practiceTopics: [test-isolation]
+practiceTopics: [test-isolation, test-code-review]
 questionTopics: [framework-design, api]
 diagrams:
   - id: double-roles

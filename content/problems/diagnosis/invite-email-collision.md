@@ -2,6 +2,7 @@
 title: Two jobs invite the same email address
 kind: diagnosis
 topic: test-data
+lesson: automation-fundamentals/test-independence
 difficulty: medium
 minutes: 6
 roles: [automation, sdet]

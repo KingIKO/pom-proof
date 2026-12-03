@@ -13,7 +13,7 @@ useWhen:
   - You want to rerun a failed case without running everything that came before it.
 avoidWhen:
   - Two tests would update the same order or use a record that only one of them creates.
-practiceTopics: [test-isolation]
+practiceTopics: [test-isolation, test-data, test-code-review]
 questionTopics: [playwright, framework-design]
 diagrams:
   - id: shared-database

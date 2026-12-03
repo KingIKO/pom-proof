@@ -2,6 +2,7 @@
 title: Report two receipts for one refund
 kind: bug-report
 topic: defect-reporting
+lesson: test-design/defect-reports
 difficulty: easy
 minutes: 6
 roles: [manual-qa, automation]

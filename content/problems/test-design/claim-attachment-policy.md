@@ -2,6 +2,7 @@
 title: Check which files a claimant can attach
 kind: test-design
 topic: combinatorial-testing
+lesson: test-design/decision-tables-and-state-transitions
 difficulty: hard
 minutes: 14
 roles: [manual-qa, automation, sdet, senior]

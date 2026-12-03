@@ -2,6 +2,7 @@
 title: Test sign-in when an account is locked
 kind: scenario
 topic: authentication
+lesson: test-design/test-a-login-page
 difficulty: easy
 minutes: 7
 roles: [manual-qa, automation]

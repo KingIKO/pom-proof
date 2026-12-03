@@ -2,6 +2,7 @@
 title: Find repeated events in an audit import
 kind: sql
 topic: aggregation
+lesson: api-and-data/sql-joins-and-aggregates
 difficulty: easy
 minutes: 7
 roles: [manual-qa, automation, sdet]

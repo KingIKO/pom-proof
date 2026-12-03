@@ -2,6 +2,7 @@
 title: "List failed test names from a log"
 kind: code
 topic: reporting
+lesson: coding-and-algorithms/arrays-and-ordered-maps
 difficulty: easy
 minutes: 10
 roles: [automation, sdet]

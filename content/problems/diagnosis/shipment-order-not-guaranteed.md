@@ -2,6 +2,7 @@
 title: The shipment list changes order
 kind: diagnosis
 topic: assertions
+lesson: automation-fundamentals/assertions-that-retry
 difficulty: medium
 minutes: 6
 roles: [automation, sdet]

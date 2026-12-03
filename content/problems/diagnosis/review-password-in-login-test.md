@@ -2,6 +2,7 @@
 title: Review credentials in a login test
 kind: diagnosis
 topic: test-code-review
+lesson: framework-design/configuration-and-secrets
 difficulty: easy
 minutes: 5
 roles: [automation, sdet]

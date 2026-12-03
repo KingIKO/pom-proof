@@ -2,6 +2,7 @@
 title: Scope form accessibility under a deadline
 kind: scenario
 topic: accessibility
+lesson: accessibility-performance-security/accessibility-testing
 difficulty: hard
 minutes: 11
 roles: [manual-qa, sdet, senior]

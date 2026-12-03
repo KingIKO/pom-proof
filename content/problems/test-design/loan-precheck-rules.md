@@ -2,6 +2,7 @@
 title: Check who passes the first loan screening
 kind: test-design
 topic: decision-tables
+lesson: test-design/decision-tables-and-state-transitions
 difficulty: hard
 minutes: 14
 roles: [manual-qa, sdet, senior]

@@ -14,7 +14,7 @@ useWhen:
   - The allowed characters are known, or you only get one read of the input.
 avoidWhen:
   - You must return a character before all the input arrives.
-practiceTopics: [test-data]
+practiceTopics: [test-data, reporting, ci]
 questionTopics: [javascript-typescript, java, python]
 examples:
   - title: One slot for each ASCII character

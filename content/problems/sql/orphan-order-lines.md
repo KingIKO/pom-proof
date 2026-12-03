@@ -2,6 +2,7 @@
 title: Find imported lines with no matching order or product
 kind: sql
 topic: data-integrity
+lesson: api-and-data/sql-joins-and-aggregates
 difficulty: medium
 minutes: 9
 roles: [manual-qa, automation, sdet]

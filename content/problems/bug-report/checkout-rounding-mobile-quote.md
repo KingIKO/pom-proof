@@ -2,6 +2,7 @@
 title: Report different totals in mobile checkout
 kind: bug-report
 topic: defect-reporting
+lesson: test-design/defect-reports
 difficulty: medium
 minutes: 9
 roles: [manual-qa, automation, sdet]

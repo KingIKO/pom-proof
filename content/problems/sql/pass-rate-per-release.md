@@ -2,6 +2,7 @@
 title: Find the percentage of attempts that passed in each release
 kind: sql
 topic: reporting
+lesson: api-and-data/sql-joins-and-aggregates
 difficulty: medium
 minutes: 10
 roles: [manual-qa, automation, sdet]

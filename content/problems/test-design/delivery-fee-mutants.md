@@ -2,6 +2,7 @@
 title: Check where the delivery fee changes
 kind: test-design
 topic: boundary-testing
+lesson: test-design/equivalence-and-boundaries
 difficulty: medium
 minutes: 10
 roles: [manual-qa, automation, sdet]

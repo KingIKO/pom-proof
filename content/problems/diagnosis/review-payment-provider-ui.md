@@ -2,6 +2,7 @@
 title: Review a payment handoff test
 kind: diagnosis
 topic: test-code-review
+lesson: automation-fundamentals/test-doubles
 difficulty: medium
 minutes: 6
 roles: [automation, sdet, senior]

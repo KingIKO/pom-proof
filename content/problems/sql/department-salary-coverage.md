@@ -2,6 +2,7 @@
 title: Count employees with a recorded salary in each department
 kind: sql
 topic: aggregation
+lesson: api-and-data/sql-joins-and-aggregates
 difficulty: easy
 minutes: 6
 roles: [manual-qa, automation]

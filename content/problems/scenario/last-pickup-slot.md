@@ -2,6 +2,7 @@
 title: Test whether two shoppers can book the last pickup slot
 kind: scenario
 topic: release-risk
+lesson: testing-foundations/risk-based-testing
 difficulty: medium
 minutes: 8
 roles: [manual-qa, automation]

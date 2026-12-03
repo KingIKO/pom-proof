@@ -2,6 +2,7 @@
 title: Report exports slow down late in the test suite
 kind: diagnosis
 topic: selenium
+lesson: selenium/pytest-and-junit-runners
 difficulty: hard
 minutes: 8
 roles: [sdet, senior]

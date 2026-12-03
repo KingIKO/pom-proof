@@ -2,6 +2,7 @@
 title: Test which actions a member can take after a role change
 kind: scenario
 topic: authorization
+lesson: accessibility-performance-security/api-security-testing
 difficulty: hard
 minutes: 10
 roles: [automation, sdet, senior]

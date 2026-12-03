@@ -2,6 +2,7 @@
 title: Show open critical defects and any linked test titles
 kind: sql
 topic: joins
+lesson: api-and-data/sql-joins-and-aggregates
 difficulty: easy
 minutes: 6
 roles: [manual-qa, automation]

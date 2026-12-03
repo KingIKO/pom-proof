@@ -14,7 +14,7 @@ useWhen:
 avoidWhen:
   - Your tool already checks that the action is safe to take.
   - A longer timeout would only hide the reason the page never becomes ready.
-practiceTopics: [selenium]
+practiceTopics: [selenium, playwright]
 questionTopics: [locators-waits]
 diagrams:
   - id: pause-and-condition

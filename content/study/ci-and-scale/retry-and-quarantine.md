@@ -13,6 +13,7 @@ useWhen:
   - An intermittent result needs a clear place in the merge policy.
 avoidWhen:
   - A rerun would overwrite the evidence you need to find the fault.
+practiceTopics: [reporting]
 questionTopics: [flaky-tests]
 examples:
   - title: Keep a pass on retry visible in the job result

@@ -2,6 +2,7 @@
 title: Add up sales by category without cancelled orders
 kind: sql
 topic: reporting
+lesson: api-and-data/sql-joins-and-aggregates
 difficulty: medium
 minutes: 9
 roles: [manual-qa, automation, sdet]

@@ -2,6 +2,7 @@
 title: Find planned release tests that never ran
 kind: sql
 topic: joins
+lesson: api-and-data/sql-joins-and-aggregates
 difficulty: hard
 minutes: 12
 roles: [manual-qa, automation, sdet]
