@@ -338,6 +338,9 @@
 .study-practice h3 { margin: var(--space-16) 0 var(--space-8); font-size: var(--type-16); }
 .study-practice h2 + h3 { margin-block-start: 0; }
 .study-practice-list { display: grid; gap: var(--space-4); margin: 0 0 var(--space-8); padding-inline-start: var(--space-24); }
+/* A word wider than the column at 320px with 200% text breaks instead of scrolling the page sideways
+   (question titles on test-design/test-plans-and-exit-criteria did). */
+.study-practice-list a { overflow-wrap: anywhere; }
 .study-sources .muted { font-size: var(--type-14); }
 
 .study-read {

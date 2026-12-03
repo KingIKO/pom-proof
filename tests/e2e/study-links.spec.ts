@@ -9,8 +9,9 @@ import { discoverStudyModules, discoverStudyPages } from '../support/study';
 
 // Lesson links on the pages, both ways (Study redesign plan, D7 and PR 6): "Study this" on the
 // question, problem and solution pages of an item whose `lesson` field names a lesson, the items in
-// the lesson's Practice this, and the module page's Practice box. Each check compares the pages with
-// the frontmatter, so a page that loses its link, links the wrong lesson or leaves an item out fails.
+// the lesson's Practice this, and the module page's Practice box, which counts them per lesson. Each
+// check compares the pages with the frontmatter, so a page that loses its link, links the wrong lesson,
+// leaves an item out or miscounts fails.
 
 const prefix = '/pom-proof/';
 const lessons = new Map(discoverStudyPages().map((lesson) => [lesson.id, lesson]));
@@ -41,6 +42,8 @@ const editorials: Item[] = readdirSync(join(root, 'content', 'editorials')).filt
 const items = [...questions, ...problems];
 const tagged = items.filter(({ lesson }) => lesson);
 const byTitle = (a: Item, b: Item) => a.title.localeCompare(b.title, 'en');
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const byOrder = (a: { frontmatter: Record<string, unknown> }, b: { frontmatter: Record<string, unknown> }) => Number(a.frontmatter.order) - Number(b.frontmatter.order);
 
 /** The words a "Study this" line says for a lesson: its title, minutes and module. */
 function studyThisText(id: string) {
@@ -115,22 +118,27 @@ test('each lesson lists the questions and then the problems that name it, by tit
   expect(wrong).toEqual([]);
 });
 
-test('each module page lists in its Practice box the items that name its lessons, questions then problems in lesson order, then its lessons\' topics', async ({ request }) => {
+test('each module page\'s Practice box has a row for each of its lessons that items name, in lesson order, with their counts, then its lessons\' topics', async ({ request }) => {
   const modules = [...new Set([...lessons.values()].map(({ folder }) => folder))];
   const fetched = await fetchAll(request, [...modules.map((id) => `study/${id}/`), ...[...lessons.values()].map(({ path }) => path)]);
   const wrong: string[] = [];
   for (const id of modules) {
     const html = fetched.get(`study/${id}/`)!.html;
-    const own = [...lessons.values()].filter(({ folder }) => folder === id);
-    const order = new Map(own.map((lesson) => [lesson.id, Number(lesson.frontmatter.order)]));
-    for (const kind of ['question', 'problem'] as const) {
-      const want = tagged.filter((item) => item.kind === kind && order.has(item.lesson!))
-        .sort((a, b) => order.get(a.lesson!)! - order.get(b.lesson!)! || byTitle(a, b))
-        .map(({ title, path }) => `${title} -> ${prefix}${path}`);
-      const list = listLinks(html, `data-study-practice-items="${kind}"`);
-      const found = list === undefined ? [] : linksIn(list);
-      if (JSON.stringify(found) !== JSON.stringify(want)) wrong.push(`study/${id}/ ${kind}s: expected ${JSON.stringify(want)}, found ${JSON.stringify(found)}`);
-    }
+    const own = [...lessons.values()].filter(({ folder }) => folder === id).sort(byOrder);
+    const want = own.flatMap((lesson) => {
+      const named = tagged.filter((item) => item.lesson === lesson.id);
+      const count = (kind: Item['kind']) => named.filter((item) => item.kind === kind).length;
+      const counts = [count('question') && plural(count('question'), 'question'), count('problem') && plural(count('problem'), 'problem')].filter(Boolean).join(', ');
+      return named.length ? [`${String(lesson.frontmatter.title)} -> ${lessonUrl(lesson.id)}#study-practice | ${counts}`] : [];
+    });
+    const list = listLinks(html, 'data-study-practice-lessons');
+    const found = Array.from((list ?? '').matchAll(/<li>([\s\S]*?)<\/li>/g), ([, row]) => {
+      const [link] = linksIn(row);
+      const note = /<span\b[^>]*class="study-side-note"[^>]*>([\s\S]*?)<\/span>/.exec(row)?.[1] ?? '';
+      return `${link} | ${textOf(note)}`;
+    });
+    if (JSON.stringify(found) !== JSON.stringify(want)) wrong.push(`study/${id}/ lesson rows: expected ${JSON.stringify(want)}, found ${JSON.stringify(found)}`);
+    if (html.includes('data-study-practice-items')) wrong.push(`study/${id}/ lists items; they belong on the lessons`);
     // Its topic links are those of its lessons' Practice this: each question topic once, and one problem list over every topic.
     const topics = linksIn(listLinks(html, 'data-study-practice-topics') ?? '');
     const lessonButtons = own.flatMap(({ path }) => linksIn(/<ul class="study-actions"[^>]*>([\s\S]*?)<\/ul>/.exec(fetched.get(path)!.html)?.[1] ?? ''));
@@ -164,6 +172,20 @@ test('from a question, Study this opens its lesson, which lists the question in 
   await back.click();
   await expect(page).toHaveURL(`${prefix}${question.path}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(question.title);
+});
+
+test('a lesson row in the module page\'s Practice box opens that lesson at its Practice this, below the header', async ({ page }) => {
+  const lesson = lessons.get('playwright/web-first-assertions')!;
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('study/playwright/');
+  const row = page.getByRole('region', { name: 'Practice' }).getByRole('link', { name: String(lesson.frontmatter.title) });
+  await row.click();
+  await expect(page).toHaveURL(`${lessonUrl(lesson.id)}#study-practice`);
+  const heading = page.getByRole('heading', { level: 2, name: 'Practice this' });
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  expect(await heading.evaluate((element) => element.getBoundingClientRect().top - document.querySelector('.site-header')!.getBoundingClientRect().bottom), 'below the header').toBeGreaterThanOrEqual(0);
+  const named = tagged.filter((item) => item.lesson === lesson.id).length;
+  await expect(page.locator('[data-study-practice-section] .study-practice-list li')).toHaveCount(named);
 });
 
 test('a question and a problem that name no lesson show no Study this line', async ({ page }) => {
@@ -231,7 +253,7 @@ for (const width of [1280, 1024]) {
 
     await page.goto('study/playwright/');
     const box = page.getByRole('region', { name: 'Practice' });
-    await expect(box.getByRole('heading', { level: 3 })).toHaveText(['Questions', 'Problems', 'By topic']);
+    await expect(box.getByRole('heading', { level: 3 })).toHaveText(['By lesson', 'By topic']);
     const places = await page.evaluate(() => [...document.querySelectorAll('.study-module-page > *')].map((element) => {
       const { x, y } = element.getBoundingClientRect();
       return { name: element.className.split(' ').at(-1), x: Math.round(x), y: Math.round(y + scrollY) };
@@ -285,13 +307,34 @@ test('at 1280px with 200% text the module page puts Already know this after the 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('the Study this line, the lesson list and the Practice box are in the built page', async ({ page }) => {
+  test('the Study this line, the lesson list and the Practice box rows are in the built page', async ({ page }) => {
     const question = questions.find(({ path }) => path === 'questions/playwright/web-first-assertions/')!;
     await page.goto(question.path);
     await expect(page.locator('[data-study-this]')).toHaveText(studyThisText(question.lesson!));
     await page.goto(`study/${question.lesson}/`);
     await expect(page.locator('[data-study-practice-section]').getByRole('link', { name: question.title })).toBeVisible();
     await page.goto(`study/${question.lesson!.split('/')[0]}/`);
-    await expect(page.getByRole('region', { name: 'Practice' }).getByRole('link', { name: question.title })).toBeVisible();
+    const row = page.getByRole('region', { name: 'Practice' }).getByRole('link', { name: String(lessons.get(question.lesson!)!.frontmatter.title) });
+    await expect(row).toHaveAttribute('href', `${lessonUrl(question.lesson!)}#study-practice`);
   });
 });
+
+// Study redesign plan, PR 7: a lesson's Practice this is folded only once it passes one screen. This flags
+// the tag that takes it past: the tallest was 650 of the 664px below the header at 1280x720 on 2026-12-03.
+const modulesWithLessons = [...new Set([...lessons.values()].map(({ folder }) => folder))];
+for (const id of modulesWithLessons) {
+  test(`at 1280x720 Practice this fits on one screen below the header on every lesson of ${id}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const tall: string[] = [];
+    for (const lesson of [...lessons.values()].filter(({ folder }) => folder === id)) {
+      await page.goto(lesson.path);
+      await page.evaluate(() => document.fonts.ready);
+      const { height, room } = await page.evaluate(() => ({
+        height: document.querySelector('[data-study-practice-section]')?.getBoundingClientRect().height ?? 0,
+        room: innerHeight - document.querySelector('.site-header')!.getBoundingClientRect().height,
+      }));
+      if (height > room) tall.push(`/${lesson.path}: ${Math.round(height)} of ${Math.round(room)}px`);
+    }
+    expect(tall, 'lessons whose Practice this passes one screen: fold the list (Study redesign plan, PR 7)').toEqual([]);
+  });
+}

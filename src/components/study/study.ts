@@ -227,19 +227,31 @@ export async function practiceLinks(page: PageEntry) {
   return { items, ...(await topicLinks(page.data.practiceTopics, page.data.questionTopics)) };
 }
 
+/** A row of a module page's Practice box: a lesson that items name, with how many of each kind. */
+export interface PracticeRow {
+  title: string;
+  /** The lesson's own Practice this, which lists the items. */
+  href: string;
+  questions: number;
+  problems: number;
+}
+
 /**
- * A module page's Practice box: the questions and problems that name any of its lessons, each kind in
- * lesson order, then the topic links of all its lessons, each topic once.
+ * A module page's Practice box: one row per lesson that questions or problems name, in lesson order,
+ * then the topic links of all its lessons, each topic once. The items themselves are listed on each
+ * lesson; a module's whole list ran to 3,451px on Test design (review of #59).
  */
 export async function modulePractice(module: StudyModule, entries: ReadonlyMap<string, PageEntry>) {
-  const order = new Map(module.pages.map(({ id }, index) => [id, index]));
-  const kinds = ['question', 'problem'];
-  const items = (await lessonItems()).filter(({ lesson }) => order.has(lesson))
-    .sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind) || order.get(a.lesson)! - order.get(b.lesson)! || a.title.localeCompare(b.title, 'en'));
+  const items = await lessonItems();
+  const rows = module.pages.flatMap(({ id, title }): PracticeRow[] => {
+    const named = items.filter(({ lesson }) => lesson === id);
+    const count = (kind: LessonItem['kind']) => named.filter((item) => item.kind === kind).length;
+    return named.length ? [{ title, href: `${studyPageUrl(id)}#study-practice`, questions: count('question'), problems: count('problem') }] : [];
+  });
   const lessons = module.pages.map(({ id }) => (entries.get(id) ?? fail(`Study page "${id}" has no entry`)).data);
   const links = await topicLinks([...new Set(lessons.flatMap(({ practiceTopics }) => practiceTopics))],
     [...new Set(lessons.flatMap(({ questionTopics: asked }) => asked))]);
-  return { items, ...links };
+  return { rows, ...links };
 }
 
 type StudyDiagram = NonNullable<PageEntry['data']['diagrams']>[number];

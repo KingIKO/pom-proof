@@ -136,30 +136,30 @@ const extendedRule = extended.length === 0 ? ''
         <p><a href={studyModuleUrl(next.id)}>Skip to {next.title}</a></p>
       </section>
     )}
-    {/* Last: the questions and problems that name its lessons, then its topics. It can run long, so it comes
-        after Already know this, which then stays near the top of the column. */}
-    {(practice.items.length > 0 || practice.problems || practice.questions.length > 0) && (
+    {/* Last: each lesson that questions or problems name, with their counts, then the module's topics. It
+        comes after Already know this, which then stays near the top of the column. */}
+    {(practice.rows.length > 0 || practice.problems || practice.questions.length > 0) && (
       <section class="study-side-box study-module-practice" aria-labelledby="study-practice" data-card>
         <h2 id="study-practice">Practice</h2>
-        {[['question', 'Questions'], ['problem', 'Problems']].map(([kind, heading]) => {
-          const items = practice.items.filter((item) => item.kind === kind);
-          return items.length > 0 && (
-            <>
-              <h3>{heading}</h3>
-              <ul role="list" data-study-practice-items={kind}>
-                {items.map((item) => (
-                  <li>
-                    <a href={item.href}>{item.title}</a>
-                    {item.minutes !== undefined && <span class="study-side-note">{item.minutes} min</span>}
-                  </li>
-                ))}
-              </ul>
-            </>
-          );
-        })}
+        {practice.rows.length > 0 && (
+          <>
+            <h3>By lesson</h3>
+            <ul role="list" data-study-practice-lessons>
+              {practice.rows.map((row) => (
+                <li>
+                  <a href={row.href}>{row.title}</a>
+                  <span class="study-side-note">{[
+                    row.questions > 0 && plural(row.questions, 'question'),
+                    row.problems > 0 && plural(row.problems, 'problem'),
+                  ].filter(Boolean).join(', ')}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         {(practice.problems || practice.questions.length > 0) && (
           <>
-            {practice.items.length > 0 && <h3>By topic</h3>}
+            {practice.rows.length > 0 && <h3>By topic</h3>}
             <ul role="list" data-study-practice-topics>
               {practice.problems && <li><a href={practice.problems.href}>Practice {plural(practice.problems.count, 'problem')}</a></li>}
               {practice.questions.map(({ label, href, count }) => <li><a href={href}>{label}: {plural(count, 'question')}</a></li>)}
