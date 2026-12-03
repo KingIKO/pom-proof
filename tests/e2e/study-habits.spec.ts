@@ -178,16 +178,34 @@ const beside = (page: Page) => page.locator('.study-habit').first().evaluate((it
   return ask.left > habit.right && ask.top < habit.bottom;
 });
 
-test('the question sits beside the habit where the list has room, stacks in a lesson\'s column and with 200% text, and nothing scrolls sideways', async ({ page }) => {
+/**
+ * Each entry whose parts are not laid out as habit, then question, then why it matters, with what is wrong. The
+ * question starts no higher than the habit, and why it matters starts below both, so a reader meets the question
+ * before the better action, in the order a screen reader reads them (review of #68).
+ */
+const outOfOrder = (page: Page) => page.locator('.study-habit').evaluateAll((items) => items.flatMap((item, index) => {
+  const [habit, ask, why] = [':scope > .study-habit-part:first-child', ':scope > .study-habit-ask', ':scope > .study-habit-why']
+    .map((part) => item.querySelector(part)!.getBoundingClientRect());
+  const wrong = [
+    ...(ask.top < habit.top ? ['the question above the habit'] : []),
+    ...(why.top < habit.bottom ? ['why it matters above or beside the habit'] : []),
+    ...(why.top < ask.bottom ? ['why it matters above or beside the question'] : []),
+  ];
+  return wrong.length ? [`entry ${index + 1}: ${wrong.join(', ')}`] : [];
+}));
+
+test('the question sits beside the habit where the list has room, stacks in a lesson\'s column and with 200% text, the parts read habit, question, why in each layout, and nothing scrolls sideways', async ({ page }) => {
   const lesson = withHabits[0];
   const module = `study/${withEntries[0].id}/`;
   for (const width of [1280, 1024]) {
     await page.setViewportSize({ width, height: 720 });
     await page.goto(habitsPage);
     expect(await beside(page), `${habitsPage} at ${width}px`).toBe(true);
+    expect(await outOfOrder(page), `${habitsPage} at ${width}px`).toEqual([]);
     expect(await page.evaluate(sidewaysScroll), `${habitsPage} at ${width}px`).toBe(0);
     await page.goto(lesson.path);
     expect(await beside(page), `/${lesson.path} at ${width}px`).toBe(false);
+    expect(await outOfOrder(page), `/${lesson.path} at ${width}px`).toEqual([]);
     for (const path of [lesson.path, module, 'study/']) {
       await page.goto(path);
       expect(await page.evaluate(sidewaysScroll), `/${path} at ${width}px`).toBe(0);
@@ -199,7 +217,10 @@ test('the question sits beside the habit where the list has room, stacks in a le
   for (const path of [habitsPage, lesson.path, module, 'study/']) {
     await page.goto(path);
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('32px');
-    if (path === habitsPage || path === lesson.path) expect(await beside(page), `/${path} with 200% text`).toBe(false);
+    if (path === habitsPage || path === lesson.path) {
+      expect(await beside(page), `/${path} with 200% text`).toBe(false);
+      expect(await outOfOrder(page), `/${path} with 200% text`).toEqual([]);
+    }
     expect(await page.evaluate(sidewaysScroll), `/${path} with 200% text`).toBe(0);
   }
 });
