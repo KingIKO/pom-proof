@@ -15,7 +15,7 @@ avoidWhen:
   - Your team would discard the first failure and count only the final result.
   - No one will take responsibility for fixing a test removed from the main run.
 practiceTopics: [test-isolation]
-questionTopics: [flaky-tests]
+questionTopics: [flaky-tests, behavioral]
 sources:
   - { label: "pytest: Flaky tests", url: "https://docs.pytest.org/en/stable/explanation/flaky.html", type: primary }
   - { label: "Playwright: Retries", url: "https://playwright.dev/docs/test-retries", type: primary }

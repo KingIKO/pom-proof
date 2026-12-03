@@ -1,6 +1,7 @@
 ---
 title: "Tell me about a time you pushed back on a release."
 topic: behavioral
+lesson: test-design/test-plans-and-exit-criteria
 roles: [manual-qa, automation, sdet, senior]
 level: mid
 type: behavioral

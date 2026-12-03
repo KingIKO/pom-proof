@@ -1,6 +1,7 @@
 ---
 title: "Which SQL join finds paid orders without a valid shipping label?"
 topic: sql
+lesson: api-and-data/sql-joins-and-aggregates
 roles: [manual-qa, automation, sdet]
 level: junior
 type: tooling

@@ -1,6 +1,7 @@
 ---
 title: Which performance tests would you run before a museum opens ticket sales?
 topic: performance
+lesson: accessibility-performance-security/load-and-performance
 roles: [automation, sdet]
 level: junior
 type: concept

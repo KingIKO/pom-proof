@@ -1,6 +1,7 @@
 ---
 title: How would you set up separate HTTP sessions for each invoice API test in pytest?
 topic: python
+lesson: framework-design/fixtures-and-setup
 roles: [automation, sdet]
 level: mid
 type: tooling

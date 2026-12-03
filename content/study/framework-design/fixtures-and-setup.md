@@ -16,7 +16,7 @@ avoidWhen:
   - A shared fixture hands out an account that different tests edit.
   - A short setup step used by just one case is easier to read in place.
 practiceTopics: [test-code-review, test-isolation]
-questionTopics: [framework-design, playwright]
+questionTopics: [framework-design, playwright, python]
 diagrams:
   - id: fixture-lifetimes
     type: timeline

@@ -1,6 +1,7 @@
 ---
 title: What does Selenium Grid 4 do, and when is it worth running?
 topic: selenium
+lesson: selenium/grid-and-clean-sessions
 roles: [automation, sdet, senior]
 level: mid
 type: tooling

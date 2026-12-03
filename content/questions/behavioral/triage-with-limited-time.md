@@ -1,6 +1,7 @@
 ---
 title: "Tell me how you handled more bug reports than you had time to investigate."
 topic: behavioral
+lesson: testing-foundations/risk-based-testing
 roles: [manual-qa, automation, sdet]
 level: junior
 type: behavioral

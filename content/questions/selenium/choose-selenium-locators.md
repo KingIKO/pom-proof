@@ -1,6 +1,7 @@
 ---
 title: A Selenium test opens the wrong shipment. How would you choose a better locator?
 topic: selenium
+lesson: selenium/selenium-locators
 roles: [automation, sdet]
 level: junior
 type: tooling

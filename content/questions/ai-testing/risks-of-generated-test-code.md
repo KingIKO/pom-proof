@@ -1,6 +1,7 @@
 ---
 title: "Generated late-fee tests pass when the app charges too early. Which tests would you keep?"
 topic: ai-testing
+lesson: ai-assisted-testing/reviewing-ai-written-tests
 roles: [automation, sdet]
 level: mid
 type: concept

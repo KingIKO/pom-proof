@@ -1,6 +1,7 @@
 ---
 title: "How would you find which stores had two or more pickup failures this week?"
 topic: sql
+lesson: api-and-data/sql-joins-and-aggregates
 roles: [manual-qa, automation]
 level: mid
 type: tooling

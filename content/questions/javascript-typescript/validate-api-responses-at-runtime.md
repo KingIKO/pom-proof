@@ -1,6 +1,7 @@
 ---
 title: How would a TypeScript test catch a payments API returning the amount in cents as text?
 topic: javascript-typescript
+lesson: api-and-data/schema-validation
 roles: [automation, sdet]
 level: senior
 type: tooling

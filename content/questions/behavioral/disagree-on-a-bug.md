@@ -1,6 +1,7 @@
 ---
 title: "Tell me about a time a developer didn't think you'd found a bug."
 topic: behavioral
+lesson: interview-technique/star-stories
 roles: [manual-qa, automation, sdet]
 level: junior
 type: behavioral

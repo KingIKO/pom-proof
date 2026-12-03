@@ -15,7 +15,7 @@ useWhen:
 avoidWhen:
   - You would call an area low risk only because nobody has assessed it.
 practiceTopics: [release-risk]
-questionTopics: [fundamentals, test-design]
+questionTopics: [fundamentals, test-design, behavioral]
 diagrams:
   - id: risk
     type: matrix

@@ -1,6 +1,7 @@
 ---
 title: A portal viewer can read an invoice but must never export the whole account. What should QA own?
 topic: security
+lesson: accessibility-performance-security/security-testing-basics
 roles: [manual-qa, automation, sdet]
 level: mid
 type: concept

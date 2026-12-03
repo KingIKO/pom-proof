@@ -14,7 +14,7 @@ useWhen:
 avoidWhen:
   - If the driver already has a nonzero implicit wait, avoid adding an explicit wait.
 practiceTopics: [selenium]
-questionTopics: [locators-waits]
+questionTopics: [locators-waits, selenium]
 examples:
   - title: Check the current status after clicking Save
     variants:

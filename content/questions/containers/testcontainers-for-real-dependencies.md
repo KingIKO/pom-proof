@@ -1,6 +1,7 @@
 ---
 title: "A repeat refund tries to change 2,500 cents to 4,000. What would you check in PostgreSQL?"
 topic: containers
+lesson: api-and-data/mocks-or-real-dependencies
 roles: [sdet]
 level: senior
 type: tooling

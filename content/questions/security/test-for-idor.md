@@ -1,6 +1,7 @@
 ---
 title: How would you check that signed-in customers can only see invoices they may read?
 topic: security
+lesson: accessibility-performance-security/api-security-testing
 roles: [automation, sdet]
 level: mid
 type: scenario

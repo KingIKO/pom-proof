@@ -1,6 +1,7 @@
 ---
 title: "A browser agent says the catalog lost a filter. What evidence would you ask for?"
 topic: ai-testing
+lesson: ai-assisted-testing/browser-control-through-mcp
 roles: [automation, sdet, senior]
 level: mid
 type: concept

@@ -1,6 +1,7 @@
 ---
 title: A Selenium page object keeps a reference to a button the page replaces. What would you change?
 topic: selenium
+lesson: selenium/selenium-waits
 roles: [automation, sdet]
 level: mid
 type: tooling

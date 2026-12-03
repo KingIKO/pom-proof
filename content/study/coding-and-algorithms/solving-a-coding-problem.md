@@ -15,7 +15,7 @@ useWhen:
 avoidWhen:
   - The interview instructions call for a different format.
 practiceTopics: [test-data, parsing]
-questionTopics: [javascript-typescript, java, python]
+questionTopics: [javascript-typescript, java, python, behavioral]
 sources:
   - { label: "CareerOneStop: Types of interviews", url: "https://www.careeronestop.org/JobSearch/Interview/types-of-interviews.aspx", type: primary }
   - { label: "Microsoft: Interview tips (one employer)", url: "https://careers.microsoft.com/v2/global/en/hiring-tips/interview-tips.html", type: primary }

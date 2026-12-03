@@ -1,6 +1,7 @@
 ---
 title: How would you catch a cart API sending its item count as text?
 topic: javascript-typescript
+lesson: coding-and-algorithms/javascript-equality
 roles: [automation, sdet]
 level: junior
 type: concept

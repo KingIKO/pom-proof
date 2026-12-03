@@ -1,6 +1,7 @@
 ---
 title: What does WebDriver BiDi add to a Selenium test?
 topic: selenium
+lesson: selenium/webdriver-classic-and-bidi
 roles: [automation, sdet, senior]
 level: senior
 type: tooling
