@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { showStudyInNav, siteSections } from '../../src/lib/site-nav';
 import { expectNoViolations } from '../support/diagrams';
-import { discoverProblems } from '../support/problems';
+import { discoverProblems, root } from '../support/problems';
 import { discoverStudyModules, discoverStudyPages, readTopicMap } from '../support/study';
 import { openStages } from '../support/study-nav';
 
@@ -34,6 +36,11 @@ const pagerOf = (page: Page) => page.getByRole('navigation', { name: 'Lessons' }
 /** The forward link: Next, or Finish at the end of a module. Each lesson page has exactly one. */
 const forward = (page: Page) => pagerOf(page).locator('a.button.primary[data-study-forward]');
 
+/** Each stage's goal line, read from study.ts, which imports Astro's content module and so cannot load here. */
+const goals = Array.from(readFileSync(join(root, 'src', 'components', 'study', 'study.ts'), 'utf8')
+  .matchAll(/^\s*goal: (['"])(.+)\1 \},?$/gm), ([, , goal]) => goal);
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const header = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 const interviewLink = (page: Page) => page.getByRole('link', { name: 'Go to stage E, The interview' });
 
@@ -44,34 +51,81 @@ async function expectHeaderStudy(page: Page, current: 'page' | 'location') {
   else await expect(link).toHaveCount(0);
 }
 
-test('the landing lists five stages and every module, with Coming soon for modules without pages', async ({ page }) => {
+test('the landing lists five stages with their goals and every module as one row, with Coming soon for modules without pages', async ({ page }) => {
   await page.goto('study/');
   await expect(page.getByRole('heading', { level: 1, name: 'Study' })).toBeVisible();
   await expect(page.getByText(/in five stages\./)).toBeVisible();
   expect(stages).toHaveLength(5);
-  await expect(page.locator('.study-stage > h2')).toHaveText(stages);
-  const cards = page.locator('[data-study-module]');
-  await expect(cards).toHaveCount(modules.length);
+  await expect(page.locator('.study-stage h2')).toHaveText(stages);
+  // Each stage's goal, from study.ts, on the line under its name (Study redesign plan, PR 2 and PR 3).
+  expect(goals).toHaveLength(stages.length);
+  await expect(page.locator('.study-stage-head')).toHaveText(goals.map((goal, index) => new RegExp(`^${escape(stages[index])}\\s*${escape(goal)}`)));
+  // Rows, not cards: one list per stage, one row per module, and no card grid.
+  await expect(page.locator('.study-stage ol')).toHaveCount(stages.length);
+  await expect(page.locator('[data-study-row]')).toHaveCount(modules.length);
   for (const { id, data } of modules) {
-    const card = page.locator(`[data-study-module="${id}"]`);
+    const row = page.locator(`[data-study-module="${id}"]`);
     const count = inModule(id).length;
     const core = inModule(id).filter(isCore);
-    await expect(card.getByRole('heading', { name: String(data.title) })).toBeVisible();
+    await expect(row.getByRole('heading', { name: String(data.title) })).toBeVisible();
+    await expect(row.locator('h3 + p')).toHaveText(String(data.summary));
     if (count) {
-      await expect(card.getByRole('link', { name: String(data.title) })).toHaveAttribute('href', `${prefix}study/${id}/`);
+      // A new reader has one link per row, the title, which covers the whole row.
+      await expect(row.getByRole('link')).toHaveCount(1);
+      await expect(row.getByRole('link', { name: String(data.title), exact: true })).toHaveAttribute('href', `${prefix}study/${id}/`);
       // Core lessons and their minutes, from the frontmatter; extended lessons only as a number.
       const minutes = core.reduce((total, { frontmatter }) => total + Number(frontmatter.minutes), 0);
       const extended = count - core.length;
-      await expect(card.locator('.study-card-meta > span').first()).toHaveText(`${coreText(core.length)}, ${minutes} min.${extended ? ` ${extended} extended.` : ''}`);
-      await expect(card).not.toContainText('Coming soon');
+      await expect(row.locator('.study-row-meta')).toHaveText(`${coreText(core.length)}, ${minutes} min.${extended ? ` ${extended} extended.` : ''}`);
+      await expect(row).not.toContainText('Coming soon');
     } else {
-      await expect(card.getByRole('link')).toHaveCount(0);
-      await expect(card).toContainText('Coming soon');
+      await expect(row.getByRole('link')).toHaveCount(0);
+      await expect(row).toContainText('Coming soon');
     }
   }
   await expectHeaderStudy(page, 'page');
   await page.getByRole('link', { name: `Start: ${titleOf(coreReading[0])}`, exact: true }).click();
   await expect(page).toHaveURL(`${prefix}${coreReading[0].path}`);
+});
+
+test('each "where to start" box links where its words say', async ({ page }) => {
+  await page.goto('study/');
+  const boxes = page.getByRole('region', { name: 'Where to start' }).getByRole('listitem');
+  const automation = modules.find(({ id }) => id === 'automation-fundamentals')!;
+  const coreMinutes = coreReading.reduce((total, { frontmatter }) => total + Number(frontmatter.minutes), 0);
+  await expect(boxes.getByRole('heading')).toHaveText(['New to testing', 'Moving from manual testing to automation', 'Experienced engineer', ...(interviewPages.length ? ['Interview soon'] : [])]);
+  await expect(boxes.nth(0)).toContainText(`Start at lesson 1 and read the core lessons in order. ${coreReading.length} lessons, about ${coreMinutes} minutes.`);
+  await expect(boxes.nth(0).getByRole('link')).toHaveAttribute('href', `${prefix}${coreReading[0].path}`);
+  await expect(boxes.nth(1)).toContainText('You know most of stage A. Read stage B, Automation craft, then pick one tool in stage C.');
+  await expect(boxes.nth(1).getByRole('link', { name: `Go to ${String(automation.data.title)}` })).toHaveAttribute('href', `${prefix}study/automation-fundamentals/`);
+  if (interviewPages.length) {
+    const interviewCore = coreReading.filter(({ folder }) => interviewPages.some((lesson) => lesson.folder === folder));
+    const minutes = interviewCore.reduce((total, { frontmatter }) => total + Number(frontmatter.minutes), 0);
+    await expect(boxes.nth(3)).toContainText(`Stage E covers a coding problem and QA interview questions. ${coreText(interviewCore.length)}, ${minutes} min.`);
+  }
+  await expect(boxes.nth(2).getByRole('link', { name: 'Go to stage C, Tools' })).toHaveAttribute('href', '#study-stage-C');
+  await boxes.nth(2).getByRole('link').click();
+  await expect(page.getByRole('heading', { level: 2, name: 'C. Tools' })).toBeInViewport({ ratio: 1 });
+});
+
+test('at 1280px with 200% text the landing has no sideways scroll and each row puts its counts under its title', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+  await page.goto('study/');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('32px');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'sideways scroll').toBe(0);
+  const beside = await page.locator('[data-study-row]').evaluateAll((rows) => rows
+    .filter((row) => row.querySelector('.study-row-meta')!.getBoundingClientRect().top < row.querySelector('.study-row-copy')!.getBoundingClientRect().bottom)
+    .map((row) => (row as HTMLElement).dataset.studyModule));
+  expect(beside, 'rows with counts beside the title').toEqual([]);
+});
+
+test('at 1280x720 the first Playwright row shows while stage B is still on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('study/#study-stage-B');
+  await expect(page.getByRole('heading', { level: 2, name: 'B. Automation craft' })).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('[data-study-module="playwright"]')).toBeInViewport({ ratio: 1 });
 });
 
 for (const width of [1280, 320]) {
@@ -243,8 +297,9 @@ test('Mark as read survives a reload, shows on the module and landing, and Mark 
   await page.goto('study/framework-design/');
   await expect(page.locator('[data-study-pages] [data-study-status="framework-design/page-object-model"]')).toHaveText('Read');
   await page.goto('study/');
-  const card = page.locator('[data-study-module="framework-design"]');
-  await expect(card.locator('[data-study-count]')).toHaveText(`1 of ${coreText(inModule('framework-design').filter(isCore).length)} read`);
+  const row = page.locator('[data-study-module="framework-design"] [data-study-state]');
+  await expect(row).toHaveText(`1 of ${coreText(inModule('framework-design').filter(isCore).length)} read`);
+  await expect(row.locator('progress')).toBeVisible();
   await expect(page.locator('.study-start [data-study-count]')).toHaveText(`1 of ${coreText(coreReading.length)} read`);
   // Continue goes on from the latest mark to the next core lesson after it (plan, D4).
   const at = coreReading.findIndex(({ id }) => id === 'framework-design/page-object-model');
@@ -257,7 +312,9 @@ test('Mark as read survives a reload, shows on the module and landing, and Mark 
   await page.reload();
   await expect(page.getByRole('button', { name: 'Mark as read' })).toBeVisible();
   await page.goto('study/');
-  await expect(card.locator('[data-study-count]')).toBeHidden();
+  // With nothing read, no row says Not started: every row would say it.
+  await expect(row).toHaveText('');
+  await expect(row.locator('progress')).toBeHidden();
   await expect(page.locator('.study-start [data-study-count]')).toBeHidden();
   await expect(page.getByRole('link', { name: `Start: ${titleOf(coreReading[0])}`, exact: true })).toBeVisible();
 });
@@ -345,6 +402,85 @@ test('Next marks the lesson read, keeps the stored value in version 1, and the l
   await expect(page.locator('.study-start [data-study-count]')).toHaveText(`1 of ${coreText(coreReading.length)} read`);
   await expect(page.getByRole('link', { name: `Continue: ${titleOf(next)}`, exact: true })).toHaveAttribute('href', `${prefix}${next.path}`);
 });
+
+test('a module in progress shows its core progress and the lesson to read next, which opens by mouse or keyboard', async ({ page }) => {
+  const [module, neighbour] = modules;
+  expect(neighbour.data.stage, 'the first two modules share a stage').toBe(module.data.stage);
+  const core = inModule(module.id).filter(isCore);
+  expect(core.length, 'the first module has three core lessons or more').toBeGreaterThan(2);
+  const next = core[2];
+  await page.addInitScript((value) => localStorage.setItem('pom-proof:study', value),
+    JSON.stringify({ version: 1, read: { [core[0].id]: '2026-11-30', [core[1].id]: '2026-11-30' } }));
+  await page.goto('study/');
+  const row = page.locator(`[data-study-module="${module.id}"]`);
+  await expect(row.locator('[data-study-state]')).toHaveText(`2 of ${coreText(core.length)} read`);
+  await expect(row.locator('progress')).toHaveJSProperty('value', 2);
+  await expect(row.locator('progress')).toHaveJSProperty('max', core.length);
+  await expect(row.locator('[data-study-next]')).toHaveText(`Next: ${titleOf(next)}, ${Number(next.frontmatter.minutes)} min`);
+  // Once the reader has started, a module without a core lesson read says so, and names no lesson.
+  const other = page.locator(`[data-study-module="${neighbour.id}"]`);
+  await expect(other.locator('[data-study-state]')).toHaveText('Not started');
+  await expect(other.locator('[data-study-next]')).toBeHidden();
+  const stageCore = coreReading.filter(({ folder }) => modules.find(({ id }) => id === folder)!.data.stage === module.data.stage);
+  await expect(page.locator('.study-stage-progress').first()).toHaveText(`2 of ${coreText(stageCore.length)} read`);
+  await expectNoViolations(page, 'main', 'the landing part way through a module');
+
+  // After the row's title, Tab reaches its Next link, and Enter opens the lesson.
+  const link = row.getByRole('link', { name: titleOf(next), exact: true });
+  await row.getByRole('link', { name: String(module.data.title), exact: true }).focus();
+  await page.keyboard.press('Tab');
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${prefix}${next.path}`);
+  // The Next link sits above the link that covers the row, so a click opens the lesson, not the module.
+  await page.goBack();
+  await link.click();
+  await expect(page).toHaveURL(`${prefix}${next.path}`);
+  // The rest of its line still opens the module: the word "Next:" and the space after the line's words.
+  for (const end of ['start', 'end'] as const) {
+    await page.goto('study/');
+    const line = row.locator('[data-study-next]');
+    await line.scrollIntoViewIfNeeded();
+    const box = (await line.boundingBox())!;
+    await page.mouse.click(end === 'start' ? box.x + 4 : box.x + box.width - 4, box.y + box.height / 2);
+    await expect(page, `a click at the ${end} of the Next line`).toHaveURL(`${prefix}study/${module.id}/`);
+  }
+});
+
+test('a row names the lesson after the latest mark in its module, none once its core lessons are read, and counts 0 when only extended lessons are read', async ({ page }) => {
+  const [middle, done, extendedOnly] = ['automation-fundamentals', 'testing-foundations', 'framework-design'];
+  const middleCore = inModule(middle).filter(isCore);
+  expect(middleCore.length, 'a module with four core lessons or more').toBeGreaterThan(3);
+  const doneCore = inModule(done).filter(isCore);
+  const extended = inModule(extendedOnly).find((lesson) => !isCore(lesson))!;
+  await page.addInitScript((value) => localStorage.setItem('pom-proof:study', value), readOnly(middleCore[2].id, ...doneCore.map(({ id }) => id), extended.id));
+  await page.goto('study/');
+  const row = (id: string) => page.locator(`[data-study-module="${id}"]`);
+  // Only the third core lesson is read: Next is the fourth, not the first one unread.
+  await expect(row(middle).locator('[data-study-next]')).toHaveText(`Next: ${titleOf(middleCore[3])}, ${Number(middleCore[3].frontmatter.minutes)} min`);
+  await expect(row(done).locator('[data-study-state]')).toHaveText(`${doneCore.length} of ${coreText(doneCore.length)} read`);
+  await expect(row(done).locator('[data-study-next]')).toBeHidden();
+  await expect(row(extendedOnly).locator('[data-study-state]')).toHaveText(`0 of ${coreText(inModule(extendedOnly).filter(isCore).length)} read`);
+  await expect(row(extendedOnly).locator('[data-study-next]')).toBeHidden();
+});
+
+for (const width of [1280, 1024]) {
+  test(`at ${width}px each stage progress keeps its place and width when the script names the reader's progress`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const places = () => page.locator('.study-stage-progress').evaluateAll((all) => all.map((element) => {
+      const { x, width } = element.getBoundingClientRect();
+      return [Math.round(x), Math.round(width)];
+    }));
+    await page.route('**/_astro/*.js', (route) => route.abort());
+    await page.goto('study/');
+    const built = await places();
+    await page.unroute('**/_astro/*.js');
+    await page.evaluate((value) => localStorage.setItem('pom-proof:study', value), JSON.stringify({ version: 1, read: { [coreReading[0].id]: '2026-11-30' } }));
+    await page.goto('study/');
+    await expect(page.locator('.study-stage-progress').first()).toHaveText(/^1 of /);
+    expect(await places()).toEqual(built);
+  });
+}
 
 test('an earlier read date is kept when Next is clicked', async ({ page }) => {
   const [lesson, next] = coreReading;
@@ -490,18 +626,35 @@ async function bandLayout(page: Page) {
       const { x, y, width, height } = part.getBoundingClientRect();
       return [x, y, width, height].map(Math.round);
     };
-    return { band: box(band), copy: box(band.querySelector('.title-copy')!), start: box(band.querySelector('.study-start')!) };
+    return {
+      band: box(band), copy: box(band.querySelector('.title-copy')!), start: box(band.querySelector('.study-start')!),
+      // The button's place and width. A label of two lines makes it taller, into the room the block keeps.
+      button: box(band.querySelector('a[data-study-start]')!).slice(0, 3),
+    };
   });
 }
-const readOnly = (id?: string) => JSON.stringify({ version: 1, read: id ? { [id]: '2026-12-01' } : {} });
+const readOnly = (...ids: string[]) => JSON.stringify({ version: 1, read: Object.fromEntries(ids.map((id) => [id, '2026-12-01'])) });
+/**
+ * Every label Start or Continue can show, with marks that make it show: each core lesson after a mark on
+ * the core lesson before it, then each extended lesson once every core lesson and the extended lessons
+ * before it are read.
+ */
+const extendedReading = reading.filter((lesson) => !isCore(lesson));
+const labels = [
+  ...coreReading.map((lesson, index) => ({ label: `${index ? 'Continue' : 'Start'}: ${titleOf(lesson)}`, marks: index ? [coreReading[index - 1].id] : [] })),
+  ...extendedReading.map((lesson, index) => ({
+    label: `Continue: ${titleOf(lesson)} (extended)`,
+    marks: [...coreReading, ...extendedReading.slice(0, index)].map(({ id }) => id),
+  })),
+];
 
 // The landing's title band has the same layout before its script runs and after it names the
 // reader's lesson, however long the title (Study redesign PR 1 review: a 75px jump at 1024px).
 test('at 1024px the landing\'s title band keeps its layout while the script names a long lesson', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 800 });
-  const longest = coreReading.slice(1).reduce((a, b) => (titleOf(b).length > titleOf(a).length ? b : a));
+  const longest = labels.reduce((a, b) => (b.label.length > a.label.length ? b : a));
   await page.goto('study/');
-  await page.evaluate((value) => localStorage.setItem('pom-proof:study', value), readOnly(coreReading[coreReading.indexOf(longest) - 1].id));
+  await page.evaluate((value) => localStorage.setItem('pom-proof:study', value), readOnly(...longest.marks));
   // The page's scripts wait until the built layout is measured.
   let release = () => {};
   const held = new Promise<void>((resolve) => { release = resolve; });
@@ -512,8 +665,9 @@ test('at 1024px the landing\'s title band keeps its layout while the script name
     await expect(start).toHaveText(`Start: ${titleOf(coreReading[0])}`);
     const built = await bandLayout(page);
     release();
-    await expect(start).toHaveText(`Continue: ${titleOf(longest)}`);
-    await expect(page.locator('.study-start [data-study-count]')).toHaveText(`1 of ${coreText(coreReading.length)} read`);
+    await expect(start).toHaveText(longest.label);
+    const coreMarked = coreReading.filter(({ id }) => longest.marks.includes(id)).length;
+    await expect(page.locator('.study-start [data-study-count]')).toHaveText(`${coreMarked} of ${coreText(coreReading.length)} read`);
     expect(await bandLayout(page)).toEqual(built);
     await expectNoViolations(page, '.title-band', 'the title band at 1024px with a long Continue');
   } finally {
@@ -522,7 +676,8 @@ test('at 1024px the landing\'s title band keeps its layout while the script name
 });
 
 for (const width of [1280, 1024]) {
-  test(`at ${width}px the landing's title band has one layout for every core lesson Start or Continue can name`, async ({ page }) => {
+  test(`at ${width}px the landing's title band has one layout for every lesson Start or Continue can name, core or extended`, async ({ page }) => {
+    expect(labels, 'a label for every lesson').toHaveLength(reading.length);
     await page.setViewportSize({ width, height: 800 });
     await page.route('**/_astro/*.js', (route) => route.abort());
     await page.goto('study/');
@@ -530,16 +685,25 @@ for (const width of [1280, 1024]) {
     await page.unroute('**/_astro/*.js');
     await page.goto('study/');
     const start = page.locator('a[data-study-start]');
-    for (const [index, lesson] of coreReading.entries()) {
-      // A mark on the core lesson before this one, so Continue names this one. The page repaints as it
-      // does for a mark made in another tab; the test above covers the first paint after a load.
+    for (const { label, marks } of labels) {
+      // The page repaints as it does for a mark made in another tab; the test above covers the first
+      // paint after a load.
       await page.evaluate((value) => {
         localStorage.setItem('pom-proof:study', value);
         dispatchEvent(new StorageEvent('storage', { key: 'pom-proof:study' }));
-      }, readOnly(coreReading[index - 1]?.id));
-      await expect(start).toHaveText(`${index ? 'Continue' : 'Start'}: ${titleOf(lesson)}`);
-      expect.soft(await bandLayout(page), `with "${await start.textContent()}"`).toEqual(built);
+      }, readOnly(...marks));
+      await expect(start).toHaveText(label);
+      expect.soft(await bandLayout(page), `with "${label}"`).toEqual(built);
     }
+  });
+
+  // Each count in the line under the title stays whole: "45 extended lessons, 117 min." never splits.
+  test(`at ${width}px each count in the line under the landing's title stays on one line`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('study/');
+    const phrases = page.locator('.title-band .study-phrase');
+    await expect(phrases).toHaveText([/^\d+ core lessons, \d+ min\.$/, /^\d+ extended lessons, \d+ min\.$/]);
+    expect(await phrases.evaluateAll((spans) => spans.filter((span) => span.getClientRects().length > 1).map((span) => span.textContent)), 'counts split across lines').toEqual([]);
   });
 }
 

@@ -80,6 +80,40 @@ Forced colours: the open tab keeps a Highlight bar and the marks differ by borde
 
 Nothing here has been tested with real users.
 
+## Study landing (`/study/`)
+
+- Users: people learning QA work, from new to testing to experienced engineers, and people with an interview coming up (Study redesign plan, D1).
+- Primary action: Start or Continue beside the title, the one filled button on the page. It opens the next core lesson.
+- Task: choose where to begin, or go on from the last lesson read, and see how much of each stage and module is read.
+- Built from mockup B (`docs/design/study-ux/b-1-landing.html`). Checked at 1280 and 1024 px, with 200% text at 1280, by keyboard, with axe, in forced colors and without JavaScript. The phone checks that were there still pass; new phone work is out of scope (owner, 2026-12-01).
+
+### State inventory
+
+| Component | Empty | Loading | Error | Success | Partial or long | Disabled |
+|---|---|---|---|---|---|---|
+| Start or Continue | "Start: <first core lesson>" with nothing read | Built as Start; the script names the reader's lesson before or just after the first paint, and nothing moves | Storage blocked: as with nothing read | "Continue: <next core lesson>" and "4 of 39 core lessons read"; "(extended)" once every core lesson is read; "You have read every lesson." at the end | The label wraps to two lines inside the button | Never |
+| Where to start | n/a, built from data | n/a | n/a | Four boxes with one link each; "Interview soon" only while stage E has a lesson | Titles and text wrap; fewer columns as the width shrinks | Never |
+| Stage head | n/a | n/a | Storage blocked: the built count | Name, goal line, and "9 core lessons, 19 min" until one is read, then "3 of 9 core lessons read" | The goal wraps; below 60rem the count goes under the goal | Never |
+| Module row | "Coming soon" in place of the link and counts | n/a | Storage blocked: no progress shown | Bar and "2 of 5 core lessons read", in the pass color when all are read; "0 of 5 core lessons read" when only its extended lessons are read; "Not started" once the reader has read a lesson elsewhere; nothing for a new reader | The summary wraps; below 60rem, and with 200% text at 1280, the counts and progress go under the title | n/a |
+| Next in a row | Not shown on a module with no core lesson read, or with all of them read | Shown by the script; the rows below move down by one line | n/a | "Next: <lesson>, N min", the lesson Continue would give for this module alone: the next core lesson after the latest mark in it | The title wraps | Never |
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| Rows, not cards: one bordered list per stage, one row per module | Mockup B of the Study redesign plan. A row reads in one pass, left to right: what the module is, how long it takes, how far the reader is. Cards in a grid broke that order across columns (aesthetic and minimalist design, Nielsen 8). |
+| The title link covers the row; Next is the one other link, above it | One large target per module (Fitts's law), and the lesson link still works by mouse and keyboard. Only the Next link sits above the row link, so the rest of its line still opens the module (the #52 review found that strip dead to clicks). The tests click both. |
+| A row counts core lessons only, with a bar and words | Every Study count follows the core path (Study redesign plan, D1). The bar is hidden from screen readers and the words carry the number (WCAG 1.4.1). |
+| "Not started" only once the reader has read a lesson, and never on a module with a lesson read | For a new reader every row would say it, and twelve copies of the same words tell nothing (Nielsen 8). A module with only extended lessons read says "0 of 5 core lessons read", which is true where "Not started" was not (Nielsen 1). |
+| Four "where to start" boxes, with the copy drafted in the plan | Readers arrive at different levels (Study redesign plan, D1 and D6). Kingsley accepted the draft to edit once it is live. Numbers and links come from data, so the copy cannot drift from the course. Two changes from the #52 review: the manual-to-automation box says to read stage B, since the tool modules need Framework design as well as Automation fundamentals, and the Interview soon box says what stage E holds instead of repeating its link. |
+| The stage goal line from `study.ts` under each stage name | It says what a reader can do after the stage (Study redesign plan, PR 2). |
+| Box links and row Next links are at least 24px tall to click, 44px below 60rem or on touch | 24px is the WCAG 2.5.8 minimum and 44px the platform size for touch. Padding with a negative margin keeps the text where it was. |
+| From 60rem the stage count sits at a fixed place, over the rows' progress column | Its words change when the script runs. At a fixed place they move nothing, which the tests check at 1280 and 1024. |
+| Start or Continue sits beside the title in a block of fixed width (20rem) and height, fills that block, and wraps its label inside the button | A long lesson title made the block wrap under the title once the script named the reader's lesson, and the page jumped about 75px at 1024px (layout shift 0.57 for 6 of 39 lessons). At its own width on the right edge, the button then still moved left by up to 150px. With the block fixed and filled, the band and the button have one layout for every label, which the tests check for all 84 lessons, core and extended, at 1280 and 1024. |
+| Each count in the line under the title stays whole | At 1024 the line wraps, and "45 extended lessons, 117 min." split across two lines. Kept whole from 30rem up; below that the line is too short for it. |
+| No space is kept for a row's Next line | Keeping a line on every row adds empty space for every new reader and without JavaScript. Measured for a returning reader: layout shift 0.01 to 0.013, from the rows under a module in progress, and none in the title band. 0.1 is the "good" limit in Core Web Vitals. |
+
+Nothing here has been tested with real users.
 ## Study module list (beside the text on `/study/*` module and reading pages)
 
 - Primary action: go to another page or module of the course. The primary action of the page itself stays reading, so the list never takes the first screen on a phone.
@@ -138,7 +172,6 @@ Forced colors: the bar is a border, and only the current rows have one, so it is
 | A failed write never stops the link | Losing a mark costs less than a link that does nothing (help users recover, Nielsen 9). |
 | On a phone the button's side padding is the 8px step, not 12px | At 320px with 200% text the 12px padding broke "synchronisation" inside the word (WCAG 1.4.4, 1.4.10). |
 | Previous says "(extended)" when it lands on an extended lesson | Next skips extended lessons and Previous does not, so without the word a reader on the core path lands somewhere Next never sent them (match to the real world, Nielsen 2). |
-| On the landing, Start or Continue sits beside the title in a block of fixed width (20rem) and height, and its label wraps inside the button | A long lesson title made the block wrap under the title once the script named the reader's lesson, and the page jumped about 75px at 1024px (layout shift 0.57 for 6 of 39 lessons). With the block fixed, the band has one layout for every label, which the tests check for all 39 core lessons at 1280 and 1024. The count line sits under the button on the same right edge. |
 
 ## Progress (`/progress/`)
 

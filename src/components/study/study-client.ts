@@ -18,12 +18,19 @@ function paint(read: ReadMap) {
     count.textContent = coreRead(ids, read);
     count.hidden = !ids.some((id) => Object.hasOwn(read, id));
   }
-  // A stage in the left nav: "9 core lessons" until one is read, then the short "1 of 9 read", which
-  // keeps the stage name on one line in the rail.
+  // A stage: its built text, such as "9 core lessons", until one is read, then "1 of 9 core lessons
+  // read". The left nav's rows carry data-short for "1 of 9 read", which keeps a stage name on one line.
   for (const progress of document.querySelectorAll<HTMLElement>('[data-study-progress]')) {
     const ids = idsOf(progress);
     const done = readCount(ids, read);
-    progress.textContent = done ? `${done} of ${ids.length} read` : progress.dataset.none ?? '';
+    if (!done) progress.textContent = progress.dataset.none ?? '';
+    else progress.textContent = progress.dataset.short === undefined ? coreRead(ids, read) : `${done} of ${ids.length} read`;
+  }
+  const started = Object.keys(read).length > 0;
+  // The rows read their lessons from the one list the page carries, on its Start link, with minutes.
+  const course = JSON.parse(document.querySelector<HTMLElement>('a[data-study-start]')?.dataset.lessons ?? '[]') as TimedLesson[];
+  for (const row of document.querySelectorAll<HTMLElement>('[data-study-row]')) {
+    paintRow(row, course.filter(({ id }) => id.startsWith(`${row.dataset.studyModule}/`)), read, started);
   }
   for (const start of document.querySelectorAll<HTMLAnchorElement>('a[data-study-start]')) {
     const lessons = JSON.parse(start.dataset.lessons ?? '[]') as PathLesson[];
@@ -35,6 +42,38 @@ function paint(read: ReadMap) {
       start.href = `${start.dataset.base ?? ''}${next.id}/`;
       start.textContent = resumeLabel(next, hasStarted(lessons, read));
     }
+  }
+}
+
+type TimedLesson = PathLesson & { minutes: number };
+
+/**
+ * A module row on the landing: a bar and "2 of 5 core lessons read", and on a module in progress the
+ * lesson to read next in it, the one Continue would give for this module alone. A module with only
+ * extended lessons read says "0 of 5 core lessons read". One with nothing read says "Not started" once
+ * the reader has read anything, and nothing before.
+ */
+function paintRow(row: HTMLElement, lessons: readonly TimedLesson[], read: ReadMap, started: boolean) {
+  const ids = lessons.filter(({ level }) => level === 'core').map(({ id }) => id);
+  const done = readCount(ids, read);
+  const touched = lessons.some(({ id }) => Object.hasOwn(read, id));
+  const bar = row.querySelector<HTMLProgressElement>('[data-study-state] progress');
+  const words = row.querySelector<HTMLElement>('[data-study-state] span');
+  if (bar && words) {
+    bar.hidden = !done;
+    bar.value = done;
+    words.textContent = touched ? coreRead(ids, read) : started && ids.length ? 'Not started' : '';
+    words.classList.toggle('pass', done > 0 && done === ids.length);
+  }
+  const line = row.querySelector<HTMLElement>('[data-study-next]');
+  const next = done > 0 && done < ids.length ? resumeLesson(lessons, read) : undefined;
+  if (!line) return;
+  line.hidden = !next;
+  if (next) {
+    const link = line.querySelector('a')!;
+    link.href = `${link.dataset.base ?? ''}${next.id}/`;
+    link.textContent = next.title;
+    line.querySelector('span')!.textContent = String(next.minutes);
   }
 }
 
