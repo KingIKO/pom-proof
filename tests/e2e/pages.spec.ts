@@ -15,8 +15,10 @@ const prefix = '/pom-proof/';
 const editorials = readdirSync(join(root, 'content', 'editorials')).filter((file) => file.endsWith('.md')).map((file) => file.slice(0, -3));
 const tracks = readdirSync(join(root, 'content', 'tracks')).filter((file) => /\.ya?ml$/.test(file)).map((file) => file.replace(/\.ya?ml$/, ''));
 const studyPages = discoverStudyPages();
+// /study/habits/ is not here: it is the common traps page's old address, a static page without the site's layout
+// that sends a reader on, so links.spec.ts and study-habits.spec.ts check it.
 const pages = [
-  '', 'study/', 'study/habits/', 'questions/', 'tracks/', 'progress/',
+  '', 'study/', 'study/common-traps/', 'questions/', 'tracks/', 'progress/',
   ...discoverProblems().map(({ path }) => path),
   ...editorials.map((id) => `editorials/${id}/`),
   ...discoverQuestions().map(({ path }) => path),

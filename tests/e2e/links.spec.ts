@@ -87,15 +87,26 @@ test('every internal link on every problem page answers 200 under /pom-proof/', 
 });
 
 // Study pages draw their read marks from a script but no links, so the rendered page holds every
-// link: the module list, prerequisites, Practice this, sources and the pager, and on the habits page
-// the jump list, each entry's lesson and Back to modules.
+// link: the module list, prerequisites, Practice this, sources and the pager, and on the common traps
+// page the jump list, each entry's lesson and Back to modules.
 test('every internal link on every Study module and page answers 200 under /pom-proof/', async ({ page, request, baseURL }, testInfo) => {
-  const paths = ['study/habits/', ...studyModulePaths(studyPages), ...studyPages.map(({ path }) => path)];
+  const paths = ['study/common-traps/', ...studyModulePaths(studyPages), ...studyPages.map(({ path }) => path)];
   expect(studyPages.length, 'Study pages to crawl').toBeGreaterThan(0);
   const links: Link[] = [];
   for (const path of paths) links.push(...await renderedLinks(page, path));
   const checked = await expectLinksResolve(request, new URL(baseURL!).origin, links);
   testInfo.annotations.push({ type: 'links', description: `${links.length} links from ${paths.length} Study pages, ${checked} distinct pages checked` });
+});
+
+// The common traps page was /study/habits/ until 2026-12-05. That address is now a static page that sends a reader
+// on with a meta refresh, so its link is checked in its HTML, which a browser leaves at once.
+test('the old /study/habits/ address answers 200 and links only to the common traps page', async ({ request, baseURL }) => {
+  const url = new URL('study/habits/', baseURL).href;
+  const old = (await fetchAll(request, [url])).get(url)!;
+  expect(old.status, '/study/habits/ status').toBe(200);
+  const links = anchorsIn(old.html, url).map((href) => ({ from: url, href }));
+  expect(links.map(({ href }) => new URL(href).pathname)).toEqual([`${prefix}study/common-traps/`]);
+  await expectLinksResolve(request, new URL(baseURL!).origin, links);
 });
 
 test('every practice list row links to its own problem page', async ({ page, request, baseURL }) => {

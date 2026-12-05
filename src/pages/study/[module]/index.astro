@@ -1,7 +1,7 @@
 ---
 import TitleBand from '../../../components/shell/TitleBand.astro';
 import {
-  habitsTitle, habitsUrl, inline, lessonCounts, moduleHabits, modulePractice, plural, readFirstModules, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl, type StudyModule,
+  inline, lessonCounts, moduleHabits, modulePractice, plural, readFirstModules, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl, trapsTitle, trapsUrl, type StudyModule,
 } from '../../../components/study/study';
 import Base from '../../../layouts/Base.astro';
 import { coreLessons, pathLessons, resumeLabel, resumeLesson } from '../../../lib/study-path';
@@ -26,7 +26,7 @@ interface Props {
   next?: StudyModule;
   readFirst: StudyModule[];
   practice: Awaited<ReturnType<typeof modulePractice>>;
-  /** How many habits the module's lessons list; the habits page has a section for the module when there are any. */
+  /** How many habits the module's lessons list; the common traps page has a section for the module when there are any. */
   habits: number;
 }
 
@@ -116,9 +116,9 @@ const extendedRule = extended.length === 0 ? ''
         </ol>
       </section>
 
-      {/* One link to the module's section of the habits page, not the entries: in full they ran to 1,842px on a
+      {/* One link to the module's section of the common traps page, not the entries: in full they ran to 1,842px on a
           module page at 1024 (review of #65). A module without habits has no section there, so no link. */}
-      {habits > 0 && <p class="study-habits-link"><a href={`${habitsUrl}#${module.id}`}>{habitsTitle} in {module.title}</a></p>}
+      {habits > 0 && <p class="study-habits-link"><a href={`${trapsUrl}#${module.id}`}>{trapsTitle} in {module.title}</a></p>}
 
       <section class="study-finished" id="finished" aria-labelledby="study-finished" data-card>
         <h2 id="study-finished">When you finish</h2>

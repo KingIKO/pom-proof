@@ -1,6 +1,6 @@
 ---
 import TitleBand from '../../components/shell/TitleBand.astro';
-import { habitsTitle, habitsUrl, lessonCounts, plural, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl } from '../../components/study/study';
+import { lessonCounts, plural, stages, studyCatalog, studyHomeUrl, studyModuleUrl, studyPageUrl, trapsTitle, trapsUrl } from '../../components/study/study';
 import Base from '../../layouts/Base.astro';
 import { coreLessons, resumeLesson, resumeLabel } from '../../lib/study-path';
 import '../../components/study/study.css';
@@ -45,7 +45,7 @@ const starts = [
   <TitleBand slot="title-band" title="Study" breadcrumbs={[{ label: 'POM Proof', href: '/' }, { label: 'Study' }]}>
     {/* Each count stays whole on its line, so "45 extended lessons, 117 min." never splits. */}
     <Fragment slot="meta">Short lessons on how QA work is done, in five stages. <span class="study-phrase">{plural(counts.core, 'core lesson')}, {counts.coreMinutes} min.</span>{counts.extended > 0 && <> <span class="study-phrase">{plural(counts.extended, 'extended lesson')}, {counts.extendedMinutes} min.</span></>}</Fragment>
-    <p slot="note" class="study-band-link"><a href={habitsUrl}>{habitsTitle}</a></p>
+    <p slot="note" class="study-band-link"><a href={trapsUrl}>{trapsTitle}</a></p>
     <div slot="actions" class="study-start">
       <a class="button primary" href={studyPageUrl(first.id)} data-study-start data-base={studyHomeUrl}
         data-lessons={JSON.stringify(pages.map(({ id, title, level, minutes }) => ({ id, title, level, minutes })))}>{resumeLabel(first, false)}</a>

@@ -3,23 +3,25 @@ import { inline, type Habit } from './study';
 
 interface Props {
   habits: readonly Habit[];
-  /** On the habits page each entry links to its lesson; on the lesson it is there already. */
+  /** On the common traps page each entry links to its lesson; on the lesson it is there already. */
   withLesson?: boolean;
 }
 
 const { habits, withLesson = false } = Astro.props;
 ---
-{/* Three labelled parts. The question is the part a reader should leave with, so it alone is in a callout and in
-    larger text. The words carry the meaning, so forced colors, which drop the tint, lose nothing. */}
+{/* Three labelled parts (Kingsley, 2026-12-05). The trap is in the trap callout a question page uses for a weak
+    answer, so it reads as the thing to avoid. The question is the part a reader should leave with, so it is in the
+    plain callout and in larger text. The labels carry the meaning, so forced colors, which drop the tints, lose
+    nothing: "Common trap" still says what the first part is. */}
 <ul class="study-habits" role="list" data-study-habits>
   {habits.map(({ habit, ask, why, lesson }) => (
     <li class="study-habit">
-      <div class="study-habit-part">
-        <p class="section-label">The habit</p>
+      <div class="callout trap study-habit-trap" data-card>
+        <p class="section-label">Common trap</p>
         <p set:html={inline(habit)} />
       </div>
       <div class="callout study-habit-ask" data-card>
-        <p class="section-label">Ask yourself</p>
+        <p class="section-label">Ask yourself instead</p>
         <p set:html={inline(ask)} />
       </div>
       <div class="study-habit-part study-habit-why">

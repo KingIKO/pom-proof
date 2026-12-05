@@ -52,13 +52,14 @@ export const studyHomeUrl = url('/study/');
 export const studyModuleUrl = (module: string) => url(`/study/${module}/`);
 export const studyPageUrl = (id: string) => url(`/study/${id}/`);
 /**
- * Every lesson's habits on one page (Study redesign plan, D8): its title, which is also the landing's link text,
- * and its URL. Another name for it (the plan's open question 4) changes these lines and the page's file name. A
- * module with the page's id would share its URL, so the build refuses one.
+ * Every lesson's `habits` entries on one page, shown as common traps to avoid (Study redesign plan, D8, as Kingsley
+ * framed it on 2026-12-05): its title, which is also the lesson section's heading and the landing's link text, and
+ * its URL. A module with the page's id would share its URL, and so would one named `habits`, the page's first URL,
+ * which redirects here (public/study/habits/index.html). The build refuses both.
  */
-export const habitsTitle = 'Common habits to question';
-export const habitsUrl = url('/study/habits/');
-const reservedModuleIds = ['habits'];
+export const trapsTitle = 'Common traps to avoid';
+export const trapsUrl = url('/study/common-traps/');
+const reservedModuleIds = ['common-traps', 'habits'];
 
 export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -114,7 +115,7 @@ export async function studyCatalog() {
   ]);
   const moduleIds = new Set(moduleEntries.map(({ id }) => id));
   for (const id of reservedModuleIds) {
-    if (moduleIds.has(id)) fail(`Study module "${id}" would have the URL of the page /study/${id}/. Give the module another file name.`);
+    if (moduleIds.has(id)) fail(`Study module "${id}" would have the URL /study/${id}/, which the common traps page uses. Give the module another file name.`);
   }
   const entries = new Map(pageEntries.map((page) => [page.id, page]));
   for (const page of pageEntries) checkPage(page, moduleIds);
@@ -267,7 +268,7 @@ export async function modulePractice(module: StudyModule, entries: ReadonlyMap<s
   return { rows, ...links };
 }
 
-/** A common habit, the question to ask about it, why it matters, and the lesson it comes from (Study redesign plan, D8). */
+/** A common trap, the question to ask instead, why it matters, and the lesson it comes from (Study redesign plan, D8). */
 export interface Habit {
   habit: string;
   ask: string;
@@ -281,7 +282,7 @@ export function habitsOf(page: PageEntry): Habit[] {
   return (page.data.habits ?? []).map(({ habit, ask, why }) => ({ habit, ask, why, lesson }));
 }
 
-/** The habits of a module's lessons in lesson order, as the habits page lists them. */
+/** The habits of a module's lessons in lesson order, as the common traps page lists them. */
 export function moduleHabits(module: StudyModule, entries: ReadonlyMap<string, PageEntry>) {
   return module.pages.flatMap(({ id }) => habitsOf(entries.get(id) ?? fail(`Study page "${id}" has no entry`)));
 }

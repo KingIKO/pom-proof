@@ -1,29 +1,30 @@
 ---
 import TitleBand from '../../components/shell/TitleBand.astro';
 import HabitList from '../../components/study/HabitList.astro';
-import { habitsTitle, moduleHabits, stages, studyCatalog, studyHomeUrl } from '../../components/study/study';
+import { trapsTitle, moduleHabits, stages, studyCatalog, studyHomeUrl } from '../../components/study/study';
 import Base from '../../layouts/Base.astro';
 import '../../components/study/study.css';
 
-// Every lesson's habits, by stage and module in course order. A module or stage without habits is left out, so
-// the page grows as lessons get them (Study redesign plan, D8). Section ids are the module ids, so a module page
-// links to /study/habits/#<module>.
+// Every lesson's `habits` entries as common traps, by stage and module in course order. A module or stage without
+// them is left out, so the page grows as lessons get them (Study redesign plan, D8). Section ids are the module ids,
+// so a module page links to /study/common-traps/#<module>. The page was /study/habits/ until 2026-12-05, which
+// now redirects here (public/study/habits/index.html).
 const { modules, entries } = await studyCatalog();
 const listed = modules.map((module) => ({ module, habits: moduleHabits(module, entries) })).filter(({ habits }) => habits.length);
 const groups = stages.map((stage) => ({ stage, members: listed.filter(({ module }) => module.stage === stage.id) })).filter(({ members }) => members.length);
 ---
-<Base title={habitsTitle} section="study">
-  {/* The meta line says these are common habits, not a full list, as Kingsley asked the heading to. */}
-  <TitleBand slot="title-band" title={habitsTitle} narrow breadcrumbs={[{ label: 'Study', href: '/study/' }, { label: habitsTitle }]}
-    meta={listed.length ? 'Common habits, not a full list. Each comes with a question to ask and why it matters.' : undefined} />
+<Base title={trapsTitle} section="study">
+  {/* The meta line says these are common traps, not a full list, as Kingsley asked the heading to. */}
+  <TitleBand slot="title-band" title={trapsTitle} narrow breadcrumbs={[{ label: 'Study', href: '/study/' }, { label: trapsTitle }]}
+    meta={listed.length ? 'Not a full list. Each trap comes with a question to ask instead and why it matters.' : undefined} />
 
   {listed.length === 0 ? (
     <div class="empty-state">
-      <p>No lesson lists its common habits yet.</p>
+      <p>No lesson lists its common traps yet.</p>
       <a href={studyHomeUrl}>Back to Study</a>
     </div>
   ) : (
-    <div class="study-habits-page">
+    <div class="study-traps-page">
       <nav class="study-contents" aria-labelledby="study-contents">
         <h2 id="study-contents" class="section-label">Modules</h2>
         <ul role="list">
