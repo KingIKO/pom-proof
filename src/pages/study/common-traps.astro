@@ -16,7 +16,7 @@ const groups = stages.map((stage) => ({ stage, members: listed.filter(({ module 
 <Base title={trapsTitle} section="study">
   {/* The meta line says these are common traps, not a full list, as Kingsley asked the heading to. */}
   <TitleBand slot="title-band" title={trapsTitle} narrow breadcrumbs={[{ label: 'Study', href: '/study/' }, { label: trapsTitle }]}
-    meta={listed.length ? 'Common traps, not a full list. Each comes with a question to ask instead and why it matters.' : undefined} />
+    meta={listed.length ? 'Not a full list. Each trap comes with a question to ask instead and why it matters.' : undefined} />
 
   {listed.length === 0 ? (
     <div class="empty-state">

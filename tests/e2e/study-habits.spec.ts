@@ -105,7 +105,7 @@ test('the common traps page lists every lesson\'s habits by stage and module, ea
   const html = (await fetchAll(request, [trapsPage])).get(trapsPage)!;
   expect(headingsIn(html, 1)).toEqual([title]);
   expect(textOf(/<div class="page-meta"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1] ?? ''), 'the line under the title')
-    .toBe('Common traps, not a full list. Each comes with a question to ask instead and why it matters.');
+    .toBe('Not a full list. Each trap comes with a question to ask instead and why it matters.');
   const want: string[] = [];
   const contents: string[] = [];
   for (const label of stageLabels) {
@@ -265,6 +265,15 @@ test('the old address /study/habits/ sends a reader on to the common traps page'
   await page.goto(oldPage, { waitUntil: 'commit' });
   await expect(page).toHaveURL(`${prefix}${trapsPage}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+});
+
+test('the old address with a module fragment lands on that module of the common traps page', async ({ page }) => {
+  // The module pages of 2026-12-03 to 2026-12-05 linked to /study/habits/#<module>: #playwright today.
+  const module = withEntries.at(-1)!;
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(`${oldPage}#${module.id}`, { waitUntil: 'commit' });
+  await expect(page).toHaveURL(`${prefix}${trapsPage}#${module.id}`);
+  await expect(page.getByRole('heading', { level: 3, name: String(module.data.title) })).toBeInViewport({ ratio: 1 });
 });
 
 test.describe('without JavaScript', () => {
