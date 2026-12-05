@@ -375,7 +375,7 @@ test('at 1280px with 200% text the module page puts Start or Continue and Read f
   expect(places.skip[1], 'Already know this is after the text').toBeGreaterThan(places.main[1]);
 });
 
-test('a reading page opens with outcomes and the recap, and ends with Common habits to question when it has them, sources, practice, the read mark and the pager', async ({ page }) => {
+test('a reading page opens with outcomes and the recap, and ends with Common traps to avoid when it has them, sources, practice, the read mark and the pager', async ({ page }) => {
   await page.goto(parameterised);
   await expect(page.locator('.study-article h2')).toHaveText([
     'Read first', 'After this page, you can', 'Use it when', 'Avoid it when',
@@ -400,7 +400,7 @@ test('a reading page opens with outcomes and the recap, and ends with Common hab
   const withHabits = await page.evaluate(() => [...document.querySelectorAll('.study-article > *, .study-pager')]
     .map((element) => element.querySelector('h2')?.textContent
       ?? (element.matches('[data-study-read-control]') ? 'read mark' : element.matches('.study-pager') ? 'pager' : element.className)));
-  expect(withHabits.slice(-7)).toEqual(['Example', 'What changed', 'Common habits to question', 'Sources', 'Practice this', 'read mark', 'pager']);
+  expect(withHabits.slice(-7)).toEqual(['Example', 'What changed', 'Common traps to avoid', 'Sources', 'Practice this', 'read mark', 'pager']);
 });
 
 const withExamples = pages.filter(({ frontmatter }) => Array.isArray(frontmatter.examples));
